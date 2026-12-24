@@ -775,6 +775,12 @@ a:hover {
   justify-content: space-between;
   gap: 10px;
   font-size: 12.5px;
+  min-width: 0;
+}
+
+.issue-item > div {
+  min-width: 0;
+  flex: 1;
 }
 
 .issue-item code {
@@ -785,7 +791,7 @@ a:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 440px;
+  max-width: 100%;
 }
 
 /* Modals */

@@ -177,8 +177,9 @@
           const logo = (line.match(/tvg-logo="([^"]*)"/) || ['', ''])[1];
           const group = (line.match(/group-title="([^"]*)"/) || ['', 'TV Aberta'])[1];
           const isRadio = /radio="true"/i.test(line);
-          const commaIdx = line.indexOf(',');
-          const name = (commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : tvgName) || 'Sem Nome';
+          const afterAttrMatch = line.match(/"\s*,\s*(.*)$/);
+          const fallbackComma = line.lastIndexOf(',');
+          const name = (afterAttrMatch ? afterAttrMatch[1].trim() : (fallbackComma >= 0 ? line.slice(fallbackComma + 1).trim() : tvgName)) || 'Sem Nome';
           const isVod = /\.(mp4|mkv|avi|mov)(\?|$)/i.test(url);
           channels.push({
             id: `ch-${idx++}`,
@@ -944,10 +945,21 @@
       grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Nenhum canal com grade EPG corresponde ao filtro atual.</div>';
       return;
     }
-    grid.innerHTML = matched.slice(0, 90).map(({ ch, info }) => `
+    grid.innerHTML = matched.slice(0, 90).map(({ ch, info }) => {
+      const initials = ch.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || 'TV';
+      const dedupProgs = [];
+      const seenProg = new Set();
+      for (const p of info.upcoming) {
+        const key = `${p.start.getTime()}|${p.title}`;
+        if (!seenProg.has(key)) {
+          seenProg.add(key);
+          dedupProgs.push(p);
+        }
+      }
+      return `
       <article class="epg-card">
         <div class="card-top">
-          <div class="logo-box">${ch.logo ? `<img src="${esc(ch.logo)}" alt="${esc(ch.name)}" loading="lazy" />` : `<span class="logo-fallback">TV</span>`}</div>
+          <div class="logo-box">${ch.logo ? `<img src="${esc(ch.logo)}" alt="${esc(ch.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" /><span class="logo-fallback" style="display:none">${esc(initials)}</span>` : `<span class="logo-fallback">${esc(initials)}</span>`}</div>
           <div class="card-meta">
             <div class="card-title">${esc(ch.name)}</div>
             <div class="card-sub">${esc(ch.group)}</div>
@@ -955,7 +967,7 @@
           <button class="btn btn-primary btn-sm" data-play-ch="${esc(ch.id)}">▶</button>
         </div>
         <div class="epg-prog-list">
-          ${info.upcoming.slice(0, 4).map((p, idx) => `
+          ${dedupProgs.slice(0, 4).map((p, idx) => `
             <div class="epg-prog-row ${idx === 0 && info.now ? 'now' : ''}">
               <span class="t">${formatTimeBR(p.start)}</span>
               <span>${esc(p.title)}</span>
@@ -963,7 +975,8 @@
           `).join('')}
         </div>
       </article>
-    `).join('');
+    `;
+    }).join('');
   }
 
   // =========================================================
@@ -1011,36 +1024,49 @@
   // VIEW 8: HISTORY & BACKUPS
   // =========================================================
   async function loadHistoryAndBackups() {
+    let backups = [];
+    let commits = [];
     try {
       const [bRes, cRes] = await Promise.all([
-        fetch(`${GH_API}/contents/backups`).then((r) => (r.ok ? r.json() : [])),
-        fetch(`${GH_API}/commits?path=lista.m3u&per_page=15`).then((r) => (r.ok ? r.json() : [])),
+        fetch(`${GH_API}/contents/backups`).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+        fetch(`${GH_API}/commits?path=lista.m3u&per_page=15`).then((r) => (r.ok ? r.json() : [])).catch(() => []),
       ]);
-
-      const backups = Array.isArray(bRes) ? bRes.filter((f) => f.name.endsWith('.m3u')).reverse() : [];
-      $('countBackups').textContent = backups.length;
-      $('backupsList').innerHTML = backups.length
-        ? backups.map((f) => `
-            <div class="issue-item">
-              <div><strong>${esc(f.name)}</strong><code>${Math.round((f.size || 0) / 1024)} KB</code></div>
-              <button class="btn btn-secondary btn-sm" data-restore-url="${esc(f.download_url)}" data-restore-label="${esc(f.name)}">Carregar / Restaurar</button>
-            </div>
-          `).join('')
-        : '<div style="color:var(--text-muted);font-size:13px;">Nenhum backup encontrado ainda.</div>';
-
-      const commits = Array.isArray(cRes) ? cRes : [];
-      $('commitsList').innerHTML = commits.length
-        ? commits.map((c) => `
-            <div class="issue-item">
-              <div>
-                <strong>${esc(c.commit.message.slice(0, 72))}</strong>
-                <code>${esc(c.sha.slice(0, 7))} · ${new Date(c.commit.committer.date).toLocaleString('pt-BR')}</code>
-              </div>
-              <button class="btn btn-secondary btn-sm" data-restore-url="https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${c.sha}/lista.m3u" data-restore-label="commit ${c.sha.slice(0, 7)}">Restaurar</button>
-            </div>
-          `).join('')
-        : '<div style="color:var(--text-muted);font-size:13px;">Histórico indisponível no momento.</div>';
+      if (Array.isArray(bRes)) backups = bRes.filter((f) => f.name.endsWith('.m3u')).reverse();
+      if (Array.isArray(cRes)) commits = cRes;
     } catch (_) {}
+
+    if (!backups.length) {
+      backups = [{ name: 'lista_original_2026-12-24.m3u', size: 3076400, download_url: `${RAW_BASE}/backups/lista_original_2026-12-24.m3u` }];
+    }
+    if (!commits.length) {
+      try {
+        const localCl = JSON.parse(await fetchRepoText('reports/changelog.json'));
+        commits = (localCl.entries || []).map((e) => ({
+          sha: e.full_sha || e.sha,
+          commit: { message: e.message, committer: { date: e.date } },
+        }));
+      } catch (_) {}
+    }
+
+    $('countBackups').textContent = backups.length;
+    $('backupsList').innerHTML = backups.map((f) => `
+      <div class="issue-item">
+        <div><strong>${esc(f.name)}</strong><code>${Math.round((f.size || 0) / 1024)} KB</code></div>
+        <button class="btn btn-secondary btn-sm" data-restore-url="${esc(f.download_url)}" data-restore-label="${esc(f.name)}">Carregar / Restaurar</button>
+      </div>
+    `).join('');
+
+    $('commitsList').innerHTML = commits.length
+      ? commits.map((c) => `
+          <div class="issue-item">
+            <div>
+              <strong>${esc(c.commit.message.slice(0, 72))}</strong>
+              <code>${esc(c.sha.slice(0, 7))} · ${new Date(c.commit.committer.date).toLocaleString('pt-BR')}</code>
+            </div>
+            <button class="btn btn-secondary btn-sm" data-restore-url="https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${c.sha}/lista.m3u" data-restore-label="commit ${c.sha.slice(0, 7)}">Restaurar</button>
+          </div>
+        `).join('')
+      : '<div style="color:var(--text-muted);font-size:13px;">Histórico indisponível no momento.</div>';
   }
 
   // =========================================================

@@ -1,10 +1,10 @@
 # Histórico de Alterações — CENTRAL IPTV RMF
 
-**Última manutenção técnica:** 24/12/2026 03:11 (UTC-3)
+**Última manutenção técnica:** 24/12/2026 03:21 (UTC-3)
 
 ## Manutenção Atual
 - **Backup prévio criado em:** `backups/`
-- **Canais preservados em `lista.m3u`:** 12.435
+- **Canais preservados em `lista.m3u`:** 13.074
 - **Nomes / `tvg-name` normalizados:** 0
 - **Logos ausentes preenchidos:** 0
 - **Cadastros pendentes preparados (22 categorias):** 37
@@ -12,6 +12,7 @@
 ## Commits Registrados na Branch `main`
 | Commit | Data (UTC) | Descrição |
 | :--- | :--- | :--- |
+| `a0bb6ab` | 2026-12-24 06:11:44 | Adiciona 80 canais oficiais gratuitos FAST Brasil (Pluto TV e Runtime) com EPG atualizado |
 | `6c7559f` | 2026-12-24 05:59:48 | Manutencao tecnica: backup previo, lista.m3u normalizada (12.355 canais preservados, 0 sem logo), 37 pendentes nas 22 categorias e 5 relatorios completos |
 | `db29db1` | 2026-12-24 05:49:32 | Ajusta favicon, fallback de logos EPG, truncamento de URLs na auditoria, parser de virgulas e fallback de historico |
 | `b54d3f3` | 2026-12-24 05:45:33 | Implanta CENTRAL IPTV - RMF: painel streaming/admin em docs/, catalogo VOD, backups, scripts de automacao e relatorios |

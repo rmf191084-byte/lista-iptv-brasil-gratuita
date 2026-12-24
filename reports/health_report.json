@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-24T06:11:44.485674+00:00",
+  "generated_at": "2026-12-24T06:21:51.612404+00:00",
   "file": "lista.m3u",
-  "file_size_bytes": 3296627,
+  "file_size_bytes": 3732565,
   "valid_syntax": true,
   "syntax_errors": [],
   "summary": {
-    "total_entries": 12435,
-    "live_tv": 10157,
+    "total_entries": 13074,
+    "live_tv": 10796,
     "radios_podcasts": 2089,
     "vod_movies_series": 189,
     "duplicate_urls": 0,
-    "duplicate_names": 69,
+    "duplicate_names": 105,
     "missing_logos": 0,
     "http_logos": 120,
     "http_streams": 1125,
@@ -18,19 +18,19 @@
     "epg_channels": 398,
     "epg_programmes": 9947,
     "categories_main": 10,
-    "categories_sub": 47
+    "categories_sub": 56
   },
   "main_categories": {
     "INTERNACIONAIS": 7145,
     "RÁDIOS": 2089,
-    "NOTÍCIAS": 827,
-    "MÚSICA": 583,
-    "FILMES": 526,
-    "SÉRIES": 450,
-    "INFANTIS": 343,
-    "ESPORTES": 278,
-    "DOCUMENTÁRIOS": 153,
-    "TV ABERTA": 41
+    "NOTÍCIAS": 897,
+    "MÚSICA": 669,
+    "FILMES": 639,
+    "SÉRIES": 587,
+    "INFANTIS": 397,
+    "ESPORTES": 333,
+    "DOCUMENTÁRIOS": 241,
+    "TV ABERTA": 77
   },
   "sub_categories": {
     "MUNDO - TV GERAL": 2143,
@@ -49,32 +49,41 @@
     "MUNDO - ESPORTES": 266,
     "MUNDO - CULINARIA & VIAGENS": 226,
     "MUNDO - PUBLICOS & LEGISLATIVO": 160,
+    "FAST - SERIES & ENTRETENIMENTO": 136,
     "MUNDO - DOCUMENTARIOS & CIENCIA": 127,
     "MUNDO - COMEDIA": 121,
+    "FAST - FILMES": 107,
     "BRASIL - PODCASTS": 95,
+    "FAST - DOCUMENTARIOS & HISTORIA": 88,
+    "FAST - MUSICA": 85,
     "MUNDO - VARIEDADES": 78,
     "MUNDO - CLASSICOS": 70,
+    "FAST - NOTICIAS": 70,
     "PARA - RADIOS": 58,
-    "BRASIL - SERIES & ENTRETENIMENTO": 46,
-    "BRASIL - INFANTIL & ANIMES": 36,
+    "FAST - ESPORTES": 55,
+    "FAST - INFANTIL & ANIMES": 53,
+    "BRASIL - SERIES & ENTRETENIMENTO": 47,
+    "BRASIL - INFANTIL & ANIMES": 37,
     "MUNDO - PODCASTS": 35,
+    "BRASIL - FILMES": 31,
     "FILMES VOD - FAROESTE CLASSICO": 30,
     "BRASIL - DOCUMENTARIOS": 26,
-    "BRASIL - FILMES": 25,
     "FILMES VOD - AVENTURA & ACAO": 24,
     "SERIES VOD - ANIMACAO CLASSICA": 23,
+    "FAST - RAKUTEN TV": 22,
     "FILMES VOD - DRAMA CLASSICO": 20,
     "BRASIL - TV ABERTA": 19,
     "SERIES VOD - COMEDIA CLASSICA": 19,
     "SERIES VOD - INVESTIGACAO": 18,
     "BRASIL - TV REGIONAIS": 14,
+    "FAST - RUNTIME TV": 14,
     "BRASIL - ESPORTES": 12,
     "BRASIL - NOTICIAS": 10,
     "SERIES VOD - AVENTURA CLASSICA": 10,
     "SERIES VOD - MISTERIO CLASSICO": 10,
+    "BRASIL - MUSICA & CLIPS": 8,
     "SERIES VOD - FAROESTE": 8,
     "SERIES VOD - FICCAO CLASSICA": 8,
-    "BRASIL - MUSICA & CLIPS": 7,
     "FILMES VOD - TERROR & SUSPENSE": 7,
     "FILMES VOD - ANIMACAO & FICCAO HD": 5,
     "FILMES VOD - CLASSICOS & COMEDIA": 5,
@@ -104,12 +113,44 @@
       "count": 2
     },
     {
+      "name": "moviesphere by lionsgate",
+      "count": 2
+    },
+    {
       "name": "blue bloods",
       "count": 2
     },
     {
       "name": "the nanny",
       "count": 2
+    },
+    {
+      "name": "fifa+",
+      "count": 3
+    },
+    {
+      "name": "red bull tv",
+      "count": 3
+    },
+    {
+      "name": "ufc",
+      "count": 2
+    },
+    {
+      "name": "nfl channel",
+      "count": 2
+    },
+    {
+      "name": "pluto tv kids",
+      "count": 2
+    },
+    {
+      "name": "yu-gi-oh",
+      "count": 2
+    },
+    {
+      "name": "baby shark tv",
+      "count": 3
     },
     {
       "name": "hey arnold!",
@@ -204,8 +245,16 @@
       "count": 2
     },
     {
+      "name": "bbc news",
+      "count": 2
+    },
+    {
       "name": "cbs news",
       "count": 2
+    },
+    {
+      "name": "bbc food",
+      "count": 3
     },
     {
       "name": "weathernation",
@@ -269,7 +318,7 @@
     },
     {
       "name": "paramount movie channel",
-      "count": 2
+      "count": 3
     },
     {
       "name": "pluto tv westerns",
@@ -280,7 +329,55 @@
       "count": 2
     },
     {
+      "name": "action hollywood movies",
+      "count": 2
+    },
+    {
       "name": "cgtn español",
+      "count": 2
+    },
+    {
+      "name": "teletubbies",
+      "count": 3
+    },
+    {
+      "name": "ducktv",
+      "count": 2
+    },
+    {
+      "name": "vevo pop",
+      "count": 3
+    },
+    {
+      "name": "pluto tv movies",
+      "count": 2
+    },
+    {
+      "name": "classic movie westerns",
+      "count": 2
+    },
+    {
+      "name": "vevo r&b",
+      "count": 2
+    },
+    {
+      "name": "vevo country",
+      "count": 2
+    },
+    {
+      "name": "yo! mtv",
+      "count": 2
+    },
+    {
+      "name": "stingray greatest holiday hits",
+      "count": 2
+    },
+    {
+      "name": "stingray remember the 80s",
+      "count": 2
+    },
+    {
+      "name": "anime x hidive",
       "count": 2
     },
     {
@@ -288,7 +385,23 @@
       "count": 2
     },
     {
+      "name": "mtv pluto tv",
+      "count": 2
+    },
+    {
       "name": "biz tv (1080p)",
+      "count": 2
+    },
+    {
+      "name": "mtv catfish",
+      "count": 2
+    },
+    {
+      "name": "mtv originals",
+      "count": 2
+    },
+    {
+      "name": "bbc travel",
       "count": 2
     },
     {
@@ -357,6 +470,46 @@
     },
     {
       "name": "jedynka [pl]",
+      "count": 2
+    },
+    {
+      "name": "sci-fi - rakuten tv",
+      "count": 2
+    },
+    {
+      "name": "thrillers - rakuten tv",
+      "count": 2
+    },
+    {
+      "name": "bbc earth",
+      "count": 2
+    },
+    {
+      "name": "mytime movie network",
+      "count": 2
+    },
+    {
+      "name": "new k-movies",
+      "count": 2
+    },
+    {
+      "name": "looloo kids",
+      "count": 2
+    },
+    {
+      "name": "cnn headlines international",
+      "count": 2
+    },
+    {
+      "name": "cj enm k-pop",
+      "count": 2
+    },
+    {
+      "name": "trace urban",
+      "count": 2
+    },
+    {
+      "name": "vevo latino",
       "count": 2
     }
   ],

@@ -1,17 +1,23 @@
 {
-  "updated_at": "2026-12-24T06:11:43.374149+00:00",
+  "updated_at": "2026-12-24T06:21:49.926987+00:00",
   "last_maintenance": {
-    "date": "2026-12-24T06:11:43.374149+00:00",
-    "preserved_channels": 12435,
+    "date": "2026-12-24T06:21:49.926987+00:00",
+    "preserved_channels": 13074,
     "fixed_names": 0,
     "fixed_logos": 0,
     "fixed_tvg_ids": 0,
     "pending_channels": 37,
     "duplicate_urls": 0,
-    "duplicate_names": 69,
+    "duplicate_names": 105,
     "offline_detected": 6
   },
   "entries": [
+    {
+      "sha": "a0bb6ab",
+      "full_sha": "a0bb6aba31dfd772e52a41ccf4595a7c1a10c5d7",
+      "date": "2026-12-24T06:11:44Z",
+      "message": "Adiciona 80 canais oficiais gratuitos FAST Brasil (Pluto TV e Runtime) com EPG atualizado"
+    },
     {
       "sha": "6c7559f",
       "full_sha": "6c7559f90afbcb6063b4cc11d9d785a6446ea97a",

@@ -1,12 +1,12 @@
 # Relatório de Canais Encontrados — CENTRAL IPTV RMF
 
-**Atualizado em:** 24/12/2026 03:21 (UTC-3) | **Arquivo:** `lista.m3u` | **Sintaxe:** `VÁLIDA (0 erros)`
+**Atualizado em:** 24/12/2026 03:35 (UTC-3) | **Arquivo:** `lista.m3u` | **Sintaxe:** `VÁLIDA (0 erros)`
 
 ## Resumo Geral
-- **Total de entradas preservadas:** 13.074
-- **TV ao vivo:** 10.796
+- **Total de entradas preservadas:** 13.424
+- **TV ao vivo:** 11.063
 - **Rádios e Podcasts:** 2.089
-- **Filmes e Episódios VOD (.mp4):** 189
+- **Filmes e Episódios VOD (.mp4):** 272
 - **Entradas com EPG ativo (`epg.xml.gz`):** 404 (9.947 programas)
 - **Correções aplicadas nesta manutenção:** 0 nomes/atributos normalizados · 0 logos preenchidos · 0 `tvg-id` ajustados
 
@@ -34,11 +34,14 @@
 | MUNDO - COMEDIA | 121 |
 | FAST - FILMES | 107 |
 | BRASIL - PODCASTS | 95 |
+| FAST - THE ROKU CHANNEL | 93 |
 | FAST - DOCUMENTARIOS & HISTORIA | 88 |
+| FAST - PLUTO TV ESPANHA & LATAM | 86 |
 | FAST - MUSICA | 85 |
 | MUNDO - VARIEDADES | 78 |
 | MUNDO - CLASSICOS | 70 |
 | FAST - NOTICIAS | 70 |
+| FAST - PLUTO TV EUA | 65 |
 | PARA - RADIOS | 58 |
 | FAST - ESPORTES | 55 |
 | FAST - INFANTIL & ANIMES | 53 |
@@ -47,10 +50,12 @@
 | MUNDO - PODCASTS | 35 |
 | BRASIL - FILMES | 31 |
 | FILMES VOD - FAROESTE CLASSICO | 30 |
+| FILMES VOD - CLASSICOS | 28 |
 | BRASIL - DOCUMENTARIOS | 26 |
 | FILMES VOD - AVENTURA & ACAO | 24 |
 | SERIES VOD - ANIMACAO CLASSICA | 23 |
 | FAST - RAKUTEN TV | 22 |
+| FAST - TUBI TV | 21 |
 | FILMES VOD - DRAMA CLASSICO | 20 |
 | BRASIL - TV ABERTA | 19 |
 | SERIES VOD - COMEDIA CLASSICA | 19 |
@@ -58,14 +63,21 @@
 | BRASIL - TV REGIONAIS | 14 |
 | FAST - RUNTIME TV | 14 |
 | BRASIL - ESPORTES | 12 |
+| SERIES VOD - AVENTURA | 12 |
+| FILMES VOD - ACAO & AVENTURA | 11 |
 | BRASIL - NOTICIAS | 10 |
 | SERIES VOD - AVENTURA CLASSICA | 10 |
 | SERIES VOD - MISTERIO CLASSICO | 10 |
+| SERIES VOD - SUSPENSE | 10 |
+| FILMES VOD - DOCUMENTARIOS | 9 |
 | BRASIL - MUSICA & CLIPS | 8 |
 | SERIES VOD - FAROESTE | 8 |
 | SERIES VOD - FICCAO CLASSICA | 8 |
 | FILMES VOD - TERROR & SUSPENSE | 7 |
-| FILMES VOD - ANIMACAO & FICCAO HD | 5 |
+| FILMES VOD - ANIMACAO & FICCAO HD | 6 |
+| SERIES VOD - CLASSICOS | 6 |
+| SERIES VOD - COMEDIA | 6 |
 | FILMES VOD - CLASSICOS & COMEDIA | 5 |
 | PARA - TV & EMISSORAS | 4 |
 | BRASIL - RELIGIOSOS | 4 |
+| FAST - DISTRO TV | 2 |

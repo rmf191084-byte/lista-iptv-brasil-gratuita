@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-24T06:21:51.612404+00:00",
+  "generated_at": "2026-12-24T06:35:23.783793+00:00",
   "file": "lista.m3u",
-  "file_size_bytes": 3732565,
+  "file_size_bytes": 3851776,
   "valid_syntax": true,
   "syntax_errors": [],
   "summary": {
-    "total_entries": 13074,
-    "live_tv": 10796,
+    "total_entries": 13424,
+    "live_tv": 11063,
     "radios_podcasts": 2089,
-    "vod_movies_series": 189,
+    "vod_movies_series": 272,
     "duplicate_urls": 0,
-    "duplicate_names": 105,
+    "duplicate_names": 106,
     "missing_logos": 0,
     "http_logos": 120,
     "http_streams": 1125,
@@ -18,19 +18,19 @@
     "epg_channels": 398,
     "epg_programmes": 9947,
     "categories_main": 10,
-    "categories_sub": 56
+    "categories_sub": 68
   },
   "main_categories": {
     "INTERNACIONAIS": 7145,
     "RÁDIOS": 2089,
     "NOTÍCIAS": 897,
+    "FILMES": 688,
     "MÚSICA": 669,
-    "FILMES": 639,
-    "SÉRIES": 587,
+    "SÉRIES": 621,
     "INFANTIS": 397,
+    "TV ABERTA": 344,
     "ESPORTES": 333,
-    "DOCUMENTÁRIOS": 241,
-    "TV ABERTA": 77
+    "DOCUMENTÁRIOS": 241
   },
   "sub_categories": {
     "MUNDO - TV GERAL": 2143,
@@ -54,11 +54,14 @@
     "MUNDO - COMEDIA": 121,
     "FAST - FILMES": 107,
     "BRASIL - PODCASTS": 95,
+    "FAST - THE ROKU CHANNEL": 93,
     "FAST - DOCUMENTARIOS & HISTORIA": 88,
+    "FAST - PLUTO TV ESPANHA & LATAM": 86,
     "FAST - MUSICA": 85,
     "MUNDO - VARIEDADES": 78,
     "MUNDO - CLASSICOS": 70,
     "FAST - NOTICIAS": 70,
+    "FAST - PLUTO TV EUA": 65,
     "PARA - RADIOS": 58,
     "FAST - ESPORTES": 55,
     "FAST - INFANTIL & ANIMES": 53,
@@ -67,10 +70,12 @@
     "MUNDO - PODCASTS": 35,
     "BRASIL - FILMES": 31,
     "FILMES VOD - FAROESTE CLASSICO": 30,
+    "FILMES VOD - CLASSICOS": 28,
     "BRASIL - DOCUMENTARIOS": 26,
     "FILMES VOD - AVENTURA & ACAO": 24,
     "SERIES VOD - ANIMACAO CLASSICA": 23,
     "FAST - RAKUTEN TV": 22,
+    "FAST - TUBI TV": 21,
     "FILMES VOD - DRAMA CLASSICO": 20,
     "BRASIL - TV ABERTA": 19,
     "SERIES VOD - COMEDIA CLASSICA": 19,
@@ -78,17 +83,24 @@
     "BRASIL - TV REGIONAIS": 14,
     "FAST - RUNTIME TV": 14,
     "BRASIL - ESPORTES": 12,
+    "SERIES VOD - AVENTURA": 12,
+    "FILMES VOD - ACAO & AVENTURA": 11,
     "BRASIL - NOTICIAS": 10,
     "SERIES VOD - AVENTURA CLASSICA": 10,
     "SERIES VOD - MISTERIO CLASSICO": 10,
+    "SERIES VOD - SUSPENSE": 10,
+    "FILMES VOD - DOCUMENTARIOS": 9,
     "BRASIL - MUSICA & CLIPS": 8,
     "SERIES VOD - FAROESTE": 8,
     "SERIES VOD - FICCAO CLASSICA": 8,
     "FILMES VOD - TERROR & SUSPENSE": 7,
-    "FILMES VOD - ANIMACAO & FICCAO HD": 5,
+    "FILMES VOD - ANIMACAO & FICCAO HD": 6,
+    "SERIES VOD - CLASSICOS": 6,
+    "SERIES VOD - COMEDIA": 6,
     "FILMES VOD - CLASSICOS & COMEDIA": 5,
     "PARA - TV & EMISSORAS": 4,
-    "BRASIL - RELIGIOSOS": 4
+    "BRASIL - RELIGIOSOS": 4,
+    "FAST - DISTRO TV": 2
   },
   "duplicate_urls": [],
   "duplicate_names": [
@@ -510,6 +522,10 @@
     },
     {
       "name": "vevo latino",
+      "count": 2
+    },
+    {
+      "name": "the battle of midway (1942)",
       "count": 2
     }
   ],

@@ -62,6 +62,13 @@
           </span>
           <span class="nav-count" id="countEpg">0</span>
         </button>
+        <button class="nav-btn" data-view="free-streaming" id="navFreeStreaming">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+            <span>Streaming Grátis</span>
+          </span>
+          <span class="nav-count" id="countFreeStreaming">20</span>
+        </button>
 
         <div class="nav-section-label">Administração</div>
         <button class="nav-btn" data-view="audit" id="navAudit">
@@ -231,6 +238,24 @@
             </div>
           </div>
           <div class="epg-grid" id="epgGrid"></div>
+        </section>
+
+        <!-- VIEW 5B: STREAMING GRÁTIS OFICIAL -->
+        <section class="view-panel" id="view-free-streaming">
+          <div class="free-hero">
+            <div>
+              <h2>Streaming Grátis Oficial &amp; 100% Legal</h2>
+              <p>Atalhos diretos para catálogos oficiais gratuitos sob demanda (filmes, séries, novelas, documentários, esportes e TV brasileira) que funcionam no site ou aplicativo oficial.</p>
+            </div>
+            <span class="badge badge-ok">20 Plataformas Verificadas · +18 Desativado</span>
+          </div>
+          <div class="toolbar">
+            <div class="toolbar-group" id="freeStreamingCatChips"></div>
+            <div class="toolbar-group">
+              <input type="search" id="freeStreamingSearch" class="select-ctrl" placeholder="Buscar plataforma ou conteúdo..." style="min-width:220px;" />
+            </div>
+          </div>
+          <div class="free-grid" id="freeStreamingGrid"></div>
         </section>
 
         <!-- VIEW 6: AUDIT & HEALTH -->

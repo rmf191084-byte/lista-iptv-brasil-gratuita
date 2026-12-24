@@ -861,3 +861,221 @@ https://d4whmvwm0rdvi.cloudfront.net/10007/99991247/hls/master.m3u8?ads.xumo_cha
 https://dbrb49pjoymg4.cloudfront.net/10001/99951223/hls/master.m3u8?includeAssetTags=true&ads.xumo_channelId=99951223&ads.xumo_streamId=99951223&ads.channelId=99951223&ads.channelName=SkyNews&ads.caid=SkyNews&ads.csid=xumo_web_SkyNews_ssai&ads.genre=News,N,DN,Local,LocalNews,News-Local&ads._fw_content_genre=News,N,DN,Local,LocalNews,News-Local&ads._fw_coppa=0&ads.xumo_contentId=3455&ads.xumo_contentName=SkyNews&ads.xumo_providerId=3455&ads.xumo_providerName=SkyNews&ads.asnw=&ads.xumo_channelName=SkyNews&ads._fw_h_x_country=US&ads._fw_ifa_type=&ads._fw_did=a7daccfb-f16b-4001-adfe-fea3aff7bfec&ads.amznappId=&ads.lat=&ads.lon=&ads.os=&ads.osv=&ads._fw_is_lat=0&ads._fw_us_privacy=&ads._fw_content_category=&ads._fw_content_language=en&ads._fw_content_rating=&ads._fw_deviceMake=GitHubAction&ads._fw_device_model=PythonScript&ads.xumo_platform=web&ads.site_id=&ads.appVersion=1.0.0&ads._fw_app_bundle=web.xumo.com&ads._fw_app_store_url=&ads.appName=xumo
 #EXTINF:-1 tvg-id="99951575" tvg-name="MGM Presents: Westerns" tvg-logo="https://image.xumo.com/v1/channels/channel/99951575/168x168.png?type=color_onBlack" group-title="FAST - MUSICA",MGM Presents: Westerns
 https://dbrb49pjoymg4.cloudfront.net/10001/99951575/hls/playlist.m3u8?includeAssetTags=true&ads.xumo_channelId=99951575&ads.xumo_streamId=99951575&ads.channelId=99951575&ads.channelName=MGMPresentsWesterns&ads.caid=MGMPresentsWesterns&ads.csid=xumo_web_MGMPresentsWesterns_ssai&ads.genre=Western,EW,Entertainment,GV,Drama,GD,Movie,Movies,FF&ads._fw_content_genre=Western,EW,Entertainment,GV,Drama,GD,Movie,Movies,FF&ads._fw_coppa=0&ads.xumo_contentId=4496&ads.xumo_contentName=MGMPresentsWesterns&ads.xumo_providerId=4496&ads.xumo_providerName=MGMPresentsWesterns&ads.asnw=&ads.xumo_channelName=MGMPresentsWesterns&ads._fw_h_x_country=US&ads._fw_ifa_type=&ads._fw_did=fe5e1819-c5b8-4ac6-a389-c28b283e5590&ads.amznappId=&ads.lat=&ads.lon=&ads.os=&ads.osv=&ads._fw_is_lat=0&ads._fw_us_privacy=&ads._fw_content_category=&ads._fw_content_language=en&ads._fw_content_rating=&ads._fw_deviceMake=GitHubAction&ads._fw_device_model=PythonScript&ads.xumo_platform=web&ads.site_id=&ads.appVersion=1.0.0&ads._fw_app_bundle=web.xumo.com&ads._fw_app_store_url=&ads.appName=xumo
+#EXTINF:-1 tvg-id="16722bc43ef05012afa2297def830266" tvg-name="FilmRise Mysteries" tvg-logo="https://images.sr.roku.com/idType/roku-trc/context/trc/id/16722bc43ef05012afa2297def830266/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1774448547651_RokuChannel_FilmRiseMysteries_HUD_Logo_260x147.png" group-title="FAST - THE ROKU CHANNEL",FilmRise Mysteries
+https://jmp2.uk/rok-16722bc43ef05012afa2297def830266.m3u8
+#EXTINF:-1 tvg-id="ebb810a8868251f18ac64056834c749a" tvg-name="FilmRise True Crime" tvg-logo="https://images.sr.roku.com/idType/roku-trc/context/trc/id/ebb810a8868251f18ac64056834c749a/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1766001493945_RokuChannel_FilmRiseTrueCrime_HUD_Logo_260x147.png" group-title="FAST - THE ROKU CHANNEL",FilmRise True Crime
+https://jmp2.uk/rok-ebb810a8868251f18ac64056834c749a.m3u8
+#EXTINF:-1 tvg-id="7172d686bbbc0f65bca3ecb0b8661e28" tvg-name="Lionsgate Holiday Collection" tvg-logo="https://images.sr.roku.com/idType/roku-trc/context/trc/id/7172d686bbbc0f65bca3ecb0b8661e28/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1794004364187_LionsgateHolidayCollection_HUD_Logo_260x147.png" group-title="FAST - THE ROKU CHANNEL",Lionsgate Holiday Collection
+https://jmp2.uk/rok-7172d686bbbc0f65bca3ecb0b8661e28.m3u8
+#EXTINF:-1 tvg-id="dead0e7a46da533c94c61c8710ef3418" tvg-name="FilmRise British TV" tvg-logo="https://images.sr.roku.com/idType/roku-trc/context/trc/id/dead0e7a46da533c94c61c8710ef3418/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1766001306928_RokuChannel_FilmRiseBritishTV_HUD_Logo_260x147.png" group-title="FAST - THE ROKU CHANNEL",FilmRise British TV
+https://jmp2.uk/rok-dead0e7a46da533c94c61c8710ef3418.m3u8
+#EXTINF:-1 tvg-id="e2e10d08139b56aba73a448f5555b6fd" tvg-name="FilmRise Classic TV" tvg-logo="https://images.sr.roku.com/idType/roku-trc/context/trc/id/e2e10d08139b56aba73a448f5555b6fd/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1673450928764_FilmRise-ClassicTV_260x147_copy.png" group-title="FAST - THE ROKU CHANNEL",FilmRise Classic TV
+https://jmp2.uk/rok-e2e10d08139b56aba73a448f5555b6fd.m3u8
+#EXTINF:-1 tvg-id="067e6b6fa36352ad8984a8d97c9a39d4" tvg-name="FilmRise Creators" tvg-logo="https://images.sr.roku.com/idType/roku-trc/context/trc/id/067e6b6fa36352ad8984a8d97c9a39d4/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1766158180785_RokuChannel_FilmRiseCreators_HUD_Logo_260x147.png" group-title="FAST - THE ROKU CHANNEL",FilmRise Creators
+https://jmp2.uk/rok-067e6b6fa36352ad8984a8d97c9a39d4.m3u8
+#EXTINF:-1 tvg-id="d6f71998860459eca1bed73db5988330" tvg-name="FilmRise Free Movies" tvg-logo="https://images.sr.roku.com/idType/roku-trc/context/trc/id/d6f71998860459eca1bed73db5988330/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1766001381678_RokuChannel_FilmRiseFreeMovies_HUD_Logo_260x147.png" group-title="FAST - THE ROKU CHANNEL",FilmRise Free Movies
+https://jmp2.uk/rok-d6f71998860459eca1bed73db5988330.m3u8
+#EXTINF:-1 tvg-id="4010582bb66b58a69151a4f552de0823" tvg-name="FilmRise Series gratis" tvg-logo="https://images.sr.roku.com/idType/roku-trc/context/trc/id/4010582bb66b58a69151a4f552de0823/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1772664425410_RokuChannel_FilmRiseSeriesGratis_HUD_Logo_260x147.png" group-title="FAST - THE ROKU CHANNEL",FilmRise Series gratis
+https://jmp2.uk/rok-4010582bb66b58a69151a4f552de0823.m3u8
+#EXTINF:-1 tvg-id="613683" tvg-name="FOX Sports on Tubi" tvg-logo="https://canvas-lb.tubitv.com/opts/50bQ3M9R_pEUzg==/69e052e9-4264-45cf-93f6-6218f998abc4/CHgQeDoFMS4xLjlAAQ==" group-title="FAST - TUBI TV",FOX Sports on Tubi
+https://live-manifest.production-public.tubi.io/live/6035c7fd-efff-4ec7-93dc-aa0c7a58ba47/playlist.m3u8
+#EXTINF:-1 tvg-id="60dafb9a0df1ba000758d37b" tvg-name="BBC Series" tvg-logo="https://images.pluto.tv/channels/60dafb9a0df1ba000758d37b/colorLogoPNG_1770367705306.png" group-title="FAST - PLUTO TV ESPANHA & LATAM",BBC Series
+https://jmp2.uk/plu-60dafb9a0df1ba000758d37b.m3u8
+#EXTINF:-1 tvg-id="5f1ab3c7778230000735cf41" tvg-name="MTV Catfish TV Show" tvg-logo="https://images.pluto.tv/channels/5f1ab3c7778230000735cf41/colorLogoPNG.png" group-title="FAST - PLUTO TV ESPANHA & LATAM",MTV Catfish TV Show
+https://jmp2.uk/plu-5f1ab3c7778230000735cf41.m3u8
+#EXTINF:-1 tvg-id="600169ec77e6f70008fa9cf0" tvg-name="MTV Ink Master" tvg-logo="https://images.pluto.tv/channels/600169ec77e6f70008fa9cf0/colorLogoPNG_1783599834588.png" group-title="FAST - PLUTO TV ESPANHA & LATAM",MTV Ink Master
+https://jmp2.uk/plu-600169ec77e6f70008fa9cf0.m3u8
+#EXTINF:-1 tvg-id="6130d8dc943001000708548d" tvg-name="MTV Reality" tvg-logo="https://images.pluto.tv/channels/6130d8dc943001000708548d/colorLogoPNG_1783323270470.png" group-title="FAST - PLUTO TV ESPANHA & LATAM",MTV Reality
+https://jmp2.uk/plu-6130d8dc943001000708548d.m3u8
+#EXTINF:-1 tvg-id="604f81a49ef73300070e554f" tvg-name="MTV Teen Mom" tvg-logo="https://images.pluto.tv/channels/604f81a49ef73300070e554f/colorLogoPNG.png" group-title="FAST - PLUTO TV ESPANHA & LATAM",MTV Teen Mom
+https://jmp2.uk/plu-604f81a49ef73300070e554f.m3u8
+#EXTINF:-1 tvg-id="697a33faf5c44526a1271d55" tvg-name="Top Gear: Celebrities" tvg-logo="https://images.pluto.tv/channels/697a33faf5c44526a1271d55/colorLogoPNG_1770305660204.png" group-title="FAST - PLUTO TV ESPANHA & LATAM",Top Gear: Celebrities
+https://jmp2.uk/plu-697a33faf5c44526a1271d55.m3u8
+#EXTINF:-1 tvg-id="69fcaa88e022927e1c94c533" tvg-name="MasterChef Argentina" tvg-logo="https://images.pluto.tv/channels/69fcaa88e022927e1c94c533/colorLogoPNG_1779731088552.png" group-title="FAST - PLUTO TV ESPANHA & LATAM",MasterChef Argentina
+https://jmp2.uk/plu-69fcaa88e022927e1c94c533.m3u8
+#EXTINF:-1 tvg-id="69fcaa71ea95ffff0987f555" tvg-name="MasterChef Colombia" tvg-logo="https://images.pluto.tv/channels/69fcaa71ea95ffff0987f555/colorLogoPNG_1779730748951.png" group-title="FAST - PLUTO TV ESPANHA & LATAM",MasterChef Colombia
+https://jmp2.uk/plu-69fcaa71ea95ffff0987f555.m3u8
+#EXTINF:-1 tvg-id="5e3ddbd27091820009f86dd9" tvg-name="MasterChef México" tvg-logo="https://images.pluto.tv/channels/5e3ddbd27091820009f86dd9/colorLogoPNG_1796769796406.png" group-title="FAST - PLUTO TV ESPANHA & LATAM",MasterChef México
+https://jmp2.uk/plu-5e3ddbd27091820009f86dd9.m3u8
+#EXTINF:-1 tvg-id="6a3c5fa46276c42ac6726b27" tvg-name="Big A Anime" tvg-logo="https://images.pluto.tv/channels/6a3c5fa46276c42ac6726b27/colorLogoPNG_1785178474278.png" group-title="FAST - PLUTO TV EUA",Big A Anime
+https://jmp2.uk/plu-6a3c5fa46276c42ac6726b27.m3u8
+#EXTINF:-1 tvg-id="62cdcac1be7a970008781a64" tvg-name="CBS News Pittsburgh" tvg-logo="https://images.pluto.tv/channels/62cdcac1be7a970008781a64/colorLogoPNG.png" group-title="FAST - PLUTO TV EUA",CBS News Pittsburgh
+https://jmp2.uk/plu-62cdcac1be7a970008781a64.m3u8
+#EXTINF:-1 tvg-id="673248f9030a2c0008033af8" tvg-name="CNN Noticias" tvg-logo="https://images.pluto.tv/channels/673248f9030a2c0008033af8/colorLogoPNG_1777908720377.png" group-title="FAST - PLUTO TV EUA",CNN Noticias
+https://jmp2.uk/plu-673248f9030a2c0008033af8.m3u8
+#EXTINF:-1 tvg-id="6aab1f18c349e6a78bb489ad" tvg-name="Pawn Stars Plus by History" tvg-logo="https://images.pluto.tv/channels/6aab1f18c349e6a78bb489ad/colorLogoPNG_1790808022808.png" group-title="FAST - PLUTO TV EUA",Pawn Stars Plus by History
+https://jmp2.uk/plu-6aab1f18c349e6a78bb489ad.m3u8
+#EXTINF:-1 tvg-id="5a4d35dfa5c02e717a234f86" tvg-name="Pluto TV History" tvg-logo="https://images.pluto.tv/channels/5a4d35dfa5c02e717a234f86/colorLogoPNG.png" group-title="FAST - PLUTO TV EUA",Pluto TV History
+https://jmp2.uk/plu-5a4d35dfa5c02e717a234f86.m3u8
+#EXTINF:-1 tvg-id="6049295e7dcef800073c2499" tvg-name="Star Trek en español" tvg-logo="https://images.pluto.tv/channels/6049295e7dcef800073c2499/colorLogoPNG_1771543916293.png" group-title="FAST - PLUTO TV EUA",Star Trek en español
+https://jmp2.uk/plu-6049295e7dcef800073c2499.m3u8
+#EXTINF:-1 tvg-id="695c32671ca20bb8ca7fd8f7" tvg-name="Star Trek: Enterprise" tvg-logo="https://images.pluto.tv/channels/695c32671ca20bb8ca7fd8f7/colorLogoPNG_1768440939423.png" group-title="FAST - PLUTO TV EUA",Star Trek: Enterprise
+https://jmp2.uk/plu-695c32671ca20bb8ca7fd8f7.m3u8
+#EXTINF:-1 tvg-id="6675c88da1d7ad00084762cb" tvg-name="Star Trek: The Motion Pictures" tvg-logo="https://images.pluto.tv/channels/6675c88da1d7ad00084762cb/colorLogoPNG.png" group-title="FAST - PLUTO TV EUA",Star Trek: The Motion Pictures
+https://jmp2.uk/plu-6675c88da1d7ad00084762cb.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="Star Odyssey (Italian Star Wars) 1979" tvg-logo="https://archive.org/download/StarOdysseyitalianStarWars1979/STAR_ODYSSEY_1979-desktop.png" group-title="FILMES VOD - ACAO & AVENTURA",Star Odyssey (Italian Star Wars) 1979
+https://archive.org/download/StarOdysseyitalianStarWars1979/STAR_ODYSSEY_1979-desktop.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Penny Serenade (1941)" tvg-logo="https://archive.org/download/penny_serenade/penny_serenade.png" group-title="FILMES VOD - CLASSICOS",Penny Serenade (1941)
+https://archive.org/download/penny_serenade/penny_serenade.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Night of the Living Dead (1968)" tvg-logo="https://archive.org/download/Night.Of.The.Living.Dead_1080p/NightOfTheLivingDead_DVD5.png" group-title="FILMES VOD - CLASSICOS",Night of the Living Dead (1968)
+https://archive.org/download/Night.Of.The.Living.Dead_1080p/NightOfTheLivingDead_PSP.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Ten Commandments / Blu-ray / x264 / MKV / 720p / Commentary (1923)" tvg-logo="https://archive.org/download/ptp_the-ten-commandments_cecil-b-demille_blu-ray_x264_mkv_720p_180770/ptp_the-ten-commandments_cecil-b-demille_blu-ray_x264_mkv_720p_180770.jpg" group-title="FILMES VOD - CLASSICOS",The Ten Commandments / Blu-ray / x264 / MKV / 720p / Commentary (1923)
+https://archive.org/download/ptp_the-ten-commandments_cecil-b-demille_blu-ray_x264_mkv_720p_180770/The.Ten.Commandments.1923.720p.BluRay.x264-GABE.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Memphis Belle: A Story of a Flying Fortress (1944)" tvg-logo="https://archive.org/download/TheMemphisBelleAStoryofaFlyingFortress/Memphis.BelleTheA.Story.Of.A.Flying.Fortress.1944.png" group-title="FILMES VOD - DOCUMENTARIOS",The Memphis Belle: A Story of a Flying Fortress (1944)
+https://archive.org/download/TheMemphisBelleAStoryofaFlyingFortress/Memphis.BelleTheA.Story.Of.A.Flying.Fortress.1944.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Quiet One (1948)" tvg-logo="https://archive.org/download/the_quiet_one/the_quiet_one.png" group-title="FILMES VOD - DOCUMENTARIOS",The Quiet One (1948)
+https://archive.org/download/the_quiet_one/the_quiet_one.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Battle Of Midway (1942)" tvg-logo="https://archive.org/download/the_battle_of_midway/the_battle_of_midway.png" group-title="FILMES VOD - DOCUMENTARIOS",The Battle Of Midway (1942)
+https://archive.org/download/the_battle_of_midway/the_battle_of_midway.mp4
+#EXTINF:-1 tvg-id="" tvg-name="War Comes to America (1945)" tvg-logo="https://archive.org/download/war_comes_to_america/war_comes_to_america.png" group-title="FILMES VOD - DOCUMENTARIOS",War Comes to America (1945)
+https://archive.org/download/war_comes_to_america/war_comes_to_america.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Battle of Midway (1942)" tvg-logo="https://archive.org/download/Battle.of.Midway.1942/Battle.of.Midway.1942.png" group-title="FILMES VOD - DOCUMENTARIOS",The Battle of Midway (1942)
+https://archive.org/download/Battle.of.Midway.1942/Battle.of.Midway.1942.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Ivan Marx's The Legend Of Bigfoot - Special Edition" tvg-logo="https://archive.org/download/IvanMarxsTheLegendOfBigfoot-SpecialEdition/TheMovie-desktop.png" group-title="FILMES VOD - DOCUMENTARIOS",Ivan Marx's The Legend Of Bigfoot - Special Edition
+https://archive.org/download/IvanMarxsTheLegendOfBigfoot-SpecialEdition/TheMovie-desktop.mp4
+#EXTINF:-1 tvg-id="" tvg-name="A Study Of Educational Inequalities In South Carolina (1936)" tvg-logo="https://archive.org/download/naacp_south_carolina/naacp_south_carolina.png" group-title="FILMES VOD - DOCUMENTARIOS",A Study Of Educational Inequalities In South Carolina (1936)
+https://archive.org/download/naacp_south_carolina/naacp_south_carolina_outtakes.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Buster Keaton: A Hard Act To Follow (1987)" tvg-logo="https://archive.org/download/1-buster-keaton-a-hard-act-to-follow/2_Buster_Keaton_-_A_Hard_Act_to_Follow.png" group-title="FILMES VOD - DOCUMENTARIOS",Buster Keaton: A Hard Act To Follow (1987)
+https://archive.org/download/1-buster-keaton-a-hard-act-to-follow/1_Buster_Keaton_-_A_Hard_Act_to_Follow.ia.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Jacare (1942)" tvg-logo="https://archive.org/download/jecare/jecare.png" group-title="FILMES VOD - DOCUMENTARIOS",Jacare (1942)
+https://archive.org/download/jecare/jecare.mp4
+#EXTINF:-1 tvg-id="" tvg-name="High Risk (1981)" tvg-logo="https://archive.org/download/HighRisk/__ia_thumb.jpg" group-title="FILMES VOD - ACAO & AVENTURA",High Risk (1981)
+https://archive.org/download/HighRisk/High_Risk.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Hellhole (1985)" tvg-logo="https://archive.org/download/hellhole.-1985.1080p.-blu-ray.-h-264.-aac-rarbg/__ia_thumb.jpg" group-title="FILMES VOD - ACAO & AVENTURA",Hellhole (1985)
+https://archive.org/download/hellhole.-1985.1080p.-blu-ray.-h-264.-aac-rarbg/Hellhole.1985.1080p.BluRay.H264.AAC-RARBG.ia.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Apache Blood (1975)" tvg-logo="https://archive.org/download/Apache_Blood/__ia_thumb.jpg" group-title="FILMES VOD - ACAO & AVENTURA",Apache Blood (1975)
+https://archive.org/download/Apache_Blood/Apache_Blood.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Wild Gals Of The Naked West" tvg-logo="https://archive.org/download/WildGalsOfTheNakedWest/wild%20gals%20of%20the%20naked%20west%20poster.jpg" group-title="FILMES VOD - ACAO & AVENTURA",Wild Gals Of The Naked West
+https://archive.org/download/WildGalsOfTheNakedWest/Wild%20Gals%20of%20the%20Naked%20West.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Hot Rod Girl (1956)" tvg-logo="https://archive.org/download/hot_rod_girl_1956/__ia_thumb.jpg" group-title="FILMES VOD - ACAO & AVENTURA",Hot Rod Girl (1956)
+https://archive.org/download/hot_rod_girl_1956/hot_rod_girl.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Atlantic Flight (1937)" tvg-logo="https://archive.org/download/AtlanticFlight/AtlanticFlight.thumbs/AtlanticFlight_002400.jpg" group-title="FILMES VOD - ACAO & AVENTURA",Atlantic Flight (1937)
+https://archive.org/download/AtlanticFlight/AtlanticFlight.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Master Touch (1972)" tvg-logo="https://archive.org/download/Mastertouch/__ia_thumb.jpg" group-title="FILMES VOD - ACAO & AVENTURA",Master Touch (1972)
+https://archive.org/download/Mastertouch/MasterTouch.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Revenge of the Virgins" tvg-logo="https://archive.org/download/RevengeOfTheVirgins/__ia_thumb.jpg" group-title="FILMES VOD - ACAO & AVENTURA",Revenge of the Virgins
+https://archive.org/download/RevengeOfTheVirgins/RotV.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Evil Brain From Outer Space (1964)" tvg-logo="https://archive.org/download/EvilBrainFromOuterSpace/__ia_thumb.jpg" group-title="FILMES VOD - ACAO & AVENTURA",Evil Brain From Outer Space (1964)
+https://archive.org/download/EvilBrainFromOuterSpace/EvilBrainFromOuterSpace.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Randy Rides Alone (1934)" tvg-logo="https://archive.org/download/RandyRidesAlone/__ia_thumb.jpg" group-title="FILMES VOD - ACAO & AVENTURA",Randy Rides Alone (1934)
+https://archive.org/download/RandyRidesAlone/RandyRideAlone.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Air Race" tvg-logo="https://archive.org/download/YheAirRace/__ia_thumb.jpg" group-title="FILMES VOD - ANIMACAO & FICCAO HD",The Air Race
+https://archive.org/download/YheAirRace/AirRaceThe1933WillieWhopperiwerks.mp4
+#EXTINF:-1 tvg-id="" tvg-name="In Which We Serve (1942)" tvg-logo="https://archive.org/download/In_Which_We_Serve/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",In Which We Serve (1942)
+https://archive.org/download/In_Which_We_Serve/In_Which_We_Serve.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon: The Movie" tvg-logo="https://archive.org/download/FlashGordonTheMovie/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",Flash Gordon: The Movie
+https://archive.org/download/FlashGordonTheMovie/FlashGordonTheMovie.mp4
+#EXTINF:-1 tvg-id="" tvg-name="How Awful About Allan (1970)" tvg-logo="https://archive.org/download/HowAwfulAboutAllan/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",How Awful About Allan (1970)
+https://archive.org/download/HowAwfulAboutAllan/HowAwfulAboutAllan.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Made for Each Other (1939)" tvg-logo="https://archive.org/download/made_for_each_other_film/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",Made for Each Other (1939)
+https://archive.org/download/made_for_each_other_film/made_for_each_other.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Transatlantic Tunnel (1935)" tvg-logo="https://archive.org/download/transatlantic_tunnel/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",Transatlantic Tunnel (1935)
+https://archive.org/download/transatlantic_tunnel/trans_atlantic_tunnel.mp4
+#EXTINF:-1 tvg-id="" tvg-name="A Christmas Without Snow (1980)" tvg-logo="https://archive.org/download/AChristmasWithoutSnow/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",A Christmas Without Snow (1980)
+https://archive.org/download/AChristmasWithoutSnow/MoviePowderPresentsAChristmasWithoutSnow.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Kansas City Confidential (1952)" tvg-logo="https://archive.org/download/kansascityconfidencial/kansascityconfidencial.png" group-title="FILMES VOD - CLASSICOS",Kansas City Confidential (1952)
+https://archive.org/download/kansascityconfidencial/kansascityconfidencial.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Reign of the Fallen (2006)" tvg-logo="https://archive.org/download/Reign_of_the_Fallen/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",Reign of the Fallen (2006)
+https://archive.org/download/Reign_of_the_Fallen/Reign_of_the_Fallen_sor3.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Nothing Sacred (1937)" tvg-logo="https://archive.org/download/NothingSacred/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",Nothing Sacred (1937)
+https://archive.org/download/NothingSacred/NothingSacred.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Nancy Drew... Reporter (1939)" tvg-logo="https://archive.org/download/nancy_drew_reporter/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",Nancy Drew... Reporter (1939)
+https://archive.org/download/nancy_drew_reporter/nancy_drew_reporter.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Battle of Blood Island (1960)" tvg-logo="https://archive.org/download/BattleofBloodIsland/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",Battle of Blood Island (1960)
+https://archive.org/download/BattleofBloodIsland/BattleofBloodIsland.mp4
+#EXTINF:-1 tvg-id="" tvg-name="20 -000 Leagues Under the Sea (1916)" tvg-logo="https://archive.org/download/2000_leagues_under_the_sea_ipod/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",20 -000 Leagues Under the Sea (1916)
+https://archive.org/download/2000_leagues_under_the_sea_ipod/20000_Leagues_Under_the_Sea.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Gung Ho! (1943)" tvg-logo="https://archive.org/download/Gung_Ho/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",Gung Ho! (1943)
+https://archive.org/download/Gung_Ho/Gung_Ho.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Heartbeat (1946)" tvg-logo="https://archive.org/download/heartbeat/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",Heartbeat (1946)
+https://archive.org/download/heartbeat/heartbeat.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Second Woman (1951)" tvg-logo="https://archive.org/download/The_Second_Woman_/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",The Second Woman (1951)
+https://archive.org/download/The_Second_Woman_/The_Second_Woman_.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Cavalry (1936)" tvg-logo="https://archive.org/download/calvary/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",Cavalry (1936)
+https://archive.org/download/calvary/calvary.mp4
+#EXTINF:-1 tvg-id="" tvg-name="His Girl Friday - 1940" tvg-logo="https://archive.org/download/HisGirlFriday-1940/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",His Girl Friday - 1940
+https://archive.org/download/HisGirlFriday-1940/CaryGrant-1940-HisGirlFriday.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Pygmalion (1938)" tvg-logo="https://archive.org/download/Pygmalion/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",Pygmalion (1938)
+https://archive.org/download/Pygmalion/Pygmalion.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Killers (1946) Burt Lancaster - Ava Gardner - Edmond O' Brien - Film No" tvg-logo="https://archive.org/download/thekillers1946usafeaturingburtlancasteravagardneredmondobrienfilmnoirfullmovie_202001/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",The Killers (1946) Burt Lancaster - Ava Gardner - Edmond O' Brien - Film No
+https://archive.org/download/thekillers1946usafeaturingburtlancasteravagardneredmondobrienfilmnoirfullmovie_202001/The%20Killers%20%281946%2C%20USA%29%20Featuring%20Burt%20Lancaster%2C%20Ava%20Gardner%2C%20Edmond%20O%27Brien%20-%20Film%20Noir%20Full%20Movie.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Jigsaw (1949)" tvg-logo="https://archive.org/download/Jigsaw_/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",Jigsaw (1949)
+https://archive.org/download/Jigsaw_/Jigsaw.mp4
+#EXTINF:-1 tvg-id="" tvg-name="L'avare ( 1980)" tvg-logo="https://archive.org/download/lavare-1980/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",L'avare ( 1980)
+https://archive.org/download/lavare-1980/L%27avare%20%281980%29.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Whistle Stop (1946)" tvg-logo="https://archive.org/download/Whistle_Stop/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",Whistle Stop (1946)
+https://archive.org/download/Whistle_Stop/Whistle_Stop.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Laura (1944) Dir: Otto Preminger - Starring Gene Tierney - Dana Andrews - C" tvg-logo="https://archive.org/download/laura_202003/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",Laura (1944) Dir: Otto Preminger - Starring Gene Tierney - Dana Andrews - C
+https://archive.org/download/laura_202003/Laura.mp4
+#EXTINF:-1 tvg-id="" tvg-name="This Is Not a Test (1962)" tvg-logo="https://archive.org/download/ThisisNotaTest/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",This Is Not a Test (1962)
+https://archive.org/download/ThisisNotaTest/ThisisNotaTest.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Port of New York (1949)" tvg-logo="https://archive.org/download/Port_of_New_York/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS",Port of New York (1949)
+https://archive.org/download/Port_of_New_York/Port_of_New_York.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Lone Ranger (Zorro / Cavaleiro Solitário) S01 E01 - s01e01 EntertheLoneRanger" tvg-logo="https://archive.org/download/theloneranger_201705/__ia_thumb.jpg" group-title="SERIES VOD - CLASSICOS",The Lone Ranger (Zorro / Cavaleiro Solitário) S01 E01 - s01e01 EntertheLoneRanger
+https://archive.org/download/theloneranger_201705/s01e01_EntertheLoneRanger.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Lone Ranger (Zorro / Cavaleiro Solitário) S01 E02 - s01e02 TheLoneRangerFightsOn" tvg-logo="https://archive.org/download/theloneranger_201705/__ia_thumb.jpg" group-title="SERIES VOD - CLASSICOS",The Lone Ranger (Zorro / Cavaleiro Solitário) S01 E02 - s01e02 TheLoneRangerFightsOn
+https://archive.org/download/theloneranger_201705/s01e02_TheLoneRangerFightsOn.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Lone Ranger (Zorro / Cavaleiro Solitário) S01 E03 - s01e03TheLoneRangersTriumph" tvg-logo="https://archive.org/download/theloneranger_201705/__ia_thumb.jpg" group-title="SERIES VOD - CLASSICOS",The Lone Ranger (Zorro / Cavaleiro Solitário) S01 E03 - s01e03TheLoneRangersTriumph
+https://archive.org/download/theloneranger_201705/s01e03TheLoneRangersTriumph.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Lone Ranger (Zorro / Cavaleiro Solitário) S01 E04 - s01e04 TheLegionofOldTimers" tvg-logo="https://archive.org/download/theloneranger_201705/__ia_thumb.jpg" group-title="SERIES VOD - CLASSICOS",The Lone Ranger (Zorro / Cavaleiro Solitário) S01 E04 - s01e04 TheLegionofOldTimers
+https://archive.org/download/theloneranger_201705/s01e04_TheLegionofOldTimers.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Lone Ranger (Zorro / Cavaleiro Solitário) S01 E05 - s01e05 RustlersHideout" tvg-logo="https://archive.org/download/theloneranger_201705/__ia_thumb.jpg" group-title="SERIES VOD - CLASSICOS",The Lone Ranger (Zorro / Cavaleiro Solitário) S01 E05 - s01e05 RustlersHideout
+https://archive.org/download/theloneranger_201705/s01e05_RustlersHideout.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Lone Ranger (Zorro / Cavaleiro Solitário) S01 E06 - s01e06 Warhorse" tvg-logo="https://archive.org/download/theloneranger_201705/__ia_thumb.jpg" group-title="SERIES VOD - CLASSICOS",The Lone Ranger (Zorro / Cavaleiro Solitário) S01 E06 - s01e06 Warhorse
+https://archive.org/download/theloneranger_201705/s01e06_Warhorse.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Adventures of Robin Hood (1955) S01 E01 - The Coming Of Robin Hood" tvg-logo="https://archive.org/download/Robin_Hood_01_The_Coming_Of_Robin_Hood/__ia_thumb.jpg" group-title="SERIES VOD - AVENTURA",The Adventures of Robin Hood (1955) S01 E01 - The Coming Of Robin Hood
+https://archive.org/download/Robin_Hood_01_The_Coming_Of_Robin_Hood/Robin_Hood_01_The_Coming_Of_Robin_Hood.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Adventures of Robin Hood (1955) S01 E02 - Robin_Hood_44_-_The_Goldmaker" tvg-logo="https://archive.org/download/Robin_Hood_44_-_The_Goldmaker/__ia_thumb.jpg" group-title="SERIES VOD - AVENTURA",The Adventures of Robin Hood (1955) S01 E02 - Robin_Hood_44_-_The_Goldmaker
+https://archive.org/download/Robin_Hood_44_-_The_Goldmaker/Robin_Hood_44_-_The_Goldmaker.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Adventures of Robin Hood (1955) S01 E03 - Robin_Hood_59_-_Ambush" tvg-logo="https://archive.org/download/Robin_Hood_59_-_Ambush/__ia_thumb.jpg" group-title="SERIES VOD - AVENTURA",The Adventures of Robin Hood (1955) S01 E03 - Robin_Hood_59_-_Ambush
+https://archive.org/download/Robin_Hood_59_-_Ambush/Robin_Hood_59_-_Ambush.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Adventures of Robin Hood (1955) S01 E04 - Robin_Hood_41_-_The_Scientist" tvg-logo="https://archive.org/download/Robin_Hood_41_-_The_Scientist/__ia_thumb.jpg" group-title="SERIES VOD - AVENTURA",The Adventures of Robin Hood (1955) S01 E04 - Robin_Hood_41_-_The_Scientist
+https://archive.org/download/Robin_Hood_41_-_The_Scientist/Robin_Hood_41_-_The_Scientist.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Adventures of Robin Hood (1955) S01 E05 - Robin_Hood_55_-_The_Dream" tvg-logo="https://archive.org/download/Robin_Hood_55_-_The_Dream/__ia_thumb.jpg" group-title="SERIES VOD - AVENTURA",The Adventures of Robin Hood (1955) S01 E05 - Robin_Hood_55_-_The_Dream
+https://archive.org/download/Robin_Hood_55_-_The_Dream/Robin_Hood_55_-_The_Dream.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Adventures of Robin Hood (1955) S01 E06 - Robin_Hood_64_Fair_Play" tvg-logo="https://archive.org/download/Robin_Hood_64_Fair_Play/__ia_thumb.jpg" group-title="SERIES VOD - AVENTURA",The Adventures of Robin Hood (1955) S01 E06 - Robin_Hood_64_Fair_Play
+https://archive.org/download/Robin_Hood_64_Fair_Play/Robin_Hood_64_-_Fair_Play.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Dragnet - Policial Clássico S01 E01 - Dragnet (1951) - S01E01 - The Human Bomb" tvg-logo="https://archive.org/download/Dragnet1951/__ia_thumb.jpg" group-title="SERIES VOD - SUSPENSE",Dragnet - Policial Clássico S01 E01 - Dragnet (1951) - S01E01 - The Human Bomb
+https://archive.org/download/Dragnet1951/Dragnet/Season%201/Dragnet%20%281951%29%20-%20S01E01%20-%20The%20Human%20Bomb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Dragnet - Policial Clássico S01 E02 - Dragnet (1951) - S01E02 - The Big Actor" tvg-logo="https://archive.org/download/Dragnet1951/__ia_thumb.jpg" group-title="SERIES VOD - SUSPENSE",Dragnet - Policial Clássico S01 E02 - Dragnet (1951) - S01E02 - The Big Actor
+https://archive.org/download/Dragnet1951/Dragnet/Season%201/Dragnet%20%281951%29%20-%20S01E02%20-%20The%20Big%20Actor.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Dragnet - Policial Clássico S01 E03 - Dragnet (1951) - S01E05 - The Big Cast" tvg-logo="https://archive.org/download/Dragnet1951/__ia_thumb.jpg" group-title="SERIES VOD - SUSPENSE",Dragnet - Policial Clássico S01 E03 - Dragnet (1951) - S01E05 - The Big Cast
+https://archive.org/download/Dragnet1951/Dragnet/Season%201/Dragnet%20%281951%29%20-%20S01E05%20-%20The%20Big%20Cast.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Dragnet - Policial Clássico S01 E04 - Dragnet (1951) - S01E11 - The Big September Man" tvg-logo="https://archive.org/download/Dragnet1951/__ia_thumb.jpg" group-title="SERIES VOD - SUSPENSE",Dragnet - Policial Clássico S01 E04 - Dragnet (1951) - S01E11 - The Big September Man
+https://archive.org/download/Dragnet1951/Dragnet/Season%201/Dragnet%20%281951%29%20-%20S01E11%20-%20The%20Big%20September%20Man.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Dragnet - Policial Clássico S01 E05 - Dragnet (1951) - S01E12 - The Big Phone Call" tvg-logo="https://archive.org/download/Dragnet1951/__ia_thumb.jpg" group-title="SERIES VOD - SUSPENSE",Dragnet - Policial Clássico S01 E05 - Dragnet (1951) - S01E12 - The Big Phone Call
+https://archive.org/download/Dragnet1951/Dragnet/Season%201/Dragnet%20%281951%29%20-%20S01E12%20-%20The%20Big%20Phone%20Call.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Dragnet - Policial Clássico S01 E06 - Dragnet (1951) - S01E13 - The Big Chasing" tvg-logo="https://archive.org/download/Dragnet1951/__ia_thumb.jpg" group-title="SERIES VOD - SUSPENSE",Dragnet - Policial Clássico S01 E06 - Dragnet (1951) - S01E13 - The Big Chasing
+https://archive.org/download/Dragnet1951/Dragnet/Season%201/Dragnet%20%281951%29%20-%20S01E13%20-%20The%20Big%20Chasing.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Roy Rogers Show S01 E01 - ''The Roy Rogers & Dale Evans Show'' - 20 October 1962" tvg-logo="https://archive.org/download/TheRoyRogersDaleEvansShow20October1962/__ia_thumb.jpg" group-title="SERIES VOD - AVENTURA",The Roy Rogers Show S01 E01 - ''The Roy Rogers & Dale Evans Show'' - 20 October 1962
+https://archive.org/download/TheRoyRogersDaleEvansShow20October1962/The%20Roy%20Rogers%20%26%20Dale%20Evans%20Show%20-%2020%20October%201962.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Roy Rogers Show S01 E02 - ''The Roy Rogers & Dale Evans Show'' - This Is Our Country" tvg-logo="https://archive.org/download/TheRoyRogersDaleEvansShowThisIsOurCountry/__ia_thumb.jpg" group-title="SERIES VOD - AVENTURA",The Roy Rogers Show S01 E02 - ''The Roy Rogers & Dale Evans Show'' - This Is Our Country
+https://archive.org/download/TheRoyRogersDaleEvansShowThisIsOurCountry/The%20Roy%20Rogers%20%26%20Dale%20Evans%20Show%20-%20This%20Is%20Our%20Country.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Roy Rogers Show S01 E03 - Roy Rogers Show TV 1951 colorized s01e01 Jailbreak" tvg-logo="https://archive.org/download/roy-rogers-show-tv-1951-s01e01-jailbreak/Roy%20Rogers%20Show%20TV%201951%20colorized%20s01e01%20Jailbreak_itemimage.jpg" group-title="SERIES VOD - AVENTURA",The Roy Rogers Show S01 E03 - Roy Rogers Show TV 1951 colorized s01e01 Jailbreak
+https://archive.org/download/roy-rogers-show-tv-1951-s01e01-jailbreak/Roy%20Rogers%20Show%20TV%201951%20colorized%20s01e01%20Jailbreak.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Roy Rogers Show S01 E04 - Roy Rogers Show TV 1957 colorized s06e10 'Junior Outlaw'" tvg-logo="https://archive.org/download/roy-rogers-show-tv-1957-colorized-s06e10-junior-outlaw/Roy%20Rogers%20Show%20TV%201957%20colorized%20s06e10%20%22Junior%20Outlaw%22_itemimage.jpg" group-title="SERIES VOD - AVENTURA",The Roy Rogers Show S01 E04 - Roy Rogers Show TV 1957 colorized s06e10 'Junior Outlaw'
+https://archive.org/download/roy-rogers-show-tv-1957-colorized-s06e10-junior-outlaw/Roy%20Rogers%20Show%20TV%201957%20colorized%20s06e10%20%22Junior%20Outlaw%22.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Roy Rogers Show S01 E05 - Roy Rogers Show TV 1956 colorized s05e15 The Horse Mixup" tvg-logo="https://archive.org/download/roy-rogers-show-tv-1956-s05e15-the-horse-mixup/Roy%20Rogers%20Show%20TV%201956%20colorized%20s05e15%20The%20Horse%20Mixup_itemimage.jpg" group-title="SERIES VOD - AVENTURA",The Roy Rogers Show S01 E05 - Roy Rogers Show TV 1956 colorized s05e15 The Horse Mixup
+https://archive.org/download/roy-rogers-show-tv-1956-s05e15-the-horse-mixup/Roy%20Rogers%20Show%20TV%201956%20colorized%20s05e15%20The%20Horse%20Mixup.mp4
+#EXTINF:-1 tvg-id="" tvg-name="The Roy Rogers Show S01 E06 - ''The Roy Rogers Show'' - Land Swindle" tvg-logo="https://archive.org/download/RoyRogersShow-LandSwindle/__ia_thumb.jpg" group-title="SERIES VOD - AVENTURA",The Roy Rogers Show S01 E06 - ''The Roy Rogers Show'' - Land Swindle
+https://archive.org/download/RoyRogersShow-LandSwindle/royrogerslandswindle.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Ozzie and Harriet - Comédia Clássica S01 E01 - ''Ozzie and Harriet'' - David's Almost In-Laws (Aired 23 Nov" tvg-logo="https://archive.org/download/OzzieNelsonInLaws/__ia_thumb.jpg" group-title="SERIES VOD - COMEDIA",Ozzie and Harriet - Comédia Clássica S01 E01 - ''Ozzie and Harriet'' - David's Almost In-Laws (Aired 23 Nov
+https://archive.org/download/OzzieNelsonInLaws/AlmostInLawsDavidNelson.ia.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Ozzie and Harriet - Comédia Clássica S01 E02 - 'The Adventures of Ozzie and Harriet' 1956 Christmas episode" tvg-logo="https://archive.org/download/Ozzie_and_Harriet_Christmas/__ia_thumb.jpg" group-title="SERIES VOD - COMEDIA",Ozzie and Harriet - Comédia Clássica S01 E02 - 'The Adventures of Ozzie and Harriet' 1956 Christmas episode
+https://archive.org/download/Ozzie_and_Harriet_Christmas/Ozzie_and_Harriet.ia.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Ozzie and Harriet - Comédia Clássica S01 E03 - The Adventures of Ozzie and Harriet - S01E01 The Rivals.ia" tvg-logo="https://archive.org/download/the-adventures-of-ozzie-and-harriet-season-one/__ia_thumb.jpg" group-title="SERIES VOD - COMEDIA",Ozzie and Harriet - Comédia Clássica S01 E03 - The Adventures of Ozzie and Harriet - S01E01 The Rivals.ia
+https://archive.org/download/the-adventures-of-ozzie-and-harriet-season-one/The%20Adventures%20of%20Ozzie%20and%20Harriet%20-%20S01E01%20The%20Rivals.ia.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Ozzie and Harriet - Comédia Clássica S01 E04 - The Adventures of Ozzie and Harriet - S01E01 The Rivals" tvg-logo="https://archive.org/download/the-adventures-of-ozzie-and-harriet-season-one/__ia_thumb.jpg" group-title="SERIES VOD - COMEDIA",Ozzie and Harriet - Comédia Clássica S01 E04 - The Adventures of Ozzie and Harriet - S01E01 The Rivals
+https://archive.org/download/the-adventures-of-ozzie-and-harriet-season-one/The%20Adventures%20of%20Ozzie%20and%20Harriet%20-%20S01E01%20The%20Rivals.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Ozzie and Harriet - Comédia Clássica S01 E05 - The Adventures of Ozzie and Harriet - S01E02 - The Poet.ia" tvg-logo="https://archive.org/download/the-adventures-of-ozzie-and-harriet-season-one/__ia_thumb.jpg" group-title="SERIES VOD - COMEDIA",Ozzie and Harriet - Comédia Clássica S01 E05 - The Adventures of Ozzie and Harriet - S01E02 - The Poet.ia
+https://archive.org/download/the-adventures-of-ozzie-and-harriet-season-one/The%20Adventures%20of%20Ozzie%20and%20Harriet%20-%20S01E02%20-%20The%20Poet.ia.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Ozzie and Harriet - Comédia Clássica S01 E06 - The Adventures of Ozzie and Harriet - S01E02 - The Poet" tvg-logo="https://archive.org/download/the-adventures-of-ozzie-and-harriet-season-one/__ia_thumb.jpg" group-title="SERIES VOD - COMEDIA",Ozzie and Harriet - Comédia Clássica S01 E06 - The Adventures of Ozzie and Harriet - S01E02 - The Poet
+https://archive.org/download/the-adventures-of-ozzie-and-harriet-season-one/The%20Adventures%20of%20Ozzie%20and%20Harriet%20-%20S01E02%20-%20The%20Poet.mp4
+#EXTINF:-1 tvg-id="" tvg-name="One Step Beyond - Suspense Clássico S01 E01 - One Step Beyond S3 E28 THE AVENGERS" tvg-logo="https://archive.org/download/S3E28THEAVENGERS/__ia_thumb.jpg" group-title="SERIES VOD - SUSPENSE",One Step Beyond - Suspense Clássico S01 E01 - One Step Beyond S3 E28 THE AVENGERS
+https://archive.org/download/S3E28THEAVENGERS/S3E28%20-%20THE%20AVENGERS.mp4
+#EXTINF:-1 tvg-id="" tvg-name="One Step Beyond - Suspense Clássico S01 E02 - One Step Beyond S2 E5 NIGHT OF THE KILL" tvg-logo="https://archive.org/download/S2E5NIGHTOFTHEKILL/__ia_thumb.jpg" group-title="SERIES VOD - SUSPENSE",One Step Beyond - Suspense Clássico S01 E02 - One Step Beyond S2 E5 NIGHT OF THE KILL
+https://archive.org/download/S2E5NIGHTOFTHEKILL/S2E5%20-%20%20NIGHT%20OF%20THE%20KILL.mp4
+#EXTINF:-1 tvg-id="" tvg-name="One Step Beyond - Suspense Clássico S01 E03 - One Step Beyond S1 E2 Night Of April 14" tvg-logo="https://archive.org/download/S1E2NightOfApril14/__ia_thumb.jpg" group-title="SERIES VOD - SUSPENSE",One Step Beyond - Suspense Clássico S01 E03 - One Step Beyond S1 E2 Night Of April 14
+https://archive.org/download/S1E2NightOfApril14/S1E2%20-%20Night%20of%20April%2014.mp4
+#EXTINF:-1 tvg-id="" tvg-name="One Step Beyond - Suspense Clássico S01 E04 - One Step Beyond S3 E4 THE RETURN" tvg-logo="https://archive.org/download/S3E4THERETURN/__ia_thumb.jpg" group-title="SERIES VOD - SUSPENSE",One Step Beyond - Suspense Clássico S01 E04 - One Step Beyond S3 E4 THE RETURN
+https://archive.org/download/S3E4THERETURN/S3E4%20-%20%20THE%20RETURN.mp4

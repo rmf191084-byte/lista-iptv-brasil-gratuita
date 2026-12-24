@@ -1632,6 +1632,84 @@
   }
 
   // =========================================================
+  // STREAMING GRÁTIS OFICIAL (HUB DE PLATAFORMAS LEGAIS)
+  // =========================================================
+  const FREE_STREAMING_PLATFORMS = [
+    { name: 'Pluto TV Brasil', abbr: 'PLU', color: '#facc15', category: 'Filmes & Séries', region: 'Brasil · PT-BR', url: 'https://pluto.tv/br/', desc: 'Centenas de canais ao vivo e filmes/séries sob demanda 100% grátis em português (já integrado também à sua lista M3U).' },
+    { name: 'Runtime TV Brasil', abbr: 'RUN', color: '#38bdf8', category: 'Filmes & Séries', region: 'Brasil · PT-BR', url: 'https://www.runtime.tv/pt-br', desc: 'Filmes e séries dublados/legendados grátis sob demanda e canais temáticos ao vivo (Ação, Comédia, Crime, Romance, CinEspanto).' },
+    { name: 'Mercado Play', abbr: 'MP', color: '#fde047', category: 'Filmes & Séries', region: 'Brasil · PT-BR', url: 'https://play.mercadolivre.com.br/', desc: 'Streaming gratuito do Mercado Livre com filmes, séries, animações e conteúdos infantis sem precisar de assinatura.' },
+    { name: '+SBT', abbr: '+SBT', color: '#60a5fa', category: 'TV Brasileira', region: 'Brasil · PT-BR', url: 'https://mais.sbt.com.br/', desc: 'Plataforma oficial gratuita do SBT com programação ao vivo, canais temáticos, novelas, jornalismo e acervo completo.' },
+    { name: 'Globoplay (Plano Gratuito)', abbr: 'GP', color: '#f97316', category: 'TV Brasileira', region: 'Brasil · PT-BR', url: 'https://globoplay.globo.com/', desc: 'Sinal ao vivo da TV Globo (em áreas cobertas), jornalismo, trechos e seleções gratuitas com conta Globo gratuita.' },
+    { name: 'TV Brasil Play', abbr: 'TVB', color: '#34d399', category: 'TV Brasileira', region: 'Brasil · PT-BR', url: 'https://tvbrasilplay.ebc.com.br/', desc: 'Acervo oficial gratuito da EBC com filmes nacionais, documentários, jornalismo, cultura e programação infantil.' },
+    { name: 'Bandplay', abbr: 'BND', color: '#fb923c', category: 'TV Brasileira', region: 'Brasil · PT-BR', url: 'https://bandplay.com/', desc: 'Programas da Band, esportes, MasterChef, jornalismo, rádios do Grupo Bandeirantes e filmes gratuitos.' },
+    { name: 'Libreflix', abbr: 'LIB', color: '#a78bfa', category: 'Cultura & Cinema Nacional', region: 'Brasil · PT-BR', url: 'https://libreflix.org/', desc: 'Plataforma brasileira aberta e gratuita focada em filmes independentes, documentários e produções sob licença livre.' },
+    { name: 'Itaú Cultural Play', abbr: 'ICP', color: '#fbbf24', category: 'Cultura & Cinema Nacional', region: 'Brasil · PT-BR', url: 'https://www.itauculturalplay.com.br/', desc: 'Streaming 100% gratuito dedicado ao cinema brasileiro, mostras, documentários, animações e séries nacionais.' },
+    { name: 'AmazôniaFLIX', abbr: 'AMZ', color: '#2dd4bf', category: 'Cultura & Cinema Nacional', region: 'Brasil · Pará / Amazônia', url: 'https://amazoniaflix.com.br/', desc: 'Cinema, documentários e produções audiovisuais da Amazônia e do Norte do Brasil em acesso gratuito.' },
+    { name: 'Sesc Digital', abbr: 'SESC', color: '#38bdf8', category: 'Cultura & Cinema Nacional', region: 'Brasil · PT-BR', url: 'https://sesc.digital/', desc: 'Cinema em Casa com filmes brasileiros e internacionais premiados, shows e espetáculos gratuitos do Sesc.' },
+    { name: 'Bombozila', abbr: 'BMB', color: '#f472b6', category: 'Cultura & Cinema Nacional', region: 'Brasil · América Latina', url: 'https://bombozila.com/', desc: 'Documentários latino-americanos e cinema social independente com acesso gratuito e legendas em português.' },
+    { name: 'Spcine Play', abbr: 'SPC', color: '#c084fc', category: 'Cultura & Cinema Nacional', region: 'Brasil · PT-BR', url: 'https://www.spcineplay.com.br/', desc: 'Streaming público brasileiro com mostras de cinema, festivais, curtas e longas nacionais gratuitos.' },
+    { name: 'NetMovies', abbr: 'NETM', color: '#f87171', category: 'Filmes & Séries', region: 'Brasil · PT-BR', url: 'https://www.netmovies.com.br/', desc: 'Mais de 2.500 filmes completos dublados e legendados gratuitos, disponíveis no site oficial e no YouTube.' },
+    { name: 'CazéTV (YouTube Oficial)', abbr: 'CAZÉ', color: '#fbbf24', category: 'Esportes', region: 'Brasil · PT-BR', url: 'https://www.youtube.com/@CazeTV', desc: 'Transmissões esportivas oficiais ao vivo e gratuitas: futebol, campeonatos internacionais, olimpíadas e lutas.' },
+    { name: 'Plex Free Movies & TV', abbr: 'PLEX', color: '#e5a00d', category: 'FAST Internacional', region: 'Global · PT-BR / EN', url: 'https://watch.plex.tv/pt-BR', desc: 'Milhares de filmes sob demanda e canais FAST gratuitos ao vivo (parte já integrada à sua lista M3U).' },
+    { name: 'Samsung TV Plus', abbr: 'STVP', color: '#60a5fa', category: 'FAST Internacional', region: 'Brasil / Global', url: 'https://www.samsungtvplus.com/', desc: 'Serviço FAST gratuito oficial da Samsung com canais de filmes, séries, notícias, documentários e esportes.' },
+    { name: 'Rakuten TV Free', abbr: 'RAK', color: '#facc15', category: 'FAST Internacional', region: 'Europa / Global', url: 'https://www.rakuten.tv/', desc: 'Canais temáticos gratuitos de cinema (Ação, Comédia, Drama, Sci-Fi, Thrillers) já integrados à categoria FAST - RAKUTEN TV.' },
+    { name: 'Xumo Play', abbr: 'XUMO', color: '#22d3ee', category: 'FAST Internacional', region: 'EUA / Global', url: 'https://www.xumo.com/', desc: 'Mais de 350 canais FAST gratuitos de filmes, notícias, esportes e natureza (já integrados à sua lista M3U).' },
+    { name: 'Internet Archive (Domínio Público)', abbr: 'IA', color: '#94a3b8', category: 'Domínio Público', region: 'Global · Aberto', url: 'https://archive.org/details/feature_films', desc: 'Acervo mundial de filmes clássicos, desenhos e séries em Domínio Público (fonte oficial dos seus filmes e séries .mp4).' },
+  ];
+
+  let activeFreeCategory = 'Todas';
+
+  function renderFreeStreamingView() {
+    const chipsEl = $('freeStreamingCatChips');
+    const gridEl = $('freeStreamingGrid');
+    if (!chipsEl || !gridEl) return;
+
+    const cats = ['Todas', ...new Set(FREE_STREAMING_PLATFORMS.map((p) => p.category))];
+    chipsEl.innerHTML = cats
+      .map((c) => `<button class="chip ${activeFreeCategory === c ? 'active' : ''}" data-free-cat="${escHtml(c)}">${escHtml(c)}</button>`)
+      .join('');
+
+    const q = ($('freeStreamingSearch')?.value || '').trim().toLowerCase();
+    const list = FREE_STREAMING_PLATFORMS.filter((p) => {
+      if (activeFreeCategory !== 'Todas' && p.category !== activeFreeCategory) return false;
+      if (q && !`${p.name} ${p.category} ${p.region} ${p.desc}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const countEl = $('countFreeStreaming');
+    if (countEl) countEl.textContent = String(FREE_STREAMING_PLATFORMS.length);
+
+    if (!list.length) {
+      gridEl.innerHTML = '<div class="panel-card"><p class="desc">Nenhuma plataforma encontrada para esse filtro.</p></div>';
+      return;
+    }
+
+    gridEl.innerHTML = list.map((p) => {
+      let domain = p.url;
+      try { domain = new URL(p.url).hostname.replace(/^www\./, ''); } catch (_) {}
+      return `
+        <article class="free-card">
+          <div class="free-card-head">
+            <div class="free-card-icon" style="background:${p.color};">${escHtml(p.abbr)}</div>
+            <div style="min-width:0;">
+              <div class="free-card-title">${escHtml(p.name)}</div>
+              <div class="free-card-meta">
+                <span class="badge badge-info">${escHtml(p.category)}</span>
+                <span class="badge">${escHtml(p.region)}</span>
+              </div>
+            </div>
+          </div>
+          <p class="free-card-desc">${escHtml(p.desc)}</p>
+          <div class="free-card-footer">
+            <span class="free-card-domain">${escHtml(domain)}</span>
+            <a class="btn btn-primary btn-sm" href="${escHtml(p.url)}" target="_blank" rel="noopener noreferrer">Abrir Oficial ↗</a>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  // =========================================================
   // VIEW SWITCHING & EVENTS
   // =========================================================
   function switchView(view) {
@@ -1650,6 +1728,7 @@
     else if (view === 'movies') renderMoviesView();
     else if (view === 'series') renderSeriesView();
     else if (view === 'epg') renderEpgView();
+    else if (view === 'free-streaming') renderFreeStreamingView();
     else if (view === 'audit') renderAuditView();
   }
 
@@ -1716,6 +1795,12 @@
       if (btn.dataset.gotoGenre) {
         state.activeMovieGenre = btn.dataset.gotoGenre;
         switchView('movies');
+        return;
+      }
+
+      if (btn.dataset.freeCat) {
+        activeFreeCategory = btn.dataset.freeCat;
+        renderFreeStreamingView();
         return;
       }
 
@@ -1991,6 +2076,7 @@
     });
 
     $('epgSearchInput').addEventListener('input', () => renderEpgView());
+    if ($('freeStreamingSearch')) $('freeStreamingSearch').addEventListener('input', () => renderFreeStreamingView());
     $('prevPageBtn').addEventListener('click', () => { if (state.page > 1) { state.page--; renderChannels(); scrollTo(0, 0); } });
     $('nextPageBtn').addEventListener('click', () => { state.page++; renderChannels(); scrollTo(0, 0); });
     $('toggleViewBtn').addEventListener('click', () => {

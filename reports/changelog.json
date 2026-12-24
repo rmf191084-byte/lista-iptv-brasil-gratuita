@@ -1,17 +1,23 @@
 {
-  "updated_at": "2026-12-24T06:21:49.926987+00:00",
+  "updated_at": "2026-12-24T06:35:22.589286+00:00",
   "last_maintenance": {
-    "date": "2026-12-24T06:21:49.926987+00:00",
-    "preserved_channels": 13074,
+    "date": "2026-12-24T06:35:22.589286+00:00",
+    "preserved_channels": 13424,
     "fixed_names": 0,
     "fixed_logos": 0,
     "fixed_tvg_ids": 0,
     "pending_channels": 37,
     "duplicate_urls": 0,
-    "duplicate_names": 105,
+    "duplicate_names": 106,
     "offline_detected": 6
   },
   "entries": [
+    {
+      "sha": "99adffc",
+      "full_sha": "99adffcc94318266ac300731b4571acb16f74915",
+      "date": "2026-12-24T06:22:05Z",
+      "message": "feat: adiciona 639 canais FAST oficiais verificados (Runtime TV, Rakuten TV, Samsung TV Plus, Plex TV e Xumo Play)"
+    },
     {
       "sha": "a0bb6ab",
       "full_sha": "a0bb6aba31dfd772e52a41ccf4595a7c1a10c5d7",

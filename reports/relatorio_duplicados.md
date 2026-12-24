@@ -1,9 +1,9 @@
 # Relatório de Duplicados — CENTRAL IPTV RMF
 
-**Atualizado em:** 24/12/2026 03:21 (UTC-3)
+**Atualizado em:** 24/12/2026 03:35 (UTC-3)
 
 - **URLs exatamente duplicadas:** 0
-- **Nomes de canais repetidos (URLs distintas):** 105
+- **Nomes de canais repetidos (URLs distintas):** 106
 
 > Nenhuma entrada foi excluída automaticamente. Use este relatório ou a aba **Auditoria & Saúde** no painel para revisar.
 
@@ -100,6 +100,7 @@
 | sunshine live [de] | 2 |
 | supertv | 2 |
 | ta3 | 2 |
+| the battle of midway (1942) | 2 |
 | the nanny | 2 |
 | thrillers - rakuten tv | 2 |
 | tna wrestling channel (720p) | 2 |

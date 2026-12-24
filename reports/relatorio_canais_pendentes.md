@@ -1,6 +1,6 @@
 # Relatório de Canais Pendentes — CENTRAL IPTV RMF
 
-**Atualizado em:** 24/12/2026 03:21 (UTC-3)
+**Atualizado em:** 24/12/2026 03:35 (UTC-3)
 
 > Estes canais fazem parte do catálogo desejado e já possuem categoria, `tvg-id` e logotipo preparados em `catalog/pending_channels.json`, aguardando o endereço oficial ou licenciado fornecido pelo administrador. Nenhum link foi inventado e nenhum canal existente foi removido.
 

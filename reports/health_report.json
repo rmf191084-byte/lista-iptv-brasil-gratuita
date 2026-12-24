@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-24T15:22:39.848255+00:00",
+  "generated_at": "2026-12-24T15:28:19.275933+00:00",
   "file": "lista.m3u",
-  "file_size_bytes": 2326100,
+  "file_size_bytes": 2326925,
   "valid_syntax": true,
   "syntax_errors": [],
   "summary": {
-    "total_entries": 10763,
-    "live_tv": 10491,
+    "total_entries": 10767,
+    "live_tv": 10495,
     "radios_podcasts": 0,
     "vod_movies_series": 272,
     "duplicate_urls": 0,
@@ -21,18 +21,18 @@
     "categories_sub": 38
   },
   "main_categories": {
-    "TV ABERTA": 7068,
+    "TV ABERTA": 7070,
     "FILMES": 1015,
-    "NOTÍCIAS": 998,
+    "NOTÍCIAS": 1000,
     "MÚSICA": 592,
     "SÉRIES": 391,
     "INFANTIS": 386,
     "ESPORTES": 313
   },
   "sub_categories": {
-    "25 MUNDO GERAL": 4677,
+    "25 MUNDO GERAL": 4679,
     "18 MUNDO HD": 1603,
-    "23 MUNDO NEWS": 971,
+    "23 MUNDO NEWS": 973,
     "19 MUNDO FILMES": 717,
     "21 MUNDO DOCS": 647,
     "24 MUNDO MUSICA": 500,

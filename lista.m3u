@@ -1,4 +1,24 @@
 #EXTM3U
+#EXTINF:-1 tvg-id="RBATV.br@SD" tvg-name="RBATV Belém (Band PA)" tvg-logo="https://i.imgur.com/ZWFxlU1.png" group-title="BELEM & PARA (TV)",RBATV Belém (Band PA)
+https://cdn.live.br1.jmvstream.com/w/LVW-15748/LVW15748_Yed7yzLuRC/playlist.m3u8
+#EXTINF:-1 tvg-id="TVMarajoara.br@SD" tvg-name="TV Marajoara (Pará)" tvg-logo="https://i.imgur.com/9d9vBN7.png" group-title="BELEM & PARA (TV)",TV Marajoara (Pará)
+https://tv02.zas.media:1936/tvmarajoara/tvmarajoara/playlist.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Clube do Pará (Belém)" tvg-logo="" radio="true" group-title="BELEM & PARA (RADIOS)",Rádio Clube do Pará (Belém)
+https://carajas2.jmvstream.com/live
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Liberal FM 97.5 (Belém)" tvg-logo="" radio="true" group-title="BELEM & PARA (RADIOS)",Rádio Liberal FM 97.5 (Belém)
+http://177.105.192.70:9750/liberalfm.mp3
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Liberal FM Web (Belém)" tvg-logo="" radio="true" group-title="BELEM & PARA (RADIOS)",Rádio Liberal FM Web (Belém)
+https://s09.maxcast.com.br:8122/live
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Rauland FM 95.1 (Belém)" tvg-logo="" radio="true" group-title="BELEM & PARA (RADIOS)",Rádio Rauland FM 95.1 (Belém)
+https://stm1.srvif.com:6672/stream/1/
+#EXTINF:-1 tvg-id="" tvg-name="Diário FM 92.9 (Belém)" tvg-logo="" radio="true" group-title="BELEM & PARA (RADIOS)",Diário FM 92.9 (Belém)
+https://streams.radio.co/sd1bcd1376/listen
+#EXTINF:-1 tvg-id="" tvg-name="Antenna Web Belém" tvg-logo="" radio="true" group-title="BELEM & PARA (RADIOS)",Antenna Web Belém
+https://brasil.radioantennaweb.com/Belem
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Belém Online" tvg-logo="" radio="true" group-title="BELEM & PARA (RADIOS)",Rádio Belém Online
+https://sonicpanel.oficialserver.com/8110/stream
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Voz da Esperança Gospel (PA)" tvg-logo="" radio="true" group-title="BELEM & PARA (RADIOS)",Rádio Voz da Esperança Gospel (PA)
+https://stm.painelmegahost.com.br:7002/stream
 #EXTINF:-1 tvg-id="TVBrasil.br" tvg-name="TV Brasil" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/TV_Brasil_logo_2023.svg/512px-TV_Brasil_logo_2023.svg.png" group-title="TV ABERTA BRASIL",TV Brasil
 https://tvbrasil-stream.ebc.com.br/index.m3u8
 #EXTINF:-1 tvg-id="TVCultura.br" tvg-name="TV Cultura" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/82/Cultura_logo_2013.svg" group-title="TV ABERTA BRASIL",TV Cultura
@@ -31,6 +51,34 @@ https://canaleducacao-stream.ebc.com.br/index.m3u8
 https://v-us-01.wisestream.io/memfs/e4ade538-7924-4359-81ef-b9d4dd229e91.m3u8
 #EXTINF:-1 tvg-id="TVUFOP.br@HD" tvg-name="TV UFOP" tvg-logo="https://raw.githubusercontent.com/daniloroxette/tvufop/refs/heads/main/images/tvufop_logo.png" group-title="TV ABERTA BRASIL",TV UFOP
 https://app.tvufop.com.br/hls/tvufop.m3u8
+#EXTINF:-1 tvg-id="TVVilaReal.br@SD" tvg-name="TV Vila Real (Record MT)" tvg-logo="https://i.imgur.com/Z1uWe7g.png" group-title="TV REGIONAIS BRASIL",TV Vila Real (Record MT)
+https://cdn.jmvstream.com/w/LVW-10841/LVW10841_mT77z9o2cP/playlist.m3u8
+#EXTINF:-1 tvg-id="SICTV.br@SD" tvg-name="SIC TV (Record RO)" tvg-logo="https://i.imgur.com/mHxQyB2.png" group-title="TV REGIONAIS BRASIL",SIC TV (Record RO)
+https://parecisfmlive.brasilstream.com.br/hls/parecisfmlive/index.m3u8
+#EXTINF:-1 tvg-id="TVArapuan.br@SD" tvg-name="TV Arapuan (Band PB)" tvg-logo="https://i.imgur.com/3395A2h.png" group-title="TV REGIONAIS BRASIL",TV Arapuan (Band PB)
+https://5b7f3c45ab7c2.streamlock.net/arapuan/ngrp:arapuan_all/playlist.m3u8
+#EXTINF:-1 tvg-id="AratuOn.br@SD" tvg-name="Aratu On (SBT BA)" tvg-logo="https://i.imgur.com/Ht4jCab.png" group-title="TV REGIONAIS BRASIL",Aratu On (SBT BA)
+https://cdn.live.br1.jmvstream.com/w/LVW-9359/LVW9359_XSyReL0QVf/playlist.m3u8
+#EXTINF:-1 tvg-id="SBTInterior.br@SD" tvg-name="SBT Interior (SP)" tvg-logo="https://i.imgur.com/IkZfa4j.png" group-title="TV REGIONAIS BRASIL",SBT Interior (SP)
+https://cdn.jmvstream.com/w/LVW-10801/LVW10801_Xvg4R0u57n/playlist.m3u8
+#EXTINF:-1 tvg-id="SBTNovaMutum.br@SD" tvg-name="SBT Nova Mutum (MT)" tvg-logo="https://upload.wikimedia.org/wikipedia/pt/d/d0/Logotipo_do_SBT_Nova_Mutum.png" group-title="TV REGIONAIS BRASIL",SBT Nova Mutum (MT)
+https://video09.logicahost.com.br/sbtmutum/sbtmutum/playlist.m3u8
+#EXTINF:-1 tvg-id="RedeTVMais.br@SD" tvg-name="Rede TV! Mais" tvg-logo="https://i.ibb.co/F0Tm2WP/2103f4c07b851d64b4c96955765a9a95.png" group-title="TV REGIONAIS BRASIL",Rede TV! Mais
+https://cdn.live.br1.jmvstream.com/webtv/AVJ-15235/playlist/playlist.m3u8
+#EXTINF:-1 tvg-id="ODiaTV.br@SD" tvg-name="O Dia TV (RedeTV! PI)" tvg-logo="https://i.imgur.com/1LUbAVP.png" group-title="TV REGIONAIS BRASIL",O Dia TV (RedeTV! PI)
+https://6836041ea1117.streamlock.net/tvodia/tvodia/playlist.m3u8
+#EXTINF:-1 tvg-id="RedeMeioNorte.br@SD" tvg-name="Rede Meio Norte (PI)" tvg-logo="https://i.imgur.com/KVdTi0M.png" group-title="TV REGIONAIS BRASIL",Rede Meio Norte (PI)
+https://maystreaming.cloudecast.com/redemeio/index.m3u8
+#EXTINF:-1 tvg-id="RedeNGT.br@SD" tvg-name="Rede NGT (SP/RJ)" tvg-logo="https://i.imgur.com/ZFN1R4B.png" group-title="TV REGIONAIS BRASIL",Rede NGT (SP/RJ)
+https://isaocorp.cloudecast.com/ngt/index.m3u8
+#EXTINF:-1 tvg-id="TVCidadeVerdeCuiaba.br@SD" tvg-name="TV Cidade Verde Cuiabá (MT)" tvg-logo="https://i.imgur.com/e67h04h.png" group-title="TV REGIONAIS BRASIL",TV Cidade Verde Cuiabá (MT)
+https://televisaocidadeverde.brasilstream.com.br/hls/televisaocidadeverde/index.m3u8
+#EXTINF:-1 tvg-id="TVPassoFundo.br@SD" tvg-name="TV Passo Fundo (RS)" tvg-logo="https://i.imgur.com/QFE6TiV.png" group-title="TV REGIONAIS BRASIL",TV Passo Fundo (RS)
+https://5a57bda70564a.streamlock.net/tvpasso/tvpasso.sdp/playlist.m3u8
+#EXTINF:-1 tvg-id="TVCOMMaceio.br@SD" tvg-name="TVCOM Maceió (AL)" tvg-logo="https://i.imgur.com/IE7IZzi.png" group-title="TV REGIONAIS BRASIL",TVCOM Maceió (AL)
+https://srv5.zcast.com.br/tvcommaceio/tvcommaceio/playlist.m3u8
+#EXTINF:-1 tvg-id="TCM10HD.br@SD" tvg-name="TCM 10 HD (RN)" tvg-logo="https://i.imgur.com/aMuMVvB.png" group-title="TV REGIONAIS BRASIL",TCM 10 HD (RN)
+https://live.tcm10.com.br/tcm10hd/stream.m3u8
 #EXTINF:-1 tvg-id="RecordNews.br" tvg-name="Record News" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/46/Record_News_logo_2023.svg" group-title="NOTICIAS BRASIL",Record News
 https://rnw-rn.otteravision.com/rnw/rn/rnw_rn.m3u8
 #EXTINF:-1 tvg-id="SBTNews.br@SD" tvg-name="SBT News" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/42/SBT_News_2025.svg" group-title="NOTICIAS BRASIL",SBT News
@@ -85,6 +133,22 @@ https://jmp2.uk/plu-5f171d3442a0500007362f22.m3u8
 https://jmp2.uk/plu-5f12111c9e6c2c00078ef3bb.m3u8
 #EXTINF:-1 tvg-id="MyTimeMovieNetwork.br@SD" tvg-name="MyTime Movie Network Brasil" tvg-logo="https://i.imgur.com/aiGQtzI.png" group-title="FILMES",MyTime Movie Network Brasil
 https://appletree-mytime-samsungbrazil.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="PlutoTVFilmesAventura.us@BR" tvg-name="Pluto TV Filmes Aventura" tvg-logo="https://images.pluto.tv/channels/66c79a4262e5510008ff68a5/colorLogoPNG.png" group-title="FILMES",Pluto TV Filmes Aventura
+https://jmp2.uk/plu-66c79a4262e5510008ff68a5.m3u8
+#EXTINF:-1 tvg-id="PlutoTVFilmesdeLuta.us@BR" tvg-name="Pluto TV Filmes de Luta" tvg-logo="https://images.pluto.tv/channels/6806d62369aec5b19cd628c0/colorLogoPNG_1746817781806.png" group-title="FILMES",Pluto TV Filmes de Luta
+https://jmp2.uk/plu-6806d62369aec5b19cd628c0.m3u8
+#EXTINF:-1 tvg-id="PlutoTVCineRomance.us@BR" tvg-name="Pluto TV Cine Romance" tvg-logo="https://images.pluto.tv/channels/5f171f988ab9780007fa95ea/colorLogoPNG_1771344977802.png" group-title="FILMES",Pluto TV Cine Romance
+https://jmp2.uk/plu-5f171f988ab9780007fa95ea.m3u8
+#EXTINF:-1 tvg-id="PlutoTVCineFamilia.us@BR" tvg-name="Pluto TV Cine Família" tvg-logo="https://images.pluto.tv/channels/5f171f032cd22e0007f17f3d/colorLogoPNG_1732045254120.png" group-title="FILMES",Pluto TV Cine Família
+https://jmp2.uk/plu-5f171f032cd22e0007f17f3d.m3u8
+#EXTINF:-1 tvg-id="PlutoTVCineCrime.us@BR" tvg-name="Pluto TV Cine Crime" tvg-logo="https://images.pluto.tv/channels/6479ff764f5ba5000878dfe2/colorLogoPNG.png" group-title="FILMES",Pluto TV Cine Crime
+https://jmp2.uk/plu-6479ff764f5ba5000878dfe2.m3u8
+#EXTINF:-1 tvg-id="PlutoTVBangBang.us@BR" tvg-name="Pluto TV Bang Bang" tvg-logo="https://images.pluto.tv/channels/663b9dc7cb3ea10008f1a0ce/colorLogoPNG.png" group-title="FILMES",Pluto TV Bang Bang
+https://jmp2.uk/plu-663b9dc7cb3ea10008f1a0ce.m3u8
+#EXTINF:-1 tvg-id="PlutoTVNetmovies.us@BR" tvg-name="Pluto TV Netmovies" tvg-logo="https://images.pluto.tv/channels/663b9de4f999220008230fa8/colorLogoPNG.png" group-title="FILMES",Pluto TV Netmovies
+https://jmp2.uk/plu-663b9de4f999220008230fa8.m3u8
+#EXTINF:-1 tvg-id="AdrenalinaPuraTV.us@Brazil" tvg-name="Adrenalina Pura TV (Pluto TV)" tvg-logo="https://i.imgur.com/Pvid2iH.png" group-title="FILMES",Adrenalina Pura TV (Pluto TV)
+https://jmp2.uk/plu-61b790b985706b00072cb797.m3u8
 #EXTINF:-1 tvg-id="PlutoTVSeriesAcao.us@BR" tvg-name="Pluto TV Séries Ação" tvg-logo="https://images.pluto.tv/channels/6474ab1da51cb80008bfb5f4/colorLogoPNG.png" group-title="SERIES & ENTRETENIMENTO",Pluto TV Séries Ação
 https://jmp2.uk/plu-6474ab1da51cb80008bfb5f4.m3u8
 #EXTINF:-1 tvg-id="PlutoTVSeriesComedia.us@BR" tvg-name="Pluto TV Séries Comédia" tvg-logo="https://images.pluto.tv/channels/655e5bc94261ca000810cb17/colorLogoPNG.png" group-title="SERIES & ENTRETENIMENTO",Pluto TV Séries Comédia
@@ -101,6 +165,26 @@ https://jmp2.uk/plu-5fd1419a3b4f4b000773ba85.m3u8
 https://jmp2.uk/plu-5f5141c1605ddf000748eb1b.m3u8
 #EXTINF:-1 tvg-id="Lke.br@SD" tvg-name="L!ke" tvg-logo="https://i.imgur.com/chHsCzB.png" group-title="SERIES & ENTRETENIMENTO",L!ke
 https://cnl-cl.otteravision.com/cnl/cl_h265/cl_h265.m3u8
+#EXTINF:-1 tvg-id="PlutoTVSeriesCriminais.us@BR" tvg-name="Pluto TV Séries Criminais" tvg-logo="https://images.pluto.tv/channels/6474ab5cdc7a760008745008/colorLogoPNG.png" group-title="SERIES & ENTRETENIMENTO",Pluto TV Séries Criminais
+https://jmp2.uk/plu-6474ab5cdc7a760008745008.m3u8
+#EXTINF:-1 tvg-id="PlutoTVSeriesSciFi.us@BR" tvg-name="Pluto TV Séries Sci-Fi" tvg-logo="https://images.pluto.tv/channels/63d2ba2f60bc8f0008981a0e/colorLogoPNG.png" group-title="SERIES & ENTRETENIMENTO",Pluto TV Séries Sci-Fi
+https://jmp2.uk/plu-63d2ba2f60bc8f0008981a0e.m3u8
+#EXTINF:-1 tvg-id="StarTrek.us@BR" tvg-name="Star Trek (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/5efbd39f8c4ce900075d7698/colorLogoPNG.png" group-title="SERIES & ENTRETENIMENTO",Star Trek (Pluto TV)
+https://jmp2.uk/plu-5f99ac4fded33000078f29ab.m3u8
+#EXTINF:-1 tvg-id="CSIMiami.us@BR" tvg-name="CSI: Miami BR (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/63eb9c5351f5d000085e8d7e/colorLogoPNG.png" group-title="SERIES & ENTRETENIMENTO",CSI: Miami BR (Pluto TV)
+https://jmp2.uk/plu-63eb9c5351f5d000085e8d7e.m3u8
+#EXTINF:-1 tvg-id="NCIS.us@BR" tvg-name="NCIS (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/63eb9fdda995710008991c54/colorLogoPNG.png" group-title="SERIES & ENTRETENIMENTO",NCIS (Pluto TV)
+https://jmp2.uk/plu-63eb9fdda995710008991c54.m3u8
+#EXTINF:-1 tvg-id="MacGyver.us@BR" tvg-name="MacGyver (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/63eb9dc84e83e70008abea92/colorLogoPNG.png" group-title="SERIES & ENTRETENIMENTO",MacGyver (Pluto TV)
+https://jmp2.uk/plu-63eb9dc84e83e70008abea92.m3u8
+#EXTINF:-1 tvg-id="ComedyCentralPlutoTV.us@BR" tvg-name="Comedy Central Pluto TV BR" tvg-logo="https://images.pluto.tv/channels/5f357e91b18f0b00073583d2/colorLogoPNG.png" group-title="SERIES & ENTRETENIMENTO",Comedy Central Pluto TV BR
+https://jmp2.uk/plu-5f357e91b18f0b00073583d2.m3u8
+#EXTINF:-1 tvg-id="ComedyCentralSouthPark.us@BR" tvg-name="South Park (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/609ae66b359b270007869ff1/colorLogoPNG_1733160636316.png" group-title="SERIES & ENTRETENIMENTO",South Park (Pluto TV)
+https://jmp2.uk/plu-609ae66b359b270007869ff1.m3u8
+#EXTINF:-1 tvg-id="PlutoTVRetro.us@BR" tvg-name="Pluto TV Retrô" tvg-logo="https://i.imgur.com/wztO3GM.png" group-title="SERIES & ENTRETENIMENTO",Pluto TV Retrô
+https://jmp2.uk/plu-5f1212ad1728050007a523b8.m3u8
+#EXTINF:-1 tvg-id="PlutoTVCozinha.us@BR" tvg-name="Pluto TV Cozinha" tvg-logo="https://images.pluto.tv/channels/5f1ef23020a5ac0007e5e8ea/colorLogoPNG.png" group-title="SERIES & ENTRETENIMENTO",Pluto TV Cozinha
+https://jmp2.uk/plu-5f1ef23020a5ac0007e5e8ea.m3u8
 #EXTINF:-1 tvg-id="SmithsonianChannelPlutoTV.us@BR" tvg-name="Smithsonian Channel (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/6298bd10d88ef000073f16b7/colorLogoPNG.png" group-title="DOCUMENTARIOS & CIENCIA",Smithsonian Channel (Pluto TV)
 https://jmp2.uk/plu-6298bd10d88ef000073f16b7.m3u8
 #EXTINF:-1 tvg-id="PlutoTVHistoria.us@BR" tvg-name="Pluto TV História" tvg-logo="https://images.pluto.tv/channels/5f1ef1a8cec6be00072a7ac9/colorLogoPNG_1754405659295.png" group-title="DOCUMENTARIOS & CIENCIA",Pluto TV História
@@ -149,6 +233,18 @@ https://jmp2.uk/plu-5f12136385bccc00070142ed.m3u8
 https://jmp2.uk/plu-5f6df5a173d7340007c559f7.m3u8
 #EXTINF:-1 tvg-id="OnePiece.us@BR" tvg-name="One Piece Brasil (Pluto TV)" tvg-logo="https://i.imgur.com/XsvbAWR.png" group-title="INFANTIL & ANIMES",One Piece Brasil (Pluto TV)
 https://jmp2.uk/plu-624b1c8d4321e200073ee421.m3u8
+#EXTINF:-1 tvg-id="BobEsponjaCalcaQuadrada.us@BR" tvg-name="Bob Esponja (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/62545c0b002f4b0007688b61/colorLogoPNG.png" group-title="INFANTIL & ANIMES",Bob Esponja (Pluto TV)
+https://jmp2.uk/plu-62545c0b002f4b0007688b61.m3u8
+#EXTINF:-1 tvg-id="AvatarAlendadeAang.us@BR" tvg-name="Avatar: A Lenda de Aang (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/6759eeb1bd523200083b4f29/colorLogoPNG.png" group-title="INFANTIL & ANIMES",Avatar: A Lenda de Aang (Pluto TV)
+https://jmp2.uk/plu-6759eeb1bd523200083b4f29.m3u8
+#EXTINF:-1 tvg-id="NickelodeonClassico.us@BR" tvg-name="Nickelodeon Clássico (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/5f12151794c1800007a8ae63/colorLogoPNG_1750157164414.png" group-title="INFANTIL & ANIMES",Nickelodeon Clássico (Pluto TV)
+https://jmp2.uk/plu-6824ce10c5d53e1351ceb8d1.m3u8
+#EXTINF:-1 tvg-id="NickJrClub.us@BR" tvg-name="Nick Jr. Club (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/5f121460b73ac6000719fbaf/colorLogoPNG_1748348856602.png" group-title="INFANTIL & ANIMES",Nick Jr. Club (Pluto TV)
+https://jmp2.uk/plu-6824ce95f09106f4b18f4114.m3u8
+#EXTINF:-1 tvg-id="PlutoTVAnimeAcao.us@BR" tvg-name="Pluto TV Anime Ação" tvg-logo="https://images.pluto.tv/channels/604b79c558393100078faeef/colorLogoPNG.png" group-title="INFANTIL & ANIMES",Pluto TV Anime Ação
+https://jmp2.uk/plu-604b79c558393100078faeef.m3u8
+#EXTINF:-1 tvg-id="Tokusato.us@Brazil" tvg-name="Tokusato (Pluto TV)" tvg-logo="https://i.imgur.com/tWpjXtl.png" group-title="INFANTIL & ANIMES",Tokusato (Pluto TV)
+https://jmp2.uk/plu-5ff609de50ab210008025c1b.m3u8
 #EXTINF:-1 tvg-id="TraceBrazuca.fr@HD" tvg-name="Trace Brazuca (Brasil)" tvg-logo="https://i.imgur.com/DFBocPu.png" group-title="MUSICA & VIDEOCLIPES",Trace Brazuca (Brasil)
 https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01131-tracetv-tracebrazuca-samsungbr/playlist.m3u8
 #EXTINF:-1 tvg-id="MTVBiggestPop.us@BR" tvg-name="MTV Biggest Pop BR" tvg-logo="https://images.pluto.tv/channels/6047fbdbbb776a0007e7f2ff/colorLogoPNG.png" group-title="MUSICA & VIDEOCLIPES",MTV Biggest Pop BR

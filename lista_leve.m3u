@@ -1,24 +1,128 @@
 #EXTM3U url-tvg="https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/epg.xml.gz" x-tvg-url="https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/epg.xml.gz"
-#EXTINF:-1 tvg-id="BandBelem.br" tvg-name="RBATV Belém (Band PA)" tvg-logo="https://i.imgur.com/ZWFxlU1.png" group-title="BRASIL - BELEM & PARA (TV)",RBATV Belém (Band PA)
+#EXTINF:-1 tvg-id="BandBelem.br" tvg-name="RBATV Belém (Band PA)" tvg-logo="https://i.imgur.com/ZWFxlU1.png" group-title="PARA - TV & EMISSORAS",RBATV Belém (Band PA)
 https://cdn.live.br1.jmvstream.com/w/LVW-15748/LVW15748_Yed7yzLuRC/playlist.m3u8
-#EXTINF:-1 tvg-id="TVMarajoara.br@SD" tvg-name="TV Marajoara (Pará)" tvg-logo="https://i.imgur.com/9d9vBN7.png" group-title="BRASIL - BELEM & PARA (TV)",TV Marajoara (Pará)
+#EXTINF:-1 tvg-id="TVMarajoara.br@SD" tvg-name="TV Marajoara (Pará)" tvg-logo="https://i.imgur.com/9d9vBN7.png" group-title="PARA - TV & EMISSORAS",TV Marajoara (Pará)
 https://tv02.zas.media:1936/tvmarajoara/tvmarajoara/playlist.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="Rádio Clube do Pará (Belém)" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Rádio Clube do Pará (Belém)
+#EXTINF:-1 tvg-id="AmazonSat.br" tvg-name="Amazon Sat" tvg-logo="https://i.imgur.com/7rjCS5i.png" group-title="PARA - TV & EMISSORAS",Amazon Sat
+https://amazonsat.brasilstream.com.br/hls/amazonsat/index.m3u8
+#EXTINF:-1 tvg-id="RedeBoasNovas.br" tvg-name="Boas Novas" tvg-logo="https://i.imgur.com/ZqhizdP.png" group-title="PARA - TV & EMISSORAS",Boas Novas
+https://cdn.jmvstream.com/w/LVW-9375/LVW9375_6i0wPBCHYc/playlist.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Clube do Pará (Belém)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="PARA - RADIOS",Rádio Clube do Pará (Belém)
 https://carajas2.jmvstream.com/live
-#EXTINF:-1 tvg-id="" tvg-name="Rádio Liberal FM 97.5 (Belém)" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Rádio Liberal FM 97.5 (Belém)
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Liberal FM 97.5 (Belém)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="PARA - RADIOS",Rádio Liberal FM 97.5 (Belém)
 http://177.105.192.70:9750/liberalfm.mp3
-#EXTINF:-1 tvg-id="" tvg-name="Rádio Liberal FM Web (Belém)" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Rádio Liberal FM Web (Belém)
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Liberal FM Web (Belém)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="PARA - RADIOS",Rádio Liberal FM Web (Belém)
 https://s09.maxcast.com.br:8122/live
-#EXTINF:-1 tvg-id="" tvg-name="Rádio Rauland FM 95.1 (Belém)" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Rádio Rauland FM 95.1 (Belém)
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Rauland FM 95.1 (Belém)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="PARA - RADIOS",Rádio Rauland FM 95.1 (Belém)
 https://stm1.srvif.com:6672/stream/1/
-#EXTINF:-1 tvg-id="" tvg-name="Diário FM 92.9 (Belém)" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Diário FM 92.9 (Belém)
+#EXTINF:-1 tvg-id="" tvg-name="Diário FM 92.9 (Belém)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="PARA - RADIOS",Diário FM 92.9 (Belém)
 https://streams.radio.co/sd1bcd1376/listen
-#EXTINF:-1 tvg-id="" tvg-name="Antenna Web Belém" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Antenna Web Belém
+#EXTINF:-1 tvg-id="" tvg-name="Antenna Web Belém" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="PARA - RADIOS",Antenna Web Belém
 https://brasil.radioantennaweb.com/Belem
-#EXTINF:-1 tvg-id="" tvg-name="Rádio Belém Online" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Rádio Belém Online
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Belém Online" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="PARA - RADIOS",Rádio Belém Online
 https://sonicpanel.oficialserver.com/8110/stream
-#EXTINF:-1 tvg-id="" tvg-name="Rádio Voz da Esperança Gospel (PA)" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Rádio Voz da Esperança Gospel (PA)
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Voz da Esperança Gospel (PA)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="PARA - RADIOS",Rádio Voz da Esperança Gospel (PA)
 https://stm.painelmegahost.com.br:7002/stream
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Voz da Esperança Gospel" tvg-logo="https://img.radios.com.br/radio/lg/radio297808_1795701725.jpg" radio="true" group-title="PARA - RADIOS",Rádio Voz da Esperança Gospel
+https://stm.painelmegahost.com.br:7002/
+#EXTINF:-1 tvg-id="" tvg-name="Criativa Web Rádio" tvg-logo="https://cdn.voxapps.app/emissoras/criativawebradio.png" radio="true" group-title="PARA - RADIOS",Criativa Web Rádio
+https://radiosnet.site/stream/radiocriativagospel
+#EXTINF:-1 tvg-id="" tvg-name="Impacto Gospel Norte" tvg-logo="https://cdn.voxapps.app/emissoras/impactogospelnorte-rt261109154124.png" radio="true" group-title="PARA - RADIOS",Impacto Gospel Norte
+https://radiosnet.site/stream/redeimpactogospelnorte
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Jenipapo Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiojenipapogospel-rt261119124639.webp" radio="true" group-title="PARA - RADIOS",Rádio Jenipapo Gospel
+https://radiosnet.site/stream/radiojenipapogospel
+#EXTINF:-1 tvg-id="" tvg-name="WebRadio RedexGospel" tvg-logo="https://i.pinimg.com/736x/23/65/5b/23655bd26f9047df0b831654859b741f.jpg" radio="true" group-title="PARA - RADIOS",WebRadio RedexGospel
+https://cp-1.owh.radio.br/listen/owh_s35741/radio-mp3
+#EXTINF:-1 tvg-id="" tvg-name="Radio Caipira de Altamira" tvg-logo="https://www.radiocaipira.com.br/r/radiocaipira/00370-2024-04-23.png" radio="true" group-title="PARA - RADIOS",Radio Caipira de Altamira
+https://painel.infocelradios.com/listen/radiocaipira/radio.mp3
+#EXTINF:-1 tvg-id="" tvg-name="WEB RÁDIO CIDADE" tvg-logo="https://cp-1.owh.radio.br/static/uploads/owh_s35615/album_art.1796153828.jpg" radio="true" group-title="PARA - RADIOS",WEB RÁDIO CIDADE
+https://cp-1.owh.radio.br/listen/owh_s35615/radio-mp3
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Pracuúba Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiopracuubagospel.png" radio="true" group-title="PARA - RADIOS",Rádio Pracuúba Gospel
+https://radiosnet.site/stream/radiopracuubagospel
+#EXTINF:-1 tvg-id="" tvg-name="Jovem pan 107 -5 FM Belém" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="PARA - RADIOS",Jovem pan 107 -5 FM Belém
+https://radio01.zas.media/8038/stream
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Portel Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radioportelgospel.png" radio="true" group-title="PARA - RADIOS",Rádio Portel Gospel
+https://radiosnet.site/stream/radioportelgospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Tucupi 87.5 FM" tvg-logo="https://cdn.voxapps.app/emissoras/radiotucupi875fm.png" radio="true" group-title="PARA - RADIOS",Rádio Tucupi 87.5 FM
+https://radiosnet.site/stream/radiotucupi
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Água Azul" tvg-logo="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg8Mf0pTyn0csGWmRnTNBIiN8hFYhkcefiB5wEZrW5AOxC-YJrlDyWRlHo9bZWF8atKWH5q54Hg3VMJkR1xaFvJRxt19DKlchSnbdYhywCsFpqUe5nHHkAkDbjaymm6jmVU-AJ3fp5MbIqVemnbxahRJcsuQHHC15w12UIS8eST2h2RLwuzSj8I-NYftys/s320/grok-image-b75974a7-7f23-42e6-a1d5-61b6e90790d1.png" radio="true" group-title="PARA - RADIOS",Rádio Água Azul
+https://stm4.srvif.com:8460/stream
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Castanhal 105.9 FM" tvg-logo="https://img.radios.com.br/radio/lg/radio115494_1613041199.jpeg" radio="true" group-title="PARA - RADIOS",Rádio Castanhal 105.9 FM
+https://server08.srvsh.com.br:8484/stream
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Chaves Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiochavesgospel.png" radio="true" group-title="PARA - RADIOS",Rádio Chaves Gospel
+https://radiosnet.site/stream/radiochavesgospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Diamante Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiodiamantegospel.png" radio="true" group-title="PARA - RADIOS",Rádio Diamante Gospel
+https://radiosnet.site/stream/radiodiamantegospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Expresso Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radioexpressogospel.png" radio="true" group-title="PARA - RADIOS",Rádio Expresso Gospel
+https://radiosnet.site/stream/radioexpressogospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Gurupá Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiogurupagospel.png" radio="true" group-title="PARA - RADIOS",Rádio Gurupá Gospel
+https://radiosnet.site/stream/radiogurupagospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Adora+" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="PARA - RADIOS",Rádio Adora+
+https://stm2.sradios.com.br:7058/stream
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Izabelense" tvg-logo="https://cdn.voxapps.app/emissoras/radioizabelense.png" radio="true" group-title="PARA - RADIOS",Rádio Izabelense
+https://radiosnet.site/stream/izabelense
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Topp FM" tvg-logo="https://cdn.voxapps.app/emissoras/radiotoppfm.png" radio="true" group-title="PARA - RADIOS",Rádio Topp FM
+https://radiosnet.site/stream/radiotoppfm
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Latina Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiolatinagospel.png" radio="true" group-title="PARA - RADIOS",Rádio Latina Gospel
+https://radiosnet.site/stream/radiolatinagospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Mais Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiomaisgospel.png" radio="true" group-title="PARA - RADIOS",Rádio Mais Gospel
+https://radiosnet.site/stream/radiomaisgospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Mangabeiras Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiomangabeirasgospel.png" radio="true" group-title="PARA - RADIOS",Rádio Mangabeiras Gospel
+https://radiosnet.site/stream/radiomangabeirasgospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Marajoara Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiomarajoaragospel.png" radio="true" group-title="PARA - RADIOS",Rádio Marajoara Gospel
+https://radiosnet.site/stream/radiomarajoaragospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Salvaterra Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiosalvaterragospel-rt261218162635-1200.png" radio="true" group-title="PARA - RADIOS",Rádio Salvaterra Gospel
+https://radiosnet.site/stream/radiosalvaterra
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Novidade Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radionovidadegospel.png" radio="true" group-title="PARA - RADIOS",Rádio Novidade Gospel
+https://radiosnet.site/stream/radionovidadegospel
+#EXTINF:-1 tvg-id="" tvg-name="Sua Web Rádio" tvg-logo="https://cdn.voxapps.app/emissoras/suawebradio-rt261222141045-1200.png" radio="true" group-title="PARA - RADIOS",Sua Web Rádio
+https://radiosnet.site/stream/suawebradio
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Pérola Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radioperolagospel.png" radio="true" group-title="PARA - RADIOS",Rádio Pérola Gospel
+https://radiosnet.site/stream/radioperolagospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Aldeia Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/aldeiagospel-rt261218180849.png" radio="true" group-title="PARA - RADIOS",Rádio Aldeia Gospel
+https://radiosnet.site/stream/aldeiagospel
+#EXTINF:-1 tvg-id="" tvg-name="Efraim Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/efraimgospel-rt261218162254.png" radio="true" group-title="PARA - RADIOS",Efraim Gospel
+https://radiosnet.site/stream/efraimgospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Afuá Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radioafuagospel-rt261218162350.png" radio="true" group-title="PARA - RADIOS",Rádio Afuá Gospel
+https://radiosnet.site/stream/radioafuagospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Anajás Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radioanajasgospel-rt261218162402.png" radio="true" group-title="PARA - RADIOS",Rádio Anajás Gospel
+https://radiosnet.site/stream/radioanajasgospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Tapajós Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiotapajosgospel.png" radio="true" group-title="PARA - RADIOS",Rádio Tapajós Gospel
+https://radiosnet.site/stream/radiotapajosgospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Ananindeua Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radioananindeuagospel-rt261218162406.png" radio="true" group-title="PARA - RADIOS",Rádio Ananindeua Gospel
+https://radiosnet.site/stream/radioananindeuagospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Cachoeira Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiocachoeiragospel-rt261218162516.png" radio="true" group-title="PARA - RADIOS",Rádio Cachoeira Gospel
+https://radiosnet.site/stream/radiocachoeiragospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Cametá Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiocametagospel-rt261218162519.png" radio="true" group-title="PARA - RADIOS",Rádio Cametá Gospel
+https://radiosnet.site/stream/radiocametagospel
+#EXTINF:-1 tvg-id="" tvg-name="Tucuruí Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/tucuruigospel.png" radio="true" group-title="PARA - RADIOS",Tucuruí Gospel
+https://radiosnet.site/stream/tucuruigospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Curralinho Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiocurralinhogospel-rt261218162532.png" radio="true" group-title="PARA - RADIOS",Rádio Curralinho Gospel
+https://radiosnet.site/stream/radiocurralinhogospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Dinâmica Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiodinamicagospel-rt261218164115.png" radio="true" group-title="PARA - RADIOS",Rádio Dinâmica Gospel
+https://radiosnet.site/stream/radiodinamicagospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Estilo Mix" tvg-logo="https://cdn.voxapps.app/emissoras/radioestilomix-rt261218162535.png" radio="true" group-title="PARA - RADIOS",Rádio Estilo Mix
+https://radiosnet.site/stream/radioestilomix
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Hits Marcantes" tvg-logo="https://cdn.voxapps.app/emissoras/radiohitsmarcantes-rt261218162538.png" radio="true" group-title="PARA - RADIOS",Rádio Hits Marcantes
+https://radiosnet.site/stream/radiohitsmarcantes
+#EXTINF:-1 tvg-id="" tvg-name="Guajará Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/guajaragospel.png" radio="true" group-title="PARA - RADIOS",Guajará Gospel
+https://radiosnet.site/stream/guajaragospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Limoeiro Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiolimoeirogospel-rt261218162541.png" radio="true" group-title="PARA - RADIOS",Rádio Limoeiro Gospel
+https://radiosnet.site/stream/radiolimoeirogospel
+#EXTINF:-1 tvg-id="" tvg-name="Radio 1ª Classe" tvg-logo="https://cp-1.owh.radio.br/static/uploads/owh_s35320/album_art.1794231272.png" radio="true" group-title="PARA - RADIOS",Radio 1ª Classe
+https://cp-1.owh.radio.br/listen/owh_s35320/radio-mp3
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Melgaço Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiomelgacogospel-rt261218162602.png" radio="true" group-title="PARA - RADIOS",Rádio Melgaço Gospel
+https://radiosnet.site/stream/radiomelgacogospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Muaná Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radiomuanagospel-rt261218162610.png" radio="true" group-title="PARA - RADIOS",Rádio Muaná Gospel
+https://radiosnet.site/stream/radiomuanagospel
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Pará Gospel" tvg-logo="https://cdn.voxapps.app/emissoras/radioparagospel-rt261218171943.png" radio="true" group-title="PARA - RADIOS",Rádio Pará Gospel
+https://radiosnet.site/stream/radioparagospel
+#EXTINF:-1 tvg-id="" tvg-name="Radio Brega Paraense" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="PARA - RADIOS",Radio Brega Paraense
+https://stream-178.surfernetwork.com/6a4genq4by8uv
+#EXTINF:-1 tvg-id="" tvg-name="Liberal FM 92.7" tvg-logo="https://liberalfm.com.br/wp-content/uploads/elementor/thumbs/liberal512b-qamer3x5x5zid4zcx79iiyj897bo7osmrza4v4hpok.png" radio="true" group-title="PARA - RADIOS",Liberal FM 92.7
+https://str01.str.srv.br:7006/stream
+#EXTINF:-1 tvg-id="" tvg-name="Arara Azul FM" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="PARA - RADIOS",Arara Azul FM
+https://azura.ez1fm.com/listen/arara_azul/radio.mp3
 #EXTINF:-1 tvg-id="TVBRASILRIODEJANEIRO.br" tvg-name="TV Brasil" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/TV_Brasil_logo_2023.svg/512px-TV_Brasil_logo_2023.svg.png" group-title="BRASIL - TV ABERTA",TV Brasil
 https://tvbrasil-stream.ebc.com.br/index.m3u8
 #EXTINF:-1 tvg-id="Cultura.br" tvg-name="TV Cultura" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/82/Cultura_logo_2013.svg" group-title="BRASIL - TV ABERTA",TV Cultura
@@ -39,13 +143,11 @@ https://8hzcavccys.zoeweb.tv/redeminas/ngrp:redeminas_all/playlist.m3u8
 https://streaming.procergs.com.br:8443/tve/stve/playlist.m3u8
 #EXTINF:-1 tvg-id="COMBrasil.br@SD" tvg-name="COM Brasil" tvg-logo="https://i.imgur.com/GrjGwKM.png" group-title="BRASIL - TV ABERTA",COM Brasil
 https://dfr80qz435crc.cloudfront.net/EFGH/Amagi/NewCo/New_Brasil_BR/New_Brasil.m3u8
-#EXTINF:-1 tvg-id="AmazonSat.br" tvg-name="Amazon Sat" tvg-logo="https://i.imgur.com/7rjCS5i.png" group-title="BRASIL - TV ABERTA",Amazon Sat
-https://amazonsat.brasilstream.com.br/hls/amazonsat/index.m3u8
 #EXTINF:-1 tvg-id="TVCamara.br" tvg-name="TV Câmara" tvg-logo="https://i.imgur.com/Sdou1Ab.png" group-title="BRASIL - TV ABERTA",TV Câmara
 https://stream3.camara.gov.br/tv1/manifest.m3u8
-#EXTINF:-1 tvg-id="CanalGov.br" tvg-name="Canal Gov" tvg-logo="" group-title="BRASIL - TV ABERTA",Canal Gov
+#EXTINF:-1 tvg-id="CanalGov.br" tvg-name="Canal Gov" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Logo_Canal_Gov.png/512px-Logo_Canal_Gov.png" group-title="BRASIL - TV ABERTA",Canal Gov
 https://canalgov-stream.ebc.com.br/index.m3u8
-#EXTINF:-1 tvg-id="CanalEducacao.br" tvg-name="Canal Educação" tvg-logo="" group-title="BRASIL - TV ABERTA",Canal Educação
+#EXTINF:-1 tvg-id="CanalEducacao.br" tvg-name="Canal Educação" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/TV_Brasil_logo_2023.svg/512px-TV_Brasil_logo_2023.svg.png" group-title="BRASIL - TV ABERTA",Canal Educação
 https://canaleducacao-stream.ebc.com.br/index.m3u8
 #EXTINF:-1 tvg-id="CanalFDR.br" tvg-name="Canal FDR" tvg-logo="https://i.imgur.com/7SE4CkE.png" group-title="BRASIL - TV ABERTA",Canal FDR
 https://v-us-01.wisestream.io/memfs/e4ade538-7924-4359-81ef-b9d4dd229e91.m3u8
@@ -249,27 +351,25 @@ https://jmp2.uk/plu-604b91e0692f770007d9f33f.m3u8
 https://cdn.live.br1.jmvstream.com/w/LVW-8719/LVW8719_AcLVAxWy5J/playlist.m3u8
 #EXTINF:-1 tvg-id="RITTV.br" tvg-name="RIT TV" tvg-logo="https://i.imgur.com/Unjs1wi.png" group-title="BRASIL - RELIGIOSOS",RIT TV
 https://acesso.ecast.site:3648/live/ritlive.m3u8
-#EXTINF:-1 tvg-id="RedeBoasNovas.br" tvg-name="Boas Novas" tvg-logo="https://i.imgur.com/ZqhizdP.png" group-title="BRASIL - RELIGIOSOS",Boas Novas
-https://cdn.jmvstream.com/w/LVW-9375/LVW9375_6i0wPBCHYc/playlist.m3u8
 #EXTINF:-1 tvg-id="GospelMovieTV.br@SD" tvg-name="Gospel Movie TV" tvg-logo="https://i.imgur.com/cQN3nWt.png" group-title="BRASIL - RELIGIOSOS",Gospel Movie TV
 https://stmv1.srvif.com/gospelf/gospelf/playlist.m3u8
 #EXTINF:-1 tvg-id="GospelCartoon.br@SD" tvg-name="Gospel Cartoon" tvg-logo="https://i.imgur.com/yxjPno5.png" group-title="BRASIL - RELIGIOSOS",Gospel Cartoon
 https://stmv1.srvif.com/gospelcartoon/gospelcartoon/playlist.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="Band FM 96.1 (SP)" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Band FM 96.1 (SP)
+#EXTINF:-1 tvg-id="" tvg-name="Band FM 96.1 (SP)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS",Band FM 96.1 (SP)
 https://playerservices.streamtheworld.com/api/livestream-redirect/BANDFM_SPAAC.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="Rádio Bandeirantes 90.9 FM (SP)" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Rádio Bandeirantes 90.9 FM (SP)
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Bandeirantes 90.9 FM (SP)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS",Rádio Bandeirantes 90.9 FM (SP)
 https://playerservices.streamtheworld.com/api/livestream-redirect/RadioBandeirantesAAC.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="BandNews FM (SP)" tvg-logo="https://img.radios.com.br/radio/lg/radio24477_1579261235.jpg" radio="true" group-title="BRASIL - RADIOS",BandNews FM (SP)
 https://playerservices.streamtheworld.com/api/livestream-redirect/BANDNEWSFM_SPAAC.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="CBN São Paulo" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",CBN São Paulo
+#EXTINF:-1 tvg-id="" tvg-name="CBN São Paulo" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS",CBN São Paulo
 https://playerservices.streamtheworld.com/api/livestream-redirect/CBN_SPAAC.aac
 #EXTINF:-1 tvg-id="" tvg-name="Antena 1 FM 94.7 (SP)" tvg-logo="https://www.antena1.com.br/apple-touch-icon.png" radio="true" group-title="BRASIL - RADIOS",Antena 1 FM 94.7 (SP)
 http://antena1.newradio.it/stream
 #EXTINF:-1 tvg-id="" tvg-name="Rádio Mix 106.3 FM (SP)" tvg-logo="https://img.radios.com.br/radio/lg/radio13955_1720711597.png" radio="true" group-title="BRASIL - RADIOS",Rádio Mix 106.3 FM (SP)
 https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_SAOPAULOAAC.aac
-#EXTINF:-1 tvg-id="" tvg-name="FM O Dia 100.5 (RJ)" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",FM O Dia 100.5 (RJ)
+#EXTINF:-1 tvg-id="" tvg-name="FM O Dia 100.5 (RJ)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS",FM O Dia 100.5 (RJ)
 http://streaming.livespanel.com:20000/live
-#EXTINF:-1 tvg-id="" tvg-name="Jovem Pan FM 99.1 (BH)" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Jovem Pan FM 99.1 (BH)
+#EXTINF:-1 tvg-id="" tvg-name="Jovem Pan FM 99.1 (BH)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS",Jovem Pan FM 99.1 (BH)
 https://8062.brasilstream.com.br/stream?origem=task_site
 #EXTINF:-1 tvg-id="" tvg-name="Positividade FM" tvg-logo="https://positividade.fm/wp-content/uploads/2022/04/positividade-fm.png" radio="true" group-title="BRASIL - RADIOS",Positividade FM
 https://27573.live.streamtheworld.com/POSITIVIDADE_FM_SC
@@ -279,45 +379,45 @@ https://live.virtualcast.com.br/massapontagrossa
 https://stm5.painelcast.com:7662/stream
 #EXTINF:-1 tvg-id="" tvg-name="Tropical Smooth Jazz (BR)" tvg-logo="https://public-rf-upload.minhawebradio.net/47137/favicon/6c0b5a4fbc04adeb8117f49ccabeb70b.jpg" radio="true" group-title="BRASIL - RADIOS",Tropical Smooth Jazz (BR)
 https://servidor32-3.brlogic.com:8230/live
-#EXTINF:-1 tvg-id="" tvg-name="Antena 1 São Paulo, SP (ZYD823 94,7 MHz FM) [aac]" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Antena 1 São Paulo, SP (ZYD823 94,7 MHz FM) [aac]
+#EXTINF:-1 tvg-id="" tvg-name="Antena 1 São Paulo,SP (ZYD823 94 -7 MHz FM) [aac]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS" -Antena 1 São Paulo - SP (ZYD823 94 -7 MHz FM) [aac]
 http://antena1.newradio.it/stream?ext=.mp3
 #EXTINF:-1 tvg-id="" tvg-name="Radio Transdutor - Underground Electronic Music" tvg-logo="https://transdutor.com/radio_transdutor.png" radio="true" group-title="BRASIL - RADIOS",Radio Transdutor - Underground Electronic Music
 https://server28.srvsh.com.br:9138/
 #EXTINF:-1 tvg-id="" tvg-name="MIX São Paulo" tvg-logo="http://radiomixfm.com.br/wp-content/uploads/2017/06/logo-mix-pequeno.png" radio="true" group-title="BRASIL - RADIOS",MIX São Paulo
 https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_SAOPAULOAAC.aac?dist=mix-web-player-radio-ao-vivo&934992.6600449783
-#EXTINF:-1 tvg-id="" tvg-name="Rádio Flashback Fm" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Rádio Flashback Fm
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Flashback Fm" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS",Rádio Flashback Fm
 http://hd.matutos.com.br:8008/;stream.mp3
 #EXTINF:-1 tvg-id="" tvg-name="Eurodance 90's Best" tvg-logo="https://ui-avatars.com/api/?name=Eurodance+90%27s+Best&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" radio="true" group-title="BRASIL - RADIOS",Eurodance 90's Best
 https://stream.zeno.fm/pdgmg8eu8k0uv
-#EXTINF:-1 tvg-id="" tvg-name="Antena 1 Rio de Janeiro, RJ (ZYD 463, 103,7 MHz FM)" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Antena 1 Rio de Janeiro, RJ (ZYD 463, 103,7 MHz FM)
+#EXTINF:-1 tvg-id="" tvg-name="Antena 1 Rio de Janeiro,RJ (ZYD 463 - 103 -7 MHz FM)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS" -Antena 1 Rio de Janeiro - RJ (ZYD 463 - 103 -7 MHz FM)
 http://a1rj.streams.com.br:7801/sm
-#EXTINF:-1 tvg-id="" tvg-name="Mix Rio 102.1 Rio de Janeiro, RJ" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Mix Rio 102.1 Rio de Janeiro, RJ
+#EXTINF:-1 tvg-id="" tvg-name="Mix Rio 102.1 Rio de Janeiro,RJ" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS" -Mix Rio 102.1 Rio de Janeiro - RJ
 http://27443.live.streamtheworld.com/MIXRIOAAC_SC
-#EXTINF:-1 tvg-id="" tvg-name="CBN São Paulo" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",CBN São Paulo
+#EXTINF:-1 tvg-id="" tvg-name="CBN São Paulo" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS",CBN São Paulo
 https://playerservices.streamtheworld.com/api/livestream-redirect/CBN_SPAAC_SC
-#EXTINF:-1 tvg-id="" tvg-name="Rádio Batuta MPB - A webradio do Instituto Moreira Salles" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Rádio Batuta MPB - A webradio do Instituto Moreira Salles
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Batuta MPB - A webradio do Instituto Moreira Salles" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS",Rádio Batuta MPB - A webradio do Instituto Moreira Salles
 http://radioims.out.airtime.pro:8000/radioims_a
 #EXTINF:-1 tvg-id="" tvg-name="Vagalume.FM - O Melhor de Madonna" tvg-logo="https://img.vagalume.fm/img/apple-touch-icon.png" radio="true" group-title="BRASIL - RADIOS",Vagalume.FM - O Melhor de Madonna
 https://stream.vagalume.fm/hls/1524166883702216/aac.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="Jovem pan 95,9 FM" tvg-logo="https://www.radios.com.br/aovivo/radio-jovem-pan-959-fm/24574" radio="true" group-title="BRASIL - RADIOS",Jovem pan 95,9 FM
+#EXTINF:-1 tvg-id="" tvg-name="Jovem pan 95,9 FM" tvg-logo="https://www.radios.com.br/aovivo/radio-jovem-pan-959-fm/24574" radio="true" group-title="BRASIL - RADIOS" -Jovem pan 95 -9 FM
 https://cast4.audiostream.com.br:20004/jp95
 #EXTINF:-1 tvg-id="" tvg-name="Sertaneja 106.7" tvg-logo="https://assets.clubefm.com.br/uploads/site/logo/2/106-sertaneja-4fff3e1f118ab621432fa4d74136e042e86b6eedbabf561ded0dfd61123d980e.png" radio="true" group-title="BRASIL - RADIOS",Sertaneja 106.7
 https://sc4s.cdn.upx.com:8067/stream
 #EXTINF:-1 tvg-id="" tvg-name="Rádio Studio Flashback" tvg-logo="https://pbs.twimg.com/media/GE7jNgZWQAEcxNb?format=png&name=240x240" radio="true" group-title="BRASIL - RADIOS",Rádio Studio Flashback
 https://stream-163.zeno.fm/6gv76f1xruquv?zs=SvdWy-tsTtCXPZ9IZC0ASA
-#EXTINF:-1 tvg-id="" tvg-name="Nova Brasil Fm São Paulo" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Nova Brasil Fm São Paulo
+#EXTINF:-1 tvg-id="" tvg-name="Nova Brasil Fm São Paulo" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS",Nova Brasil Fm São Paulo
 https://playerservices.streamtheworld.com/api/livestream-redirect/NOVABRASIL_SPAAC.aac
 #EXTINF:-1 tvg-id="" tvg-name="MGT FORRÓ" tvg-logo="https://www.mgtradio.net/favicon.ico" radio="true" group-title="BRASIL - RADIOS",MGT FORRÓ
 https://cast.mgtradio.net/radio/8050/aac
-#EXTINF:-1 tvg-id="" tvg-name="Rádio MGT Sertanejo" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Rádio MGT Sertanejo
+#EXTINF:-1 tvg-id="" tvg-name="Rádio MGT Sertanejo" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS",Rádio MGT Sertanejo
 https://cast.mgtradio.net/radio/8000/aac
 #EXTINF:-1 tvg-id="" tvg-name="Rádio Melodia 97.5 FM" tvg-logo="https://img.radios.com.br/radio/lg/radio13848_1439401456.jpg" radio="true" group-title="BRASIL - RADIOS",Rádio Melodia 97.5 FM
 https://26573.live.streamtheworld.com/MELODIAFMAAC.aac?1771864900231
 #EXTINF:-1 tvg-id="" tvg-name="Bons Tempos FM" tvg-logo="https://static.radios.com.br/img/apple-touch-icon.png" radio="true" group-title="BRASIL - RADIOS",Bons Tempos FM
 https://server02.ouvir.radio.br:8050/stream?1609720768800
-#EXTINF:-1 tvg-id="" tvg-name="Rádio Clube FM 99.1 - Recife (Oficial)" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Rádio Clube FM 99.1 - Recife (Oficial)
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Clube FM 99.1 - Recife (Oficial)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS",Rádio Clube FM 99.1 - Recife (Oficial)
 https://radio.saopaulo01.com.br/8016/stream
-#EXTINF:-1 tvg-id="" tvg-name="Rádio Rap Brasil" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Rádio Rap Brasil
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Rap Brasil" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS",Rádio Rap Brasil
 https://stream.zeno.fm/7c83b37e32quv
 #EXTINF:-1 tvg-id="" tvg-name="Casa dos Caipiras" tvg-logo="https://www.facebook.com/photo/?fbid=609917337351676&set=a.609917284018348&__tn__=%3C" radio="true" group-title="BRASIL - RADIOS",Casa dos Caipiras
 https://8758.brasilstream.com.br/stream
@@ -329,11 +429,11 @@ https://stream.vagalume.fm/hls/1618433830478191/aac.m3u8
 https://liverdgaupoa.rbsdirect.com.br/primary/gaucha_rbs.sdp/playlist.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="Radio Retrô Brasil" tvg-logo="https://www.radioretro.com.br/favicon.ico" radio="true" group-title="BRASIL - RADIOS",Radio Retrô Brasil
 http://s1.reliastream.com/proxy/radioret?mp=/stream:8076/;
-#EXTINF:-1 tvg-id="" tvg-name="Kiss FM São Paulo" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Kiss FM São Paulo
+#EXTINF:-1 tvg-id="" tvg-name="Kiss FM São Paulo" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS",Kiss FM São Paulo
 https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_KISSFMAAC.aac?1655609055880
 #EXTINF:-1 tvg-id="" tvg-name="Rádio Metropolitana 98.5 FM" tvg-logo="https://metropolitanafm.com.br/wp-content/themes/metro/assets/imgs/favicon/favicon-96x96-2.png" radio="true" group-title="BRASIL - RADIOS",Rádio Metropolitana 98.5 FM
 https://ice.fabricahost.com.br/metropolitana985sp
-#EXTINF:-1 tvg-id="" tvg-name="Rádio Transamérica Hits (Barreiras)" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Rádio Transamérica Hits (Barreiras)
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Transamérica Hits (Barreiras)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" radio="true" group-title="BRASIL - RADIOS",Rádio Transamérica Hits (Barreiras)
 http://servidor39.brlogic.com:8146/live
 #EXTINF:-1 tvg-id="" tvg-name="Radio Reggae Brasil" tvg-logo="https://manager.suaradionanet.net/storage/radios/reggaebrasil/site_basic/63f193d9235468.08684969.png" radio="true" group-title="BRASIL - RADIOS",Radio Reggae Brasil
 https://casthttps.suaradionanet.net/13805/stream
@@ -347,149 +447,149 @@ https://stream.zeno.fm/zx9h2b61u8quv
 https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_ALVORADA.mp3
 #EXTINF:-1 tvg-id="" tvg-name="Rádio Roberto Carlos" tvg-logo="https://a.favicon.im/www.robertocarlos.com" radio="true" group-title="BRASIL - RADIOS",Rádio Roberto Carlos
 https://stream.zeno.fm/erbpkq1cz55vv
-#EXTINF:-1 tvg-id="" tvg-name="A Casa dos Maus Espíritos (1959)" tvg-logo="https://archive.org/services/img/house_on_haunted_hill_ipod" group-title="FILMES VOD - TERROR & SUSPENSE",A Casa dos Maus Espíritos (1959)
+#EXTINF:-1 tvg-id="" tvg-name="A Casa dos Maus Espíritos (1959)" tvg-logo="https://dn710800.ca.archive.org/0/items/house_on_haunted_hill_ipod/__ia_thumb.jpg" group-title="FILMES VOD - TERROR & SUSPENSE",A Casa dos Maus Espíritos (1959)
 https://archive.org/download/house_on_haunted_hill_ipod/house_on_haunted_hill.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Nosferatu (1922)" tvg-logo="https://archive.org/services/img/nosferatu_1922" group-title="FILMES VOD - TERROR & SUSPENSE",Nosferatu (1922)
+#EXTINF:-1 tvg-id="" tvg-name="Nosferatu (1922)" tvg-logo="https://dn721601.ca.archive.org/0/items/nosferatu_1922/__ia_thumb.jpg" group-title="FILMES VOD - TERROR & SUSPENSE",Nosferatu (1922)
 https://archive.org/download/nosferatu_1922/nosferatu_1922.mp4
-#EXTINF:-1 tvg-id="" tvg-name="O Gabinete do Dr. Caligari (1920)" tvg-logo="https://archive.org/services/img/DasKabinettdesDoktorCaligariTheCabinetofDrCaligari" group-title="FILMES VOD - TERROR & SUSPENSE",O Gabinete do Dr. Caligari (1920)
+#EXTINF:-1 tvg-id="" tvg-name="O Gabinete do Dr. Caligari (1920)" tvg-logo="https://dn710303.ca.archive.org/0/items/DasKabinettdesDoktorCaligariTheCabinetofDrCaligari/__ia_thumb.jpg" group-title="FILMES VOD - TERROR & SUSPENSE",O Gabinete do Dr. Caligari (1920)
 https://archive.org/download/DasKabinettdesDoktorCaligariTheCabinetofDrCaligari/The_Cabinet_of_Dr._Caligari_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="A Pequena Loja dos Horrores (1960)" tvg-logo="https://archive.org/services/img/TheLittleShopOfHorrors1960" group-title="FILMES VOD - TERROR & SUSPENSE",A Pequena Loja dos Horrores (1960)
+#EXTINF:-1 tvg-id="" tvg-name="A Pequena Loja dos Horrores (1960)" tvg-logo="https://dn601208.us.archive.org/0/items/TheLittleShopOfHorrors1960/__ia_thumb.jpg" group-title="FILMES VOD - TERROR & SUSPENSE",A Pequena Loja dos Horrores (1960)
 https://archive.org/download/TheLittleShopOfHorrors1960/The-Little-Shop-of-Horrors.mp4
-#EXTINF:-1 tvg-id="" tvg-name="O Estranho - Orson Welles (1946)" tvg-logo="https://archive.org/services/img/TheStranger_0" group-title="FILMES VOD - TERROR & SUSPENSE",O Estranho - Orson Welles (1946)
+#EXTINF:-1 tvg-id="" tvg-name="O Estranho - Orson Welles (1946)" tvg-logo="https://dn720004.ca.archive.org/0/items/TheStranger_0/__ia_thumb.jpg" group-title="FILMES VOD - TERROR & SUSPENSE",O Estranho - Orson Welles (1946)
 https://archive.org/download/TheStranger_0/The_Stranger.mp4
-#EXTINF:-1 tvg-id="" tvg-name="De Repente - Frank Sinatra (1954)" tvg-logo="https://archive.org/services/img/suddenly" group-title="FILMES VOD - TERROR & SUSPENSE",De Repente - Frank Sinatra (1954)
+#EXTINF:-1 tvg-id="" tvg-name="De Repente - Frank Sinatra (1954)" tvg-logo="https://dn710705.ca.archive.org/0/items/suddenly/__ia_thumb.jpg" group-title="FILMES VOD - TERROR & SUSPENSE",De Repente - Frank Sinatra (1954)
 https://archive.org/download/suddenly/suddenly.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes: Vestida para Matar (1946)" tvg-logo="https://archive.org/services/img/dressed_to_kill" group-title="FILMES VOD - TERROR & SUSPENSE",Sherlock Holmes: Vestida para Matar (1946)
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes: Vestida para Matar (1946)" tvg-logo="https://dn801201.us.archive.org/0/items/dressed_to_kill/__ia_thumb.jpg" group-title="FILMES VOD - TERROR & SUSPENSE",Sherlock Holmes: Vestida para Matar (1946)
 https://archive.org/download/dressed_to_kill/dressed_to_kill.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Jejum de Amor - His Girl Friday (1940)" tvg-logo="https://archive.org/services/img/his_girl_friday" group-title="FILMES VOD - CLASSICOS & COMEDIA",Jejum de Amor - His Girl Friday (1940)
+#EXTINF:-1 tvg-id="" tvg-name="Jejum de Amor - His Girl Friday (1940)" tvg-logo="https://dn721306.ca.archive.org/0/items/his_girl_friday/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS & COMEDIA",Jejum de Amor - His Girl Friday (1940)
 https://archive.org/download/his_girl_friday/his_girl_friday.mp4
-#EXTINF:-1 tvg-id="" tvg-name="A General - Buster Keaton (1926)" tvg-logo="https://archive.org/services/img/TheGeneral1926" group-title="FILMES VOD - CLASSICOS & COMEDIA",A General - Buster Keaton (1926)
+#EXTINF:-1 tvg-id="" tvg-name="A General - Buster Keaton (1926)" tvg-logo="https://dn721807.ca.archive.org/0/items/TheGeneral1926/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS & COMEDIA",A General - Buster Keaton (1926)
 https://archive.org/download/TheGeneral1926/The_General_1926_720p.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Festival Charlie Chaplin" tvg-logo="https://archive.org/services/img/charlie_chaplin_film_fest" group-title="FILMES VOD - CLASSICOS & COMEDIA",Festival Charlie Chaplin
+#EXTINF:-1 tvg-id="" tvg-name="Festival Charlie Chaplin" tvg-logo="https://dn600306.us.archive.org/0/items/charlie_chaplin_film_fest/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS & COMEDIA",Festival Charlie Chaplin
 https://archive.org/download/charlie_chaplin_film_fest/charlie_chaplin_film_fest.mp4
-#EXTINF:-1 tvg-id="" tvg-name="O Imigrante - Charlie Chaplin (1917)" tvg-logo="https://archive.org/services/img/CC_1917_06_17_TheImmigrant" group-title="FILMES VOD - CLASSICOS & COMEDIA",O Imigrante - Charlie Chaplin (1917)
+#EXTINF:-1 tvg-id="" tvg-name="O Imigrante - Charlie Chaplin (1917)" tvg-logo="https://dn721508.ca.archive.org/0/items/CC_1917_06_17_TheImmigrant/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS & COMEDIA",O Imigrante - Charlie Chaplin (1917)
 https://archive.org/download/CC_1917_06_17_TheImmigrant/CC_1917_06_17_TheImmigrant_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Abraham Lincoln (1930)" tvg-logo="https://archive.org/services/img/abraham_lincoln" group-title="FILMES VOD - CLASSICOS & COMEDIA",Abraham Lincoln (1930)
+#EXTINF:-1 tvg-id="" tvg-name="Abraham Lincoln (1930)" tvg-logo="https://dn711301.ca.archive.org/0/items/abraham_lincoln/__ia_thumb.jpg" group-title="FILMES VOD - CLASSICOS & COMEDIA",Abraham Lincoln (1930)
 https://archive.org/download/abraham_lincoln/abraham_lincoln.mp4
-#EXTINF:-1 tvg-id="" tvg-name="O Livro da Selva - Jungle Book (1942)" tvg-logo="https://archive.org/services/img/JungleBook" group-title="FILMES VOD - AVENTURA & ACAO",O Livro da Selva - Jungle Book (1942)
+#EXTINF:-1 tvg-id="" tvg-name="O Livro da Selva - Jungle Book (1942)" tvg-logo="https://dn711001.ca.archive.org/0/items/JungleBook/__ia_thumb.jpg" group-title="FILMES VOD - AVENTURA & ACAO",O Livro da Selva - Jungle Book (1942)
 https://archive.org/download/JungleBook/Jungle_Book.mp4
-#EXTINF:-1 tvg-id="" tvg-name="A Vingança de Tarzan (1938)" tvg-logo="https://archive.org/services/img/tarzans_revenge" group-title="FILMES VOD - AVENTURA & ACAO",A Vingança de Tarzan (1938)
+#EXTINF:-1 tvg-id="" tvg-name="A Vingança de Tarzan (1938)" tvg-logo="https://dn600300.us.archive.org/0/items/tarzans_revenge/__ia_thumb.jpg" group-title="FILMES VOD - AVENTURA & ACAO",A Vingança de Tarzan (1938)
 https://archive.org/download/tarzans_revenge/tarzans_revenge.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Velozes e Furiosos Clássico (1954)" tvg-logo="https://archive.org/services/img/TheFastandtheFuriousJohnIreland1954goofyrip" group-title="FILMES VOD - AVENTURA & ACAO",Velozes e Furiosos Clássico (1954)
+#EXTINF:-1 tvg-id="" tvg-name="Velozes e Furiosos Clássico (1954)" tvg-logo="https://dn720203.ca.archive.org/0/items/TheFastandtheFuriousJohnIreland1954goofyrip/__ia_thumb.jpg" group-title="FILMES VOD - AVENTURA & ACAO",Velozes e Furiosos Clássico (1954)
 https://archive.org/download/TheFastandtheFuriousJohnIreland1954goofyrip/TheFastandtheFuriousJohnIreland1954goofyrip.mp4
-#EXTINF:-1 tvg-id="" tvg-name="O Flautista de Hamelin (1957)" tvg-logo="https://archive.org/services/img/The_Pied_Piper_of_Hamelin" group-title="FILMES VOD - AVENTURA & ACAO",O Flautista de Hamelin (1957)
+#EXTINF:-1 tvg-id="" tvg-name="O Flautista de Hamelin (1957)" tvg-logo="https://dn710805.ca.archive.org/0/items/The_Pied_Piper_of_Hamelin/__ia_thumb.jpg" group-title="FILMES VOD - AVENTURA & ACAO",O Flautista de Hamelin (1957)
 https://archive.org/download/The_Pied_Piper_of_Hamelin/pied.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Big Buck Bunny (Animação HD)" tvg-logo="https://archive.org/services/img/BigBuckBunny_124" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Big Buck Bunny (Animação HD)
+#EXTINF:-1 tvg-id="" tvg-name="Big Buck Bunny (Animação HD)" tvg-logo="https://dn710604.ca.archive.org/0/items/BigBuckBunny_124/__ia_thumb.jpg" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Big Buck Bunny (Animação HD)
 https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Sintel (Animação HD)" tvg-logo="https://archive.org/services/img/Sintel" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Sintel (Animação HD)
+#EXTINF:-1 tvg-id="" tvg-name="Sintel (Animação HD)" tvg-logo="https://dn720709.ca.archive.org/0/items/Sintel/__ia_thumb.jpg" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Sintel (Animação HD)
 https://archive.org/download/Sintel/sintel-2048-surround.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Tears of Steel (Ficção HD)" tvg-logo="https://archive.org/services/img/Tears-of-Steel" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Tears of Steel (Ficção HD)
+#EXTINF:-1 tvg-id="" tvg-name="Tears of Steel (Ficção HD)" tvg-logo="https://dn710301.ca.archive.org/0/items/Tears-of-Steel/__ia_thumb.jpg" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Tears of Steel (Ficção HD)
 https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Elephants Dream (Animação HD)" tvg-logo="https://archive.org/services/img/ElephantsDream" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Elephants Dream (Animação HD)
+#EXTINF:-1 tvg-id="" tvg-name="Elephants Dream (Animação HD)" tvg-logo="https://dn720706.ca.archive.org/0/items/ElephantsDream/__ia_thumb.jpg" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Elephants Dream (Animação HD)
 https://archive.org/download/ElephantsDream/ed_1024.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Sita Sings the Blues (Animação)" tvg-logo="https://archive.org/services/img/Sita_Sings_the_Blues" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Sita Sings the Blues (Animação)
+#EXTINF:-1 tvg-id="" tvg-name="Sita Sings the Blues (Animação)" tvg-logo="https://dn720802.ca.archive.org/0/items/Sita_Sings_the_Blues/__ia_thumb.jpg" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Sita Sings the Blues (Animação)
 https://archive.org/download/Sita_Sings_the_Blues/Sita_Sings_the_Blues_480p_2150kbps.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E01" tvg-logo="https://archive.org/services/img/superman_1941" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E01
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E01" tvg-logo="https://dn711102.ca.archive.org/0/items/superman_1941/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E01
 https://archive.org/download/superman_1941/superman_1941_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E02" tvg-logo="https://archive.org/services/img/superman_the_mechanical_monsters" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E02
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E02" tvg-logo="https://dn710609.ca.archive.org/0/items/superman_the_mechanical_monsters/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E02
 https://archive.org/download/superman_the_mechanical_monsters/superman_the_mechanical_monsters_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E03" tvg-logo="https://archive.org/services/img/superman_electric_earthquake" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E03
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E03" tvg-logo="https://dn711207.ca.archive.org/0/items/superman_electric_earthquake/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E03
 https://archive.org/download/superman_electric_earthquake/superman_electric_earthquake_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E04" tvg-logo="https://archive.org/services/img/superman_eleventh_hour" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E04
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E04" tvg-logo="https://dn710807.ca.archive.org/0/items/superman_eleventh_hour/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E04
 https://archive.org/download/superman_eleventh_hour/superman_eleventh_hour_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E05" tvg-logo="https://archive.org/services/img/superman_the_mad_scientist" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E05
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E05" tvg-logo="https://dn720708.ca.archive.org/0/items/superman_the_mad_scientist/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E05
 https://archive.org/download/superman_the_mad_scientist/Superman-01-The_Mad_Scientist.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E06" tvg-logo="https://archive.org/services/img/Superman_The_Magnetic_Telescope" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E06
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E06" tvg-logo="https://dn721903.ca.archive.org/0/items/Superman_The_Magnetic_Telescope/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E06
 https://archive.org/download/Superman_The_Magnetic_Telescope/Superman_The_Magnetic_Telescope_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E07" tvg-logo="https://archive.org/services/img/superman_the_man_of_steele" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E07
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E07" tvg-logo="https://dn721505.ca.archive.org/0/items/superman_the_man_of_steele/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E07
 https://archive.org/download/superman_the_man_of_steele/superman1.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E01" tvg-logo="https://archive.org/services/img/popeye_shuteye_popeye" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E01
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E01" tvg-logo="https://dn710300.ca.archive.org/0/items/popeye_shuteye_popeye/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E01
 https://archive.org/download/popeye_shuteye_popeye/popeye_shuteye_popeye_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E02" tvg-logo="https://archive.org/services/img/popeye_patriotic_popeye" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E02
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E02" tvg-logo="https://dn711107.ca.archive.org/0/items/popeye_patriotic_popeye/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E02
 https://archive.org/download/popeye_patriotic_popeye/popeye_patriotic_popeye_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E03" tvg-logo="https://archive.org/services/img/popeye_private_eye_popeye" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E03
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E03" tvg-logo="https://dn710801.ca.archive.org/0/items/popeye_private_eye_popeye/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E03
 https://archive.org/download/popeye_private_eye_popeye/popeye_private_eye_popeye_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E04" tvg-logo="https://archive.org/services/img/popeye_i_dont_scare" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E04
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E04" tvg-logo="https://dn710606.ca.archive.org/0/items/popeye_i_dont_scare/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E04
 https://archive.org/download/popeye_i_dont_scare/popeye_i_dont_scare_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E05" tvg-logo="https://archive.org/services/img/popeye_fright_to_the_finish" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E05
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E05" tvg-logo="https://dn710706.ca.archive.org/0/items/popeye_fright_to_the_finish/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E05
 https://archive.org/download/popeye_fright_to_the_finish/popeye_fright_to_the_finish_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E06" tvg-logo="https://archive.org/services/img/popeye_taxi-turvey" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E06
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E06" tvg-logo="https://dn710607.ca.archive.org/0/items/popeye_taxi-turvey/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E06
 https://archive.org/download/popeye_taxi-turvey/popeye_taxi-turvey_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E07" tvg-logo="https://archive.org/services/img/popeye_the_sailor_ancient_fantasy" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E07
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E07" tvg-logo="https://dn711009.ca.archive.org/0/items/popeye_the_sailor_ancient_fantasy/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E07
 https://archive.org/download/popeye_the_sailor_ancient_fantasy/popeye_the_sailor_ancient_fantasy_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E08" tvg-logo="https://archive.org/services/img/popeye_big_bad_sinbad" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E08
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E08" tvg-logo="https://dn710709.ca.archive.org/0/items/popeye_big_bad_sinbad/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E08
 https://archive.org/download/popeye_big_bad_sinbad/popeye_big_bad_sinbad_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E01" tvg-logo="https://archive.org/services/img/BettyBoopCartoons" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E01
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E01" tvg-logo="https://dn711006.ca.archive.org/0/items/BettyBoopCartoons/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E01
 https://archive.org/download/BettyBoopCartoons/Betty_Boop_A_Song_a_Day_1936_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E02" tvg-logo="https://archive.org/services/img/bb_snow_white" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E02
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E02" tvg-logo="https://dn710803.ca.archive.org/0/items/bb_snow_white/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E02
 https://archive.org/download/bb_snow_white/bb_snow_white_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E03" tvg-logo="https://archive.org/services/img/bb_minnie_the_moocher" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E03
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E03" tvg-logo="https://dn711009.ca.archive.org/0/items/bb_minnie_the_moocher/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E03
 https://archive.org/download/bb_minnie_the_moocher/bb_minnie_the_moocher_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E04" tvg-logo="https://archive.org/services/img/bb_and_grampy" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E04
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E04" tvg-logo="https://dn710808.ca.archive.org/0/items/bb_and_grampy/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E04
 https://archive.org/download/bb_and_grampy/bb_and_grampy_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E05" tvg-logo="https://archive.org/services/img/bb_bamboo_isle" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E05
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E05" tvg-logo="https://dn710301.ca.archive.org/0/items/bb_bamboo_isle/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E05
 https://archive.org/download/bb_bamboo_isle/bb_bamboo_isle_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E06" tvg-logo="https://archive.org/services/img/bb_ill_be_glad_when_youre_dead" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E06
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E06" tvg-logo="https://dn710901.ca.archive.org/0/items/bb_ill_be_glad_when_youre_dead/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E06
 https://archive.org/download/bb_ill_be_glad_when_youre_dead/bb_ill_be_glad_when_youre_dead_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E07" tvg-logo="https://archive.org/services/img/bb_and_the_little_king" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E07
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E07" tvg-logo="https://dn711103.ca.archive.org/0/items/bb_and_the_little_king/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E07
 https://archive.org/download/bb_and_the_little_king/bb_and_the_little_king_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E08" tvg-logo="https://archive.org/services/img/bb_be_human" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E08
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E08" tvg-logo="https://dn710901.ca.archive.org/0/items/bb_be_human/__ia_thumb.jpg" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E08
 https://archive.org/download/bb_be_human/bb_be_human_512kb.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E01" tvg-logo="https://archive.org/services/img/3stooges" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E01
+#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E01" tvg-logo="https://dn721809.ca.archive.org/0/items/3stooges/__ia_thumb.jpg" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E01
 https://archive.org/download/3stooges/3stooges_NewApants2.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E02" tvg-logo="https://archive.org/services/img/ColorCrazinessTheThreeStooges" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E02
+#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E02" tvg-logo="https://dn710908.ca.archive.org/0/items/ColorCrazinessTheThreeStooges/__ia_thumb.jpg" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E02
 https://archive.org/download/ColorCrazinessTheThreeStooges/threestoogescolorcraziness.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E03" tvg-logo="https://archive.org/services/img/3StoogesPilot" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E03
+#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E03" tvg-logo="https://dn710604.ca.archive.org/0/items/3StoogesPilot/__ia_thumb.jpg" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E03
 https://archive.org/download/3StoogesPilot/ThreeStooges1949FailedPilot.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E04" tvg-logo="https://archive.org/services/img/TheThreeStoogesInThreeLittleBeers" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E04
+#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E04" tvg-logo="https://dn721303.ca.archive.org/0/items/TheThreeStoogesInThreeLittleBeers/__ia_thumb.jpg" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E04
 https://archive.org/download/TheThreeStoogesInThreeLittleBeers/TheThreeStoogesInThreeLittleBeers.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E05" tvg-logo="https://archive.org/services/img/the-three-stooges-dopey-dicks-1950-colorized-enhanced" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E05
+#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E05" tvg-logo="https://ia601006.us.archive.org/28/items/the-three-stooges-dopey-dicks-1950-colorized-enhanced/__ia_thumb.jpg" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E05
 https://archive.org/download/the-three-stooges-dopey-dicks-1950-colorized-enhanced/The%20Three%20Stooges%20-%20Dopey%20Dicks%20%281950%29%20Colorized%20Enhanced.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E01" tvg-logo="https://archive.org/services/img/SherlockHolmes1954" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E01
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E01" tvg-logo="https://dn720001.ca.archive.org/0/items/SherlockHolmes1954/__ia_thumb.jpg" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E01
 https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2025%20The%20Case%20Of%20The%20Violent%20Suitor.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E02" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseoftheShyBallerina" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E02
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E02" tvg-logo="https://dn711009.ca.archive.org/0/items/SherlockHolmes-TheCaseoftheShyBallerina/__ia_thumb.jpg" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E02
 https://archive.org/download/SherlockHolmes-TheCaseoftheShyBallerina/TheCaseoftheShyBallerina.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E03" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseofLadyBeryl" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E03
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E03" tvg-logo="https://dn711001.ca.archive.org/0/items/SherlockHolmes-TheCaseofLadyBeryl/__ia_thumb.jpg" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E03
 https://archive.org/download/SherlockHolmes-TheCaseofLadyBeryl/TheCaseofLadyBeryl.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E04" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseoftheCunninghamHeritage" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E04
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E04" tvg-logo="https://dn710708.ca.archive.org/0/items/SherlockHolmes-TheCaseoftheCunninghamHeritage/__ia_thumb.jpg" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E04
 https://archive.org/download/SherlockHolmes-TheCaseoftheCunninghamHeritage/TheCaseoftheCunninghamHeritage.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E05" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheManWhoDisappearedfailedPilot" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E05
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E05" tvg-logo="https://dn710302.ca.archive.org/0/items/SherlockHolmes-TheManWhoDisappearedfailedPilot/__ia_thumb.jpg" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E05
 https://archive.org/download/SherlockHolmes-TheManWhoDisappearedfailedPilot/SherlockHolmes-TheManWhoDisappeared.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E06" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseoftheBelligerentGhost" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E06
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E06" tvg-logo="https://dn710300.ca.archive.org/0/items/SherlockHolmes-TheCaseoftheBelligerentGhost/__ia_thumb.jpg" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E06
 https://archive.org/download/SherlockHolmes-TheCaseoftheBelligerentGhost/TheCaseoftheBelligerentGhost.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E07" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseOfHarryCrocker" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E07
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E07" tvg-logo="https://dn711209.ca.archive.org/0/items/SherlockHolmes-TheCaseOfHarryCrocker/__ia_thumb.jpg" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E07
 https://archive.org/download/SherlockHolmes-TheCaseOfHarryCrocker/SherlockHolmes-TheCaseOfHarryCrocker.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E08" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseoftheTexasCowgirl" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E08
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E08" tvg-logo="https://dn711104.ca.archive.org/0/items/SherlockHolmes-TheCaseoftheTexasCowgirl/__ia_thumb.jpg" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E08
 https://archive.org/download/SherlockHolmes-TheCaseoftheTexasCowgirl/TheCaseoftheTexasCowgirl.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E01" tvg-logo="https://archive.org/services/img/Bonanza_-_The_Trail_Gang" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E01
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E01" tvg-logo="https://dn710802.ca.archive.org/0/items/Bonanza_-_The_Trail_Gang/__ia_thumb.jpg" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E01
 https://archive.org/download/Bonanza_-_The_Trail_Gang/Bonanza_-_The_Trail_Gang.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E02" tvg-logo="https://archive.org/services/img/Bonanza_pd" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E02
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E02" tvg-logo="https://dn711103.ca.archive.org/0/items/Bonanza_pd/__ia_thumb.jpg" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E02
 https://archive.org/download/Bonanza_pd/BonanzaS02e11.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E03" tvg-logo="https://archive.org/services/img/Bonanza-BitterWater" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E03
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E03" tvg-logo="https://dn720005.ca.archive.org/0/items/Bonanza-BitterWater/__ia_thumb.jpg" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E03
 https://archive.org/download/Bonanza-BitterWater/Bonanza_Bitter_Water_S01-E29.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E04" tvg-logo="https://archive.org/services/img/Bonanza_-_Day_Of_Reckoning" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E04
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E04" tvg-logo="https://dn710308.ca.archive.org/0/items/Bonanza_-_Day_Of_Reckoning/__ia_thumb.jpg" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E04
 https://archive.org/download/Bonanza_-_Day_Of_Reckoning/Bonanza_-_Day_Of_Reckoning.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E05" tvg-logo="https://archive.org/services/img/Bonanza-TheFearMerchants" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E05
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E05" tvg-logo="https://dn711009.ca.archive.org/0/items/Bonanza-TheFearMerchants/__ia_thumb.jpg" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E05
 https://archive.org/download/Bonanza-TheFearMerchants/Bonanza_-_The_Fear_Merchants_S01-E20.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E06" tvg-logo="https://archive.org/services/img/Bonanza-TheStranger" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E06
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E06" tvg-logo="https://dn801208.us.archive.org/0/items/Bonanza-TheStranger/__ia_thumb.jpg" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E06
 https://archive.org/download/Bonanza-TheStranger/Bonanza_-_The_Stranger_S01-E24.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E07" tvg-logo="https://archive.org/services/img/Bonanza_-_The_Spitfire" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E07
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E07" tvg-logo="https://dn711207.ca.archive.org/0/items/Bonanza_-_The_Spitfire/__ia_thumb.jpg" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E07
 https://archive.org/download/Bonanza_-_The_Spitfire/Bonanza_-_The_Spitfire.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E08" tvg-logo="https://archive.org/services/img/Bonanza_-_Silent_Thunder" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E08
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E08" tvg-logo="https://dn710703.ca.archive.org/0/items/Bonanza_-_Silent_Thunder/__ia_thumb.jpg" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E08
 https://archive.org/download/Bonanza_-_Silent_Thunder/Bonanza_-_Silent_Thunder.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E01" tvg-logo="https://archive.org/services/img/TheAdventuresOfFlashGordon" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E01
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E01" tvg-logo="https://dn710605.ca.archive.org/0/items/TheAdventuresOfFlashGordon/__ia_thumb.jpg" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E01
 https://archive.org/download/TheAdventuresOfFlashGordon/TheAdventuresOfFlashGordon7-15-1955.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E02" tvg-logo="https://archive.org/services/img/Flash_Gordon_VCD-001" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E02
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E02" tvg-logo="https://dn710309.ca.archive.org/0/items/Flash_Gordon_VCD-001/__ia_thumb.jpg" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E02
 https://archive.org/download/Flash_Gordon_VCD-001/Flash_Gordon_Subworld_Revenge-VCD.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E03" tvg-logo="https://archive.org/services/img/TheSpaceAdventuresOfFlashGordon" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E03
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E03" tvg-logo="https://dn710702.ca.archive.org/0/items/TheSpaceAdventuresOfFlashGordon/__ia_thumb.jpg" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E03
 https://archive.org/download/TheSpaceAdventuresOfFlashGordon/TheSpaceAdventuresOfFlashGordon2-11-1955.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E04" tvg-logo="https://archive.org/services/img/TheSpaceAdventuresOfFlashGordon_981" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E04
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E04" tvg-logo="https://dn800203.us.archive.org/0/items/TheSpaceAdventuresOfFlashGordon_981/__ia_thumb.jpg" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E04
 https://archive.org/download/TheSpaceAdventuresOfFlashGordon_981/TheSpaceAdventuresOfFlashGordon11-5-1954.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E05" tvg-logo="https://archive.org/services/img/fg-1-12" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E05
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E05" tvg-logo="https://dn721803.ca.archive.org/0/items/fg-1-12/__ia_thumb.jpg" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E05
 https://archive.org/download/fg-1-12/FG%201-12.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E06" tvg-logo="https://archive.org/services/img/FlashGordon-TheBrainMachine-1955" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E06
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E06" tvg-logo="https://dn711305.ca.archive.org/0/items/FlashGordon-TheBrainMachine-1955/__ia_thumb.jpg" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E06
 https://archive.org/download/FlashGordon-TheBrainMachine-1955/FlashGordon121-TheBrainMachine.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E07" tvg-logo="https://archive.org/services/img/FlashGordon-ThePlanetOfDeath-1954" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E07
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E07" tvg-logo="https://dn710800.ca.archive.org/0/items/FlashGordon-ThePlanetOfDeath-1954/__ia_thumb.jpg" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E07
 https://archive.org/download/FlashGordon-ThePlanetOfDeath-1954/FlashGordon101-ThePlanetOfDeath.mp4
-#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E08" tvg-logo="https://archive.org/services/img/FlashGordon-DeadlineAtNoon-1955" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E08
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E08" tvg-logo="https://dn711200.ca.archive.org/0/items/FlashGordon-DeadlineAtNoon-1955/__ia_thumb.jpg" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E08
 https://archive.org/download/FlashGordon-DeadlineAtNoon-1955/FlashGordon136-DeadlineAtNoon.mp4

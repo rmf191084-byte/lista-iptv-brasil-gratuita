@@ -6545,8 +6545,12 @@ http://icecast2.play.cz:8000/country128aac
 https://live.radyositesihazir.com:10997/stream?type=http&nocache=99881
 #EXTINF:-1 tvg-id="" tvg-name="Dance FM [RO]" tvg-logo="https://www.dancefm.ro/static/theme-repo/apple-touch-icon.png?cache=rel-20221003-07-3" group-title="RADIO - MUNDO - EUROPA" radio="true",Dance FM [RO]
 https://edge126.rcs-rds.ro/profm/dancefm.mp3
+#EXTINF:-1 tvg-name="Dance FM Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Dance FM Romania
+http://edge126.rdsnet.ro:84/profm/dancefm.mp3
 #EXTINF:-1 tvg-id="" tvg-name="Deep House Radio - Bucharest Romania [RO]" tvg-logo="http://www.dancemusic.ro/dancemusic-favicon.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Deep House Radio - Bucharest Romania [RO]
 http://live.dancemusic.ro:7000/radio.mp3
+#EXTINF:-1 tvg-name="Deep House Radio Bucharest" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Deep House Radio Bucharest
+https://live.dancemusic.ro:7000/radio.mp3
 #EXTINF:-1 tvg-id="" tvg-name="delta radio DER BESTE ROCKPOP RELOADED [DE]" tvg-logo="https://agginfo.quantumcast.cloud/m/rc/branding/9dfa995e-74b4-4c7e-ad90-0ff06e936f54/delta_rockpop_600x600.png" group-title="RADIO - MUNDO - EUROPA" radio="true",delta radio DER BESTE ROCKPOP RELOADED [DE]
 https://streams.deltaradio.de/delta-poprock/mp3-192/streams.deltaradio.de/
 #EXTINF:-1 tvg-id="" tvg-name="Deutschlandfunk Kultur | DLF | AAC 192k [DE]" tvg-logo="https://www.deutschlandfunkkultur.de/static/img/deutschlandfunk_kultur/icons/apple-touch-icon-128x128.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Deutschlandfunk Kultur | DLF | AAC 192k [DE]
@@ -6567,8 +6571,12 @@ https://dfm-disc90.hostingradio.ru/disc9096.aacp
 https://dieneue1077.stream33.radiohost.de/dieneue1077-besterrockundpop_aac-64?aw_0_1st.rms_incar=%7EIN_CAR%7E&rp_source=1&ar-distributor=f0b7&upd-meta&upd-scheme=https&ref=f0b7&amsparams=f0b7&_art=dD0xNzc2NDE0NDg1JmQ9OTYxNGI0OGNmMDE2ZjVlZTQ1MWE
 #EXTINF:-1 tvg-id="" tvg-name="DIGI FM [RO]" tvg-logo="http://www.digi-fm.ro/static/theme-repo/apple-touch-icon.png?v=2.0&cache=rls-2021111100-v9" group-title="RADIO - MUNDO - EUROPA" radio="true",DIGI FM [RO]
 http://edge76.rdsnet.ro:84/digifm/digifm.mp3
+#EXTINF:-1 tvg-name="DIGI FM ROMANIA" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",DIGI FM ROMANIA
+https://edge76.rcs-rds.ro/digifm/digifm.mp3
 #EXTINF:-1 tvg-id="" tvg-name="dinamo.fm sleep [TR]" tvg-logo="https://www.dinamo.fm/favicons/dinamo-sleep-favicon.jpg" group-title="RADIO - MUNDO - EUROPA" radio="true",dinamo.fm sleep [TR]
 http://channels.dinamo.fm/sleep-mp3
+#EXTINF:-1 tvg-name="DJ Radio Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",DJ Radio Romania
+https://live.tibix.ro/secure
 #EXTINF:-1 tvg-id="" tvg-name="DrGnu - Metal 1 [DE]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",DrGnu - Metal 1 [DE]
 http://streams.radiobob.de/bob-metal/mp3-192/mediaplayer
 #EXTINF:-1 tvg-id="" tvg-name="ElectroDanceWorld Radio [ES]" tvg-logo="https://assets.production.linktr.ee/profiles/_next/static/logo-assets/apple-icon-120x120.png" group-title="RADIO - MUNDO - EUROPA" radio="true",ElectroDanceWorld Radio [ES]
@@ -6613,8 +6621,12 @@ https://stream.radiofrance.fr/fip/fip_hifi.m3u8?id=radiofrance
 https://stream.radiofrance.fr/fip/fip.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="FIP Jazz [FR]" tvg-logo="https://www.fip.fr/dist/favicons/logo-120.png" group-title="RADIO - MUNDO - EUROPA" radio="true",FIP Jazz [FR]
 http://icecast.radiofrance.fr/fipjazz-hifi.aac
+#EXTINF:-1 tvg-name="FIT FM" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",FIT FM
+http://radio.sonicpanel.ro:8082/stream
 #EXTINF:-1 tvg-id="" tvg-name="FluxFM - BoomFM Classics [DE]" tvg-logo="http://www.fluxfm.de/assets/favicons/apple-icon-120x120.png" group-title="RADIO - MUNDO - EUROPA" radio="true",FluxFM - BoomFM Classics [DE]
 http://fluxfm.streamabc.net/flx-boomfmclassics-mp3-128-9062018?sABC=6o2p703p%230%236q8s7o7o3p7411o9n0871834qs5r90so%23nhqvb&aw_0_1st.playerid=audio&amsparams=playerid:audio;skey:1798074428
+#EXTINF:-1 tvg-name="FM RADIO MANELE" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",FM RADIO MANELE
+http://141.94.96.97:8044/stream
 #EXTINF:-1 tvg-id="" tvg-name="FM4 | ORF | HQ [AT]" tvg-logo="https://tubestatic.orf.at/mojo/1_3/storyserver//tube/fm4/images/touch-icon-iphone-retina.png" group-title="RADIO - MUNDO - EUROPA" radio="true",FM4 | ORF | HQ [AT]
 https://orf-live.ors-shoutcast.at/fm4-q2a
 #EXTINF:-1 tvg-id="" tvg-name="France Culture [FR]" tvg-logo="https://www.radiofrance.fr/external/favicons/franceculture/favicon.png" group-title="RADIO - MUNDO - EUROPA" radio="true",France Culture [FR]
@@ -6805,6 +6817,8 @@ https://20103.live.streamtheworld.com/LOS40_SC
 https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_CLASSIC.mp3
 #EXTINF:-1 tvg-id="" tvg-name="Love Radio 97.5 [GR]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Love Radio 97.5 [GR]
 http://netradio.live24.gr/loveradio-1000
+#EXTINF:-1 tvg-name="M40 Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",M40 Romania
+https://live.m40radio.fr/listen/m40-romania/m40-romania-128.mp3
 #EXTINF:-1 tvg-id="" tvg-name="MANGORADIO [DE]" tvg-logo="https://mangoradio.de/wp-content/uploads/cropped-Logo-192x192.webp" group-title="RADIO - MUNDO - EUROPA" radio="true",MANGORADIO [DE]
 https://mangoradio.stream.laut.fm/mangoradio
 #EXTINF:-1 tvg-id="" tvg-name="Margherita Giovane [IT]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Margherita Giovane [IT]
@@ -6823,6 +6837,8 @@ http://flucast25-h-cloud.flumotion.com/cope/megastar.mp3
 http://orion.shoutca.st:8750/
 #EXTINF:-1 tvg-id="" tvg-name="Mixadance FM [RU]" tvg-logo="http://www.mixadance.fm/apple-touch-icon.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Mixadance FM [RU]
 https://stream.mixadance.fm/mixadance
+#EXTINF:-1 tvg-name="MixMusic Radio Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",MixMusic Radio Romania
+https://sonicssl.namehost.ro:8890/stream
 #EXTINF:-1 tvg-id="" tvg-name="Mousikos 98.6 [GR]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Mousikos 98.6 [GR]
 http://netradio.live24.gr/derty1000
 #EXTINF:-1 tvg-id="" tvg-name="N-JOY [DE]" tvg-logo="https://www.phonostar.de/images/auto_created/NJOY3184x184.png" group-title="RADIO - MUNDO - EUROPA" radio="true",N-JOY [DE]
@@ -6967,6 +6983,10 @@ http://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538.mp3
 http://str01.fluidstream.net:7020/;stream.mp3
 #EXTINF:-1 tvg-id="" tvg-name="Radio Aktual [SI]" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCQ6sFF_54LVAt8e_-NZu6ZcsM8y-sOCXL2Uc0STsha-wi4CpRCplw_7k&s=10" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Aktual [SI]
 https://live.radio.si/Aktual
+#EXTINF:-1 tvg-name="Radio Alpin Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Alpin Romania
+https://asculta.ascultatare.ro/8042/stream
+#EXTINF:-1 tvg-name="Radio Ametist Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Ametist Romania
+http://138.201.198.218:8167/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio Arabella München [DE]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Logo_Absolut_relax.svg/960px-Logo_Absolut_relax.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Arabella München [DE]
 https://edge12.stream.radioarabella.de/radioarabella-muenchen?aggregator=RDs24_live_radioarabella_de-stream-aac
 #EXTINF:-1 tvg-id="" tvg-name="Radio Armisa [IT]" tvg-logo="https://armisa.it/assets/favicon/android-chrome-512x512.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Armisa [IT]
@@ -6977,6 +6997,8 @@ http://air.radioart.com/fChillout.mp3
 http://air.radioart.com/fRelaxing.mp3
 #EXTINF:-1 tvg-id="" tvg-name="Radio Banovina [HR]" tvg-logo="https://www.radio-banovina.hr/wp-content/uploads/2015/01/logo-120_00000.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Banovina [HR]
 http://stream1.radio-banovina.hr:8008/;
+#EXTINF:-1 tvg-name="RADIO BELEA" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO BELEA
+https://asculta.radiobelea.ro:8000/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio Bielsko [PL]" tvg-logo="https://www.radiobielsko.pl/wp-content/uploads/2024/01/cropped-favicon-1-192x192.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Bielsko [PL]
 https://stream.rcs.revma.com/062uq3z3kwzuv
 #EXTINF:-1 tvg-id="" tvg-name="RADIO BOB! Classic Rock [DE]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",RADIO BOB! Classic Rock [DE]
@@ -6991,34 +7013,62 @@ http://stream02.exit.si:8000/MEGAMIX?
 https://str0.creacast.com/classique1
 #EXTINF:-1 tvg-id="" tvg-name="Radio Classique [FR]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Classique [FR]
 https://radioclassique.ice.infomaniak.ch/radioclassique-high.mp3
+#EXTINF:-1 tvg-name="Radio Contact Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Contact Romania
+http://128.127.113.250:1000/;
 #EXTINF:-1 tvg-id="" tvg-name="Radio Dwójka (AAC) [PL]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Dwójka (AAC) [PL]
 http://mp3.polskieradio.pl:8952/
 #EXTINF:-1 tvg-id="" tvg-name="Radio Eins [DE]" tvg-logo="http://www.radioeins.de/content/dam/rbb/rbb/logos/touch/rad-128.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Eins [DE]
 http://radioeins.de/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio ESKA Warszawa [PL]" tvg-logo="https://cdn.music.smcloud.net/t/cover/602854b3-a955-4737-9588-ea963676f73c_ESKA_radio_500x500_500x500.jpg" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio ESKA Warszawa [PL]
 http://waw.ic.smcdn.pl/2380-2.aac
+#EXTINF:-1 tvg-name="Radio Excentric Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Excentric Romania
+https://asculta.radioexcentric.com:8060/stream
 #EXTINF:-1 tvg-id="" tvg-name="radio ffn [DE]" tvg-logo="https://www.ffn.de/fileadmin/ffn.de/musik/streams/ffn.png" group-title="RADIO - MUNDO - EUROPA" radio="true",radio ffn [DE]
 https://player.ffn.de/radioffn.mp3
 #EXTINF:-1 tvg-id="" tvg-name="Radio Flo Manele [RO]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Flo Manele [RO]
 https://live.radioflomanele.ro/8084/stream
+#EXTINF:-1 tvg-name="RADIO FOCUS FM" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO FOCUS FM
+http://live.focusfm.ro:8000/focusfmhigh.ogg
+#EXTINF:-1 tvg-name="RADIO GANGSTA" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO GANGSTA
+https://live.radiogangsta.ro:8800/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio Gdańsk [PL]" tvg-logo="https://radiogdansk.pl/wp-content/uploads/2025/11/Radio-Gdansk-sluchaj-online-baner-2-768x384.jpg" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Gdańsk [PL]
 https://stream.task.gda.pl:8443/rg1
 #EXTINF:-1 tvg-id="" tvg-name="Radio Gold Ukraine [UA]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Gold Ukraine [UA]
 https://online.radioplayer.ua/RadioGold
+#EXTINF:-1 tvg-name="RADIO HIT FM ROMANIA" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO HIT FM ROMANIA
+http://158.69.55.125:8340/stream
+#EXTINF:-1 tvg-name="RADIO HITMIX" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO HITMIX
+https://manele.radiohitmix.ro:9999/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio Ibiza [IT]" tvg-logo="https://radioibiza.it/wp-content/uploads/2021/07/cropped-favicon-ibiza-180x180.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Ibiza [IT]
 http://wma08.fluidstream.net:5010/;stream.aac
+#EXTINF:-1 tvg-name="RADIO IMPACT" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO IMPACT
+https://asculta.radioimpact.net:8108/stream
+#EXTINF:-1 tvg-name="RADIO IMPACT POPULARA" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO IMPACT POPULARA
+https://asculta.radioimpact.net:8134/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio Italia [IT]" tvg-logo="https://www.radioitalia.it/images/logo-radioitalia-200.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Italia [IT]
 https://radioitaliasmi.akamaized.net/hls/live/2093120/RISMI/master.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="Radio Italia Solo Musica Italiana [IT]" tvg-logo="https://www.radioitalia.it/images/logo-radioitalia.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Italia Solo Musica Italiana [IT]
 https://radioitaliasmi.akamaized.net/hls/live/2093120/RISMI/stream01/streamPlaylist.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="Radio Kaj [HR]" tvg-logo="https://kaj.hr/wp-content/uploads/2024/01/logoradiokaj-2.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Kaj [HR]
 http://s8.iqstreaming.com:8050/stream
+#EXTINF:-1 tvg-name="Radio KLASS Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio KLASS Romania
+http://radioklass.ro:8000/;
+#EXTINF:-1 tvg-name="Radio Lautaru Petrecere Popular" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Lautaru Petrecere Popular
+https://ssl.radiolautaru.ro/9000/stream
+#EXTINF:-1 tvg-name="RADIO MANELE" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO MANELE
+https://ssl.servereradio.ro/8044/stream
+#EXTINF:-1 tvg-name="RADIO MANELE VECHI" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO MANELE VECHI
+https://mars.streamerr.co:8216/stream
+#EXTINF:-1 tvg-name="RADIO MANELEROMANIA" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO MANELEROMANIA
+http://141.94.96.97:8123/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio Marca [ES]" tvg-logo="https://www.marca.com/apple-touch-icon-precomposed.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Marca [ES]
 https://www.marca.com/radio/geoblock/getSrcApp.php?dial=Nacional&dist=radiomarcaweb
 #EXTINF:-1 tvg-id="" tvg-name="Radio Marca Madrid [ES]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Marca Madrid [ES]
 https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOMARCA_NACIONAL_SC
 #EXTINF:-1 tvg-id="" tvg-name="Radio Meuh [FR]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Meuh [FR]
 http://radiomeuh.ice.infomaniak.ch/radiomeuh-128.mp3
+#EXTINF:-1 tvg-name="Radio Mixx Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Mixx Romania
+https://live.radiomixx.ro:8888/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio Nacional de España - Radio 5 Todo noticias [ES]" tvg-logo="https://img2.rtve.es/css//rtve.2021/i/rtve-logos/logos_cadenas/radio-5_color.svg" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Nacional de España - Radio 5 Todo noticias [ES]
 https://d131.rndfnk.com/star/crtve/rne5/main/mp3/128/stream.mp3?aggregator=tunein&cid=01GEP4MW5CAHPYP1EXHVKWFJ8W&sid=2OeE42hivuba6dTGvjnMGjKByQe&token=cdczXcnimVx4AY4iamqYbTMdu3cK7oBxmS2UQN9cWc0&tvf=pdPcDBxuVxdkMTMxLnJuZGZuay5jb20
 #EXTINF:-1 tvg-id="" tvg-name="Radio Nostalgie France [FR]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Nostalgie France [FR]
@@ -7035,14 +7085,26 @@ https://stream.nowyswiat.online/mp3
 https://go-audio.toya.net.pl/63214
 #EXTINF:-1 tvg-id="" tvg-name="Radio NV [UA]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio NV [UA]
 https://online-radio.nv.ua/radionv.mp3
+#EXTINF:-1 tvg-name="Radio Oldies Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Oldies Romania
+https://live.radiooldies.ro:9200/stream
+#EXTINF:-1 tvg-name="Radio Oltenasul" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Oltenasul
+https://radio.sonicpanel.ro:8264/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio Olympia [IT]" tvg-logo="https://www.radioolympia.it/favicon.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Olympia [IT]
 https://sr6.inmystream.it/proxy/radiosonica2?mp=/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio Paloma - 100% Deutscher Schlager! [DE]" tvg-logo="https://schlager.radio/wp-content/uploads/2020/11/cropped-radio-paloma-fav-180x180.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Paloma - 100% Deutscher Schlager! [DE]
 https://stream.silvacast.com/RPLive/mp3-128/RadioPaloma_Homepage
 #EXTINF:-1 tvg-id="" tvg-name="Radio Party - Kanał Główny [PL]" tvg-logo="https://radioparty.pl/assets/img/logo.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Party - Kanał Główny [PL]
 https://s2.radioparty.pl:8015/stream?nocache=4171
+#EXTINF:-1 tvg-name="Radio Pitesteanu Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Pitesteanu Romania
+https://radio.sonicpanel.ro/8220/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio Plus [PL]" tvg-logo="https://www.radioplus.pl/favicon.ico" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Plus [PL]
 https://pl02.cdn.eurozet.pl/plu-waw.mp3?redirected=02
+#EXTINF:-1 tvg-name="RADIO POPULAR" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO POPULAR
+https://asculta.radiopopular.ro:7777/stream
+#EXTINF:-1 tvg-name="RADIO POPULAR RO OLDIES" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO POPULAR RO OLDIES
+http://89.39.83.233:8008/;
+#EXTINF:-1 tvg-name="Radio Popular Romania 2" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Popular Romania 2
+https://sonicpanel.streamtotal.com:7777/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio Pro Manele [RO]" tvg-logo="http://www.radiopromanele.com/assets/images/logo.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Pro Manele [RO]
 http://radiopromanele.zapto.org:8000/;
 #EXTINF:-1 tvg-id="" tvg-name="RADIO PSR Live [DE]" tvg-logo="https://upload.radiopsr.de/production/static/1693298881101/icons/icon_64.cawac0w0200.png" group-title="RADIO - MUNDO - EUROPA" radio="true",RADIO PSR Live [DE]
@@ -7055,6 +7117,8 @@ https://online.radiorelax.ua/RadioRelax_Christmas_HD
 https://node-25.zeno.fm/5nvz43btqg8uv?rj-ttl=5&rj-tok=AAABd24dwXQAYQSRcz9whBAeXA
 #EXTINF:-1 tvg-id="" tvg-name="Radio Republika [PL]" tvg-logo="https://radiotvrepublika.pl/favicon-96x96.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Republika [PL]
 https://ssl-1.radiotvrepublika.pl:12698/stream
+#EXTINF:-1 tvg-name="Radio RetroMania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio RetroMania
+https://radio.ascultatare.ro:8008/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio RMF MAXX [PL]" tvg-logo="https://www.rmfmaxx.pl/assets-22/images/logo-pink.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio RMF MAXX [PL]
 http://rs202-krk.rmfstream.pl/RMFMAXXX48
 #EXTINF:-1 tvg-id="" tvg-name="Radio ROCK [CZ]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio ROCK [CZ]
@@ -7063,6 +7127,18 @@ http://ice.abradio.cz/rockradio128.mp3
 http://online.radioroks.ua/RadioROKS_HardnHeavy_HD
 #EXTINF:-1 tvg-id="" tvg-name="Radio ROKS New Rock [UA]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio ROKS New Rock [UA]
 http://online.radioroks.ua/RadioROKS_NewRock_HD
+#EXTINF:-1 tvg-name="Radio Romania Actualitati 2" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Romania Actualitati 2
+http://89.238.227.6:8004/;
+#EXTINF:-1 tvg-name="Radio Romania Cultural 2" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Romania Cultural 2
+http://89.238.227.6:8012/;
+#EXTINF:-1 tvg-name="Radio Romania International 3" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Romania International 3
+https://stream4.srr.ro:8443/romania-rri3
+#EXTINF:-1 tvg-name="Radio Romania Muzical 2" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Romania Muzical 2
+http://89.238.227.6:8022/;
+#EXTINF:-1 tvg-name="Radio Romania Resita FM" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Romania Resita FM
+http://89.238.227.6:8344/;
+#EXTINF:-1 tvg-name="Radio Romanian Kids" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Romanian Kids
+http://asculta.radioromanian.net:8220/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio S3 Južni [RS]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio S3 Južni [RS]
 https://stream.radios.rs:9038/;*.mp3
 #EXTINF:-1 tvg-id="" tvg-name="radio SAW-Weihnachten [DE]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",radio SAW-Weihnachten [DE]
@@ -7071,8 +7147,24 @@ https://stream.radiosaw.de/saw-weihnachten/mp3-192/radio-browser/
 https://webstream.schlagerparadies.de/schlagerparadies128.mp3
 #EXTINF:-1 tvg-id="" tvg-name="Radio Sei [IT]" tvg-logo="https://radio-streaming.it/assets/image/radio/180/RadioSei250.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Sei [IT]
 https://icecast.ithost.it/radiosei.ogg
+#EXTINF:-1 tvg-name="RADIO SONIC FUNKY" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO SONIC FUNKY
+https://radio.sonicpanel.ro:8888/funky
+#EXTINF:-1 tvg-name="RADIO SONIC MUSIC" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO SONIC MUSIC
+https://radio.sonicpanel.ro/9002/stream
+#EXTINF:-1 tvg-name="RADIO SONIC PETRECERE" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO SONIC PETRECERE
+https://radio.sonicpanel.ro:8220/stream
+#EXTINF:-1 tvg-name="RADIO SONIC POPULARA" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO SONIC POPULARA
+https://radio.sonicpanel.ro:8232/stream
+#EXTINF:-1 tvg-name="RADIO SONIC POPULARA PETRECERE" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO SONIC POPULARA PETRECERE
+https://radio.sonicpanel.ro:8046/live
+#EXTINF:-1 tvg-name="RADIO SONIC STREAM" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO SONIC STREAM
+https://radio.sonicpanel.ro:9002/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio Sportiva [IT]" tvg-logo="https://www.radiosportiva.com/wp-content/uploads/2021/10/256x256-px-soluzione-2.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Sportiva [IT]
 https://sportiva.inmystream.it/stream/sportiva
+#EXTINF:-1 tvg-name="RADIO STILL" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO STILL
+https://mp3.radiostill.ro:8888/stream
+#EXTINF:-1 tvg-name="Radio Stres Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Stres Romania
+https://sonicpanel.namehost.ro:8402/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio Suisse Classique [CH]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Suisse Classique [CH]
 http://stream.srg-ssr.ch/m/rsc_fr/mp3_128
 #EXTINF:-1 tvg-id="" tvg-name="Radio Swiss Classic DE (AAC 192) [CH]" tvg-logo="https://www.radioswissclassic.ch/social-media/rsc-web.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Swiss Classic DE (AAC 192) [CH]
@@ -7081,8 +7173,22 @@ https://stream.srg-ssr.ch/srgssr/rsc_de/aac/192
 https://stream.srg-ssr.ch/srgssr/rsj/aac/192
 #EXTINF:-1 tvg-id="" tvg-name="Radio Swiss Pop [CH]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Radio_Swiss_Pop_Logo_2018.svg/2048px-Radio_Swiss_Pop_Logo_2018.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Swiss Pop [CH]
 http://stream.srg-ssr.ch/srgssr/rsp/aac/96
+#EXTINF:-1 tvg-name="Radio Taraf Manele Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Taraf Manele Romania
+https://ddos.radiotaraf.ro/7100/stream
+#EXTINF:-1 tvg-name="RADIO TARAF ROM MANELE" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO TARAF ROM MANELE
+http://54.36.189.126:8004/stream
+#EXTINF:-1 tvg-name="Radio Tequila Hip-Hop Romanesc" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Tequila Hip-Hop Romanesc
+http://54.39.28.158:7000/stream
+#EXTINF:-1 tvg-name="RADIO TEQUILA MANELE RO" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO TEQUILA MANELE RO
+http://80.96.196.53:7000/stream
+#EXTINF:-1 tvg-name="Radio Tineret Manele" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Tineret Manele
+https://manele.radiotineret.ro:8422/stream
+#EXTINF:-1 tvg-name="RADIO TRANQUILA" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO TRANQUILA
+https://live.radiotranquila.net:8032/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio Tvornica Zagreb [HR]" tvg-logo="https://www.radiotvornica.hr/images/_theme/RT-logo.svg" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Tvornica Zagreb [HR]
 https://cast5.asurahosting.com/proxy/tvornica_main/stream
+#EXTINF:-1 tvg-name="RADIO VIP RO" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIO VIP RO
+https://live1.radiovip.ro:8969/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio Wnet [PL]" tvg-logo="https://wnet.fm/wp-content/uploads/2019/03/cropped-favikon-145x145.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio Wnet [PL]
 http://audio.radiownet.pl:8000/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radio X [GB]" tvg-logo="http://www.radiox.co.uk/assets_v4r/xfm/img/favicon-196x196.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio X [GB]
@@ -7097,6 +7203,8 @@ https://r.dcs.redcdn.pl/sc/o2/Eurozet/live/audio.livx?audio=5
 https://hub.radiostream.pl/stream.pls?radio=8400&type=none&dist=zet&app=none&coding=aac&redirect=true
 #EXTINF:-1 tvg-id="" tvg-name="Radio ZET na Święta [PL]" tvg-logo="https://i.imgur.com/8cR1r7W.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radio ZET na Święta [PL]
 https://zt06.cdn.eurozet.pl/ZETSWI.mp3
+#EXTINF:-1 tvg-name="Radio Zeus Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Radio Zeus Romania
+https://asculta.servereradio.ro:8050/stream
 #EXTINF:-1 tvg-id="" tvg-name="RADIO ZU ''CHIAR MERGE'' [RO]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",RADIO ZU ''CHIAR MERGE'' [RO]
 https://live4ro.antenaplay.ro/radiozu/radiozu-48000.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="radio złote przeboje [PL]" tvg-logo="https://i.imgur.com/8cR1r7W.png" group-title="RADIO - MUNDO - EUROPA" radio="true",radio złote przeboje [PL]
@@ -7127,6 +7235,8 @@ http://trance.radioparty.pl:8015/
 http://s2.radioparty.pl:8025/vocaltrance
 #EXTINF:-1 tvg-id="" tvg-name="RadioRelax_Instrumental_HD [UA]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",RadioRelax_Instrumental_HD [UA]
 https://online.radiorelax.ua/RadioRelax_Instrumental_HD
+#EXTINF:-1 tvg-name="RADIOS SHOW" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RADIOS SHOW
+https://ssl.radios.show:8050/stream
 #EXTINF:-1 tvg-id="" tvg-name="Radyo Fenomen [TR]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radyo Fenomen [TR]
 https://live.radyofenomen.com/fenomen/128/icecast.audio
 #EXTINF:-1 tvg-id="" tvg-name="Radyo Spor [TR]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Radyo Spor [TR]
@@ -7209,6 +7319,8 @@ http://stream.rockradio.si:9034/;
 https://rockfolk.ice.infomaniak.ch/rockfolk.mp3?t=1641651522250
 #EXTINF:-1 tvg-id="" tvg-name="RPR1 Old School Hip Hop [DE]" tvg-logo="https://cdn.rpr1.de/sites/default/files/styles/playlist_thumbnail_big/public/thumbnails/image/Old_School_Hip-Hop_1600x1600.jpg" group-title="RADIO - MUNDO - EUROPA" radio="true",RPR1 Old School Hip Hop [DE]
 https://streams.rpr1.de/rpr-hiphop-128-mp3
+#EXTINF:-1 tvg-name="RRA Romania Actualitati" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",RRA Romania Actualitati
+http://89.238.227.6:8008/stream
 #EXTINF:-1 tvg-id="" tvg-name="RSA Sachsen [DE]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",RSA Sachsen [DE]
 https://streams.rsa-sachsen.de/rsa-live/mp3-128/streams.rsa-sachsen.de/
 #EXTINF:-1 tvg-id="" tvg-name="RTL 102.5 [IT]" tvg-logo="https://cloud.rtl.it/assets/www.rtl.it/3.0.64/img/logo/favicon-96x96.png" group-title="RADIO - MUNDO - EUROPA" radio="true",RTL 102.5 [IT]
@@ -7223,6 +7335,8 @@ https://live.m6radio.quortex.io/webM89Hc99XApzgfhXNX8ASN5/grouprtl/national/shor
 https://rtr99.fluidstream.eu/rtr99_pooh.mp3
 #EXTINF:-1 tvg-id="" tvg-name="Russkoe Radio - Moskva 105.7 FM [RU]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Russkoe Radio - Moskva 105.7 FM [RU]
 http://rusradio.hostingradio.ru/rusradio96.aacp
+#EXTINF:-1 tvg-id="RadioChisinau.md@SD" tvg-name="Rádio Chisinau" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/5/56/Radio_Chi%C8%99in%C4%83u.svg" group-title="RADIO - MUNDO - EUROPA",Rádio Chisinau
+https://radiochisinau.md/hls/RChisinau.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="RÁDIO EXPRES [SK]" tvg-logo="https://i.imgur.com/Q7pqtwX.png" group-title="RADIO - MUNDO - EUROPA" radio="true",RÁDIO EXPRES [SK]
 https://stream.bauermedia.sk/128.mp3
 #EXTINF:-1 tvg-id="" tvg-name="Rádio Maria Slovensko [SK]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Rádio Maria Slovensko [SK]
@@ -7255,8 +7369,14 @@ https://bcast.vigormultimedia.com:48888/sjcompl320mp3
 http://orion.shoutca.st:8742/160
 #EXTINF:-1 tvg-id="" tvg-name="SoulRadio [NL]" tvg-logo="http://www.allradio.nl/uploaded/logo/soul-radio-groot.jpg" group-title="RADIO - MUNDO - EUROPA" radio="true",SoulRadio [NL]
 https://28503.live.streamtheworld.com/SOULRADIOAAC_SC
+#EXTINF:-1 tvg-name="SpaceFM Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",SpaceFM Romania
+https://spacefm.live/listen/spacefm_romania/spacefm192
 #EXTINF:-1 tvg-id="" tvg-name="Sputnik Arabic [RU]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Sputnik Arabic [RU]
 https://icecast-rian.cdnvideo.ru/voicearb
+#EXTINF:-1 tvg-name="Stil Romania Radio Stil Dance" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Stil Romania Radio Stil Dance
+https://dance.radiostill.ro/8166/stream
+#EXTINF:-1 tvg-name="Stil Romania Radio Stil Popular" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Stil Romania Radio Stil Popular
+https://popular.radiostill.ro/8176/stream
 #EXTINF:-1 tvg-id="" tvg-name="Stone Radio [GR]" tvg-logo="http://cdn-radiotime-logos.tunein.com/s236876q.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Stone Radio [GR]
 http://eu4.fastcast4u.com:5248/;stream.mp3
 #EXTINF:-1 tvg-id="" tvg-name="Studio Brussel [BE]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/98/Studio_Brussel_logo_%282023-%29.svg" group-title="RADIO - MUNDO - EUROPA" radio="true",Studio Brussel [BE]
@@ -7281,10 +7401,14 @@ https://liveradio.swr.de/sw890cl/swr4bw/
 http://28993.live.streamtheworld.com/SUPER_FMAAC_SC
 #EXTINF:-1 tvg-id="" tvg-name="talkSPORT [GB]" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRAcdmwRcs4FcWk_OQqxq4EyZH5YA7ixM2dvQ&usqp=CAU" group-title="RADIO - MUNDO - EUROPA" radio="true",talkSPORT [GB]
 https://radio.talksport.com/stream
+#EXTINF:-1 tvg-name="Taraf Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Taraf Romania
+http://colinde.radiotaraf.ro:7100/;
 #EXTINF:-1 tvg-id="" tvg-name="TechnoBase.FM [DE]" tvg-logo="https://cdn.onlineradiobox.com/img/l/0/32040.v12.png" group-title="RADIO - MUNDO - EUROPA" radio="true",TechnoBase.FM [DE]
 https://listener3.mp3.tb-group.fm/tb.mp3
 #EXTINF:-1 tvg-id="" tvg-name="Tele Radio Stereo [IT]" tvg-logo="http://cdn-radiotime-logos.tunein.com/s17518q.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Tele Radio Stereo [IT]
 http://trsw.inmystream.info:8068/;stream.mp3
+#EXTINF:-1 tvg-name="Tequila Romania Radio Dance" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Tequila Romania Radio Dance
+https://dance.radiotequila.ro/7000/stream
 #EXTINF:-1 tvg-id="" tvg-name="TMM 1 [GB]" tvg-logo="https://cdn-profiles.tunein.com/s159857/images/logod.png" group-title="RADIO - MUNDO - EUROPA" radio="true",TMM 1 [GB]
 https://listen-msmn.sharp-stream.com/nme1.mp3
 #EXTINF:-1 tvg-id="" tvg-name="TMM 2 [GB]" tvg-logo="https://cdn-profiles.tunein.com/s155539/images/logod.png" group-title="RADIO - MUNDO - EUROPA" radio="true",TMM 2 [GB]
@@ -7299,6 +7423,8 @@ https://myradio24.org/tisradio
 http://listen.trancebase.fm/tunein-aacplus-pls
 #EXTINF:-1 tvg-id="" tvg-name="TranceBase.FM - AAC HD 256k [DE]" tvg-logo="https://www.trancebase.fm/media/icons/trb/apple-touch-icon.png" group-title="RADIO - MUNDO - EUROPA" radio="true",TranceBase.FM - AAC HD 256k [DE]
 http://listen.trancebase.fm/tunein-aac-hd-pls
+#EXTINF:-1 tvg-name="Trecator Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA",Trecator Romania
+https://stream.trecator.ro/mp3128kbps
 #EXTINF:-1 tvg-id="" tvg-name="TRT Türkü [TR]" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Radio_icon.svg/512px-Radio_icon.svg.png" group-title="RADIO - MUNDO - EUROPA" radio="true",TRT Türkü [TR]
 https://rd-trtturku.medya.trt.com.tr/master_128.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="Val 202 [SI]" tvg-logo="https://img.rtvslo.si/_static/novi/bootstrap/public/themes/raval202/icons/apple-touch-icon.png" group-title="RADIO - MUNDO - EUROPA" radio="true",Val 202 [SI]

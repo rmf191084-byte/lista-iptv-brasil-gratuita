@@ -1,36 +1,36 @@
 {
-  "generated_at": "2026-12-24T05:59:48.050851+00:00",
+  "generated_at": "2026-12-24T06:11:44.485674+00:00",
   "file": "lista.m3u",
-  "file_size_bytes": 3274713,
+  "file_size_bytes": 3296627,
   "valid_syntax": true,
   "syntax_errors": [],
   "summary": {
-    "total_entries": 12355,
-    "live_tv": 10077,
+    "total_entries": 12435,
+    "live_tv": 10157,
     "radios_podcasts": 2089,
     "vod_movies_series": 189,
     "duplicate_urls": 0,
-    "duplicate_names": 64,
+    "duplicate_names": 69,
     "missing_logos": 0,
     "http_logos": 120,
     "http_streams": 1125,
-    "epg_matched_entries": 324,
-    "epg_channels": 318,
-    "epg_programmes": 7934,
+    "epg_matched_entries": 404,
+    "epg_channels": 398,
+    "epg_programmes": 9947,
     "categories_main": 10,
     "categories_sub": 47
   },
   "main_categories": {
     "INTERNACIONAIS": 7145,
     "RÁDIOS": 2089,
-    "NOTÍCIAS": 824,
-    "MÚSICA": 580,
-    "FILMES": 519,
-    "SÉRIES": 422,
-    "INFANTIS": 321,
-    "ESPORTES": 269,
-    "DOCUMENTÁRIOS": 146,
-    "TV ABERTA": 40
+    "NOTÍCIAS": 827,
+    "MÚSICA": 583,
+    "FILMES": 526,
+    "SÉRIES": 450,
+    "INFANTIS": 343,
+    "ESPORTES": 278,
+    "DOCUMENTÁRIOS": 153,
+    "TV ABERTA": 41
   },
   "sub_categories": {
     "MUNDO - TV GERAL": 2143,
@@ -55,31 +55,31 @@
     "MUNDO - VARIEDADES": 78,
     "MUNDO - CLASSICOS": 70,
     "PARA - RADIOS": 58,
+    "BRASIL - SERIES & ENTRETENIMENTO": 46,
+    "BRASIL - INFANTIL & ANIMES": 36,
     "MUNDO - PODCASTS": 35,
     "FILMES VOD - FAROESTE CLASSICO": 30,
+    "BRASIL - DOCUMENTARIOS": 26,
+    "BRASIL - FILMES": 25,
     "FILMES VOD - AVENTURA & ACAO": 24,
     "SERIES VOD - ANIMACAO CLASSICA": 23,
     "FILMES VOD - DRAMA CLASSICO": 20,
-    "BRASIL - DOCUMENTARIOS": 19,
+    "BRASIL - TV ABERTA": 19,
     "SERIES VOD - COMEDIA CLASSICA": 19,
-    "BRASIL - TV ABERTA": 18,
-    "BRASIL - FILMES": 18,
-    "BRASIL - SERIES & ENTRETENIMENTO": 18,
     "SERIES VOD - INVESTIGACAO": 18,
     "BRASIL - TV REGIONAIS": 14,
-    "BRASIL - INFANTIL & ANIMES": 14,
+    "BRASIL - ESPORTES": 12,
+    "BRASIL - NOTICIAS": 10,
     "SERIES VOD - AVENTURA CLASSICA": 10,
     "SERIES VOD - MISTERIO CLASSICO": 10,
     "SERIES VOD - FAROESTE": 8,
     "SERIES VOD - FICCAO CLASSICA": 8,
-    "BRASIL - NOTICIAS": 7,
+    "BRASIL - MUSICA & CLIPS": 7,
     "FILMES VOD - TERROR & SUSPENSE": 7,
     "FILMES VOD - ANIMACAO & FICCAO HD": 5,
     "FILMES VOD - CLASSICOS & COMEDIA": 5,
     "PARA - TV & EMISSORAS": 4,
-    "BRASIL - MUSICA & CLIPS": 4,
-    "BRASIL - RELIGIOSOS": 4,
-    "BRASIL - ESPORTES": 3
+    "BRASIL - RELIGIOSOS": 4
   },
   "duplicate_urls": [],
   "duplicate_names": [
@@ -88,11 +88,31 @@
       "count": 2
     },
     {
+      "name": "tv cultura",
+      "count": 2
+    },
+    {
       "name": "tve rs",
       "count": 2
     },
     {
       "name": "com brasil",
+      "count": 2
+    },
+    {
+      "name": "jovem pan news",
+      "count": 2
+    },
+    {
+      "name": "blue bloods",
+      "count": 2
+    },
+    {
+      "name": "the nanny",
+      "count": 2
+    },
+    {
+      "name": "hey arnold!",
       "count": 2
     },
     {

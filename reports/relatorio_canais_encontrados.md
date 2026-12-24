@@ -1,14 +1,14 @@
 # Relatório de Canais Encontrados — CENTRAL IPTV RMF
 
-**Atualizado em:** 24/12/2026 02:58 (UTC-3) | **Arquivo:** `lista.m3u` | **Sintaxe:** `VÁLIDA (0 erros)`
+**Atualizado em:** 24/12/2026 03:11 (UTC-3) | **Arquivo:** `lista.m3u` | **Sintaxe:** `VÁLIDA (0 erros)`
 
 ## Resumo Geral
-- **Total de entradas preservadas:** 12.355
-- **TV ao vivo:** 10.077
+- **Total de entradas preservadas:** 12.435
+- **TV ao vivo:** 10.157
 - **Rádios e Podcasts:** 2.089
 - **Filmes e Episódios VOD (.mp4):** 189
-- **Entradas com EPG ativo (`epg.xml.gz`):** 324 (7.934 programas)
-- **Correções aplicadas nesta manutenção:** 6717 nomes/atributos normalizados · 191 logos preenchidos · 0 `tvg-id` ajustados
+- **Entradas com EPG ativo (`epg.xml.gz`):** 404 (9.947 programas)
+- **Correções aplicadas nesta manutenção:** 0 nomes/atributos normalizados · 0 logos preenchidos · 0 `tvg-id` ajustados
 
 ## Distribuição por Categoria (`group-title`)
 | Categoria | Quantidade |
@@ -35,28 +35,28 @@
 | MUNDO - VARIEDADES | 78 |
 | MUNDO - CLASSICOS | 70 |
 | PARA - RADIOS | 58 |
+| BRASIL - SERIES & ENTRETENIMENTO | 46 |
+| BRASIL - INFANTIL & ANIMES | 36 |
 | MUNDO - PODCASTS | 35 |
 | FILMES VOD - FAROESTE CLASSICO | 30 |
+| BRASIL - DOCUMENTARIOS | 26 |
+| BRASIL - FILMES | 25 |
 | FILMES VOD - AVENTURA & ACAO | 24 |
 | SERIES VOD - ANIMACAO CLASSICA | 23 |
 | FILMES VOD - DRAMA CLASSICO | 20 |
-| BRASIL - DOCUMENTARIOS | 19 |
+| BRASIL - TV ABERTA | 19 |
 | SERIES VOD - COMEDIA CLASSICA | 19 |
-| BRASIL - TV ABERTA | 18 |
-| BRASIL - FILMES | 18 |
-| BRASIL - SERIES & ENTRETENIMENTO | 18 |
 | SERIES VOD - INVESTIGACAO | 18 |
 | BRASIL - TV REGIONAIS | 14 |
-| BRASIL - INFANTIL & ANIMES | 14 |
+| BRASIL - ESPORTES | 12 |
+| BRASIL - NOTICIAS | 10 |
 | SERIES VOD - AVENTURA CLASSICA | 10 |
 | SERIES VOD - MISTERIO CLASSICO | 10 |
 | SERIES VOD - FAROESTE | 8 |
 | SERIES VOD - FICCAO CLASSICA | 8 |
-| BRASIL - NOTICIAS | 7 |
+| BRASIL - MUSICA & CLIPS | 7 |
 | FILMES VOD - TERROR & SUSPENSE | 7 |
 | FILMES VOD - ANIMACAO & FICCAO HD | 5 |
 | FILMES VOD - CLASSICOS & COMEDIA | 5 |
 | PARA - TV & EMISSORAS | 4 |
-| BRASIL - MUSICA & CLIPS | 4 |
 | BRASIL - RELIGIOSOS | 4 |
-| BRASIL - ESPORTES | 3 |

@@ -1,9 +1,9 @@
 # Relatório de Duplicados — CENTRAL IPTV RMF
 
-**Atualizado em:** 24/12/2026 02:58 (UTC-3)
+**Atualizado em:** 24/12/2026 03:11 (UTC-3)
 
 - **URLs exatamente duplicadas:** 0
-- **Nomes de canais repetidos (URLs distintas):** 64
+- **Nomes de canais repetidos (URLs distintas):** 69
 
 > Nenhuma entrada foi excluída automaticamente. Use este relatório ou a aba **Auditoria & Saúde** no painel para revisar.
 
@@ -20,6 +20,7 @@
 | arara azul fm | 2 |
 | bbc radio 4 [gb] | 2 |
 | biz tv (1080p) | 2 |
+| blue bloods | 2 |
 | cbn são paulo | 2 |
 | cbs news | 2 |
 | cgtn español | 2 |
@@ -37,8 +38,10 @@
 | france inter [fr] | 2 |
 | france musique [fr] | 2 |
 | global news | 2 |
+| hey arnold! | 2 |
 | jawhara fm [tn] | 2 |
 | jedynka [pl] | 2 |
+| jovem pan news | 2 |
 | mega | 2 |
 | mosaique fm [tn] | 2 |
 | nhk world japan | 2 |
@@ -69,8 +72,10 @@
 | sunshine live [de] | 2 |
 | supertv | 2 |
 | ta3 | 2 |
+| the nanny | 2 |
 | tna wrestling channel (720p) | 2 |
 | tv 7 albania | 2 |
+| tv cultura | 2 |
 | tve rs | 2 |
 | weathernation | 2 |
 | вести fm (aac) [ru] | 2 |

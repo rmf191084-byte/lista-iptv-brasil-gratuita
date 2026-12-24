@@ -1,17 +1,23 @@
 {
-  "updated_at": "2026-12-24T05:58:28.164585+00:00",
+  "updated_at": "2026-12-24T06:11:43.374149+00:00",
   "last_maintenance": {
-    "date": "2026-12-24T05:58:28.164585+00:00",
-    "preserved_channels": 12355,
-    "fixed_names": 6717,
-    "fixed_logos": 191,
+    "date": "2026-12-24T06:11:43.374149+00:00",
+    "preserved_channels": 12435,
+    "fixed_names": 0,
+    "fixed_logos": 0,
     "fixed_tvg_ids": 0,
     "pending_channels": 37,
     "duplicate_urls": 0,
-    "duplicate_names": 64,
+    "duplicate_names": 69,
     "offline_detected": 6
   },
   "entries": [
+    {
+      "sha": "6c7559f",
+      "full_sha": "6c7559f90afbcb6063b4cc11d9d785a6446ea97a",
+      "date": "2026-12-24T05:59:48Z",
+      "message": "Manutencao tecnica: backup previo, lista.m3u normalizada (12.355 canais preservados, 0 sem logo), 37 pendentes nas 22 categorias e 5 relatorios completos"
+    },
     {
       "sha": "db29db1",
       "full_sha": "db29db12887099b23ee28adfd6c2504137ffda5a",

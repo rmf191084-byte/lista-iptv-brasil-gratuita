@@ -16,12 +16,11 @@
   ];
 
   const TV_BRAND_CATEGORIES = [
-    'TV Aberta', 'Discovery Channel', 'Discovery Science', 'Discovery Turbo',
-    'History Channel', 'History 2', 'National Geographic', 'Nat Geo Wild',
-    'Animal Planet', 'Discovery Kids', 'Cartoon Network', 'Nickelodeon',
-    'TNT', 'Space', 'Warner Channel', 'Sony Channel', 'AXN', 'Universal TV',
-    'HBO', 'Cinemax', 'Telecine', 'ESPN', 'SporTV', 'BandSports',
-    'CNN', 'BBC', 'GloboNews', 'Record News'
+    'TV ABERTA', 'DISCOVERY', 'HISTORY', 'NATIONAL GEOGRAPHIC',
+    'HBO', 'TELECINE', 'ESPN', 'SPORTV', 'WARNER', 'SONY',
+    'AXN', 'UNIVERSAL', 'TNT', 'SPACE', 'CNN', 'BBC',
+    'CARTOON NETWORK', 'DISCOVERY KIDS', 'FILMES', 'SÉRIES',
+    'DOCUMENTÁRIOS', 'RÁDIOS'
   ];
 
   const MOVIE_GENRES = [
@@ -35,6 +34,7 @@
   const state = {
     header: `#EXTM3U url-tvg="${RAW_BASE}/epg.xml.gz" x-tvg-url="${RAW_BASE}/epg.xml.gz"`,
     channels: [],
+    pendingChannels: [],
     catalog: {
       version: 1,
       adult_category_disabled: true,
@@ -313,10 +313,11 @@
   // =========================================================
   async function loadAllData() {
     try {
-      const [m3uText, catText, healthText] = await Promise.all([
+      const [m3uText, catText, healthText, pendingText] = await Promise.all([
         fetchRepoText('lista.m3u'),
         fetchRepoText('catalog/catalog.json').catch(() => ''),
         fetchRepoText('reports/health_report.json').catch(() => ''),
+        fetchRepoText('catalog/pending_channels.json').catch(() => ''),
       ]);
 
       const parsed = parseM3U(m3uText);
@@ -327,6 +328,13 @@
         try {
           const cat = JSON.parse(catText);
           state.catalog = { ...state.catalog, ...cat };
+        } catch (_) {}
+      }
+
+      if (pendingText) {
+        try {
+          const pdoc = JSON.parse(pendingText);
+          state.pendingChannels = Array.isArray(pdoc.channels) ? pdoc.channels : [];
         } catch (_) {}
       }
 
@@ -1018,6 +1026,22 @@
         <button class="btn btn-secondary btn-sm" data-edit-ch="${esc(c.id)}">Editar</button>
       </div>
     `).join('') || '<div style="color:var(--text-muted);font-size:13px;">Todos os canais possuem logo HTTPS.</div>';
+
+    const pendBox = $('pendingChannelsList');
+    if (pendBox) {
+      const pend = state.pendingChannels || [];
+      pendBox.innerHTML = pend.length
+        ? pend.map((p) => `
+            <div class="issue-item">
+              <div>
+                <strong>${esc(p.name)}</strong>
+                <code>Categoria: ${esc(p.category)} · tvg-id: ${esc(p.tvg_id)} · Status: ${esc(p.status)}</code>
+              </div>
+              <button class="btn btn-primary btn-sm" data-fill-pending="${esc(p.id)}">Inserir URL</button>
+            </div>
+          `).join('')
+        : '<div style="color:var(--text-muted);font-size:13px;">Nenhum cadastro pendente.</div>';
+    }
   }
 
   // =========================================================
@@ -1765,7 +1789,16 @@
         return;
       }
 
-      // Edit / Toggle Active / Delete Channel
+      // Edit / Fill Pending / Toggle Active / Delete Channel
+      if (btn.dataset.fillPending) {
+        const p = (state.pendingChannels || []).find((x) => x.id === btn.dataset.fillPending);
+        if (p) {
+          openContentModal('channel', { name: p.name, url: p.url || '', group: p.category, tvgId: p.tvg_id || '', logo: p.logo || '', isRadio: false, active: true });
+          state.editingContext.mode = 'add';
+          $('contentModalTitle').textContent = `Completar Cadastro Pendente · ${p.name}`;
+        }
+        return;
+      }
       if (btn.dataset.editCh) {
         const ch = state.channels.find((c) => c.id === btn.dataset.editCh);
         if (ch) openContentModal('channel', ch);

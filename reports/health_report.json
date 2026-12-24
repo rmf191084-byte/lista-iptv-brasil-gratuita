@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-24T05:39:08.000569+00:00",
+  "generated_at": "2026-12-24T05:59:48.050851+00:00",
   "file": "lista.m3u",
-  "file_size_bytes": 3076436,
+  "file_size_bytes": 3274713,
   "valid_syntax": true,
   "syntax_errors": [],
   "summary": {
@@ -10,8 +10,8 @@
     "radios_podcasts": 2089,
     "vod_movies_series": 189,
     "duplicate_urls": 0,
-    "duplicate_names": 63,
-    "missing_logos": 191,
+    "duplicate_names": 64,
+    "missing_logos": 0,
     "http_logos": 120,
     "http_streams": 1125,
     "epg_matched_entries": 324,
@@ -101,6 +101,10 @@
     },
     {
       "name": "cbn são paulo",
+      "count": 2
+    },
+    {
+      "name": "rádio record 77 -1 fm",
       "count": 2
     },
     {

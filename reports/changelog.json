@@ -1,6 +1,29 @@
 {
-  "updated_at": "2026-12-24T05:39:31.293757+00:00",
+  "updated_at": "2026-12-24T05:58:28.164585+00:00",
+  "last_maintenance": {
+    "date": "2026-12-24T05:58:28.164585+00:00",
+    "preserved_channels": 12355,
+    "fixed_names": 6717,
+    "fixed_logos": 191,
+    "fixed_tvg_ids": 0,
+    "pending_channels": 37,
+    "duplicate_urls": 0,
+    "duplicate_names": 64,
+    "offline_detected": 6
+  },
   "entries": [
+    {
+      "sha": "db29db1",
+      "full_sha": "db29db12887099b23ee28adfd6c2504137ffda5a",
+      "date": "2026-12-24T05:49:32Z",
+      "message": "Ajusta favicon, fallback de logos EPG, truncamento de URLs na auditoria, parser de virgulas e fallback de historico"
+    },
+    {
+      "sha": "b54d3f3",
+      "full_sha": "b54d3f329e9d7562a9777c4ceba7c10ae7aeac92",
+      "date": "2026-12-24T05:45:33Z",
+      "message": "Implanta CENTRAL IPTV - RMF: painel streaming/admin em docs/, catalogo VOD, backups, scripts de automacao e relatorios"
+    },
     {
       "sha": "b5c6944",
       "full_sha": "b5c694462278ed2429408931a2f114b55400f6e1",

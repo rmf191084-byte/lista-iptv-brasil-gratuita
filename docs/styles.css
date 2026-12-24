@@ -1433,6 +1433,15 @@ a:hover {
   white-space: nowrap;
 }
 
+/* Performance optimization for large grids on mobile/Smart TV browsers */
+.channel-card,
+.poster-card,
+.epg-card,
+.free-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 250px;
+}
+
 @media (max-width: 760px) {
   .hero-banner {
     grid-template-columns: 1fr;

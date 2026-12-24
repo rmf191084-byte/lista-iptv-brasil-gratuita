@@ -253,6 +253,18 @@
     });
   }
 
+  let epgLoadPromise = null;
+  let historyLoaded = false;
+
+  async function ensureEPGLoaded() {
+    if (state.epgMap.size > 0) return;
+    if (!epgLoadPromise) {
+      $('epgStatusBadge').textContent = 'Carregando guia 48h...';
+      epgLoadPromise = loadEPG().finally(() => { epgLoadPromise = null; });
+    }
+    return epgLoadPromise;
+  }
+
   async function loadEPG() {
     try {
       const buf = await fetchRepoBuffer('epg.xml.gz');
@@ -350,13 +362,9 @@
       populateCategoryNavs();
       populateSubGroupSelect();
       updateStats();
-      renderHomeView();
-      renderChannels();
-      renderMoviesView();
-      renderSeriesView();
-      renderAuditView();
-      loadEPG();
-      loadHistoryAndBackups();
+      $('epgStatusBadge').textContent = 'Pronto · carrega sob demanda';
+      // Render only the active view on boot for instant startup
+      switchView(state.activeView || 'home');
     } catch (err) {
       toast(`Erro ao carregar dados: ${err.message}`, 'err');
     }
@@ -1727,9 +1735,15 @@
     else if (view === 'channels') renderChannels();
     else if (view === 'movies') renderMoviesView();
     else if (view === 'series') renderSeriesView();
-    else if (view === 'epg') renderEpgView();
-    else if (view === 'free-streaming') renderFreeStreamingView();
+    else if (view === 'epg') {
+      ensureEPGLoaded();
+      renderEpgView();
+    } else if (view === 'free-streaming') renderFreeStreamingView();
     else if (view === 'audit') renderAuditView();
+    else if (view === 'history' && !historyLoaded) {
+      historyLoaded = true;
+      loadHistoryAndBackups();
+    }
   }
 
   function downloadFile(filename, text, mime = 'audio/x-mpegurl') {

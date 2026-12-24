@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-24T06:35:23.783793+00:00",
+  "generated_at": "2026-12-24T06:40:08.815932+00:00",
   "file": "lista.m3u",
-  "file_size_bytes": 3851776,
+  "file_size_bytes": 3351007,
   "valid_syntax": true,
   "syntax_errors": [],
   "summary": {
     "total_entries": 13424,
-    "live_tv": 11063,
-    "radios_podcasts": 2089,
+    "live_tv": 13152,
+    "radios_podcasts": 0,
     "vod_movies_series": 272,
     "duplicate_urls": 0,
     "duplicate_names": 106,
@@ -16,7 +16,7 @@
     "http_streams": 1125,
     "epg_matched_entries": 404,
     "epg_channels": 398,
-    "epg_programmes": 9947,
+    "epg_programmes": 8551,
     "categories_main": 10,
     "categories_sub": 68
   },
@@ -59,8 +59,8 @@
     "FAST - PLUTO TV ESPANHA & LATAM": 86,
     "FAST - MUSICA": 85,
     "MUNDO - VARIEDADES": 78,
-    "MUNDO - CLASSICOS": 70,
     "FAST - NOTICIAS": 70,
+    "MUNDO - CLASSICOS": 70,
     "FAST - PLUTO TV EUA": 65,
     "PARA - RADIOS": 58,
     "FAST - ESPORTES": 55,
@@ -125,18 +125,6 @@
       "count": 2
     },
     {
-      "name": "moviesphere by lionsgate",
-      "count": 2
-    },
-    {
-      "name": "blue bloods",
-      "count": 2
-    },
-    {
-      "name": "the nanny",
-      "count": 2
-    },
-    {
       "name": "fifa+",
       "count": 3
     },
@@ -150,6 +138,18 @@
     },
     {
       "name": "nfl channel",
+      "count": 2
+    },
+    {
+      "name": "moviesphere by lionsgate",
+      "count": 2
+    },
+    {
+      "name": "blue bloods",
+      "count": 2
+    },
+    {
+      "name": "the nanny",
       "count": 2
     },
     {
@@ -190,6 +190,126 @@
     },
     {
       "name": "estação pop",
+      "count": 2
+    },
+    {
+      "name": "the battle of midway (1942)",
+      "count": 2
+    },
+    {
+      "name": "sci-fi - rakuten tv",
+      "count": 2
+    },
+    {
+      "name": "thrillers - rakuten tv",
+      "count": 2
+    },
+    {
+      "name": "bbc earth",
+      "count": 2
+    },
+    {
+      "name": "action hollywood movies",
+      "count": 2
+    },
+    {
+      "name": "classic movie westerns",
+      "count": 2
+    },
+    {
+      "name": "mytime movie network",
+      "count": 2
+    },
+    {
+      "name": "new k-movies",
+      "count": 2
+    },
+    {
+      "name": "paramount movie channel",
+      "count": 3
+    },
+    {
+      "name": "pluto tv movies",
+      "count": 2
+    },
+    {
+      "name": "bbc food",
+      "count": 3
+    },
+    {
+      "name": "bbc travel",
+      "count": 2
+    },
+    {
+      "name": "anime x hidive",
+      "count": 2
+    },
+    {
+      "name": "ducktv",
+      "count": 2
+    },
+    {
+      "name": "looloo kids",
+      "count": 2
+    },
+    {
+      "name": "teletubbies",
+      "count": 3
+    },
+    {
+      "name": "bbc news",
+      "count": 2
+    },
+    {
+      "name": "cnn headlines international",
+      "count": 2
+    },
+    {
+      "name": "cj enm k-pop",
+      "count": 2
+    },
+    {
+      "name": "mtv catfish",
+      "count": 2
+    },
+    {
+      "name": "mtv originals",
+      "count": 2
+    },
+    {
+      "name": "mtv pluto tv",
+      "count": 2
+    },
+    {
+      "name": "stingray greatest holiday hits",
+      "count": 2
+    },
+    {
+      "name": "stingray remember the 80s",
+      "count": 2
+    },
+    {
+      "name": "trace urban",
+      "count": 2
+    },
+    {
+      "name": "vevo country",
+      "count": 2
+    },
+    {
+      "name": "vevo latino",
+      "count": 2
+    },
+    {
+      "name": "vevo pop",
+      "count": 3
+    },
+    {
+      "name": "vevo r&b",
+      "count": 2
+    },
+    {
+      "name": "yo! mtv",
       "count": 2
     },
     {
@@ -257,16 +377,8 @@
       "count": 2
     },
     {
-      "name": "bbc news",
-      "count": 2
-    },
-    {
       "name": "cbs news",
       "count": 2
-    },
-    {
-      "name": "bbc food",
-      "count": 3
     },
     {
       "name": "weathernation",
@@ -329,10 +441,6 @@
       "count": 2
     },
     {
-      "name": "paramount movie channel",
-      "count": 3
-    },
-    {
       "name": "pluto tv westerns",
       "count": 2
     },
@@ -341,55 +449,7 @@
       "count": 2
     },
     {
-      "name": "action hollywood movies",
-      "count": 2
-    },
-    {
       "name": "cgtn español",
-      "count": 2
-    },
-    {
-      "name": "teletubbies",
-      "count": 3
-    },
-    {
-      "name": "ducktv",
-      "count": 2
-    },
-    {
-      "name": "vevo pop",
-      "count": 3
-    },
-    {
-      "name": "pluto tv movies",
-      "count": 2
-    },
-    {
-      "name": "classic movie westerns",
-      "count": 2
-    },
-    {
-      "name": "vevo r&b",
-      "count": 2
-    },
-    {
-      "name": "vevo country",
-      "count": 2
-    },
-    {
-      "name": "yo! mtv",
-      "count": 2
-    },
-    {
-      "name": "stingray greatest holiday hits",
-      "count": 2
-    },
-    {
-      "name": "stingray remember the 80s",
-      "count": 2
-    },
-    {
-      "name": "anime x hidive",
       "count": 2
     },
     {
@@ -397,23 +457,7 @@
       "count": 2
     },
     {
-      "name": "mtv pluto tv",
-      "count": 2
-    },
-    {
       "name": "biz tv (1080p)",
-      "count": 2
-    },
-    {
-      "name": "mtv catfish",
-      "count": 2
-    },
-    {
-      "name": "mtv originals",
-      "count": 2
-    },
-    {
-      "name": "bbc travel",
       "count": 2
     },
     {
@@ -482,50 +526,6 @@
     },
     {
       "name": "jedynka [pl]",
-      "count": 2
-    },
-    {
-      "name": "sci-fi - rakuten tv",
-      "count": 2
-    },
-    {
-      "name": "thrillers - rakuten tv",
-      "count": 2
-    },
-    {
-      "name": "bbc earth",
-      "count": 2
-    },
-    {
-      "name": "mytime movie network",
-      "count": 2
-    },
-    {
-      "name": "new k-movies",
-      "count": 2
-    },
-    {
-      "name": "looloo kids",
-      "count": 2
-    },
-    {
-      "name": "cnn headlines international",
-      "count": 2
-    },
-    {
-      "name": "cj enm k-pop",
-      "count": 2
-    },
-    {
-      "name": "trace urban",
-      "count": 2
-    },
-    {
-      "name": "vevo latino",
-      "count": 2
-    },
-    {
-      "name": "the battle of midway (1942)",
       "count": 2
     }
   ],

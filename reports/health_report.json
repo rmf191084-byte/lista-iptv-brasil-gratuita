@@ -1,99 +1,73 @@
 {
-  "generated_at": "2026-12-24T13:05:42.344156+00:00",
+  "generated_at": "2026-12-24T13:12:21.320150+00:00",
   "file": "lista.m3u",
-  "file_size_bytes": 2487666,
+  "file_size_bytes": 2323391,
   "valid_syntax": true,
   "syntax_errors": [],
   "summary": {
-    "total_entries": 10918,
-    "live_tv": 10646,
+    "total_entries": 10748,
+    "live_tv": 10476,
     "radios_podcasts": 0,
     "vod_movies_series": 272,
     "duplicate_urls": 0,
-    "duplicate_names": 81,
+    "duplicate_names": 200,
     "missing_logos": 0,
     "http_logos": 4,
-    "http_streams": 577,
+    "http_streams": 568,
     "epg_matched_entries": 404,
     "epg_channels": 398,
     "epg_programmes": 8551,
-    "categories_main": 9,
-    "categories_sub": 62
+    "categories_main": 7,
+    "categories_sub": 38
   },
   "main_categories": {
-    "INTERNACIONAIS": 7034,
-    "NOTÍCIAS": 837,
-    "FILMES": 649,
-    "MÚSICA": 648,
-    "SÉRIES": 535,
-    "INFANTIS": 378,
-    "TV ABERTA": 342,
-    "ESPORTES": 299,
-    "DOCUMENTÁRIOS": 196
+    "TV ABERTA": 7056,
+    "FILMES": 1015,
+    "NOTÍCIAS": 997,
+    "MÚSICA": 591,
+    "SÉRIES": 391,
+    "INFANTIS": 386,
+    "ESPORTES": 312
   },
   "sub_categories": {
-    "MUNDO - TV GERAL": 2142,
-    "MUNDO - FREE-TV HD": 1626,
-    "MUNDO - OUTROS CANAIS": 900,
-    "MUNDO - NOTICIAS": 816,
-    "MUNDO - ENTRETENIMENTO": 708,
-    "MUNDO - RELIGIOSOS": 708,
-    "MUNDO - MUSICA & CLIPS": 576,
-    "MUNDO - FILMES": 409,
-    "MUNDO - SERIES": 308,
-    "MUNDO - INFANTIL & ANIMES": 307,
-    "MUNDO - CULTURA & EDUCACAO": 296,
-    "MUNDO - ESPORTES": 265,
-    "MUNDO - CULINARIA & VIAGENS": 225,
-    "MUNDO - PUBLICOS & LEGISLATIVO": 160,
-    "MUNDO - DOCUMENTARIOS & CIENCIA": 127,
-    "MUNDO - COMEDIA": 121,
-    "FAST - THE ROKU CHANNEL": 93,
-    "FAST - PLUTO TV ESPANHA & LATAM": 86,
-    "MUNDO - VARIEDADES": 78,
-    "MUNDO - CLASSICOS": 70,
-    "FAST - FILMES": 69,
-    "FAST - PLUTO TV EUA": 65,
-    "FAST - MUSICA": 64,
-    "FAST - SERIES & ENTRETENIMENTO": 50,
-    "BRASIL - SERIES & ENTRETENIMENTO": 47,
-    "FAST - DOCUMENTARIOS & HISTORIA": 43,
-    "BRASIL - INFANTIL & ANIMES": 37,
-    "FAST - INFANTIL & ANIMES": 34,
-    "BRASIL - FILMES": 31,
-    "FILMES VOD - FAROESTE CLASSICO": 30,
-    "FILMES VOD - CLASSICOS": 28,
-    "BRASIL - DOCUMENTARIOS": 26,
-    "FILMES VOD - AVENTURA & ACAO": 24,
-    "SERIES VOD - ANIMACAO CLASSICA": 23,
-    "FAST - RAKUTEN TV": 22,
-    "FAST - ESPORTES": 22,
-    "FAST - TUBI TV": 21,
-    "FILMES VOD - DRAMA CLASSICO": 20,
-    "BRASIL - TV ABERTA": 19,
-    "SERIES VOD - COMEDIA CLASSICA": 19,
-    "SERIES VOD - INVESTIGACAO": 18,
-    "BRASIL - TV REGIONAIS": 14,
-    "FAST - RUNTIME TV": 14,
-    "BRASIL - ESPORTES": 12,
-    "SERIES VOD - AVENTURA": 12,
-    "FILMES VOD - ACAO & AVENTURA": 11,
-    "FAST - NOTICIAS": 11,
-    "BRASIL - NOTICIAS": 10,
-    "SERIES VOD - AVENTURA CLASSICA": 10,
-    "SERIES VOD - MISTERIO CLASSICO": 10,
-    "SERIES VOD - SUSPENSE": 10,
-    "FILMES VOD - DOCUMENTARIOS": 9,
-    "BRASIL - MUSICA & CLIPS": 8,
-    "SERIES VOD - FAROESTE": 8,
-    "SERIES VOD - FICCAO CLASSICA": 8,
-    "FILMES VOD - TERROR & SUSPENSE": 7,
-    "FILMES VOD - ANIMACAO & FICCAO HD": 6,
-    "SERIES VOD - CLASSICOS": 6,
-    "SERIES VOD - COMEDIA": 6,
-    "FILMES VOD - CLASSICOS & COMEDIA": 5,
-    "PARA - TV & EMISSORAS": 4,
-    "BRASIL - RELIGIOSOS": 4
+    "25 MUNDO GERAL": 4666,
+    "18 MUNDO HD": 1603,
+    "23 MUNDO NEWS": 970,
+    "19 MUNDO FILMES": 717,
+    "21 MUNDO DOCS": 646,
+    "24 MUNDO MUSICA": 499,
+    "22 MUNDO KIDS": 307,
+    "20 MUNDO SPORT": 264,
+    "12 FAST SERIES": 214,
+    "11 FAST FILMES": 127,
+    "17 FAST MUSICA": 84,
+    "13 FAST DOCS": 74,
+    "06 SERIES BR": 47,
+    "15 FAST KIDS": 42,
+    "SERIES - CLASSICOS": 42,
+    "08 INFANTIL BR": 37,
+    "14 FAST SPORT": 36,
+    "FILMES - ACAO": 35,
+    "02 TV ABERTA BR": 33,
+    "05 FILMES BR": 31,
+    "FILMES - FAROESTE": 30,
+    "FILMES - CLASSICOS": 28,
+    "07 DOCS BR": 26,
+    "SERIES - COMEDIA": 25,
+    "SERIES - ANIMACAO": 23,
+    "SERIES - AVENTURA": 22,
+    "FILMES - DRAMA": 20,
+    "SERIES - SUSPENSE": 18,
+    "16 FAST NEWS": 17,
+    "04 ESPORTES BR": 12,
+    "03 NOTICIAS BR": 10,
+    "FILMES - DOCS": 9,
+    "09 MUSICA BR": 8,
+    "FILMES - TERROR": 7,
+    "FILMES - ANIMACAO": 6,
+    "FILMES - COMEDIA": 5,
+    "01 PARA TV": 4,
+    "10 RELIGIOSOS BR": 4
   },
   "duplicate_urls": [],
   "duplicate_names": [
@@ -102,7 +76,7 @@
       "count": 2
     },
     {
-      "name": "tve rs",
+      "name": "rede brasil",
       "count": 2
     },
     {
@@ -110,19 +84,27 @@
       "count": 2
     },
     {
+      "name": "tve rs",
+      "count": 2
+    },
+    {
       "name": "fifa+",
+      "count": 4
+    },
+    {
+      "name": "nfl channel",
       "count": 3
     },
     {
       "name": "red bull tv",
-      "count": 3
+      "count": 4
     },
     {
       "name": "ufc",
       "count": 2
     },
     {
-      "name": "nfl channel",
+      "name": "world poker tour",
       "count": 2
     },
     {
@@ -130,11 +112,27 @@
       "count": 2
     },
     {
+      "name": "runtime",
+      "count": 2
+    },
+    {
       "name": "blue bloods",
       "count": 2
     },
     {
+      "name": "caras tv",
+      "count": 2
+    },
+    {
       "name": "the nanny",
+      "count": 2
+    },
+    {
+      "name": "baby shark tv",
+      "count": 4
+    },
+    {
+      "name": "hey arnold!",
       "count": 2
     },
     {
@@ -146,27 +144,15 @@
       "count": 2
     },
     {
-      "name": "baby shark tv",
-      "count": 3
-    },
-    {
-      "name": "hey arnold!",
+      "name": "stingray cityscapes",
       "count": 2
     },
     {
-      "name": "the battle of midway (1942)",
+      "name": "24 hour free movies",
       "count": 2
     },
     {
-      "name": "sci-fi - rakuten tv",
-      "count": 2
-    },
-    {
-      "name": "thrillers - rakuten tv",
-      "count": 2
-    },
-    {
-      "name": "bbc earth",
+      "name": "50 cent action",
       "count": 2
     },
     {
@@ -174,7 +160,47 @@
       "count": 2
     },
     {
+      "name": "amc thrillers",
+      "count": 2
+    },
+    {
+      "name": "cine romantico",
+      "count": 2
+    },
+    {
+      "name": "classic cinema",
+      "count": 2
+    },
+    {
       "name": "classic movie westerns",
+      "count": 2
+    },
+    {
+      "name": "dark matter tv",
+      "count": 2
+    },
+    {
+      "name": "ebony tv by lionsgate",
+      "count": 2
+    },
+    {
+      "name": "gravitas movies",
+      "count": 2
+    },
+    {
+      "name": "great! movies",
+      "count": 2
+    },
+    {
+      "name": "hallmark movies & more",
+      "count": 2
+    },
+    {
+      "name": "maverick black cinema",
+      "count": 2
+    },
+    {
+      "name": "moviesphere",
       "count": 2
     },
     {
@@ -194,11 +220,171 @@
       "count": 2
     },
     {
+      "name": "sci-fi - rakuten tv",
+      "count": 2
+    },
+    {
+      "name": "thrillers - rakuten tv",
+      "count": 2
+    },
+    {
+      "name": "48 hours",
+      "count": 2
+    },
+    {
+      "name": "always funny videos",
+      "count": 2
+    },
+    {
+      "name": "are we there yet?",
+      "count": 2
+    },
+    {
       "name": "bbc food",
+      "count": 3
+    },
+    {
+      "name": "bbc home & garden",
       "count": 2
     },
     {
       "name": "bbc travel",
+      "count": 2
+    },
+    {
+      "name": "cindie tv",
+      "count": 2
+    },
+    {
+      "name": "crunchyroll",
+      "count": 2
+    },
+    {
+      "name": "danger tv",
+      "count": 2
+    },
+    {
+      "name": "deal or no deal",
+      "count": 2
+    },
+    {
+      "name": "fear factor",
+      "count": 2
+    },
+    {
+      "name": "hell's kitchen",
+      "count": 2
+    },
+    {
+      "name": "hsn",
+      "count": 2
+    },
+    {
+      "name": "just for laughs gags",
+      "count": 2
+    },
+    {
+      "name": "mst3k",
+      "count": 2
+    },
+    {
+      "name": "nhra tv",
+      "count": 2
+    },
+    {
+      "name": "qvc2",
+      "count": 2
+    },
+    {
+      "name": "rally tv",
+      "count": 2
+    },
+    {
+      "name": "rifftrax",
+      "count": 2
+    },
+    {
+      "name": "ryan and friends",
+      "count": 2
+    },
+    {
+      "name": "super simple songs",
+      "count": 2
+    },
+    {
+      "name": "this old house",
+      "count": 2
+    },
+    {
+      "name": "todo novelas",
+      "count": 2
+    },
+    {
+      "name": "adventure earth",
+      "count": 2
+    },
+    {
+      "name": "bbc earth",
+      "count": 2
+    },
+    {
+      "name": "doctor who classic",
+      "count": 2
+    },
+    {
+      "name": "ghost hunters",
+      "count": 2
+    },
+    {
+      "name": "johnny carson tv",
+      "count": 2
+    },
+    {
+      "name": "the doctors",
+      "count": 2
+    },
+    {
+      "name": "unsolved mysteries",
+      "count": 2
+    },
+    {
+      "name": "bein sports xtra",
+      "count": 2
+    },
+    {
+      "name": "cbs sports golazo network",
+      "count": 2
+    },
+    {
+      "name": "cbs sports hq",
+      "count": 2
+    },
+    {
+      "name": "espn8: the ocho",
+      "count": 2
+    },
+    {
+      "name": "eurovision sport",
+      "count": 2
+    },
+    {
+      "name": "fifa+ women",
+      "count": 2
+    },
+    {
+      "name": "pga tour",
+      "count": 2
+    },
+    {
+      "name": "tennis channel",
+      "count": 2
+    },
+    {
+      "name": "tna wrestling channel",
+      "count": 3
+    },
+    {
+      "name": "women's sports network",
       "count": 2
     },
     {
@@ -207,6 +393,14 @@
     },
     {
       "name": "ducktv",
+      "count": 3
+    },
+    {
+      "name": "happykids",
+      "count": 2
+    },
+    {
+      "name": "las tortugas ninja",
       "count": 2
     },
     {
@@ -214,11 +408,67 @@
       "count": 2
     },
     {
+      "name": "moonbug kids",
+      "count": 2
+    },
+    {
+      "name": "mtv teen mom",
+      "count": 2
+    },
+    {
+      "name": "naruto",
+      "count": 2
+    },
+    {
+      "name": "pbs kids",
+      "count": 2
+    },
+    {
+      "name": "smurf tv",
+      "count": 2
+    },
+    {
       "name": "teletubbies",
-      "count": 3
+      "count": 4
+    },
+    {
+      "name": "yu-gi-oh!",
+      "count": 2
     },
     {
       "name": "bbc news",
+      "count": 2
+    },
+    {
+      "name": "bloomberg originals",
+      "count": 2
+    },
+    {
+      "name": "cbs news bay area",
+      "count": 2
+    },
+    {
+      "name": "cbs news boston",
+      "count": 2
+    },
+    {
+      "name": "cbs news chicago",
+      "count": 2
+    },
+    {
+      "name": "cbs news los angeles",
+      "count": 2
+    },
+    {
+      "name": "cbs news new york",
+      "count": 2
+    },
+    {
+      "name": "cbs news pittsburgh",
+      "count": 2
+    },
+    {
+      "name": "cnn",
       "count": 2
     },
     {
@@ -227,6 +477,10 @@
     },
     {
       "name": "cj enm k-pop",
+      "count": 2
+    },
+    {
+      "name": "mcleod's daughters",
       "count": 2
     },
     {
@@ -242,7 +496,55 @@
       "count": 2
     },
     {
+      "name": "mtv reality",
+      "count": 2
+    },
+    {
+      "name": "popcorn central",
+      "count": 2
+    },
+    {
+      "name": "qello concerts by stingray",
+      "count": 2
+    },
+    {
+      "name": "stingray classic rock",
+      "count": 2
+    },
+    {
+      "name": "stingray classica",
+      "count": 2
+    },
+    {
+      "name": "stingray cozy cafe",
+      "count": 2
+    },
+    {
+      "name": "stingray djazz",
+      "count": 2
+    },
+    {
+      "name": "stingray easy listening",
+      "count": 2
+    },
+    {
       "name": "stingray greatest holiday hits",
+      "count": 2
+    },
+    {
+      "name": "stingray holidayscapes",
+      "count": 2
+    },
+    {
+      "name": "stingray jukebox oldies",
+      "count": 2
+    },
+    {
+      "name": "stingray naturescape",
+      "count": 2
+    },
+    {
+      "name": "stingray nothin' but 90s",
       "count": 2
     },
     {
@@ -250,8 +552,28 @@
       "count": 2
     },
     {
-      "name": "trace urban",
+      "name": "stingray romance latino",
       "count": 2
+    },
+    {
+      "name": "stingray smooth jazz",
+      "count": 2
+    },
+    {
+      "name": "stingray stargaze",
+      "count": 2
+    },
+    {
+      "name": "stingray today's k-pop",
+      "count": 2
+    },
+    {
+      "name": "stingray today's latin pop",
+      "count": 2
+    },
+    {
+      "name": "trace urban",
+      "count": 3
     },
     {
       "name": "vevo country",
@@ -274,127 +596,15 @@
       "count": 2
     },
     {
-      "name": "alpo tv",
+      "name": "zenlife by stingray",
       "count": 2
     },
     {
-      "name": "tv 7 albania",
+      "name": "24 kanal",
       "count": 2
     },
     {
-      "name": "abc news",
-      "count": 2
-    },
-    {
-      "name": "supertv",
-      "count": 2
-    },
-    {
-      "name": "global news",
-      "count": 2
-    },
-    {
-      "name": "mega",
-      "count": 2
-    },
-    {
-      "name": "cgtn français",
-      "count": 2
-    },
-    {
-      "name": "cnbc indonesia",
-      "count": 2
-    },
-    {
-      "name": "qvc",
-      "count": 2
-    },
-    {
-      "name": "radio tv serie a",
-      "count": 2
-    },
-    {
-      "name": "delta tv",
-      "count": 2
-    },
-    {
-      "name": "nhk world japan",
-      "count": 2
-    },
-    {
-      "name": "cosmos tv",
-      "count": 2
-    },
-    {
-      "name": "tna wrestling channel (720p)",
-      "count": 2
-    },
-    {
-      "name": "rotana music",
-      "count": 2
-    },
-    {
-      "name": "ta3",
-      "count": 2
-    },
-    {
-      "name": "cbs news",
-      "count": 2
-    },
-    {
-      "name": "weathernation",
-      "count": 2
-    },
-    {
-      "name": "pluto tv spotlight",
-      "count": 2
-    },
-    {
-      "name": "pluto tv action",
-      "count": 2
-    },
-    {
-      "name": "pluto tv comedy",
-      "count": 2
-    },
-    {
-      "name": "pluto tv drama",
-      "count": 2
-    },
-    {
-      "name": "pluto tv fantastic",
-      "count": 2
-    },
-    {
-      "name": "pluto tv romance",
-      "count": 2
-    },
-    {
-      "name": "pluto tv crime movies",
-      "count": 2
-    },
-    {
-      "name": "pluto tv thrillers",
-      "count": 2
-    },
-    {
-      "name": "pluto tv horror",
-      "count": 2
-    },
-    {
-      "name": "pluto tv terror",
-      "count": 2
-    },
-    {
-      "name": "pluto tv staff picks",
-      "count": 2
-    },
-    {
-      "name": "90s throwback",
-      "count": 2
-    },
-    {
-      "name": "80s rewind",
+      "name": "4e",
       "count": 2
     },
     {
@@ -402,11 +612,103 @@
       "count": 2
     },
     {
-      "name": "pluto tv westerns",
+      "name": "80s rewind",
       "count": 2
     },
     {
-      "name": "flicks of fury",
+      "name": "90s throwback",
+      "count": 2
+    },
+    {
+      "name": "abc news",
+      "count": 2
+    },
+    {
+      "name": "abp majha",
+      "count": 2
+    },
+    {
+      "name": "abp news",
+      "count": 2
+    },
+    {
+      "name": "ada tv",
+      "count": 2
+    },
+    {
+      "name": "aguacate tv",
+      "count": 2
+    },
+    {
+      "name": "al jazeera mubasher",
+      "count": 2
+    },
+    {
+      "name": "al quran al kareem tv",
+      "count": 2
+    },
+    {
+      "name": "al sunnah al nabawiyah tv",
+      "count": 2
+    },
+    {
+      "name": "alpo tv",
+      "count": 2
+    },
+    {
+      "name": "america's voice",
+      "count": 2
+    },
+    {
+      "name": "antenna sud",
+      "count": 2
+    },
+    {
+      "name": "antenna sud extra",
+      "count": 2
+    },
+    {
+      "name": "bbc drama",
+      "count": 2
+    },
+    {
+      "name": "bergamo tv",
+      "count": 2
+    },
+    {
+      "name": "best tv",
+      "count": 2
+    },
+    {
+      "name": "bfm tv",
+      "count": 2
+    },
+    {
+      "name": "bom cine",
+      "count": 2
+    },
+    {
+      "name": "canal 8",
+      "count": 2
+    },
+    {
+      "name": "canal once",
+      "count": 2
+    },
+    {
+      "name": "canale 7",
+      "count": 2
+    },
+    {
+      "name": "canale italia",
+      "count": 2
+    },
+    {
+      "name": "cbc news network",
+      "count": 2
+    },
+    {
+      "name": "cbs news",
       "count": 2
     },
     {
@@ -414,11 +716,159 @@
       "count": 2
     },
     {
-      "name": "sabrina the teenage witch",
+      "name": "cgtn français",
       "count": 2
     },
     {
-      "name": "biz tv (1080p)",
+      "name": "cgtv",
+      "count": 2
+    },
+    {
+      "name": "clan",
+      "count": 2
+    },
+    {
+      "name": "cnbc europe",
+      "count": 2
+    },
+    {
+      "name": "cnbc indonesia",
+      "count": 2
+    },
+    {
+      "name": "cnn portugal",
+      "count": 2
+    },
+    {
+      "name": "company tv",
+      "count": 2
+    },
+    {
+      "name": "cosmos tv",
+      "count": 3
+    },
+    {
+      "name": "court tv",
+      "count": 2
+    },
+    {
+      "name": "delta tv",
+      "count": 2
+    },
+    {
+      "name": "entella tv",
+      "count": 2
+    },
+    {
+      "name": "equtv",
+      "count": 2
+    },
+    {
+      "name": "ert cosmos",
+      "count": 2
+    },
+    {
+      "name": "espansione tv",
+      "count": 2
+    },
+    {
+      "name": "esperia tv",
+      "count": 2
+    },
+    {
+      "name": "estrella tv",
+      "count": 2
+    },
+    {
+      "name": "euronews",
+      "count": 2
+    },
+    {
+      "name": "failarmy",
+      "count": 2
+    },
+    {
+      "name": "fano tv",
+      "count": 2
+    },
+    {
+      "name": "flicks of fury",
+      "count": 2
+    },
+    {
+      "name": "fox weather",
+      "count": 2
+    },
+    {
+      "name": "fuel tv",
+      "count": 2
+    },
+    {
+      "name": "gb news",
+      "count": 2
+    },
+    {
+      "name": "giovanni paolo tv",
+      "count": 2
+    },
+    {
+      "name": "global news",
+      "count": 2
+    },
+    {
+      "name": "gold tv",
+      "count": 2
+    },
+    {
+      "name": "gstv",
+      "count": 2
+    },
+    {
+      "name": "heartland",
+      "count": 2
+    },
+    {
+      "name": "hero",
+      "count": 2
+    },
+    {
+      "name": "high tv",
+      "count": 2
+    },
+    {
+      "name": "himlen tv7",
+      "count": 2
+    },
+    {
+      "name": "hirshabelle tv",
+      "count": 2
+    },
+    {
+      "name": "ici rdi",
+      "count": 2
+    },
+    {
+      "name": "india today",
+      "count": 2
+    },
+    {
+      "name": "inews",
+      "count": 2
+    },
+    {
+      "name": "italian fishing tv",
+      "count": 2
+    },
+    {
+      "name": "iunior tv",
+      "count": 2
+    },
+    {
+      "name": "jim",
+      "count": 2
+    },
+    {
+      "name": "kapos tv",
       "count": 2
     }
   ],

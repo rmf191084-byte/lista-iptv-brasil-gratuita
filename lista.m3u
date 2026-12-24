@@ -1,5 +1,5 @@
 #EXTM3U url-tvg="https://www.open-epg.com/files/brazil.xml.gz,https://i.mjh.nz/PlutoTV/br.xml.gz" x-tvg-url="https://www.open-epg.com/files/brazil.xml.gz,https://i.mjh.nz/PlutoTV/br.xml.gz"
-#EXTINF:-1 tvg-id="RBATV.br" tvg-name="RBATV Belém (Band PA)" tvg-logo="https://i.imgur.com/ZWFxlU1.png" group-title="BRASIL - BELEM & PARA (TV)",RBATV Belém (Band PA)
+#EXTINF:-1 tvg-id="BandBelem.br" tvg-name="RBATV Belém (Band PA)" tvg-logo="https://i.imgur.com/ZWFxlU1.png" group-title="BRASIL - BELEM & PARA (TV)",RBATV Belém (Band PA)
 https://cdn.live.br1.jmvstream.com/w/LVW-15748/LVW15748_Yed7yzLuRC/playlist.m3u8
 #EXTINF:-1 tvg-id="TVMarajoara.br@SD" tvg-name="TV Marajoara (Pará)" tvg-logo="https://i.imgur.com/9d9vBN7.png" group-title="BRASIL - BELEM & PARA (TV)",TV Marajoara (Pará)
 https://tv02.zas.media:1936/tvmarajoara/tvmarajoara/playlist.m3u8
@@ -19,9 +19,9 @@ https://brasil.radioantennaweb.com/Belem
 https://sonicpanel.oficialserver.com/8110/stream
 #EXTINF:-1 tvg-id="" tvg-name="Rádio Voz da Esperança Gospel (PA)" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Rádio Voz da Esperança Gospel (PA)
 https://stm.painelmegahost.com.br:7002/stream
-#EXTINF:-1 tvg-id="TVBrasil.br" tvg-name="TV Brasil" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/TV_Brasil_logo_2023.svg/512px-TV_Brasil_logo_2023.svg.png" group-title="BRASIL - TV ABERTA",TV Brasil
+#EXTINF:-1 tvg-id="TVBRASILRIODEJANEIRO.br" tvg-name="TV Brasil" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/TV_Brasil_logo_2023.svg/512px-TV_Brasil_logo_2023.svg.png" group-title="BRASIL - TV ABERTA",TV Brasil
 https://tvbrasil-stream.ebc.com.br/index.m3u8
-#EXTINF:-1 tvg-id="TVCultura.br" tvg-name="TV Cultura" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/82/Cultura_logo_2013.svg" group-title="BRASIL - TV ABERTA",TV Cultura
+#EXTINF:-1 tvg-id="Cultura.br" tvg-name="TV Cultura" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/82/Cultura_logo_2013.svg" group-title="BRASIL - TV ABERTA",TV Cultura
 https://player-tvcultura.stream.uol.com.br/live/tvcultura.m3u8
 #EXTINF:-1 tvg-id="CulturaFast.br@SD" tvg-name="Cultura Fast" tvg-logo="https://i.ibb.co/HDv0ZPZ1/quadrada-3-pequeno-1723832301.png" group-title="BRASIL - TV ABERTA",Cultura Fast
 https://fpa-gateway.tvcultura.com.br:8181/memfs/606caef0-a290-413d-9f1f-8fcdb3a73831.m3u8
@@ -35,7 +35,7 @@ https://cdn.live.br1.jmvstream.com/w/LVW-20715/LVW20715_50E3x2MCm2/playlist.m3u8
 https://tv01.zas.media:1936/redetvparana/redetvparana/playlist.m3u8
 #EXTINF:-1 tvg-id="RedeMinas.br" tvg-name="Rede Minas" tvg-logo="https://i.imgur.com/MtQWAHv.png" group-title="BRASIL - TV ABERTA",Rede Minas
 https://8hzcavccys.zoeweb.tv/redeminas/ngrp:redeminas_all/playlist.m3u8
-#EXTINF:-1 tvg-id="TVERS.br@SD" tvg-name="TVE RS" tvg-logo="https://i.imgur.com/MQ6lJpS.png" group-title="BRASIL - TV ABERTA",TVE RS
+#EXTINF:-1 tvg-id="TVEducativaDePortoAlegre.br" tvg-name="TVE RS" tvg-logo="https://i.imgur.com/MQ6lJpS.png" group-title="BRASIL - TV ABERTA",TVE RS
 https://streaming.procergs.com.br:8443/tve/stve/playlist.m3u8
 #EXTINF:-1 tvg-id="COMBrasil.br@SD" tvg-name="COM Brasil" tvg-logo="https://i.imgur.com/GrjGwKM.png" group-title="BRASIL - TV ABERTA",COM Brasil
 https://dfr80qz435crc.cloudfront.net/EFGH/Amagi/NewCo/New_Brasil_BR/New_Brasil.m3u8
@@ -51,7 +51,7 @@ https://canaleducacao-stream.ebc.com.br/index.m3u8
 https://v-us-01.wisestream.io/memfs/e4ade538-7924-4359-81ef-b9d4dd229e91.m3u8
 #EXTINF:-1 tvg-id="TVUFOP.br@HD" tvg-name="TV UFOP" tvg-logo="https://raw.githubusercontent.com/daniloroxette/tvufop/refs/heads/main/images/tvufop_logo.png" group-title="BRASIL - TV ABERTA",TV UFOP
 https://app.tvufop.com.br/hls/tvufop.m3u8
-#EXTINF:-1 tvg-id="RecordTV.br" tvg-name="TV Vila Real (Record MT)" tvg-logo="https://i.imgur.com/Z1uWe7g.png" group-title="BRASIL - TV REGIONAIS",TV Vila Real (Record MT)
+#EXTINF:-1 tvg-id="RecordCuiaba.br" tvg-name="TV Vila Real (Record MT)" tvg-logo="https://i.imgur.com/Z1uWe7g.png" group-title="BRASIL - TV REGIONAIS",TV Vila Real (Record MT)
 https://cdn.jmvstream.com/w/LVW-10841/LVW10841_mT77z9o2cP/playlist.m3u8
 #EXTINF:-1 tvg-id="SICTV.br" tvg-name="SIC TV (Record RO)" tvg-logo="https://i.imgur.com/mHxQyB2.png" group-title="BRASIL - TV REGIONAIS",SIC TV (Record RO)
 https://parecisfmlive.brasilstream.com.br/hls/parecisfmlive/index.m3u8
@@ -83,7 +83,7 @@ https://live.tcm10.com.br/tcm10hd/stream.m3u8
 https://rnw-rn.otteravision.com/rnw/rn/rnw_rn.m3u8
 #EXTINF:-1 tvg-id="SBTNews.br" tvg-name="SBT News" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/42/SBT_News_2025.svg" group-title="BRASIL - NOTICIAS",SBT News
 https://dai.google.com/linear/hls/event/1XSOdtQ0SH2G8OEmEfGgjQ/master.m3u8
-#EXTINF:-1 tvg-id="TimesBrasil.br@SD" tvg-name="Times Brasil (CNBC)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Times_Brasil_CNBC_logo_2025.svg/960px-Times_Brasil_CNBC_logo_2025.svg.png" group-title="BRASIL - NOTICIAS",Times Brasil (CNBC)
+#EXTINF:-1 tvg-id="TIMESExclusivoCNBC.br" tvg-name="Times Brasil (CNBC)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Times_Brasil_CNBC_logo_2025.svg/960px-Times_Brasil_CNBC_logo_2025.svg.png" group-title="BRASIL - NOTICIAS",Times Brasil (CNBC)
 https://ssai2-ads.api.leiniao.com/global-adinsertion-api/hls/live/v2/21fdb6dd7491406bba86497a24390a25/playlist.m3u8
 #EXTINF:-1 tvg-id="VEJAPlusTV.br@HD" tvg-name="VEJA+ TV" tvg-logo="https://i.imgur.com/n0pxHo4.png" group-title="BRASIL - NOTICIAS",VEJA+ TV
 https://gpa-vja.otteravision.com/gpa/vja/vja.m3u8
@@ -227,7 +227,7 @@ https://jmp2.uk/plu-604b91e0692f770007d9f33f.m3u8
 https://cdn.live.br1.jmvstream.com/w/LVW-8719/LVW8719_AcLVAxWy5J/playlist.m3u8
 #EXTINF:-1 tvg-id="RITTV.br" tvg-name="RIT TV" tvg-logo="https://i.imgur.com/Unjs1wi.png" group-title="BRASIL - RELIGIOSOS",RIT TV
 https://acesso.ecast.site:3648/live/ritlive.m3u8
-#EXTINF:-1 tvg-id="BoasNovas.br@SD" tvg-name="Boas Novas" tvg-logo="https://i.imgur.com/ZqhizdP.png" group-title="BRASIL - RELIGIOSOS",Boas Novas
+#EXTINF:-1 tvg-id="RedeBoasNovas.br" tvg-name="Boas Novas" tvg-logo="https://i.imgur.com/ZqhizdP.png" group-title="BRASIL - RELIGIOSOS",Boas Novas
 https://cdn.jmvstream.com/w/LVW-9375/LVW9375_6i0wPBCHYc/playlist.m3u8
 #EXTINF:-1 tvg-id="GospelMovieTV.br@SD" tvg-name="Gospel Movie TV" tvg-logo="https://i.imgur.com/cQN3nWt.png" group-title="BRASIL - RELIGIOSOS",Gospel Movie TV
 https://stmv1.srvif.com/gospelf/gospelf/playlist.m3u8

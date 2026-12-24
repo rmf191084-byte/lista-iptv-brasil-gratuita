@@ -1,0 +1,49 @@
+name: Manutenção CENTRAL IPTV - RMF
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'lista.m3u'
+  schedule:
+    # Atualiza EPG e checa disponibilidade diariamente às 06:00 UTC (03:00 Belém/Brasília)
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate-and-maintain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validar estrutura de lista.m3u
+        run: python3 scripts/validate_m3u.py
+
+      - name: Atualizar guia EPG diário
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 scripts/update_epg.py
+
+      - name: Verificar disponibilidade de links prioritários (sem apagar canais)
+        run: python3 scripts/check_links.py
+
+      - name: Revalidar e atualizar relatório de saúde
+        run: python3 scripts/validate_m3u.py
+
+      - name: Publicar relatório e EPG atualizados
+        run: |
+          git config user.name "central-iptv-bot"
+          git config user.email "central-iptv-bot@users.noreply.github.com"
+          git add reports/health_report.json epg.xml.gz
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: atualiza EPG e relatorio de saude da lista"
+            git push
+          fi

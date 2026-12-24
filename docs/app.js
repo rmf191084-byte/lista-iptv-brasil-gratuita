@@ -1,0 +1,2082 @@
+/* CENTRAL IPTV - RMF | Complete Streaming Platform & GitHub M3U Management Engine */
+(() => {
+  'use strict';
+
+  const REPO_OWNER = 'rmf191084-byte';
+  const REPO_NAME = 'lista-iptv-brasil-gratuita';
+  const BRANCH = 'main';
+  const RAW_BASE = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}`;
+  const RAW_M3U_URL = `${RAW_BASE}/lista.m3u`;
+  const GH_API = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`;
+  const ADULT_BLOCK_RE = /\b(\+18|18\+|xxx|adult|adulto|porn|erotic|playboy|brazzers|hustler|penthouse|sex\s*tv)\b/i;
+
+  const MAIN_CATEGORIES = [
+    'TV ABERTA', 'NOTÍCIAS', 'ESPORTES', 'FILMES', 'SÉRIES',
+    'DOCUMENTÁRIOS', 'INFANTIS', 'MÚSICA', 'INTERNACIONAIS', 'RÁDIOS'
+  ];
+
+  const TV_BRAND_CATEGORIES = [
+    'TV Aberta', 'Discovery Channel', 'Discovery Science', 'Discovery Turbo',
+    'History Channel', 'History 2', 'National Geographic', 'Nat Geo Wild',
+    'Animal Planet', 'Discovery Kids', 'Cartoon Network', 'Nickelodeon',
+    'TNT', 'Space', 'Warner Channel', 'Sony Channel', 'AXN', 'Universal TV',
+    'HBO', 'Cinemax', 'Telecine', 'ESPN', 'SporTV', 'BandSports',
+    'CNN', 'BBC', 'GloboNews', 'Record News'
+  ];
+
+  const MOVIE_GENRES = [
+    'Lançamentos', 'Ação', 'Aventura', 'Comédia', 'Drama', 'Ficção científica',
+    'Terror', 'Suspense', 'Romance', 'Animação', 'Documentários', 'Clássicos'
+  ];
+
+  const RATINGS = ['L', '10', '12', '14', '16'];
+  const PAGE_SIZE = 60;
+
+  const state = {
+    header: `#EXTM3U url-tvg="${RAW_BASE}/epg.xml.gz" x-tvg-url="${RAW_BASE}/epg.xml.gz"`,
+    channels: [],
+    catalog: {
+      version: 1,
+      adult_category_disabled: true,
+      tv_categories: TV_BRAND_CATEGORIES,
+      movie_genres: MOVIE_GENRES,
+      movies: [],
+      series: [],
+    },
+    epgMap: new Map(), // tvg_id -> [{start, stop, title, desc}]
+    healthReport: null,
+    offlineUrls: new Set(),
+    onlineUrls: new Set(),
+    activeView: 'home',
+    previousCatalogView: 'home',
+    activeMainCategory: '',
+    activeBrandCategory: '',
+    activeSubGroup: '',
+    activeMovieGenre: '',
+    activeFilters: new Set(),
+    searchQuery: '',
+    viewMode: 'grid',
+    page: 1,
+    dirtyCount: 0,
+    statsDelta: { added: 0, edited: 0, deleted: 0 },
+    favorites: new Set(JSON.parse(localStorage.getItem('rmf_iptv_favs') || '[]')),
+    progress: JSON.parse(localStorage.getItem('rmf_iptv_progress') || '{}'), // url -> {time, duration, title, poster, kind, id, updatedAt}
+    currentDetail: null, // {kind: 'movie'|'series', id, seasonNum}
+    editingContext: null, // {ctype, mode:'add'|'edit', id, seriesId, seasonNum, epNum}
+    hlsInstance: null,
+    currentPlaying: null,
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function toast(msg, type = 'ok') {
+    const stack = $('toastStack');
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    stack.appendChild(el);
+    setTimeout(() => el.remove(), 4200);
+  }
+
+  function saveLocalPrefs() {
+    localStorage.setItem('rmf_iptv_favs', JSON.stringify([...state.favorites]));
+    localStorage.setItem('rmf_iptv_progress', JSON.stringify(state.progress));
+  }
+
+  function markDirty(kind = 'edited') {
+    state.dirtyCount++;
+    if (kind === 'added') state.statsDelta.added++;
+    else if (kind === 'deleted') state.statsDelta.deleted++;
+    else state.statsDelta.edited++;
+    const badge = $('dirtyBadge');
+    badge.textContent = `${state.dirtyCount} alteração(ões) pendente(s)`;
+    badge.classList.add('visible');
+  }
+
+  function clearDirty() {
+    state.dirtyCount = 0;
+    state.statsDelta = { added: 0, edited: 0, deleted: 0 };
+    $('dirtyBadge').classList.remove('visible');
+  }
+
+  function mapMainCategory(group, isRadio) {
+    const g = (group || '').toUpperCase();
+    if (isRadio || g.includes('RADIO') || g.includes('RÁDIO') || g.includes('PODCAST')) return 'RÁDIOS';
+    if (g.includes('FILME') || g.includes('HBO') || g.includes('TELECINE') || g.includes('CINEMAX') || g.includes('TNT') || g.includes('SPACE')) return 'FILMES';
+    if (g.includes('SERIE') || g.includes('SÉRIE') || g.includes('NOVELA') || g.includes('WARNER') || g.includes('SONY') || g.includes('AXN') || g.includes('UNIVERSAL')) return 'SÉRIES';
+    if (g.includes('NOTICIA') || g.includes('NOTÍCIA') || g.includes('NEWS') || g.includes('CNN') || g.includes('BBC')) return 'NOTÍCIAS';
+    if (g.includes('ESPORTE') || g.includes('SPORT') || g.includes('ESPN')) return 'ESPORTES';
+    if (g.includes('DOCUMENTARIO') || g.includes('DOCUMENTÁRIO') || g.includes('CIENCIA') || g.includes('DISCOVERY') || g.includes('HISTORY') || g.includes('NAT GEO') || g.includes('NATIONAL GEOGRAPHIC') || g.includes('ANIMAL PLANET')) return 'DOCUMENTÁRIOS';
+    if (g.includes('INFANTIL') || g.includes('ANIME') || g.includes('KIDS') || g.includes('CARTOON') || g.includes('NICKELODEON')) return 'INFANTIS';
+    if (g.includes('MUSICA') || g.includes('MÚSICA') || g.includes('CLIP')) return 'MÚSICA';
+    if (g.startsWith('PARA -') || g.startsWith('BRASIL - TV') || g.startsWith('BRASIL - RELIGIOSOS') || g === 'TV ABERTA') return 'TV ABERTA';
+    if (g.startsWith('MUNDO -')) return 'INTERNACIONAIS';
+    return 'TV ABERTA';
+  }
+
+  function isLocalhost() {
+    return ['localhost', '127.0.0.1'].includes(location.hostname);
+  }
+
+  async function fetchRepoText(relPath) {
+    const urls = isLocalhost()
+      ? [`../${relPath}?t=${Date.now()}`, `${RAW_BASE}/${relPath}?t=${Date.now()}`]
+      : [`${RAW_BASE}/${relPath}?t=${Date.now()}`, `../${relPath}?t=${Date.now()}`];
+    for (const u of urls) {
+      try {
+        const res = await fetch(u);
+        if (res.ok) return await res.text();
+      } catch (_) {}
+    }
+    throw new Error(`Falha ao carregar ${relPath}`);
+  }
+
+  async function fetchRepoBuffer(relPath) {
+    const urls = isLocalhost()
+      ? [`../${relPath}?t=${Date.now()}`, `${RAW_BASE}/${relPath}?t=${Date.now()}`]
+      : [`${RAW_BASE}/${relPath}?t=${Date.now()}`, `../${relPath}?t=${Date.now()}`];
+    for (const u of urls) {
+      try {
+        const res = await fetch(u);
+        if (res.ok) return await res.arrayBuffer();
+      } catch (_) {}
+    }
+    throw new Error(`Falha ao carregar ${relPath}`);
+  }
+
+  // =========================================================
+  // M3U PARSER & SERIALIZER
+  // =========================================================
+  function parseM3U(text) {
+    const lines = text.split(/\r?\n/);
+    let header = state.header;
+    const channels = [];
+    let i = 0;
+    if (lines[0] && lines[0].trim().startsWith('#EXTM3U')) {
+      header = lines[0].trim();
+      i = 1;
+    }
+    let idx = 1;
+    while (i < lines.length) {
+      const line = lines[i].trim();
+      if (line.startsWith('#EXTINF:')) {
+        let j = i + 1;
+        while (j < lines.length && lines[j].trim().startsWith('#')) j++;
+        const url = (lines[j] || '').trim();
+        if (url.startsWith('http://') || url.startsWith('https://')) {
+          const tvgId = (line.match(/tvg-id="([^"]*)"/) || ['', ''])[1];
+          const tvgName = (line.match(/tvg-name="([^"]*)"/) || ['', ''])[1];
+          const logo = (line.match(/tvg-logo="([^"]*)"/) || ['', ''])[1];
+          const group = (line.match(/group-title="([^"]*)"/) || ['', 'TV Aberta'])[1];
+          const isRadio = /radio="true"/i.test(line);
+          const commaIdx = line.indexOf(',');
+          const name = (commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : tvgName) || 'Sem Nome';
+          const isVod = /\.(mp4|mkv|avi|mov)(\?|$)/i.test(url);
+          channels.push({
+            id: `ch-${idx++}`,
+            name,
+            url,
+            tvgId,
+            logo,
+            group,
+            mainCategory: mapMainCategory(group, isRadio),
+            isRadio,
+            isVod,
+            active: true,
+          });
+        }
+        i = j + 1;
+      } else {
+        i++;
+      }
+    }
+    return { header, channels };
+  }
+
+  function serializeM3U(list = state.channels) {
+    const out = [state.header];
+    for (const ch of list) {
+      if (ch.active === false) continue;
+      const cleanName = ch.name.replace(/[\r\n]+/g, ' ').replace(/,/g, ' -').replace(/"/g, '').trim();
+      const cleanLogo = (ch.logo || '').replace(/"/g, '').trim();
+      const cleanGrp = (ch.group || 'TV Aberta').replace(/"/g, '').trim();
+      const cleanId = (ch.tvgId || '').replace(/"/g, '').trim();
+      const radioAttr = ch.isRadio ? ' radio="true"' : '';
+      out.push(`#EXTINF:-1 tvg-id="${cleanId}" tvg-name="${cleanName}" tvg-logo="${cleanLogo}"${radioAttr} group-title="${cleanGrp}",${cleanName}`);
+      out.push(ch.url.trim());
+    }
+    return out.join('\n') + '\n';
+  }
+
+  // Sync a Movie or Series Episode into state.channels so lista.m3u stays 100% synced!
+  function syncVodItemToChannels(item) {
+    const idx = state.channels.findIndex((c) => c.url === item.url);
+    if (idx >= 0) {
+      state.channels[idx] = { ...state.channels[idx], ...item };
+    } else {
+      state.channels.push({
+        id: `ch-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+        tvgId: '',
+        isRadio: false,
+        isVod: true,
+        active: item.active !== false,
+        mainCategory: item.mainCategory,
+        ...item,
+      });
+    }
+  }
+
+  // =========================================================
+  // XMLTV EPG PARSER (gzip in-browser)
+  // =========================================================
+  function parseXmltvDate(str) {
+    const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:\s*([+-]\d{2})(\d{2}))?/.exec(str || '');
+    if (!m) return null;
+    const tz = m[7] ? `${m[7]}:${m[8]}` : 'Z';
+    return new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}${tz}`);
+  }
+
+  function formatTimeBR(date) {
+    return date.toLocaleTimeString('pt-BR', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'America/Sao_Paulo',
+    });
+  }
+
+  async function loadEPG() {
+    try {
+      const buf = await fetchRepoBuffer('epg.xml.gz');
+      let xmlText = '';
+      if (typeof DecompressionStream !== 'undefined') {
+        const ds = new DecompressionStream('gzip');
+        const stream = new Blob([buf]).stream().pipeThrough(ds);
+        xmlText = await new Response(stream).text();
+      } else {
+        throw new Error('Navegador sem suporte a DecompressionStream');
+      }
+      const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+      const map = new Map();
+      const progs = doc.querySelectorAll('programme');
+      const now = Date.now();
+      const windowEnd = now + 24 * 3600 * 1000;
+      for (const p of progs) {
+        const cid = p.getAttribute('channel');
+        const start = parseXmltvDate(p.getAttribute('start'));
+        const stop = parseXmltvDate(p.getAttribute('stop'));
+        if (!cid || !start || !stop) continue;
+        if (stop.getTime() < now - 3600 * 1000 || start.getTime() > windowEnd) continue;
+        const title = p.querySelector('title')?.textContent?.trim() || 'Sem título';
+        const desc = p.querySelector('desc')?.textContent?.trim() || '';
+        if (!map.has(cid)) map.set(cid, []);
+        map.get(cid).push({ start, stop, title, desc });
+      }
+      for (const list of map.values()) list.sort((a, b) => a.start - b.start);
+      state.epgMap = map;
+      $('countEpg').textContent = map.size;
+      $('epgStatusBadge').textContent = `${map.size} canais com grade ativa`;
+      updateStats();
+      if (state.activeView === 'epg') renderEpgView();
+      if (state.activeView === 'channels') renderChannels();
+    } catch (err) {
+      $('epgStatusBadge').textContent = 'EPG indisponível no navegador';
+      console.warn('EPG load skipped:', err);
+    }
+  }
+
+  function getNowAndNext(tvgId) {
+    if (!tvgId || !state.epgMap.has(tvgId)) return null;
+    const list = state.epgMap.get(tvgId);
+    const now = Date.now();
+    const curIdx = list.findIndex((p) => p.start.getTime() <= now && p.stop.getTime() > now);
+    if (curIdx >= 0) {
+      const cur = list[curIdx];
+      const pct = Math.min(100, Math.max(0, ((now - cur.start.getTime()) / (cur.stop.getTime() - cur.start.getTime())) * 100));
+      return { now: cur, next: list[curIdx + 1] || null, pct, upcoming: list.slice(curIdx, curIdx + 5) };
+    }
+    const nextIdx = list.findIndex((p) => p.start.getTime() > now);
+    if (nextIdx >= 0) return { now: null, next: list[nextIdx], pct: 0, upcoming: list.slice(nextIdx, nextIdx + 5) };
+    return null;
+  }
+
+  // =========================================================
+  // INITIAL DATA LOAD
+  // =========================================================
+  async function loadAllData() {
+    try {
+      const [m3uText, catText, healthText] = await Promise.all([
+        fetchRepoText('lista.m3u'),
+        fetchRepoText('catalog/catalog.json').catch(() => ''),
+        fetchRepoText('reports/health_report.json').catch(() => ''),
+      ]);
+
+      const parsed = parseM3U(m3uText);
+      state.header = parsed.header;
+      state.channels = parsed.channels;
+
+      if (catText) {
+        try {
+          const cat = JSON.parse(catText);
+          state.catalog = { ...state.catalog, ...cat };
+        } catch (_) {}
+      }
+
+      if (healthText) {
+        try {
+          state.healthReport = JSON.parse(healthText);
+          const map = state.healthReport?.link_checks?.status_by_url || {};
+          state.offlineUrls = new Set(Object.entries(map).filter(([, s]) => s !== 'online').map(([u]) => u));
+          state.onlineUrls = new Set(Object.entries(map).filter(([, s]) => s === 'online').map(([u]) => u));
+        } catch (_) {}
+      }
+
+      populateCategoryNavs();
+      populateSubGroupSelect();
+      updateStats();
+      renderHomeView();
+      renderChannels();
+      renderMoviesView();
+      renderSeriesView();
+      renderAuditView();
+      loadEPG();
+      loadHistoryAndBackups();
+    } catch (err) {
+      toast(`Erro ao carregar dados: ${err.message}`, 'err');
+    }
+  }
+
+  // =========================================================
+  // SIDEBAR NAVIGATION & STATS
+  // =========================================================
+  function populateCategoryNavs() {
+    const mainCounts = {};
+    for (const c of MAIN_CATEGORIES) mainCounts[c] = 0;
+    for (const ch of state.channels) {
+      mainCounts[ch.mainCategory] = (mainCounts[ch.mainCategory] || 0) + 1;
+    }
+
+    $('categoryNav').innerHTML = MAIN_CATEGORIES.map((cat) => `
+      <button class="nav-btn ${state.activeMainCategory === cat ? 'active' : ''}" data-main-cat="${esc(cat)}">
+        <span class="nav-btn-left"><span>${esc(cat)}</span></span>
+        <span class="nav-count">${mainCounts[cat] || 0}</span>
+      </button>
+    `).join('');
+
+    $('brandCategoryNav').innerHTML = TV_BRAND_CATEGORIES.map((b) => {
+      const cnt = state.channels.filter((ch) =>
+        ch.group.toLowerCase() === b.toLowerCase() || ch.name.toLowerCase().includes(b.toLowerCase())
+      ).length;
+      return `
+        <button class="nav-btn ${state.activeBrandCategory === b ? 'active' : ''}" data-brand-cat="${esc(b)}">
+          <span class="nav-btn-left"><span>${esc(b)}</span></span>
+          <span class="nav-count">${cnt}</span>
+        </button>
+      `;
+    }).join('');
+
+    const impSel = $('importCategoryOverride');
+    if (impSel && impSel.options.length <= 1) {
+      [...MAIN_CATEGORIES, ...TV_BRAND_CATEGORIES].forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        impSel.appendChild(opt);
+      });
+    }
+  }
+
+  function populateSubGroupSelect() {
+    const counts = new Map();
+    for (const ch of state.channels) {
+      counts.set(ch.group, (counts.get(ch.group) || 0) + 1);
+    }
+    const sel = $('subGroupSelect');
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">Todas as subcategorias (group-title)</option>' +
+      [...counts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([g, c]) => `<option value="${esc(g)}">${esc(g)} (${c})</option>`)
+        .join('');
+    sel.value = prev;
+  }
+
+  function computeAuditMetrics() {
+    const urlCount = new Map();
+    const nameCount = new Map();
+    let missingLogo = 0;
+    let httpLogo = 0;
+    let inactive = 0;
+    for (const ch of state.channels) {
+      urlCount.set(ch.url, (urlCount.get(ch.url) || 0) + 1);
+      const nk = ch.name.toLowerCase();
+      nameCount.set(nk, (nameCount.get(nk) || 0) + 1);
+      if (!ch.logo) missingLogo++;
+      else if (ch.logo.startsWith('http://')) httpLogo++;
+      if (ch.active === false) inactive++;
+    }
+    const dupUrls = [...urlCount.entries()].filter(([, c]) => c > 1);
+    const dupNames = [...nameCount.entries()].filter(([, c]) => c > 1);
+    return { urlCount, nameCount, dupUrls, dupNames, missingLogo, httpLogo, inactive };
+  }
+
+  function updateStats() {
+    const total = state.channels.length;
+    const liveTv = state.channels.filter((c) => !c.isRadio && !c.isVod).length;
+    const radios = state.channels.filter((c) => c.isRadio).length;
+    const mCount = state.catalog.movies.length;
+    const sCount = state.catalog.series.length;
+    const epCount = state.catalog.series.reduce((acc, s) => acc + s.seasons.reduce((a, se) => a + se.episodes.length, 0), 0);
+    const audit = computeAuditMetrics();
+
+    $('countAll').textContent = total.toLocaleString('pt-BR');
+    $('countMovies').textContent = mCount;
+    $('countSeries').textContent = sCount;
+    $('statTotal').textContent = total.toLocaleString('pt-BR');
+    $('statSplit').textContent = `${liveTv.toLocaleString('pt-BR')} TV · ${radios.toLocaleString('pt-BR')} Rádios/Podcasts`;
+
+    const epgMatched = state.channels.filter((c) => c.tvgId && state.epgMap.has(c.tvgId)).length;
+    $('statEpg').textContent = epgMatched || state.healthReport?.summary?.epg_matched_entries || 0;
+    $('statEpgProgs').textContent = `${state.healthReport?.summary?.epg_programmes?.toLocaleString('pt-BR') || '—'} programas no guia`;
+
+    const lc = state.healthReport?.link_checks;
+    if (lc && lc.total_checked) {
+      const pct = Math.round((lc.online_count / lc.total_checked) * 100);
+      $('statHealth').textContent = `${pct}%`;
+      $('statHealthSub').textContent = `${lc.online_count}/${lc.total_checked} verificados online`;
+    } else {
+      $('statHealth').textContent = 'OK';
+      $('statHealthSub').textContent = 'Sintaxe M3U validada';
+    }
+
+    $('statVod').textContent = `${mCount}F · ${sCount}S`;
+    $('statAlertsSub').textContent = `${epCount} episódios · ${audit.missingLogo} sem logo`;
+    $('countIssues').textContent = audit.dupUrls.length + audit.dupNames.length + state.offlineUrls.size;
+  }
+
+  // =========================================================
+  // VIEW 0: HOME / STREAMING PLATFORM HUB
+  // =========================================================
+  function renderPosterCard(item, kind) {
+    const favKey = `${kind}:${item.id}`;
+    const isFav = state.favorites.has(favKey);
+    const prog = state.progress[item.url];
+    const pct = prog && prog.duration > 0 ? Math.min(100, Math.round((prog.time / prog.duration) * 100)) : 0;
+    const sub = kind === 'movie'
+      ? `${item.year || ''} · ${item.genre || ''}`
+      : `${item.seasons?.length || 1} temp. · ${(item.seasons || []).reduce((a, s) => a + s.episodes.length, 0)} eps.`;
+    const title = kind === 'movie' ? item.title : item.name;
+
+    return `
+      <article class="poster-card ${item.active === false ? 'inactive-item' : ''}" data-open-detail="${kind}" data-id="${esc(item.id)}">
+        <div class="poster-img-wrap">
+          <img src="${esc(item.poster)}" alt="${esc(title)}" loading="lazy" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Film_reel_icon.svg/512px-Film_reel_icon.svg.png'" />
+          <span class="poster-rating">${esc(item.rating || 'L')}</span>
+          <button class="poster-fav-btn ${isFav ? 'fav-active' : ''}" data-toggle-fav="${esc(favKey)}" title="Favoritar">${isFav ? '★' : '☆'}</button>
+          ${pct > 2 ? `<div class="poster-progress"><div class="poster-progress-fill" style="width:${pct}%"></div></div>` : ''}
+        </div>
+        <div class="poster-body">
+          <div class="poster-title" title="${esc(title)}">${esc(title)}</div>
+          <div class="poster-sub">${esc(sub)}</div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderHomeView() {
+    const activeMovies = state.catalog.movies.filter((m) => m.active !== false);
+    const activeSeries = state.catalog.series.filter((s) => s.active !== false);
+
+    // Hero Banner (featured movie)
+    const featured = activeMovies.find((m) => m.title.includes('Sintel')) || activeMovies[0];
+    if (featured) {
+      const favKey = `movie:${featured.id}`;
+      const isFav = state.favorites.has(favKey);
+      $('heroContainer').innerHTML = `
+        <div class="hero-banner">
+          <div>
+            <div class="hero-eyebrow">Destaque da Plataforma · CENTRAL IPTV RMF</div>
+            <h2 class="hero-title">${esc(featured.title)}</h2>
+            <div class="hero-meta-row">
+              <span class="badge badge-warn">${esc(featured.rating || 'L')}</span>
+              <span class="badge">${esc(featured.year || 'Clássico')}</span>
+              <span class="badge badge-info">${esc(featured.genre || 'Filmes')}</span>
+              <span class="badge">${esc(featured.duration || 'HD')}</span>
+            </div>
+            <p class="hero-synopsis">${esc(featured.synopsis || '')}</p>
+            <div class="toolbar-group">
+              <button class="btn btn-primary" data-play-url="${esc(featured.url)}" data-play-title="${esc(featured.title)}" data-play-poster="${esc(featured.poster)}" data-play-kind="movie" data-play-id="${esc(featured.id)}">▶ Assistir Agora</button>
+              <button class="btn btn-secondary" data-open-detail="movie" data-id="${esc(featured.id)}">Mais Informações</button>
+              <button class="btn btn-secondary" data-toggle-fav="${esc(favKey)}">${isFav ? '★ Nos Favoritos' : '☆ Favoritar'}</button>
+            </div>
+          </div>
+          <div class="hero-poster-wrap">
+            <img class="hero-poster" src="${esc(featured.poster)}" alt="${esc(featured.title)}" />
+          </div>
+        </div>
+      `;
+    }
+
+    // Continue Watching Carousel
+    const cwItems = Object.entries(state.progress)
+      .map(([url, p]) => ({ url, ...p }))
+      .filter((p) => p.time > 5 && (!p.duration || p.time < p.duration * 0.96))
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+      .slice(0, 14);
+    const cwSec = $('continueWatchingSection');
+    if (cwItems.length) {
+      cwSec.style.display = 'block';
+      cwSec.innerHTML = `
+        <div class="carousel-header"><h2>Continuar Assistindo</h2></div>
+        <div class="carousel-track">
+          ${cwItems.map((p) => {
+            const pct = p.duration ? Math.min(100, Math.round((p.time / p.duration) * 100)) : 20;
+            const mins = Math.floor(p.time / 60);
+            return `
+              <article class="poster-card" data-play-url="${esc(p.url)}" data-play-title="${esc(p.title)}" data-play-poster="${esc(p.poster || '')}" data-play-kind="${esc(p.kind || 'movie')}" data-play-id="${esc(p.id || '')}">
+                <div class="poster-img-wrap">
+                  <img src="${esc(p.poster || 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Film_reel_icon.svg/512px-Film_reel_icon.svg.png')}" alt="${esc(p.title)}" loading="lazy" />
+                  <div class="poster-progress"><div class="poster-progress-fill" style="width:${pct}%"></div></div>
+                </div>
+                <div class="poster-body">
+                  <div class="poster-title">${esc(p.title)}</div>
+                  <div class="poster-sub">Retomar em ${mins} min (${pct}%)</div>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else {
+      cwSec.style.display = 'none';
+    }
+
+    // Favorites Carousel
+    const favSec = $('favoritesSection');
+    const favCards = [];
+    for (const key of state.favorites) {
+      const [k, id] = key.split(':');
+      if (k === 'movie') {
+        const m = state.catalog.movies.find((x) => x.id === id);
+        if (m) favCards.push(renderPosterCard(m, 'movie'));
+      } else if (k === 'series') {
+        const s = state.catalog.series.find((x) => x.id === id);
+        if (s) favCards.push(renderPosterCard(s, 'series'));
+      }
+    }
+    if (favCards.length) {
+      favSec.style.display = 'block';
+      favSec.innerHTML = `
+        <div class="carousel-header"><h2>Meus Favoritos</h2></div>
+        <div class="carousel-track">${favCards.join('')}</div>
+      `;
+    } else {
+      favSec.style.display = 'none';
+    }
+
+    // Main Horizontal Carousels: TV Pará & Brasil + Séries + Filmes por Gênero
+    const paraAndBrTv = state.channels.filter((c) =>
+      c.active !== false && (c.group === 'PARA - TV & EMISSORAS' || c.group === 'BRASIL - TV ABERTA' || c.group === 'BRASIL - DOCUMENTARIOS')
+    ).slice(0, 18);
+
+    const blocks = [];
+    blocks.push(`
+      <div class="carousel-section">
+        <div class="carousel-header">
+          <h2>TV ao Vivo em Destaque · Pará &amp; Brasil</h2>
+          <button class="btn btn-secondary btn-sm" data-goto-view="channels">Ver todos os ${state.channels.length.toLocaleString('pt-BR')} canais</button>
+        </div>
+        <div class="carousel-track">
+          ${paraAndBrTv.map((ch) => `
+            <article class="channel-card" style="width:230px;flex-shrink:0;cursor:pointer;" data-play-ch="${esc(ch.id)}">
+              <div class="card-top">
+                <div class="logo-box">${ch.logo ? `<img src="${esc(ch.logo)}" alt="${esc(ch.name)}" loading="lazy" onerror="this.remove()" />` : `<span class="logo-fallback">${esc(ch.name.slice(0, 2).toUpperCase())}</span>`}</div>
+                <div class="card-meta">
+                  <div class="card-title">${esc(ch.name)}</div>
+                  <div class="card-sub">${esc(ch.group)}</div>
+                </div>
+              </div>
+              <div class="badge-row"><span class="badge badge-ok">Ao Vivo</span>${state.epgMap.has(ch.tvgId) ? '<span class="badge badge-info">EPG</span>' : ''}</div>
+            </article>
+          `).join('')}
+        </div>
+      </div>
+    `);
+
+    if (activeSeries.length) {
+      blocks.push(`
+        <div class="carousel-section">
+          <div class="carousel-header">
+            <h2>Séries por Temporadas (${activeSeries.length})</h2>
+            <button class="btn btn-secondary btn-sm" data-goto-view="series">Ver todas</button>
+          </div>
+          <div class="carousel-track">${activeSeries.map((s) => renderPosterCard(s, 'series')).join('')}</div>
+        </div>
+      `);
+    }
+
+    // Movies grouped by genre carousels
+    for (const genre of MOVIE_GENRES) {
+      const list = activeMovies.filter((m) => (m.genre || '').toLowerCase() === genre.toLowerCase());
+      if (!list.length) continue;
+      blocks.push(`
+        <div class="carousel-section">
+          <div class="carousel-header">
+            <h2>Filmes · ${esc(genre)} (${list.length})</h2>
+            <button class="btn btn-secondary btn-sm" data-goto-genre="${esc(genre)}">Ver todos</button>
+          </div>
+          <div class="carousel-track">${list.slice(0, 16).map((m) => renderPosterCard(m, 'movie')).join('')}</div>
+        </div>
+      `);
+    }
+
+    $('homeCarousels').innerHTML = blocks.join('');
+  }
+
+  // =========================================================
+  // VIEW 1: CHANNELS (TV AO VIVO & RADIOS)
+  // =========================================================
+  function getFilteredChannels() {
+    const q = state.searchQuery.trim().toLowerCase();
+    const audit = state.activeFilters.has('dup') ? computeAuditMetrics() : null;
+    return state.channels.filter((ch) => {
+      if (state.activeMainCategory && ch.mainCategory !== state.activeMainCategory) return false;
+      if (state.activeBrandCategory) {
+        const b = state.activeBrandCategory.toLowerCase();
+        if (ch.group.toLowerCase() !== b && !ch.name.toLowerCase().includes(b)) return false;
+      }
+      if (state.activeSubGroup && ch.group !== state.activeSubGroup) return false;
+      if (state.activeFilters.has('para') && !ch.group.startsWith('PARA -')) return false;
+      if (state.activeFilters.has('epg') && !(ch.tvgId && state.epgMap.has(ch.tvgId))) return false;
+      if (state.activeFilters.has('fav') && !state.favorites.has(`ch:${ch.id}`)) return false;
+      if (state.activeFilters.has('nologo') && ch.logo) return false;
+      if (state.activeFilters.has('offline') && !state.offlineUrls.has(ch.url)) return false;
+      if (state.activeFilters.has('inactive') && ch.active !== false) return false;
+      if (state.activeFilters.has('dup') && audit) {
+        const isDup = (audit.urlCount.get(ch.url) || 0) > 1 || (audit.nameCount.get(ch.name.toLowerCase()) || 0) > 1;
+        if (!isDup) return false;
+      }
+      if (q) {
+        const hay = `${ch.name} ${ch.group} ${ch.mainCategory} ${ch.tvgId} ${ch.url}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderChannels() {
+    const filtered = getFilteredChannels();
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (state.page > totalPages) state.page = totalPages;
+    const start = (state.page - 1) * PAGE_SIZE;
+    const slice = filtered.slice(start, start + PAGE_SIZE);
+
+    $('paginationInfo').textContent = `${filtered.length.toLocaleString('pt-BR')} canal(is) encontrado(s)`;
+    $('pageIndicator').textContent = `${state.page} / ${totalPages}`;
+    $('prevPageBtn').disabled = state.page <= 1;
+    $('nextPageBtn').disabled = state.page >= totalPages;
+
+    const container = $('channelContainer');
+    if (!slice.length) {
+      container.innerHTML = `<div class="empty-state"><strong>Nenhum canal encontrado para os filtros atuais.</strong><br/><span style="font-size:12.5px;">Use "+ Novo Conteúdo" para cadastrar um canal autorizado nesta categoria ou limpe a busca.</span></div>`;
+      return;
+    }
+
+    if (state.viewMode === 'list') {
+      container.innerHTML = `
+        <div class="channel-table-wrap">
+          <table class="channel-table">
+            <thead>
+              <tr><th>Canal</th><th>Categoria</th><th>Status / EPG</th><th>Ações</th></tr>
+            </thead>
+            <tbody>
+              ${slice.map((ch) => {
+                const epg = getNowAndNext(ch.tvgId);
+                const off = state.offlineUrls.has(ch.url);
+                return `
+                  <tr style="${ch.active === false ? 'opacity:0.48' : ''}">
+                    <td><strong>${esc(ch.name)}</strong><div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ch.url)}</div></td>
+                    <td><span class="badge">${esc(ch.group)}</span></td>
+                    <td>
+                      ${ch.active === false ? '<span class="badge badge-warn">Desativado</span>' : off ? '<span class="badge badge-err">Offline</span>' : '<span class="badge badge-ok">Ativo</span>'}
+                      ${epg?.now ? `<div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px;">${esc(epg.now.title)}</div>` : ''}
+                    </td>
+                    <td>
+                      <div class="toolbar-group">
+                        <button class="btn btn-primary btn-sm" data-play-ch="${esc(ch.id)}">▶</button>
+                        <button class="btn btn-secondary btn-sm" data-edit-ch="${esc(ch.id)}">Editar</button>
+                        <button class="btn btn-secondary btn-sm" data-toggle-ch-active="${esc(ch.id)}">${ch.active === false ? 'Ativar' : 'Desativar'}</button>
+                        <button class="btn btn-danger btn-sm" data-del-ch="${esc(ch.id)}">Excluir</button>
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = `<div class="channel-grid">${slice.map((ch) => {
+      const epg = getNowAndNext(ch.tvgId);
+      const off = state.offlineUrls.has(ch.url);
+      const isFav = state.favorites.has(`ch:${ch.id}`);
+      const initials = ch.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || 'TV';
+      return `
+        <article class="channel-card" style="${ch.active === false ? 'opacity:0.5' : ''}">
+          <div class="card-top">
+            <div class="logo-box ${ch.isVod ? 'poster' : ''}">
+              ${ch.logo ? `<img src="${esc(ch.logo)}" alt="${esc(ch.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" /><span class="logo-fallback" style="display:none">${esc(initials)}</span>` : `<span class="logo-fallback">${esc(initials)}</span>`}
+            </div>
+            <div class="card-meta">
+              <div class="card-title" title="${esc(ch.name)}">${esc(ch.name)}</div>
+              <div class="card-sub" title="${esc(ch.group)}">${esc(ch.group)}</div>
+            </div>
+          </div>
+          <div class="badge-row">
+            <span class="badge">${esc(ch.mainCategory)}</span>
+            ${ch.active === false ? '<span class="badge badge-warn">Desativado</span>' : off ? '<span class="badge badge-err">Offline</span>' : state.onlineUrls.has(ch.url) ? '<span class="badge badge-ok">Online</span>' : ''}
+            ${ch.url.startsWith('http://') ? '<span class="badge badge-warn">HTTP</span>' : ''}
+            ${ch.isVod ? '<span class="badge badge-info">VOD</span>' : ch.isRadio ? '<span class="badge badge-info">Áudio</span>' : ''}
+          </div>
+          ${epg?.now ? `
+            <div class="epg-snippet">
+              <div class="epg-now" title="${esc(epg.now.title)}">${esc(epg.now.title)}</div>
+              <div class="epg-time">${formatTimeBR(epg.now.start)} – ${formatTimeBR(epg.now.stop)}</div>
+              <div class="epg-bar"><div class="epg-bar-fill" style="width:${Math.round(epg.pct)}%"></div></div>
+            </div>
+          ` : ''}
+          <div class="card-actions">
+            <button class="btn btn-primary btn-sm" data-play-ch="${esc(ch.id)}">▶ Assistir</button>
+            <div class="toolbar-group" style="gap:4px;">
+              <button class="btn-icon" data-toggle-fav="ch:${esc(ch.id)}" title="Favoritar">${isFav ? '★' : '☆'}</button>
+              <button class="btn-icon" data-edit-ch="${esc(ch.id)}" title="Editar">✎</button>
+              <button class="btn-icon" data-toggle-ch-active="${esc(ch.id)}" title="${ch.active === false ? 'Ativar' : 'Desativar'}">${ch.active === false ? '⏻' : '⏸'}</button>
+              <button class="btn-icon" data-del-ch="${esc(ch.id)}" title="Excluir">✕</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('')}</div>`;
+  }
+
+  // =========================================================
+  // VIEW 2 & 3: MOVIES & SERIES LIBRARIES
+  // =========================================================
+  function renderMoviesView() {
+    const chips = ['Todos', ...MOVIE_GENRES].map((g) => {
+      const val = g === 'Todos' ? '' : g;
+      return `<button class="chip ${state.activeMovieGenre === val ? 'active' : ''}" data-mgenre="${esc(val)}">${esc(g)}</button>`;
+    });
+    $('movieGenreChips').innerHTML = chips.join('');
+
+    const q = state.searchQuery.trim().toLowerCase();
+    const list = state.catalog.movies.filter((m) => {
+      if (state.activeMovieGenre && (m.genre || '').toLowerCase() !== state.activeMovieGenre.toLowerCase()) return false;
+      if (q && !`${m.title} ${m.genre} ${m.synopsis} ${m.year}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    $('moviesGrid').innerHTML = list.length
+      ? list.map((m) => renderPosterCard(m, 'movie')).join('')
+      : '<div class="empty-state" style="grid-column:1/-1;">Nenhum filme nesta categoria. Clique em "+ Novo Filme" para cadastrar.</div>';
+  }
+
+  function renderSeriesView() {
+    const q = state.searchQuery.trim().toLowerCase();
+    const list = state.catalog.series.filter((s) => {
+      if (q && !`${s.name} ${s.description} ${s.genre} ${s.year}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    $('seriesGrid').innerHTML = list.length
+      ? list.map((s) => renderPosterCard(s, 'series')).join('')
+      : '<div class="empty-state" style="grid-column:1/-1;">Nenhuma série encontrada. Clique em "+ Nova Série" para cadastrar.</div>';
+  }
+
+  // =========================================================
+  // VIEW 4: INDIVIDUAL MOVIE / SERIES DETAIL PAGE
+  // =========================================================
+  function openDetailPage(kind, id, seasonNum = 1) {
+    state.previousCatalogView = state.activeView === 'detail' ? state.previousCatalogView : state.activeView;
+    state.currentDetail = { kind, id, seasonNum };
+    switchView('detail');
+    renderDetailPage();
+  }
+
+  function renderDetailPage() {
+    const ctx = state.currentDetail;
+    if (!ctx) return;
+    const container = $('detailContent');
+
+    if (ctx.kind === 'movie') {
+      const m = state.catalog.movies.find((x) => x.id === ctx.id);
+      if (!m) { switchView('movies'); return; }
+      const favKey = `movie:${m.id}`;
+      const isFav = state.favorites.has(favKey);
+      const prog = state.progress[m.url];
+      const resumeLabel = prog && prog.time > 10 ? `▶ Continuar (${Math.floor(prog.time / 60)} min)` : '▶ Assistir Filme';
+
+      container.innerHTML = `
+        <div class="detail-layout">
+          <img class="detail-poster" src="${esc(m.poster)}" alt="${esc(m.title)}" />
+          <div class="detail-info">
+            <div class="badge-row" style="margin-bottom:10px;">
+              <span class="badge badge-warn">Classificação: ${esc(m.rating || 'L')}</span>
+              <span class="badge badge-info">${esc(m.genre || 'Filmes')}</span>
+              <span class="badge">${esc(m.year || '—')}</span>
+              <span class="badge">${esc(m.duration || '—')}</span>
+              <span class="badge">${m.active === false ? 'Desativado' : 'Ativo na Lista'}</span>
+            </div>
+            <h2>${esc(m.title)}</h2>
+            <p class="detail-desc">${esc(m.synopsis || 'Sem sinopse cadastrada.')}</p>
+            <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:18px;">
+              <strong>Idioma:</strong> ${esc(m.language || '—')} &nbsp;·&nbsp; <strong>Legendas:</strong> ${esc(m.subtitles || '—')}
+            </div>
+            <div class="toolbar-group">
+              <button class="btn btn-primary" data-play-url="${esc(m.url)}" data-play-title="${esc(m.title)}" data-play-poster="${esc(m.poster)}" data-play-kind="movie" data-play-id="${esc(m.id)}">${resumeLabel}</button>
+              ${m.trailer ? `<button class="btn btn-secondary" data-play-url="${esc(m.trailer)}" data-play-title="Trailer · ${esc(m.title)}" data-play-poster="${esc(m.poster)}">Ver Trailer</button>` : ''}
+              <button class="btn btn-secondary" data-toggle-fav="${esc(favKey)}">${isFav ? '★ Favorito' : '☆ Favoritar'}</button>
+              <button class="btn btn-secondary" data-edit-movie="${esc(m.id)}">Editar Filme</button>
+              <button class="btn btn-secondary" data-toggle-movie-active="${esc(m.id)}">${m.active === false ? 'Ativar' : 'Desativar'}</button>
+              <button class="btn btn-danger" data-del-movie="${esc(m.id)}">Excluir</button>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    // Series detail page with Seasons & Episodes!
+    const s = state.catalog.series.find((x) => x.id === ctx.id);
+    if (!s) { switchView('series'); return; }
+    const favKey = `series:${s.id}`;
+    const isFav = state.favorites.has(favKey);
+    const seasons = s.seasons || [];
+    const activeSeason = seasons.find((se) => se.number === ctx.seasonNum) || seasons[0];
+
+    container.innerHTML = `
+      <div class="detail-layout">
+        <img class="detail-poster" src="${esc(s.poster)}" alt="${esc(s.name)}" />
+        <div class="detail-info">
+          <div class="badge-row" style="margin-bottom:10px;">
+            <span class="badge badge-warn">Classificação: ${esc(s.rating || 'L')}</span>
+            <span class="badge badge-info">${esc(s.genre || 'Série')}</span>
+            <span class="badge">${esc(s.year || '—')}</span>
+            <span class="badge">${seasons.length} Temporada(s)</span>
+            <span class="badge">${s.active === false ? 'Desativada' : 'Ativa na Lista'}</span>
+          </div>
+          <h2>${esc(s.name)}</h2>
+          <p class="detail-desc">${esc(s.description || 'Sem descrição cadastrada.')}</p>
+          <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:18px;">
+            <strong>Idioma:</strong> ${esc(s.language || '—')} &nbsp;·&nbsp; <strong>Legendas:</strong> ${esc(s.subtitles || '—')}
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-primary" data-add-season-for="${esc(s.id)}">+ Nova Temporada</button>
+            <button class="btn btn-secondary" data-add-episode-for="${esc(s.id)}" data-season="${activeSeason ? activeSeason.number : 1}">+ Novo Episódio</button>
+            <button class="btn btn-secondary" data-toggle-fav="${esc(favKey)}">${isFav ? '★ Favorita' : '☆ Favoritar'}</button>
+            <button class="btn btn-secondary" data-edit-series="${esc(s.id)}">Editar Série</button>
+            <button class="btn btn-secondary" data-toggle-series-active="${esc(s.id)}">${s.active === false ? 'Ativar' : 'Desativar'}</button>
+            <button class="btn btn-danger" data-del-series="${esc(s.id)}">Excluir Série</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-group">
+          ${seasons.map((se) => `
+            <button class="chip ${activeSeason && se.number === activeSeason.number ? 'active' : ''}" data-select-season="${se.number}">${esc(se.title || 'Temporada ' + se.number)} (${se.episodes.length})</button>
+          `).join('') || '<span style="color:var(--text-muted)">Nenhuma temporada cadastrada ainda.</span>'}
+        </div>
+      </div>
+
+      <div class="episode-list">
+        ${activeSeason && activeSeason.episodes.length ? activeSeason.episodes.map((ep) => {
+          const epTitle = `${s.name} S${String(activeSeason.number).padStart(2, '0')} E${String(ep.number).padStart(2, '0')} · ${ep.title}`;
+          const prog = state.progress[ep.url];
+          const pct = prog && prog.duration ? Math.round((prog.time / prog.duration) * 100) : 0;
+          return `
+            <div class="episode-row" style="${ep.active === false ? 'opacity:0.48' : ''}">
+              <div>
+                <strong>E${String(ep.number).padStart(2, '0')} — ${esc(ep.title)}</strong>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
+                  Duração: ${esc(ep.duration || '—')} ${pct > 2 ? `· Assistido ${pct}%` : ''} ${ep.active === false ? '· Desativado' : ''}
+                </div>
+              </div>
+              <div class="toolbar-group">
+                <button class="btn btn-primary btn-sm" data-play-url="${esc(ep.url)}" data-play-title="${esc(epTitle)}" data-play-poster="${esc(s.poster)}" data-play-kind="episode" data-play-id="${esc(s.id)}">▶ Assistir</button>
+                <button class="btn btn-secondary btn-sm" data-edit-ep="${esc(s.id)}|${activeSeason.number}|${ep.number}">Editar</button>
+                <button class="btn btn-danger btn-sm" data-del-ep="${esc(s.id)}|${activeSeason.number}|${ep.number}">Excluir</button>
+              </div>
+            </div>
+          `;
+        }).join('') : '<div class="empty-state">Nenhum episódio nesta temporada. Clique em "+ Novo Episódio".</div>'}
+      </div>
+    `;
+  }
+
+  // =========================================================
+  // VIEW 5: EPG GUIDE
+  // =========================================================
+  function renderEpgView() {
+    const q = ($('epgSearchInput')?.value || '').trim().toLowerCase();
+    const matched = [];
+    const seen = new Set();
+    for (const ch of state.channels) {
+      if (ch.active === false || !ch.tvgId || !state.epgMap.has(ch.tvgId) || seen.has(ch.tvgId)) continue;
+      const info = getNowAndNext(ch.tvgId);
+      if (!info) continue;
+      const hay = `${ch.name} ${ch.group} ${(info.upcoming || []).map((u) => u.title).join(' ')}`.toLowerCase();
+      if (q && !hay.includes(q)) continue;
+      seen.add(ch.tvgId);
+      matched.push({ ch, info });
+    }
+    const grid = $('epgGrid');
+    if (!matched.length) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Nenhum canal com grade EPG corresponde ao filtro atual.</div>';
+      return;
+    }
+    grid.innerHTML = matched.slice(0, 90).map(({ ch, info }) => `
+      <article class="epg-card">
+        <div class="card-top">
+          <div class="logo-box">${ch.logo ? `<img src="${esc(ch.logo)}" alt="${esc(ch.name)}" loading="lazy" />` : `<span class="logo-fallback">TV</span>`}</div>
+          <div class="card-meta">
+            <div class="card-title">${esc(ch.name)}</div>
+            <div class="card-sub">${esc(ch.group)}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" data-play-ch="${esc(ch.id)}">▶</button>
+        </div>
+        <div class="epg-prog-list">
+          ${info.upcoming.slice(0, 4).map((p, idx) => `
+            <div class="epg-prog-row ${idx === 0 && info.now ? 'now' : ''}">
+              <span class="t">${formatTimeBR(p.start)}</span>
+              <span>${esc(p.title)}</span>
+            </div>
+          `).join('')}
+        </div>
+      </article>
+    `).join('');
+  }
+
+  // =========================================================
+  // VIEW 6: AUDIT & HEALTH
+  // =========================================================
+  function renderAuditView() {
+    const a = computeAuditMetrics();
+    const lc = state.healthReport?.link_checks;
+    $('auditSummaryBox').innerHTML = `
+      <div class="issue-item"><span>Estrutura M3U (#EXTM3U + pares)</span><span class="badge badge-ok">Válida</span></div>
+      <div class="issue-item"><span>Total de entradas na lista</span><strong>${state.channels.length.toLocaleString('pt-BR')}</strong></div>
+      <div class="issue-item"><span>URLs exatamente duplicadas</span><span class="badge ${a.dupUrls.length ? 'badge-err' : 'badge-ok'}">${a.dupUrls.length}</span></div>
+      <div class="issue-item"><span>Nomes duplicados (URLs distintas)</span><span class="badge ${a.dupNames.length ? 'badge-warn' : 'badge-ok'}">${a.dupNames.length}</span></div>
+      <div class="issue-item"><span>Canais sem logo / Logo HTTP</span><span class="badge badge-warn">${a.missingLogo} / ${a.httpLogo}</span></div>
+      <div class="issue-item"><span>Conteúdos desativados</span><span class="badge">${a.inactive}</span></div>
+    `;
+
+    const offItems = lc?.offline_items || [];
+    if (lc?.checked_at) {
+      $('offlineReportMeta').textContent = `Última checagem: ${new Date(lc.checked_at).toLocaleString('pt-BR')} (${lc.online_count} online / ${lc.offline_count} offline).`;
+    }
+    $('offlineList').innerHTML = offItems.length
+      ? offItems.slice(0, 60).map((it) => `
+          <div class="issue-item">
+            <div><strong>${esc(it.name)}</strong><code>${esc(it.url)}</code></div>
+            <span class="badge badge-err">${esc(it.code)}</span>
+          </div>
+        `).join('')
+      : '<div style="color:var(--text-muted);font-size:13px;">Nenhum link offline registrado no último relatório.</div>';
+
+    $('dupNameList').innerHTML = a.dupNames.slice(0, 60).map(([n, c]) => `
+      <div class="issue-item"><span>${esc(n)}</span><span class="badge badge-warn">${c}x</span></div>
+    `).join('') || '<div style="color:var(--text-muted);font-size:13px;">Nenhum nome duplicado.</div>';
+
+    const logoIssues = state.channels.filter((c) => !c.logo || c.logo.startsWith('http://')).slice(0, 60);
+    $('logoIssueList').innerHTML = logoIssues.map((c) => `
+      <div class="issue-item">
+        <div><strong>${esc(c.name)}</strong><code>${esc(c.logo || 'Sem tvg-logo')}</code></div>
+        <button class="btn btn-secondary btn-sm" data-edit-ch="${esc(c.id)}">Editar</button>
+      </div>
+    `).join('') || '<div style="color:var(--text-muted);font-size:13px;">Todos os canais possuem logo HTTPS.</div>';
+  }
+
+  // =========================================================
+  // VIEW 8: HISTORY & BACKUPS
+  // =========================================================
+  async function loadHistoryAndBackups() {
+    try {
+      const [bRes, cRes] = await Promise.all([
+        fetch(`${GH_API}/contents/backups`).then((r) => (r.ok ? r.json() : [])),
+        fetch(`${GH_API}/commits?path=lista.m3u&per_page=15`).then((r) => (r.ok ? r.json() : [])),
+      ]);
+
+      const backups = Array.isArray(bRes) ? bRes.filter((f) => f.name.endsWith('.m3u')).reverse() : [];
+      $('countBackups').textContent = backups.length;
+      $('backupsList').innerHTML = backups.length
+        ? backups.map((f) => `
+            <div class="issue-item">
+              <div><strong>${esc(f.name)}</strong><code>${Math.round((f.size || 0) / 1024)} KB</code></div>
+              <button class="btn btn-secondary btn-sm" data-restore-url="${esc(f.download_url)}" data-restore-label="${esc(f.name)}">Carregar / Restaurar</button>
+            </div>
+          `).join('')
+        : '<div style="color:var(--text-muted);font-size:13px;">Nenhum backup encontrado ainda.</div>';
+
+      const commits = Array.isArray(cRes) ? cRes : [];
+      $('commitsList').innerHTML = commits.length
+        ? commits.map((c) => `
+            <div class="issue-item">
+              <div>
+                <strong>${esc(c.commit.message.slice(0, 72))}</strong>
+                <code>${esc(c.sha.slice(0, 7))} · ${new Date(c.commit.committer.date).toLocaleString('pt-BR')}</code>
+              </div>
+              <button class="btn btn-secondary btn-sm" data-restore-url="https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${c.sha}/lista.m3u" data-restore-label="commit ${c.sha.slice(0, 7)}">Restaurar</button>
+            </div>
+          `).join('')
+        : '<div style="color:var(--text-muted);font-size:13px;">Histórico indisponível no momento.</div>';
+    } catch (_) {}
+  }
+
+  // =========================================================
+  // + NOVO CONTEÚDO / EDIT MODAL (Channel, Movie, Series, Season, Episode)
+  // =========================================================
+  function openContentModal(ctype = 'channel', editObj = null) {
+    state.editingContext = editObj ? { ctype, mode: 'edit', ...editObj } : { ctype, mode: 'add' };
+    $('contentModalTitle').textContent = editObj ? 'Editar Conteúdo' : 'Novo Conteúdo';
+    const picker = $('contentTypePicker');
+    picker.style.display = editObj ? 'none' : 'grid';
+    picker.querySelectorAll('.type-pill').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.ctype === ctype);
+    });
+    renderContentForm(ctype, editObj);
+    $('contentModal').classList.add('open');
+  }
+
+  function renderContentForm(ctype, data = null) {
+    const c = $('contentFormContainer');
+    const previewBtn = $('previewContentBtn');
+    previewBtn.style.display = (ctype === 'series' || ctype === 'season') ? 'none' : 'inline-flex';
+
+    if (ctype === 'channel') {
+      const ch = data || {};
+      const suggestions = [...new Set([...TV_BRAND_CATEGORIES, ...MAIN_CATEGORIES, ...state.channels.map((x) => x.group)])].slice(0, 90);
+      c.innerHTML = `
+        <div class="form-grid">
+          <div class="form-field full"><label>Nome do Canal *</label><input id="cfName" class="form-input" value="${esc(ch.name || '')}" placeholder="Ex.: TV Cultura HD" /></div>
+          <div class="form-field full"><label>Endereço Autorizado (.m3u8, .mp4, rádio/podcast) *</label><input id="cfUrl" type="url" class="form-input" value="${esc(ch.url || '')}" placeholder="https://..." /></div>
+          <div class="form-field">
+            <label>Categoria (group-title) *</label>
+            <input id="cfGroup" class="form-input" list="cfGroupList" value="${esc(ch.group || 'TV Aberta')}" />
+            <datalist id="cfGroupList">${suggestions.map((g) => `<option value="${esc(g)}">`).join('')}</datalist>
+          </div>
+          <div class="form-field"><label>ID do Guia EPG (tvg-id)</label><input id="cfTvgId" class="form-input" value="${esc(ch.tvgId || '')}" placeholder="Ex.: Cultura.br" /></div>
+          <div class="form-field full">
+            <label>URL do Logotipo (.png / .jpg)</label>
+            <div class="logo-preview-row">
+              <div class="logo-box" id="cfLogoBox">${ch.logo ? `<img src="${esc(ch.logo)}" />` : '<span class="logo-fallback">IMG</span>'}</div>
+              <input id="cfLogo" type="url" class="form-input" value="${esc(ch.logo || '')}" placeholder="https://.../logo.png" />
+            </div>
+          </div>
+          <div class="form-field"><label>Tipo de Mídia</label><select id="cfRadio" class="form-input"><option value="false" ${!ch.isRadio ? 'selected' : ''}>TV ao Vivo / Vídeo</option><option value="true" ${ch.isRadio ? 'selected' : ''}>Rádio / Podcast</option></select></div>
+          <div class="form-field"><label>Status na Lista</label><select id="cfActive" class="form-input"><option value="true" ${ch.active !== false ? 'selected' : ''}>Ativo (publicar no M3U)</option><option value="false" ${ch.active === false ? 'selected' : ''}>Desativado</option></select></div>
+        </div>
+      `;
+    } else if (ctype === 'movie') {
+      const m = data || {};
+      c.innerHTML = `
+        <div class="form-grid">
+          <div class="form-field full"><label>Título do Filme *</label><input id="mfTitle" class="form-input" value="${esc(m.title || '')}" placeholder="Ex.: A Noite dos Mortos-Vivos" /></div>
+          <div class="form-field full">
+            <label>Capa do Filme (.jpg / .png)</label>
+            <div class="logo-preview-row">
+              <div class="logo-box poster" id="cfLogoBox">${m.poster ? `<img src="${esc(m.poster)}" />` : '<span class="logo-fallback">CAPA</span>'}</div>
+              <input id="mfPoster" type="url" class="form-input" value="${esc(m.poster || '')}" placeholder="https://.../capa.jpg" />
+            </div>
+          </div>
+          <div class="form-field full"><label>Sinopse</label><textarea id="mfSynopsis" class="form-textarea" style="min-height:76px;font-family:var(--font-sans);">${esc(m.synopsis || '')}</textarea></div>
+          <div class="form-field"><label>Gênero *</label><select id="mfGenre" class="form-input">${MOVIE_GENRES.map((g) => `<option value="${esc(g)}" ${(m.genre || 'Clássicos') === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></div>
+          <div class="form-field"><label>Ano</label><input id="mfYear" class="form-input" value="${esc(m.year || '')}" placeholder="Ex.: 2025" /></div>
+          <div class="form-field"><label>Duração</label><input id="mfDuration" class="form-input" value="${esc(m.duration || '')}" placeholder="Ex.: 1h 45min" /></div>
+          <div class="form-field"><label>Classificação Indicativa (+18 desativado)</label><select id="mfRating" class="form-input">${RATINGS.map((r) => `<option value="${r}" ${(m.rating || 'L') === r ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
+          <div class="form-field"><label>Idioma</label><input id="mfLang" class="form-input" value="${esc(m.language || 'Português')}" /></div>
+          <div class="form-field"><label>Legenda</label><input id="mfSubs" class="form-input" value="${esc(m.subtitles || 'Português')}" /></div>
+          <div class="form-field full"><label>Endereço Autorizado de Reprodução (.mp4 / .m3u8) *</label><input id="mfUrl" type="url" class="form-input" value="${esc(m.url || '')}" placeholder="https://.../filme.mp4" /></div>
+          <div class="form-field"><label>URL do Trailer (opcional)</label><input id="mfTrailer" type="url" class="form-input" value="${esc(m.trailer || '')}" placeholder="https://.../trailer.mp4" /></div>
+          <div class="form-field"><label>Status</label><select id="mfActive" class="form-input"><option value="true" ${m.active !== false ? 'selected' : ''}>Ativo</option><option value="false" ${m.active === false ? 'selected' : ''}>Desativado</option></select></div>
+        </div>
+      `;
+    } else if (ctype === 'series') {
+      const s = data || {};
+      c.innerHTML = `
+        <div class="form-grid">
+          <div class="form-field full"><label>Nome da Série *</label><input id="sfName" class="form-input" value="${esc(s.name || '')}" placeholder="Ex.: Sherlock Holmes" /></div>
+          <div class="form-field full">
+            <label>Capa da Série (.jpg / .png)</label>
+            <div class="logo-preview-row">
+              <div class="logo-box poster" id="cfLogoBox">${s.poster ? `<img src="${esc(s.poster)}" />` : '<span class="logo-fallback">CAPA</span>'}</div>
+              <input id="sfPoster" type="url" class="form-input" value="${esc(s.poster || '')}" placeholder="https://.../capa.jpg" />
+            </div>
+          </div>
+          <div class="form-field full"><label>Descrição</label><textarea id="sfDesc" class="form-textarea" style="min-height:76px;font-family:var(--font-sans);">${esc(s.description || '')}</textarea></div>
+          <div class="form-field"><label>Ano</label><input id="sfYear" class="form-input" value="${esc(s.year || '')}" placeholder="Ex.: 2024" /></div>
+          <div class="form-field"><label>Gênero</label><input id="sfGenre" class="form-input" value="${esc(s.genre || 'Clássicos')}" /></div>
+          <div class="form-field"><label>Classificação (+18 desativado)</label><select id="sfRating" class="form-input">${RATINGS.map((r) => `<option value="${r}" ${(s.rating || 'L') === r ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
+          <div class="form-field"><label>Idioma</label><input id="sfLang" class="form-input" value="${esc(s.language || 'Português')}" /></div>
+          <div class="form-field"><label>Legendas</label><input id="sfSubs" class="form-input" value="${esc(s.subtitles || 'Português')}" /></div>
+          <div class="form-field"><label>Status</label><select id="sfActive" class="form-input"><option value="true" ${s.active !== false ? 'selected' : ''}>Ativa</option><option value="false" ${s.active === false ? 'selected' : ''}>Desativada</option></select></div>
+        </div>
+      `;
+    } else if (ctype === 'season') {
+      const preSeriesId = data?.seriesId || state.catalog.series[0]?.id || '';
+      c.innerHTML = `
+        <div class="form-grid">
+          <div class="form-field full">
+            <label>Série *</label>
+            <select id="seaSeriesId" class="form-input">
+              ${state.catalog.series.map((s) => `<option value="${esc(s.id)}" ${s.id === preSeriesId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-field"><label>Número da Temporada *</label><input id="seaNumber" type="number" min="1" class="form-input" value="${data?.nextSeason || 2}" /></div>
+          <div class="form-field"><label>Título da Temporada</label><input id="seaTitle" class="form-input" placeholder="Ex.: Temporada 2" /></div>
+        </div>
+      `;
+    } else if (ctype === 'episode') {
+      const preSeriesId = data?.seriesId || state.catalog.series[0]?.id || '';
+      const preSeason = data?.seasonNum || 1;
+      const ep = data?.ep || {};
+      c.innerHTML = `
+        <div class="form-grid">
+          <div class="form-field full">
+            <label>Série *</label>
+            <select id="epSeriesId" class="form-input">
+              ${state.catalog.series.map((s) => `<option value="${esc(s.id)}" ${s.id === preSeriesId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-field"><label>Temporada *</label><input id="epSeasonNum" type="number" min="1" class="form-input" value="${preSeason}" /></div>
+          <div class="form-field"><label>Número do Episódio *</label><input id="epNumber" type="number" min="1" class="form-input" value="${ep.number || 1}" /></div>
+          <div class="form-field full"><label>Título do Episódio *</label><input id="epTitle" class="form-input" value="${esc(ep.title || '')}" placeholder="Ex.: O Mistério da Ilha" /></div>
+          <div class="form-field"><label>Duração</label><input id="epDuration" class="form-input" value="${esc(ep.duration || '45 min')}" /></div>
+          <div class="form-field"><label>Status</label><select id="epActive" class="form-input"><option value="true" ${ep.active !== false ? 'selected' : ''}>Ativo</option><option value="false" ${ep.active === false ? 'selected' : ''}>Desativado</option></select></div>
+          <div class="form-field full"><label>Endereço Autorizado de Reprodução (.mp4 / .m3u8) *</label><input id="epUrl" type="url" class="form-input" value="${esc(ep.url || '')}" placeholder="https://.../ep01.mp4" /></div>
+        </div>
+      `;
+    }
+
+    // Bind live cover/logo preview
+    const logoIn = c.querySelector('#cfLogo, #mfPoster, #sfPoster');
+    const logoBox = c.querySelector('#cfLogoBox');
+    if (logoIn && logoBox) {
+      logoIn.addEventListener('input', () => {
+        const u = logoIn.value.trim();
+        logoBox.innerHTML = u ? `<img src="${esc(u)}" onerror="this.remove()" />` : '<span class="logo-fallback">IMG</span>';
+      });
+    }
+  }
+
+  function handleSaveContent() {
+    const ctx = state.editingContext;
+    if (!ctx) return;
+    const ctype = ctx.ctype;
+
+    if (ctype === 'channel') {
+      const name = $('cfName').value.trim();
+      const url = $('cfUrl').value.trim();
+      const group = $('cfGroup').value.trim() || 'TV Aberta';
+      const tvgId = $('cfTvgId').value.trim();
+      const logo = $('cfLogo').value.trim();
+      const isRadio = $('cfRadio').value === 'true';
+      const active = $('cfActive').value === 'true';
+
+      if (!name || !url.startsWith('http')) return toast('Informe nome e URL válida (http/https).', 'err');
+      if (ADULT_BLOCK_RE.test(`${name} ${group}`)) return toast('Categoria ou conteúdo +18 permanece desativado.', 'err');
+
+      const obj = {
+        name, url, group, tvgId, logo, isRadio,
+        isVod: /\.(mp4|mkv|avi|mov)(\?|$)/i.test(url),
+        mainCategory: mapMainCategory(group, isRadio),
+        active,
+      };
+      if (ctx.mode === 'edit') {
+        const idx = state.channels.findIndex((c) => c.id === ctx.id);
+        if (idx >= 0) state.channels[idx] = { ...state.channels[idx], ...obj };
+        markDirty('edited');
+        toast(`Canal "${name}" atualizado!`);
+      } else {
+        state.channels.unshift({ id: `ch-${Date.now()}`, ...obj });
+        markDirty('added');
+        toast(`Canal "${name}" adicionado!`);
+      }
+      populateCategoryNavs();
+      populateSubGroupSelect();
+      updateStats();
+      renderChannels();
+      renderHomeView();
+    } else if (ctype === 'movie') {
+      const title = $('mfTitle').value.trim();
+      const poster = $('mfPoster').value.trim() || 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Film_reel_icon.svg/512px-Film_reel_icon.svg.png';
+      const synopsis = $('mfSynopsis').value.trim();
+      const genre = $('mfGenre').value;
+      const year = $('mfYear').value.trim();
+      const duration = $('mfDuration').value.trim();
+      const rating = $('mfRating').value;
+      const language = $('mfLang').value.trim();
+      const subtitles = $('mfSubs').value.trim();
+      const url = $('mfUrl').value.trim();
+      const trailer = $('mfTrailer').value.trim();
+      const active = $('mfActive').value === 'true';
+
+      if (!title || !url.startsWith('http')) return toast('Informe título e URL autorizada do filme.', 'err');
+      if (ADULT_BLOCK_RE.test(`${title} ${genre} ${synopsis}`)) return toast('Conteúdo +18 permanece desativado.', 'err');
+
+      const mObj = { title, poster, synopsis, genre, year, duration, rating, language, subtitles, url, trailer, active, source_group: `FILMES VOD - ${genre.toUpperCase()}` };
+      if (ctx.mode === 'edit') {
+        const idx = state.catalog.movies.findIndex((x) => x.id === ctx.id);
+        if (idx >= 0) state.catalog.movies[idx] = { ...state.catalog.movies[idx], ...mObj };
+        markDirty('edited');
+        toast(`Filme "${title}" atualizado!`);
+      } else {
+        const newM = { id: `mov-${Date.now()}`, ...mObj };
+        state.catalog.movies.unshift(newM);
+        markDirty('added');
+        toast(`Filme "${title}" cadastrado!`);
+      }
+      syncVodItemToChannels({ name: title, url, logo: poster, group: mObj.source_group, mainCategory: 'FILMES', active });
+      updateStats();
+      renderMoviesView();
+      renderHomeView();
+      if (state.activeView === 'detail') renderDetailPage();
+    } else if (ctype === 'series') {
+      const name = $('sfName').value.trim();
+      const poster = $('sfPoster').value.trim() || 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Film_reel_icon.svg/512px-Film_reel_icon.svg.png';
+      const description = $('sfDesc').value.trim();
+      const year = $('sfYear').value.trim();
+      const genre = $('sfGenre').value.trim() || 'Clássicos';
+      const rating = $('sfRating').value;
+      const language = $('sfLang').value.trim();
+      const subtitles = $('sfSubs').value.trim();
+      const active = $('sfActive').value === 'true';
+
+      if (!name) return toast('Informe o nome da série.', 'err');
+      if (ADULT_BLOCK_RE.test(`${name} ${genre} ${description}`)) return toast('Conteúdo +18 permanece desativado.', 'err');
+
+      if (ctx.mode === 'edit') {
+        const idx = state.catalog.series.findIndex((x) => x.id === ctx.id);
+        if (idx >= 0) state.catalog.series[idx] = { ...state.catalog.series[idx], name, poster, description, year, genre, rating, language, subtitles, active };
+        markDirty('edited');
+        toast(`Série "${name}" atualizada!`);
+      } else {
+        const newS = {
+          id: `ser-${Date.now()}`, name, poster, description, year, genre, rating, language, subtitles, active,
+          source_group: `SERIES VOD - ${genre.toUpperCase()}`,
+          seasons: [{ number: 1, title: 'Temporada 1', episodes: [] }],
+        };
+        state.catalog.series.unshift(newS);
+        markDirty('added');
+        toast(`Série "${name}" cadastrada!`);
+      }
+      updateStats();
+      renderSeriesView();
+      renderHomeView();
+      if (state.activeView === 'detail') renderDetailPage();
+    } else if (ctype === 'season') {
+      const sid = $('seaSeriesId').value;
+      const num = parseInt($('seaNumber').value, 10);
+      const title = $('seaTitle').value.trim() || `Temporada ${num}`;
+      const s = state.catalog.series.find((x) => x.id === sid);
+      if (!s || !num) return toast('Selecione uma série e número de temporada.', 'err');
+      if (s.seasons.some((se) => se.number === num)) return toast(`Temporada ${num} já existe nesta série.`, 'warn');
+      s.seasons.push({ number: num, title, episodes: [] });
+      s.seasons.sort((a, b) => a.number - b.number);
+      markDirty('added');
+      toast(`${title} adicionada em "${s.name}"!`);
+      if (state.activeView === 'detail' && state.currentDetail?.id === sid) {
+        state.currentDetail.seasonNum = num;
+        renderDetailPage();
+      }
+    } else if (ctype === 'episode') {
+      const sid = $('epSeriesId').value;
+      const sNum = parseInt($('epSeasonNum').value, 10) || 1;
+      const eNum = parseInt($('epNumber').value, 10) || 1;
+      const title = $('epTitle').value.trim() || `Episódio ${eNum}`;
+      const duration = $('epDuration').value.trim();
+      const active = $('epActive').value === 'true';
+      const url = $('epUrl').value.trim();
+
+      const s = state.catalog.series.find((x) => x.id === sid);
+      if (!s || !url.startsWith('http')) return toast('Selecione a série e informe a URL autorizada do episódio.', 'err');
+      let sea = s.seasons.find((se) => se.number === sNum);
+      if (!sea) {
+        sea = { number: sNum, title: `Temporada ${sNum}`, episodes: [] };
+        s.seasons.push(sea);
+        s.seasons.sort((a, b) => a.number - b.number);
+      }
+      const epObj = { number: eNum, title, duration, url, active };
+      const exIdx = sea.episodes.findIndex((e) => e.number === eNum);
+      if (exIdx >= 0) sea.episodes[exIdx] = epObj;
+      else sea.episodes.push(epObj);
+      sea.episodes.sort((a, b) => a.number - b.number);
+
+      const m3uLabel = `${s.name} S${String(sNum).padStart(2, '0')} E${String(eNum).padStart(2, '0')}`;
+      syncVodItemToChannels({
+        name: m3uLabel, url, logo: s.poster,
+        group: s.source_group || 'SERIES VOD - CLASSICOS',
+        mainCategory: 'SÉRIES', active,
+      });
+      markDirty(exIdx >= 0 ? 'edited' : 'added');
+      toast(`Episódio ${m3uLabel} salvo!`);
+      updateStats();
+      if (state.activeView === 'detail' && state.currentDetail?.id === sid) {
+        state.currentDetail.seasonNum = sNum;
+        renderDetailPage();
+      }
+    }
+
+    $('contentModal').classList.remove('open');
+  }
+
+  // =========================================================
+  // ADVANCED INTEGRATED IPTV PLAYER (HLS.js + MP4 + Audio + Resume + Tracks)
+  // =========================================================
+  function stopPlayer() {
+    if (state.hlsInstance) {
+      state.hlsInstance.destroy();
+      state.hlsInstance = null;
+    }
+    const v = $('videoEl');
+    const a = $('audioEl');
+    v.pause();
+    v.removeAttribute('src');
+    v.load();
+    a.pause();
+    a.removeAttribute('src');
+    a.load();
+    state.currentPlaying = null;
+  }
+
+  function openPlayer({ title, subtitle = '', url, poster = '', isRadio = false, tvgId = '', kind = 'channel', id = '' }) {
+    stopPlayer();
+    state.currentPlaying = { title, url, poster, kind, id };
+
+    $('playerTitle').textContent = title;
+    $('playerSubtitle').textContent = subtitle || (isRadio ? 'Rádio / Áudio' : 'Transmissão Autorizada');
+    $('playerUrlCode').textContent = url;
+
+    const favKey = id ? `${kind === 'episode' ? 'series' : kind}:${id}` : '';
+    const favBtn = $('playerFavBtn');
+    if (favKey) {
+      favBtn.style.display = 'inline-flex';
+      favBtn.dataset.toggleFav = favKey;
+      favBtn.textContent = state.favorites.has(favKey) ? '★ Favorito' : '☆ Favoritar';
+    } else {
+      favBtn.style.display = 'none';
+    }
+
+    const notice = $('playerNotice');
+    notice.classList.remove('visible');
+    notice.textContent = '';
+
+    const videoEl = $('videoEl');
+    const audioEl = $('audioEl');
+    const radioStage = $('radioStage');
+    const controlsBar = $('playerControlsBar');
+    const audioSel = $('audioTrackSelect');
+    const subSel = $('subtitleTrackSelect');
+    audioSel.innerHTML = '<option value="-1">Padrão</option>';
+    subSel.innerHTML = '<option value="-1">Desativadas</option>';
+
+    if (location.protocol === 'https:' && url.startsWith('http://')) {
+      notice.textContent = 'Aviso: este endereço usa HTTP (sem HTTPS). Navegadores modernos bloqueiam HTTP dentro de páginas HTTPS, mas o link funciona normalmente no Essencial Player da sua TV ou no VLC.';
+      notice.classList.add('visible');
+    }
+
+    const looksAudio = isRadio || /\.(mp3|aac|ogg)(\?|$)/i.test(url);
+    if (looksAudio) {
+      videoEl.style.display = 'none';
+      controlsBar.style.display = 'none';
+      radioStage.style.display = 'flex';
+      $('radioTitle').textContent = title;
+      $('radioArtwork').innerHTML = poster ? `<img src="${esc(poster)}" />` : '<span class="logo-fallback">FM</span>';
+      if (url.includes('.m3u8') && window.Hls && Hls.isSupported()) {
+        const hls = new Hls();
+        state.hlsInstance = hls;
+        hls.loadSource(url);
+        hls.attachMedia(audioEl);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => audioEl.play().catch(() => {}));
+      } else {
+        audioEl.src = url;
+        audioEl.play().catch(() => {});
+      }
+    } else {
+      radioStage.style.display = 'none';
+      videoEl.style.display = 'block';
+      controlsBar.style.display = 'flex';
+      videoEl.volume = parseFloat($('volumeRange').value || '1');
+
+      const saved = state.progress[url];
+      const resumeAt = (kind === 'movie' || kind === 'episode') && saved && saved.time > 5 ? saved.time : 0;
+
+      if ((url.includes('.m3u8') || url.includes('m3u')) && window.Hls && Hls.isSupported()) {
+        const hls = new Hls({ enableWorker: true, lowLatencyMode: false });
+        state.hlsInstance = hls;
+        hls.loadSource(url);
+        hls.attachMedia(videoEl);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (resumeAt) videoEl.currentTime = resumeAt;
+          videoEl.play().catch(() => {});
+          // Populate Audio Tracks
+          if (hls.audioTracks && hls.audioTracks.length) {
+            audioSel.innerHTML = hls.audioTracks.map((t, i) => `<option value="${i}" ${i === hls.audioTrack ? 'selected' : ''}>${esc(t.name || t.lang || 'Faixa ' + (i + 1))}</option>`).join('');
+          }
+          // Populate Subtitle Tracks
+          if (hls.subtitleTracks && hls.subtitleTracks.length) {
+            subSel.innerHTML = '<option value="-1">Desativadas</option>' +
+              hls.subtitleTracks.map((t, i) => `<option value="${i}" ${i === hls.subtitleTrack ? 'selected' : ''}>${esc(t.name || t.lang || 'Legenda ' + (i + 1))}</option>`).join('');
+          }
+        });
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) {
+            notice.textContent = 'Não foi possível reproduzir este stream no navegador (bloqueio de CORS ou sinal indisponível). Você pode copiar a URL abaixo e testar no Essencial Player ou VLC.';
+            notice.classList.add('visible');
+          }
+        });
+      } else {
+        videoEl.src = url;
+        videoEl.onloadedmetadata = () => {
+          if (resumeAt && videoEl.duration && resumeAt < videoEl.duration - 10) {
+            videoEl.currentTime = resumeAt;
+          }
+        };
+        videoEl.play().catch(() => {});
+      }
+    }
+
+    // EPG snippet inside player modal
+    const epgBox = $('playerEpgBox');
+    const epg = getNowAndNext(tvgId);
+    if (epg?.upcoming?.length) {
+      epgBox.style.display = 'block';
+      epgBox.innerHTML = `
+        <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">PROGRAMAÇÃO (EPG · UTC-3)</div>
+        <div class="epg-prog-list">
+          ${epg.upcoming.slice(0, 3).map((p, idx) => `
+            <div class="epg-prog-row ${idx === 0 && epg.now ? 'now' : ''}">
+              <span class="t">${formatTimeBR(p.start)}</span>
+              <span>${esc(p.title)}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else {
+      epgBox.style.display = 'none';
+    }
+
+    $('playerModal').classList.add('open');
+  }
+
+  // Track Continue Watching progress on video timeupdate
+  let lastSavedSec = 0;
+  $('videoEl').addEventListener('timeupdate', () => {
+    const cp = state.currentPlaying;
+    const v = $('videoEl');
+    if (!cp || (cp.kind !== 'movie' && cp.kind !== 'episode')) return;
+    if (!v.duration || !isFinite(v.duration) || v.currentTime < 5) return;
+    if (Math.abs(v.currentTime - lastSavedSec) < 5) return;
+    lastSavedSec = v.currentTime;
+    state.progress[cp.url] = {
+      time: Math.floor(v.currentTime),
+      duration: Math.floor(v.duration),
+      title: cp.title,
+      poster: cp.poster,
+      kind: cp.kind,
+      id: cp.id,
+      updatedAt: Date.now(),
+    };
+    saveLocalPrefs();
+  });
+
+  // =========================================================
+  // GITHUB SAFE PUBLISH (Auto-backup + catalog.json + lista.m3u)
+  // =========================================================
+  function toBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+
+  async function ghPutFile(token, path, contentStr, message) {
+    let sha = null;
+    const getRes = await fetch(`${GH_API}/contents/${path}?ref=${BRANCH}`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+    });
+    if (getRes.ok) {
+      const info = await getRes.json();
+      sha = info.sha;
+    }
+    const body = { message, content: toBase64Utf8(contentStr), branch: BRANCH };
+    if (sha) body.sha = sha;
+    const putRes = await fetch(`${GH_API}/contents/${path}`, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+    if (!putRes.ok) {
+      const errTxt = await putRes.text();
+      throw new Error(`GitHub ${putRes.status}: ${errTxt.slice(0, 140)}`);
+    }
+    return await putRes.json();
+  }
+
+  async function publishToGithub() {
+    const token = $('ghTokenInput').value.trim();
+    const commitMsg = $('ghCommitMsg').value.trim() || 'Atualiza lista.m3u via CENTRAL IPTV - RMF';
+    if (!token) return toast('Informe seu GitHub Fine-grained PAT para publicar.', 'err');
+    localStorage.setItem('rmf_iptv_gh_pat', token);
+
+    const prog = $('publishProgress');
+    prog.style.display = 'block';
+    const btn = $('confirmPublishBtn');
+    btn.disabled = true;
+
+    try {
+      prog.textContent = '1/4 Validando estrutura M3U...';
+      const m3uOut = serializeM3U();
+      if (!m3uOut.startsWith('#EXTM3U')) throw new Error('Cabeçalho #EXTM3U inválido.');
+
+      prog.textContent = '2/4 Criando backup automático da versão atual em backups/...';
+      const currentRaw = await fetch(`${RAW_M3U_URL}?t=${Date.now()}`).then((r) => r.text());
+      const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      await ghPutFile(token, `backups/lista_${ts}.m3u`, currentRaw, `backup: snapshot automatico antes de atualizar lista.m3u`);
+
+      prog.textContent = '3/4 Atualizando catalog/catalog.json...';
+      state.catalog.updated_at = new Date().toISOString();
+      await ghPutFile(token, 'catalog/catalog.json', JSON.stringify(state.catalog, null, 2), `catalogo: ${commitMsg}`);
+
+      prog.textContent = '4/4 Publicando lista.m3u (preservando link RAW principal)...';
+      await ghPutFile(token, 'lista.m3u', m3uOut, commitMsg);
+
+      clearDirty();
+      prog.textContent = 'Publicado com sucesso! URL RAW preservada.';
+      toast('Backup criado e lista.m3u publicada no GitHub!');
+      loadHistoryAndBackups();
+      setTimeout(() => $('publishModal').classList.remove('open'), 1100);
+    } catch (err) {
+      prog.textContent = `Erro: ${err.message}`;
+      toast(`Falha ao publicar: ${err.message}`, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // =========================================================
+  // VIEW SWITCHING & EVENTS
+  // =========================================================
+  function switchView(view) {
+    state.activeView = view;
+    document.querySelectorAll('.view-panel').forEach((p) => p.classList.remove('active'));
+    const target = $(`view-${view}`);
+    if (target) target.classList.add('active');
+    document.querySelectorAll('.sidebar .nav-btn[data-view]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.view === view);
+    });
+    $('sidebar').classList.remove('open');
+    $('sidebarOverlay').classList.remove('open');
+
+    if (view === 'home') renderHomeView();
+    else if (view === 'channels') renderChannels();
+    else if (view === 'movies') renderMoviesView();
+    else if (view === 'series') renderSeriesView();
+    else if (view === 'epg') renderEpgView();
+    else if (view === 'audit') renderAuditView();
+  }
+
+  function downloadFile(filename, text, mime = 'audio/x-mpegurl') {
+    const blob = new Blob([text], { type: `${mime};charset=utf-8` });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function bindEvents() {
+    // Mobile sidebar
+    $('mobileMenuBtn').addEventListener('click', () => {
+      $('sidebar').classList.toggle('open');
+      $('sidebarOverlay').classList.toggle('open');
+    });
+    $('sidebarOverlay').addEventListener('click', () => {
+      $('sidebar').classList.remove('open');
+      $('sidebarOverlay').classList.remove('open');
+    });
+
+    // Global click delegation
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button, [data-open-detail], [data-play-ch], [data-play-url]');
+      if (!btn) return;
+
+      // Favorite toggle (stop propagation so card doesn't open detail)
+      if (btn.dataset.toggleFav) {
+        e.stopPropagation();
+        const k = btn.dataset.toggleFav;
+        if (state.favorites.has(k)) {
+          state.favorites.delete(k);
+          toast('Removido dos favoritos', 'warn');
+        } else {
+          state.favorites.add(k);
+          toast('Adicionado aos favoritos!');
+        }
+        saveLocalPrefs();
+        if (btn.id === 'playerFavBtn') btn.textContent = state.favorites.has(k) ? '★ Favorito' : '☆ Favoritar';
+        if (state.activeView === 'home') renderHomeView();
+        else if (state.activeView === 'channels') renderChannels();
+        else if (state.activeView === 'movies') renderMoviesView();
+        else if (state.activeView === 'series') renderSeriesView();
+        else if (state.activeView === 'detail') renderDetailPage();
+        return;
+      }
+
+      // Sidebar main view buttons
+      if (btn.dataset.view) {
+        state.activeMainCategory = '';
+        state.activeBrandCategory = '';
+        populateCategoryNavs();
+        switchView(btn.dataset.view);
+        return;
+      }
+
+      if (btn.dataset.gotoView) {
+        switchView(btn.dataset.gotoView);
+        return;
+      }
+
+      if (btn.dataset.gotoGenre) {
+        state.activeMovieGenre = btn.dataset.gotoGenre;
+        switchView('movies');
+        return;
+      }
+
+      // Main category click
+      if (btn.dataset.mainCat) {
+        state.activeMainCategory = state.activeMainCategory === btn.dataset.mainCat ? '' : btn.dataset.mainCat;
+        state.activeBrandCategory = '';
+        state.page = 1;
+        populateCategoryNavs();
+        switchView('channels');
+        return;
+      }
+
+      // Brand organizational category click
+      if (btn.dataset.brandCat) {
+        state.activeBrandCategory = state.activeBrandCategory === btn.dataset.brandCat ? '' : btn.dataset.brandCat;
+        state.activeMainCategory = '';
+        state.page = 1;
+        populateCategoryNavs();
+        switchView('channels');
+        return;
+      }
+
+      // Movie genre chip
+      if (btn.dataset.mgenre !== undefined) {
+        state.activeMovieGenre = btn.dataset.mgenre;
+        renderMoviesView();
+        return;
+      }
+
+      // Quick filter chips
+      if (btn.dataset.filter) {
+        const f = btn.dataset.filter;
+        if (state.activeFilters.has(f)) state.activeFilters.delete(f);
+        else state.activeFilters.add(f);
+        btn.classList.toggle('active', state.activeFilters.has(f));
+        state.page = 1;
+        renderChannels();
+        return;
+      }
+
+      // Open Detail Page (movie or series)
+      if (btn.dataset.openDetail) {
+        openDetailPage(btn.dataset.openDetail, btn.dataset.id);
+        return;
+      }
+
+      // Select Season tab on Series detail page
+      if (btn.dataset.selectSeason) {
+        state.currentDetail.seasonNum = parseInt(btn.dataset.selectSeason, 10);
+        renderDetailPage();
+        return;
+      }
+
+      // Play channel by ID
+      if (btn.dataset.playCh) {
+        const ch = state.channels.find((c) => c.id === btn.dataset.playCh);
+        if (ch) openPlayer({ title: ch.name, subtitle: ch.group, url: ch.url, poster: ch.logo, isRadio: ch.isRadio, tvgId: ch.tvgId, kind: 'ch', id: ch.id });
+        return;
+      }
+
+      // Play direct VOD URL
+      if (btn.dataset.playUrl) {
+        openPlayer({
+          title: btn.dataset.playTitle || 'Reprodução',
+          url: btn.dataset.playUrl,
+          poster: btn.dataset.playPoster || '',
+          kind: btn.dataset.playKind || 'movie',
+          id: btn.dataset.playId || '',
+        });
+        return;
+      }
+
+      // Edit / Toggle Active / Delete Channel
+      if (btn.dataset.editCh) {
+        const ch = state.channels.find((c) => c.id === btn.dataset.editCh);
+        if (ch) openContentModal('channel', ch);
+        return;
+      }
+      if (btn.dataset.toggleChActive) {
+        const ch = state.channels.find((c) => c.id === btn.dataset.toggleChActive);
+        if (ch) {
+          ch.active = ch.active === false;
+          markDirty('edited');
+          updateStats();
+          renderChannels();
+          toast(ch.active ? `Canal "${ch.name}" ativado.` : `Canal "${ch.name}" desativado.`, 'warn');
+        }
+        return;
+      }
+      if (btn.dataset.delCh) {
+        const ch = state.channels.find((c) => c.id === btn.dataset.delCh);
+        if (ch && confirm(`Excluir o canal "${ch.name}"? (Só será publicado no GitHub após confirmar publicação com backup)`)) {
+          state.channels = state.channels.filter((c) => c.id !== ch.id);
+          markDirty('deleted');
+          populateCategoryNavs();
+          updateStats();
+          renderChannels();
+          toast(`Canal "${ch.name}" removido da sessão.`, 'warn');
+        }
+        return;
+      }
+
+      // Edit / Toggle / Delete Movie
+      if (btn.dataset.editMovie) {
+        const m = state.catalog.movies.find((x) => x.id === btn.dataset.editMovie);
+        if (m) openContentModal('movie', m);
+        return;
+      }
+      if (btn.dataset.toggleMovieActive) {
+        const m = state.catalog.movies.find((x) => x.id === btn.dataset.toggleMovieActive);
+        if (m) {
+          m.active = m.active === false;
+          syncVodItemToChannels({ name: m.title, url: m.url, logo: m.poster, group: m.source_group || 'FILMES VOD - CLASSICOS', mainCategory: 'FILMES', active: m.active });
+          markDirty('edited');
+          renderDetailPage();
+          toast(m.active ? 'Filme ativado.' : 'Filme desativado.', 'warn');
+        }
+        return;
+      }
+      if (btn.dataset.delMovie) {
+        const m = state.catalog.movies.find((x) => x.id === btn.dataset.delMovie);
+        if (m && confirm(`Excluir o filme "${m.title}"?`)) {
+          state.catalog.movies = state.catalog.movies.filter((x) => x.id !== m.id);
+          state.channels = state.channels.filter((c) => c.url !== m.url);
+          markDirty('deleted');
+          updateStats();
+          switchView('movies');
+          toast(`Filme "${m.title}" removido.`, 'warn');
+        }
+        return;
+      }
+
+      // Edit / Toggle / Delete Series & Seasons & Episodes
+      if (btn.dataset.editSeries) {
+        const s = state.catalog.series.find((x) => x.id === btn.dataset.editSeries);
+        if (s) openContentModal('series', s);
+        return;
+      }
+      if (btn.dataset.toggleSeriesActive) {
+        const s = state.catalog.series.find((x) => x.id === btn.dataset.toggleSeriesActive);
+        if (s) {
+          s.active = s.active === false;
+          markDirty('edited');
+          renderDetailPage();
+          toast(s.active ? 'Série ativada.' : 'Série desativada.', 'warn');
+        }
+        return;
+      }
+      if (btn.dataset.delSeries) {
+        const s = state.catalog.series.find((x) => x.id === btn.dataset.delSeries);
+        if (s && confirm(`Excluir a série "${s.name}" e todos os seus episódios?`)) {
+          const epUrls = new Set(s.seasons.flatMap((se) => se.episodes.map((ep) => ep.url)));
+          state.catalog.series = state.catalog.series.filter((x) => x.id !== s.id);
+          state.channels = state.channels.filter((c) => !epUrls.has(c.url));
+          markDirty('deleted');
+          updateStats();
+          switchView('series');
+          toast(`Série "${s.name}" removida.`, 'warn');
+        }
+        return;
+      }
+      if (btn.dataset.addSeasonFor) {
+        const s = state.catalog.series.find((x) => x.id === btn.dataset.addSeasonFor);
+        const nextSeason = s ? Math.max(0, ...s.seasons.map((se) => se.number)) + 1 : 1;
+        openContentModal('season', { seriesId: btn.dataset.addSeasonFor, nextSeason });
+        state.editingContext.mode = 'add';
+        return;
+      }
+      if (btn.dataset.addEpisodeFor) {
+        const s = state.catalog.series.find((x) => x.id === btn.dataset.addEpisodeFor);
+        const sNum = parseInt(btn.dataset.season || '1', 10);
+        const sea = s?.seasons.find((se) => se.number === sNum);
+        const nextEp = sea ? Math.max(0, ...sea.episodes.map((e) => e.number)) + 1 : 1;
+        openContentModal('episode', { seriesId: btn.dataset.addEpisodeFor, seasonNum: sNum, ep: { number: nextEp } });
+        state.editingContext.mode = 'add';
+        return;
+      }
+      if (btn.dataset.editEp) {
+        const [sid, sNumStr, eNumStr] = btn.dataset.editEp.split('|');
+        const s = state.catalog.series.find((x) => x.id === sid);
+        const sea = s?.seasons.find((se) => se.number === parseInt(sNumStr, 10));
+        const ep = sea?.episodes.find((e) => e.number === parseInt(eNumStr, 10));
+        if (ep) openContentModal('episode', { seriesId: sid, seasonNum: sea.number, ep });
+        return;
+      }
+      if (btn.dataset.delEp) {
+        const [sid, sNumStr, eNumStr] = btn.dataset.delEp.split('|');
+        const s = state.catalog.series.find((x) => x.id === sid);
+        const sea = s?.seasons.find((se) => se.number === parseInt(sNumStr, 10));
+        const ep = sea?.episodes.find((e) => e.number === parseInt(eNumStr, 10));
+        if (ep && confirm(`Excluir Episódio ${ep.number} (${ep.title})?`)) {
+          sea.episodes = sea.episodes.filter((e) => e.number !== ep.number);
+          state.channels = state.channels.filter((c) => c.url !== ep.url);
+          markDirty('deleted');
+          renderDetailPage();
+          toast('Episódio removido.', 'warn');
+        }
+        return;
+      }
+
+      // Modal Type Picker pill
+      if (btn.dataset.ctype) {
+        state.editingContext = { ctype: btn.dataset.ctype, mode: 'add' };
+        $('contentTypePicker').querySelectorAll('.type-pill').forEach((p) => p.classList.toggle('active', p === btn));
+        renderContentForm(btn.dataset.ctype, null);
+        return;
+      }
+
+      // Close modal
+      if (btn.dataset.close) {
+        const id = btn.dataset.close;
+        if (id === 'playerModal') stopPlayer();
+        $(id).classList.remove('open');
+        return;
+      }
+
+      // Copy URL
+      if (btn.dataset.copy) {
+        navigator.clipboard.writeText(btn.dataset.copy).then(() => toast('Link copiado!'));
+        return;
+      }
+
+      // Restore backup or commit into editor
+      if (btn.dataset.restoreUrl) {
+        const label = btn.dataset.restoreLabel;
+        if (!confirm(`Carregar "${label}" no painel para pré-visualização/restauração? (Você ainda precisará clicar em "Publicar no GitHub" para gravar.)`)) return;
+        try {
+          const txt = await fetch(btn.dataset.restoreUrl).then((r) => r.text());
+          const parsed = parseM3U(txt);
+          state.header = parsed.header;
+          state.channels = parsed.channels;
+          markDirty('edited');
+          populateCategoryNavs();
+          populateSubGroupSelect();
+          updateStats();
+          switchView('channels');
+          toast(`Versão "${label}" carregada (${parsed.channels.length} canais). Clique em "Publicar no GitHub" para efetivar.`, 'warn');
+        } catch (err) {
+          toast(`Falha ao carregar backup: ${err.message}`, 'err');
+        }
+      }
+    });
+
+    // Search input (debounced smart search across current view)
+    let searchTimer = null;
+    $('searchInput').addEventListener('input', (e) => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        state.searchQuery = e.target.value;
+        state.page = 1;
+        if (state.activeView === 'home' && state.searchQuery.trim()) {
+          switchView('channels');
+        } else if (state.activeView === 'channels') renderChannels();
+        else if (state.activeView === 'movies') renderMoviesView();
+        else if (state.activeView === 'series') renderSeriesView();
+      }, 180);
+    });
+
+    $('subGroupSelect').addEventListener('change', (e) => {
+      state.activeSubGroup = e.target.value;
+      state.page = 1;
+      renderChannels();
+    });
+
+    $('epgSearchInput').addEventListener('input', () => renderEpgView());
+    $('prevPageBtn').addEventListener('click', () => { if (state.page > 1) { state.page--; renderChannels(); scrollTo(0, 0); } });
+    $('nextPageBtn').addEventListener('click', () => { state.page++; renderChannels(); scrollTo(0, 0); });
+    $('toggleViewBtn').addEventListener('click', () => {
+      state.viewMode = state.viewMode === 'grid' ? 'list' : 'grid';
+      $('toggleViewBtn').textContent = state.viewMode === 'grid' ? 'Modo Lista' : 'Modo Grade';
+      renderChannels();
+    });
+    $('reloadDataBtn').addEventListener('click', () => loadAllData().then(() => toast('Dados recarregados do GitHub!')));
+    $('detailBackBtn').addEventListener('click', () => switchView(state.previousCatalogView || 'home'));
+
+    // Quick add buttons
+    $('newContentBtn').addEventListener('click', () => openContentModal('channel'));
+    $('addMovieQuickBtn').addEventListener('click', () => openContentModal('movie'));
+    $('addSeriesQuickBtn').addEventListener('click', () => openContentModal('series'));
+    $('addEpisodeQuickBtn').addEventListener('click', () => openContentModal('episode'));
+    $('saveContentBtn').addEventListener('click', handleSaveContent);
+
+    // Preview before saving inside content modal
+    $('previewContentBtn').addEventListener('click', () => {
+      const ctype = state.editingContext?.ctype;
+      let url = '', title = 'Pré-visualização', poster = '', isRadio = false;
+      if (ctype === 'channel') {
+        url = $('cfUrl')?.value.trim() || '';
+        title = $('cfName')?.value.trim() || 'Canal';
+        poster = $('cfLogo')?.value.trim() || '';
+        isRadio = $('cfRadio')?.value === 'true';
+      } else if (ctype === 'movie') {
+        url = $('mfUrl')?.value.trim() || '';
+        title = $('mfTitle')?.value.trim() || 'Filme';
+        poster = $('mfPoster')?.value.trim() || '';
+      } else if (ctype === 'episode') {
+        url = $('epUrl')?.value.trim() || '';
+        title = $('epTitle')?.value.trim() || 'Episódio';
+      }
+      if (!url.startsWith('http')) return toast('Informe uma URL válida antes de testar.', 'err');
+      openPlayer({ title: `Teste · ${title}`, url, poster, isRadio });
+    });
+
+    // Player advanced controls
+    $('volumeRange').addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      $('videoEl').volume = v;
+      $('audioEl').volume = v;
+    });
+    $('audioTrackSelect').addEventListener('change', (e) => {
+      const idx = parseInt(e.target.value, 10);
+      if (state.hlsInstance && idx >= 0) state.hlsInstance.audioTrack = idx;
+    });
+    $('subtitleTrackSelect').addEventListener('change', (e) => {
+      const idx = parseInt(e.target.value, 10);
+      if (state.hlsInstance) state.hlsInstance.subtitleTrack = idx;
+    });
+    $('fullscreenBtn').addEventListener('click', () => {
+      const v = $('videoEl');
+      if (v.requestFullscreen) v.requestFullscreen();
+      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+    });
+    $('copyPlayerUrlBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText($('playerUrlCode').textContent).then(() => toast('URL copiada!'));
+    });
+    $('copyRawBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(RAW_M3U_URL).then(() => toast('URL RAW principal copiada!'));
+    });
+
+    // Audit actions
+    $('runValidateBtn').addEventListener('click', () => { renderAuditView(); toast('Validação M3U executada!'); });
+    $('dedupeUrlsBtn').addEventListener('click', () => {
+      const seen = new Set();
+      const before = state.channels.length;
+      state.channels = state.channels.filter((c) => {
+        if (seen.has(c.url)) return false;
+        seen.add(c.url);
+        return true;
+      });
+      const removed = before - state.channels.length;
+      if (removed > 0) {
+        markDirty('deleted');
+        updateStats();
+        renderAuditView();
+        toast(`${removed} URL(s) exatamente duplicada(s) removida(s).`);
+      } else {
+        toast('Nenhuma URL duplicada encontrada.');
+      }
+    });
+
+    // Import / Export M3U
+    $('importFile').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (f) $('importText').value = await f.text();
+    });
+    $('doImportBtn').addEventListener('click', () => {
+      const text = $('importText').value.trim();
+      if (!text) return toast('Selecione um arquivo ou cole um conteúdo M3U.', 'err');
+      const overrideGrp = $('importCategoryOverride').value;
+      const parsed = parseM3U(text);
+      const existingUrls = new Set(state.channels.map((c) => c.url));
+      let added = 0, skippedDup = 0, skippedAdult = 0;
+      for (const ch of parsed.channels) {
+        if (ADULT_BLOCK_RE.test(`${ch.name} ${ch.group}`)) { skippedAdult++; continue; }
+        if (existingUrls.has(ch.url)) { skippedDup++; continue; }
+        existingUrls.add(ch.url);
+        if (overrideGrp) {
+          ch.group = overrideGrp;
+          ch.mainCategory = mapMainCategory(overrideGrp, ch.isRadio);
+        }
+        ch.id = `ch-imp-${Date.now()}-${added}`;
+        state.channels.unshift(ch);
+        added++;
+      }
+      if (added > 0) {
+        markDirty('added');
+        populateCategoryNavs();
+        populateSubGroupSelect();
+        updateStats();
+        renderChannels();
+      }
+      toast(`Importação concluída: +${added} novos · ${skippedDup} já existentes${skippedAdult ? ` · ${skippedAdult} bloqueados (+18)` : ''}.`);
+    });
+    $('exportFullBtn').addEventListener('click', () => downloadFile('lista.m3u', serializeM3U()));
+    $('exportFilteredBtn').addEventListener('click', () => downloadFile('lista_filtrada.m3u', serializeM3U(getFilteredChannels())));
+    $('exportCatalogJsonBtn').addEventListener('click', () => downloadFile('catalog.json', JSON.stringify(state.catalog, null, 2), 'application/json'));
+
+    // Publish modal
+    $('publishGithubBtn').addEventListener('click', () => {
+      const savedPat = localStorage.getItem('rmf_iptv_gh_pat') || '';
+      $('ghTokenInput').value = savedPat;
+      $('publishProgress').style.display = 'none';
+      const activeTotal = state.channels.filter((c) => c.active !== false).length;
+      $('publishSummary').innerHTML = `
+        <strong>Resumo antes de publicar:</strong><br/>
+        • Canais/itens ativos em <code>lista.m3u</code>: <strong>${activeTotal.toLocaleString('pt-BR')}</strong><br/>
+        • Catálogo VOD: <strong>${state.catalog.movies.length} filmes</strong> e <strong>${state.catalog.series.length} séries</strong><br/>
+        • Alterações na sessão: <strong>+${state.statsDelta.added}</strong> adicionados · <strong>~${state.statsDelta.edited}</strong> editados · <strong>-${state.statsDelta.deleted}</strong> removidos
+      `;
+      $('publishModal').classList.add('open');
+    });
+    $('clearTokenBtn').addEventListener('click', () => {
+      localStorage.removeItem('rmf_iptv_gh_pat');
+      $('ghTokenInput').value = '';
+      toast('Token removido deste navegador.', 'warn');
+    });
+    $('confirmPublishBtn').addEventListener('click', publishToGithub);
+  }
+
+  // Boot
+  bindEvents();
+  loadAllData();
+})();

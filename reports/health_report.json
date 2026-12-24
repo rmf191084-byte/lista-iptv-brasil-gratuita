@@ -1,0 +1,742 @@
+{
+  "generated_at": "2026-12-24T05:39:08.000569+00:00",
+  "file": "lista.m3u",
+  "file_size_bytes": 3076436,
+  "valid_syntax": true,
+  "syntax_errors": [],
+  "summary": {
+    "total_entries": 12355,
+    "live_tv": 10077,
+    "radios_podcasts": 2089,
+    "vod_movies_series": 189,
+    "duplicate_urls": 0,
+    "duplicate_names": 63,
+    "missing_logos": 191,
+    "http_logos": 120,
+    "http_streams": 1125,
+    "epg_matched_entries": 324,
+    "epg_channels": 318,
+    "epg_programmes": 7934,
+    "categories_main": 10,
+    "categories_sub": 47
+  },
+  "main_categories": {
+    "INTERNACIONAIS": 7145,
+    "RÁDIOS": 2089,
+    "NOTÍCIAS": 824,
+    "MÚSICA": 580,
+    "FILMES": 519,
+    "SÉRIES": 422,
+    "INFANTIS": 321,
+    "ESPORTES": 269,
+    "DOCUMENTÁRIOS": 146,
+    "TV ABERTA": 40
+  },
+  "sub_categories": {
+    "MUNDO - TV GERAL": 2143,
+    "MUNDO - FREE-TV HD": 1734,
+    "MUNDO - RADIOS": 1118,
+    "MUNDO - OUTROS CANAIS": 901,
+    "MUNDO - NOTICIAS": 817,
+    "BRASIL - RADIOS": 783,
+    "MUNDO - ENTRETENIMENTO": 708,
+    "MUNDO - RELIGIOSOS": 708,
+    "MUNDO - MUSICA & CLIPS": 576,
+    "MUNDO - FILMES": 410,
+    "MUNDO - SERIES": 308,
+    "MUNDO - INFANTIL & ANIMES": 307,
+    "MUNDO - CULTURA & EDUCACAO": 296,
+    "MUNDO - ESPORTES": 266,
+    "MUNDO - CULINARIA & VIAGENS": 226,
+    "MUNDO - PUBLICOS & LEGISLATIVO": 160,
+    "MUNDO - DOCUMENTARIOS & CIENCIA": 127,
+    "MUNDO - COMEDIA": 121,
+    "BRASIL - PODCASTS": 95,
+    "MUNDO - VARIEDADES": 78,
+    "MUNDO - CLASSICOS": 70,
+    "PARA - RADIOS": 58,
+    "MUNDO - PODCASTS": 35,
+    "FILMES VOD - FAROESTE CLASSICO": 30,
+    "FILMES VOD - AVENTURA & ACAO": 24,
+    "SERIES VOD - ANIMACAO CLASSICA": 23,
+    "FILMES VOD - DRAMA CLASSICO": 20,
+    "BRASIL - DOCUMENTARIOS": 19,
+    "SERIES VOD - COMEDIA CLASSICA": 19,
+    "BRASIL - TV ABERTA": 18,
+    "BRASIL - FILMES": 18,
+    "BRASIL - SERIES & ENTRETENIMENTO": 18,
+    "SERIES VOD - INVESTIGACAO": 18,
+    "BRASIL - TV REGIONAIS": 14,
+    "BRASIL - INFANTIL & ANIMES": 14,
+    "SERIES VOD - AVENTURA CLASSICA": 10,
+    "SERIES VOD - MISTERIO CLASSICO": 10,
+    "SERIES VOD - FAROESTE": 8,
+    "SERIES VOD - FICCAO CLASSICA": 8,
+    "BRASIL - NOTICIAS": 7,
+    "FILMES VOD - TERROR & SUSPENSE": 7,
+    "FILMES VOD - ANIMACAO & FICCAO HD": 5,
+    "FILMES VOD - CLASSICOS & COMEDIA": 5,
+    "PARA - TV & EMISSORAS": 4,
+    "BRASIL - MUSICA & CLIPS": 4,
+    "BRASIL - RELIGIOSOS": 4,
+    "BRASIL - ESPORTES": 3
+  },
+  "duplicate_urls": [],
+  "duplicate_names": [
+    {
+      "name": "arara azul fm",
+      "count": 2
+    },
+    {
+      "name": "tve rs",
+      "count": 2
+    },
+    {
+      "name": "com brasil",
+      "count": 2
+    },
+    {
+      "name": "rede gospel",
+      "count": 2
+    },
+    {
+      "name": "cbn são paulo",
+      "count": 2
+    },
+    {
+      "name": "rádio café viola",
+      "count": 2
+    },
+    {
+      "name": "flash hits",
+      "count": 2
+    },
+    {
+      "name": "estação pop",
+      "count": 2
+    },
+    {
+      "name": "alpo tv",
+      "count": 2
+    },
+    {
+      "name": "tv 7 albania",
+      "count": 2
+    },
+    {
+      "name": "abc news",
+      "count": 2
+    },
+    {
+      "name": "supertv",
+      "count": 2
+    },
+    {
+      "name": "global news",
+      "count": 2
+    },
+    {
+      "name": "mega",
+      "count": 2
+    },
+    {
+      "name": "cgtn français",
+      "count": 2
+    },
+    {
+      "name": "cnbc indonesia",
+      "count": 2
+    },
+    {
+      "name": "qvc",
+      "count": 2
+    },
+    {
+      "name": "radio tv serie a",
+      "count": 2
+    },
+    {
+      "name": "delta tv",
+      "count": 2
+    },
+    {
+      "name": "nhk world japan",
+      "count": 2
+    },
+    {
+      "name": "cosmos tv",
+      "count": 2
+    },
+    {
+      "name": "tna wrestling channel (720p)",
+      "count": 2
+    },
+    {
+      "name": "rotana music",
+      "count": 2
+    },
+    {
+      "name": "ta3",
+      "count": 2
+    },
+    {
+      "name": "cbs news",
+      "count": 2
+    },
+    {
+      "name": "weathernation",
+      "count": 2
+    },
+    {
+      "name": "pluto tv spotlight",
+      "count": 2
+    },
+    {
+      "name": "pluto tv action",
+      "count": 2
+    },
+    {
+      "name": "pluto tv comedy",
+      "count": 2
+    },
+    {
+      "name": "pluto tv drama",
+      "count": 2
+    },
+    {
+      "name": "pluto tv fantastic",
+      "count": 2
+    },
+    {
+      "name": "pluto tv romance",
+      "count": 2
+    },
+    {
+      "name": "pluto tv crime movies",
+      "count": 2
+    },
+    {
+      "name": "pluto tv thrillers",
+      "count": 2
+    },
+    {
+      "name": "pluto tv horror",
+      "count": 2
+    },
+    {
+      "name": "pluto tv terror",
+      "count": 2
+    },
+    {
+      "name": "pluto tv staff picks",
+      "count": 2
+    },
+    {
+      "name": "90s throwback",
+      "count": 2
+    },
+    {
+      "name": "80s rewind",
+      "count": 2
+    },
+    {
+      "name": "70s cinema",
+      "count": 2
+    },
+    {
+      "name": "paramount movie channel",
+      "count": 2
+    },
+    {
+      "name": "pluto tv westerns",
+      "count": 2
+    },
+    {
+      "name": "flicks of fury",
+      "count": 2
+    },
+    {
+      "name": "cgtn español",
+      "count": 2
+    },
+    {
+      "name": "sabrina the teenage witch",
+      "count": 2
+    },
+    {
+      "name": "biz tv (1080p)",
+      "count": 2
+    },
+    {
+      "name": "france info [fr]",
+      "count": 3
+    },
+    {
+      "name": "mosaique fm [tn]",
+      "count": 2
+    },
+    {
+      "name": "вести fm (aac) [ru]",
+      "count": 2
+    },
+    {
+      "name": "jawhara fm [tn]",
+      "count": 2
+    },
+    {
+      "name": "france musique [fr]",
+      "count": 2
+    },
+    {
+      "name": "sunshine live [de]",
+      "count": 2
+    },
+    {
+      "name": "france inter [fr]",
+      "count": 2
+    },
+    {
+      "name": "radio zet [pl]",
+      "count": 2
+    },
+    {
+      "name": "bbc radio 4 [gb]",
+      "count": 2
+    },
+    {
+      "name": "esradio madrid [es]",
+      "count": 2
+    },
+    {
+      "name": "fip [fr]",
+      "count": 2
+    },
+    {
+      "name": "radio nowy świat [pl]",
+      "count": 2
+    },
+    {
+      "name": "absolut relax [de]",
+      "count": 2
+    },
+    {
+      "name": "cnr-1 中国之声 [cn]",
+      "count": 2
+    },
+    {
+      "name": "npo radio 1 [nl]",
+      "count": 2
+    },
+    {
+      "name": "rock antenne heavy metal [de]",
+      "count": 2
+    },
+    {
+      "name": "jedynka [pl]",
+      "count": 2
+    }
+  ],
+  "link_checks": {
+    "checked_at": "2026-12-24T05:39:30.743405+00:00",
+    "scope": "priority_brazil_para_vod",
+    "total_checked": 350,
+    "online_count": 344,
+    "offline_count": 6,
+    "offline_items": [
+      {
+        "group": "PARA - TV & EMISSORAS",
+        "name": "Boas Novas",
+        "url": "https://cdn.jmvstream.com/w/LVW-9375/LVW9375_6i0wPBCHYc/playlist.m3u8",
+        "status": "offline",
+        "code": 404
+      },
+      {
+        "group": "PARA - RADIOS",
+        "name": "Radio Brega Paraense",
+        "url": "https://stream-178.surfernetwork.com/6a4genq4by8uv",
+        "status": "offline",
+        "code": 401
+      },
+      {
+        "group": "BRASIL - TV ABERTA",
+        "name": "ISTV",
+        "url": "https://video08.logicahost.com.br/istvnacional/srt.stream/istvnacional.m3u8",
+        "status": "offline",
+        "code": 403
+      },
+      {
+        "group": "BRASIL - RELIGIOSOS",
+        "name": "Rede Gospel",
+        "url": "https://cdn.live.br1.jmvstream.com/w/LVW-8719/LVW8719_AcLVAxWy5J/playlist.m3u8",
+        "status": "offline",
+        "code": 404
+      },
+      {
+        "group": "FILMES VOD - CLASSICOS & COMEDIA",
+        "name": "A General - Buster Keaton (1926)",
+        "url": "https://archive.org/download/TheGeneral1926/The_General_1926_720p.mp4",
+        "status": "offline",
+        "code": "TimeoutError"
+      },
+      {
+        "group": "BRASIL - PODCASTS",
+        "name": "Flow Podcast - CALANGO E ZERO (BALELA) - Flow Podcast #354",
+        "url": "https://api.spreaker.com/v2/episodes/44439681/download.mp3",
+        "status": "offline",
+        "code": 404
+      }
+    ],
+    "status_by_url": {
+      "https://cdn.live.br1.jmvstream.com/w/LVW-15748/LVW15748_Yed7yzLuRC/playlist.m3u8": "online",
+      "https://tv02.zas.media:1936/tvmarajoara/tvmarajoara/playlist.m3u8": "online",
+      "https://amazonsat.brasilstream.com.br/hls/amazonsat/index.m3u8": "online",
+      "https://cdn.jmvstream.com/w/LVW-9375/LVW9375_6i0wPBCHYc/playlist.m3u8": "offline",
+      "https://carajas2.jmvstream.com/live": "online",
+      "http://177.105.192.70:9750/liberalfm.mp3": "online",
+      "https://s09.maxcast.com.br:8122/live": "online",
+      "https://stm1.srvif.com:6672/stream/1/": "online",
+      "https://streams.radio.co/sd1bcd1376/listen": "online",
+      "https://brasil.radioantennaweb.com/Belem": "online",
+      "https://sonicpanel.oficialserver.com/8110/stream": "online",
+      "https://stm.painelmegahost.com.br:7002/stream": "online",
+      "https://stm.painelmegahost.com.br:7002/": "online",
+      "https://radiosnet.site/stream/radiocriativagospel": "online",
+      "https://radiosnet.site/stream/redeimpactogospelnorte": "online",
+      "https://radiosnet.site/stream/radiojenipapogospel": "online",
+      "https://cp-1.owh.radio.br/listen/owh_s35741/radio-mp3": "online",
+      "https://painel.infocelradios.com/listen/radiocaipira/radio.mp3": "online",
+      "https://cp-1.owh.radio.br/listen/owh_s35615/radio-mp3": "online",
+      "https://radiosnet.site/stream/radiopracuubagospel": "online",
+      "https://radio01.zas.media/8038/stream": "online",
+      "https://radiosnet.site/stream/radioportelgospel": "online",
+      "https://radiosnet.site/stream/radiotucupi": "online",
+      "https://stm4.srvif.com:8460/stream": "online",
+      "https://server08.srvsh.com.br:8484/stream": "online",
+      "https://radiosnet.site/stream/radiochavesgospel": "online",
+      "https://radiosnet.site/stream/radiodiamantegospel": "online",
+      "https://radiosnet.site/stream/radioexpressogospel": "online",
+      "https://radiosnet.site/stream/radiogurupagospel": "online",
+      "https://stm2.sradios.com.br:7058/stream": "online",
+      "https://radiosnet.site/stream/izabelense": "online",
+      "https://radiosnet.site/stream/radiotoppfm": "online",
+      "https://radiosnet.site/stream/radiolatinagospel": "online",
+      "https://radiosnet.site/stream/radiomaisgospel": "online",
+      "https://radiosnet.site/stream/radiomangabeirasgospel": "online",
+      "https://radiosnet.site/stream/radiomarajoaragospel": "online",
+      "https://radiosnet.site/stream/radiosalvaterra": "online",
+      "https://radiosnet.site/stream/radionovidadegospel": "online",
+      "https://radiosnet.site/stream/suawebradio": "online",
+      "https://radiosnet.site/stream/radioperolagospel": "online",
+      "https://radiosnet.site/stream/aldeiagospel": "online",
+      "https://radiosnet.site/stream/efraimgospel": "online",
+      "https://radiosnet.site/stream/radioafuagospel": "online",
+      "https://radiosnet.site/stream/radioanajasgospel": "online",
+      "https://radiosnet.site/stream/radiotapajosgospel": "online",
+      "https://radiosnet.site/stream/radioananindeuagospel": "online",
+      "https://radiosnet.site/stream/radiocachoeiragospel": "online",
+      "https://radiosnet.site/stream/radiocametagospel": "online",
+      "https://radiosnet.site/stream/tucuruigospel": "online",
+      "https://radiosnet.site/stream/radiocurralinhogospel": "online",
+      "https://radiosnet.site/stream/radiodinamicagospel": "online",
+      "https://radiosnet.site/stream/radioestilomix": "online",
+      "https://radiosnet.site/stream/radiohitsmarcantes": "online",
+      "https://radiosnet.site/stream/guajaragospel": "online",
+      "https://radiosnet.site/stream/radiolimoeirogospel": "online",
+      "https://cp-1.owh.radio.br/listen/owh_s35320/radio-mp3": "online",
+      "https://radiosnet.site/stream/radiomelgacogospel": "online",
+      "https://radiosnet.site/stream/radiomuanagospel": "online",
+      "https://radiosnet.site/stream/radioparagospel": "online",
+      "https://stream-178.surfernetwork.com/6a4genq4by8uv": "offline",
+      "https://str01.str.srv.br:7006/stream": "online",
+      "https://azura.ez1fm.com/listen/arara_azul/radio.mp3": "online",
+      "https://tvbrasil-stream.ebc.com.br/index.m3u8": "online",
+      "https://player-tvcultura.stream.uol.com.br/live/tvcultura.m3u8": "online",
+      "https://fpa-gateway.tvcultura.com.br:8181/memfs/606caef0-a290-413d-9f1f-8fcdb3a73831.m3u8": "online",
+      "https://cdn.live.br1.jmvstream.com/w/LVW-10801/LVW10801_Xvg4R0u57n/chunklist.m3u8": "online",
+      "https://video09.logicahost.com.br/redebrasiloficial/redebrasiloficial/playlist.m3u8": "online",
+      "https://cdn.live.br1.jmvstream.com/w/LVW-20715/LVW20715_50E3x2MCm2/playlist.m3u8": "online",
+      "https://tv01.zas.media:1936/redetvparana/redetvparana/playlist.m3u8": "online",
+      "https://8hzcavccys.zoeweb.tv/redeminas/ngrp:redeminas_all/playlist.m3u8": "online",
+      "https://streaming.procergs.com.br:8443/tve/stve/playlist.m3u8": "online",
+      "https://dfr80qz435crc.cloudfront.net/EFGH/Amagi/NewCo/New_Brasil_BR/New_Brasil.m3u8": "online",
+      "https://stream3.camara.gov.br/tv1/manifest.m3u8": "online",
+      "https://canalgov-stream.ebc.com.br/index.m3u8": "online",
+      "https://canaleducacao-stream.ebc.com.br/index.m3u8": "online",
+      "https://v-us-01.wisestream.io/memfs/e4ade538-7924-4359-81ef-b9d4dd229e91.m3u8": "online",
+      "https://app.tvufop.com.br/hls/tvufop.m3u8": "online",
+      "https://br5093.streamingdevideo.com.br/abc/abc/playlist.m3u8": "online",
+      "https://video08.logicahost.com.br/istvnacional/srt.stream/istvnacional.m3u8": "offline",
+      "http://streaming.procergs.com.br:1935/tve/stve/playlist.m3u8": "online",
+      "https://cdn.jmvstream.com/w/LVW-10841/LVW10841_mT77z9o2cP/playlist.m3u8": "online",
+      "https://parecisfmlive.brasilstream.com.br/hls/parecisfmlive/index.m3u8": "online",
+      "https://5b7f3c45ab7c2.streamlock.net/arapuan/ngrp:arapuan_all/playlist.m3u8": "online",
+      "https://cdn.live.br1.jmvstream.com/w/LVW-9359/LVW9359_XSyReL0QVf/playlist.m3u8": "online",
+      "https://cdn.jmvstream.com/w/LVW-10801/LVW10801_Xvg4R0u57n/playlist.m3u8": "online",
+      "https://video09.logicahost.com.br/sbtmutum/sbtmutum/playlist.m3u8": "online",
+      "https://cdn.live.br1.jmvstream.com/webtv/AVJ-15235/playlist/playlist.m3u8": "online",
+      "https://6836041ea1117.streamlock.net/tvodia/tvodia/playlist.m3u8": "online",
+      "https://maystreaming.cloudecast.com/redemeio/index.m3u8": "online",
+      "https://isaocorp.cloudecast.com/ngt/index.m3u8": "online",
+      "https://televisaocidadeverde.brasilstream.com.br/hls/televisaocidadeverde/index.m3u8": "online",
+      "https://5a57bda70564a.streamlock.net/tvpasso/tvpasso.sdp/playlist.m3u8": "online",
+      "https://srv5.zcast.com.br/tvcommaceio/tvcommaceio/playlist.m3u8": "online",
+      "https://live.tcm10.com.br/tcm10hd/stream.m3u8": "online",
+      "https://rnw-rn.otteravision.com/rnw/rn/rnw_rn.m3u8": "online",
+      "https://dai.google.com/linear/hls/event/1XSOdtQ0SH2G8OEmEfGgjQ/master.m3u8": "online",
+      "https://ssai2-ads.api.leiniao.com/global-adinsertion-api/hls/live/v2/21fdb6dd7491406bba86497a24390a25/playlist.m3u8": "online",
+      "https://gpa-vja.otteravision.com/gpa/vja/vja.m3u8": "online",
+      "https://video24.mais.uol.com.br/live/6146.m3u8": "online",
+      "https://jmp2.uk/plu-666c9c60a7efd40008f552f0.m3u8": "online",
+      "https://jmp2.uk/plu-619e6614c9d9650007a2b171.m3u8": "online",
+      "https://jmp2.uk/plu-5f120e94a5714d00074576a1.m3u8": "online",
+      "https://jmp2.uk/plu-5f120f41b7d403000783a6d6.m3u8": "online",
+      "https://jmp2.uk/plu-5f12101f0b12f00007844c7c.m3u8": "online",
+      "https://jmp2.uk/plu-5f1210d14ae1f80007bafb1d.m3u8": "online",
+      "https://jmp2.uk/plu-5f5a545d0dbf7f0007c09408.m3u8": "online",
+      "https://jmp2.uk/plu-5fa1612a669ba0000702017b.m3u8": "online",
+      "https://jmp2.uk/plu-5fa15ad6367e170007cdd098.m3u8": "online",
+      "https://jmp2.uk/plu-5f171d3442a0500007362f22.m3u8": "online",
+      "https://jmp2.uk/plu-5f12111c9e6c2c00078ef3bb.m3u8": "online",
+      "https://appletree-mytime-samsungbrazil.amagi.tv/playlist.m3u8": "online",
+      "https://jmp2.uk/plu-66c79a4262e5510008ff68a5.m3u8": "online",
+      "https://jmp2.uk/plu-6806d62369aec5b19cd628c0.m3u8": "online",
+      "https://jmp2.uk/plu-5f171f988ab9780007fa95ea.m3u8": "online",
+      "https://jmp2.uk/plu-5f171f032cd22e0007f17f3d.m3u8": "online",
+      "https://jmp2.uk/plu-6479ff764f5ba5000878dfe2.m3u8": "online",
+      "https://jmp2.uk/plu-663b9dc7cb3ea10008f1a0ce.m3u8": "online",
+      "https://jmp2.uk/plu-663b9de4f999220008230fa8.m3u8": "online",
+      "https://jmp2.uk/plu-61b790b985706b00072cb797.m3u8": "online",
+      "https://jmp2.uk/plu-6474ab1da51cb80008bfb5f4.m3u8": "online",
+      "https://jmp2.uk/plu-655e5bc94261ca000810cb17.m3u8": "online",
+      "https://jmp2.uk/plu-65f060d84e01740008d7421f.m3u8": "online",
+      "https://jmp2.uk/plu-5f512365abe1f50007d3ff56.m3u8": "online",
+      "https://jmp2.uk/plu-6077045b6031bd00078de127.m3u8": "online",
+      "https://jmp2.uk/plu-5fd1419a3b4f4b000773ba85.m3u8": "online",
+      "https://jmp2.uk/plu-5f5141c1605ddf000748eb1b.m3u8": "online",
+      "https://cnl-cl.otteravision.com/cnl/cl_h265/cl_h265.m3u8": "online",
+      "https://jmp2.uk/plu-6474ab5cdc7a760008745008.m3u8": "online",
+      "https://jmp2.uk/plu-63d2ba2f60bc8f0008981a0e.m3u8": "online",
+      "https://jmp2.uk/plu-5f99ac4fded33000078f29ab.m3u8": "online",
+      "https://jmp2.uk/plu-63eb9c5351f5d000085e8d7e.m3u8": "online",
+      "https://jmp2.uk/plu-63eb9fdda995710008991c54.m3u8": "online",
+      "https://jmp2.uk/plu-63eb9dc84e83e70008abea92.m3u8": "online",
+      "https://jmp2.uk/plu-5f357e91b18f0b00073583d2.m3u8": "online",
+      "https://jmp2.uk/plu-609ae66b359b270007869ff1.m3u8": "online",
+      "https://jmp2.uk/plu-5f1212ad1728050007a523b8.m3u8": "online",
+      "https://jmp2.uk/plu-5f1ef23020a5ac0007e5e8ea.m3u8": "online",
+      "https://jmp2.uk/plu-6298bd10d88ef000073f16b7.m3u8": "online",
+      "https://jmp2.uk/plu-5f1ef1a8cec6be00072a7ac9.m3u8": "online",
+      "https://jmp2.uk/plu-5f32cf37c9ff2b00082adbc8.m3u8": "online",
+      "https://jmp2.uk/plu-5f1213ba0ecebc00070e170f.m3u8": "online",
+      "https://jmp2.uk/plu-6474aa984cfc2c0008883a92.m3u8": "online",
+      "https://jmp2.uk/plu-6014761dfb91870008ea6463.m3u8": "online",
+      "https://jmp2.uk/plu-5f32d432d612e50007e56133.m3u8": "online",
+      "https://amg01415-waterbearnetwor-waterbear-samsunguk-1h0y8.amagi.tv/playlist/amg01415-waterbearnetwor-waterbear-samsunguk/playlist.m3u8": "online",
+      "https://jmp2.uk/plu-5fac52f142044f00078e2a51.m3u8": "online",
+      "https://jmp2.uk/plu-5f32d4d9ec194100070c7449.m3u8": "online",
+      "https://jmp2.uk/plu-678fdf9e3de7c8cf948e8824.m3u8": "online",
+      "https://jmp2.uk/plu-6806d65e84f24b70109485fa.m3u8": "online",
+      "https://jmp2.uk/plu-64ad7394798def00087b2bfe.m3u8": "online",
+      "https://jmp2.uk/plu-638df93ae2f2a3000737c168.m3u8": "online",
+      "https://jmp2.uk/plu-681ba2ad93d3d19bcab47433.m3u8": "online",
+      "https://jmp2.uk/plu-61bb72a7bf8c520007a8fd27.m3u8": "online",
+      "https://jmp2.uk/plu-61099df8cee03b00074b2ecf.m3u8": "online",
+      "https://jmp2.uk/plu-5f515ebac01c0f00080e8439.m3u8": "online",
+      "https://jmp2.uk/plu-604a8dedbca75b0007b1c753.m3u8": "online",
+      "https://e3be9ac5.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctYnJfRklGQVBsdXNQb3J0dWd1ZXNlX0hMUw/playlist.m3u8": "online",
+      "https://d03ae6b5c6724c24867e97a3dc04934a.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-1026-WORBBRPTFAST-WHALETVPLUS/1026/hls/master/playlist.m3u8": "online",
+      "https://jmp2.uk/plu-5f32d2db0af67400077f29c4.m3u8": "online",
+      "https://jmp2.uk/plu-5f997e44949bc70007a6941e.m3u8": "online",
+      "https://jmp2.uk/plu-5f1214a637c6fd00079c652f.m3u8": "online",
+      "https://jmp2.uk/plu-5f12141b146d760007934ea7.m3u8": "online",
+      "https://jmp2.uk/plu-5f5c216df68f920007888315.m3u8": "online",
+      "https://jmp2.uk/plu-655e5c4d2c46f3000877a54b.m3u8": "online",
+      "https://jmp2.uk/plu-5f12136385bccc00070142ed.m3u8": "online",
+      "https://jmp2.uk/plu-5f6df5a173d7340007c559f7.m3u8": "online",
+      "https://jmp2.uk/plu-624b1c8d4321e200073ee421.m3u8": "online",
+      "https://jmp2.uk/plu-62545c0b002f4b0007688b61.m3u8": "online",
+      "https://jmp2.uk/plu-6759eeb1bd523200083b4f29.m3u8": "online",
+      "https://jmp2.uk/plu-6824ce10c5d53e1351ceb8d1.m3u8": "online",
+      "https://jmp2.uk/plu-6824ce95f09106f4b18f4114.m3u8": "online",
+      "https://jmp2.uk/plu-604b79c558393100078faeef.m3u8": "online",
+      "https://jmp2.uk/plu-5ff609de50ab210008025c1b.m3u8": "online",
+      "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01131-tracetv-tracebrazuca-samsungbr/playlist.m3u8": "online",
+      "https://jmp2.uk/plu-6047fbdbbb776a0007e7f2ff.m3u8": "online",
+      "https://jmp2.uk/plu-66a01dcb8561260008b0a41d.m3u8": "online",
+      "https://jmp2.uk/plu-604b91e0692f770007d9f33f.m3u8": "online",
+      "https://cdn.live.br1.jmvstream.com/w/LVW-8719/LVW8719_AcLVAxWy5J/playlist.m3u8": "offline",
+      "https://acesso.ecast.site:3648/live/ritlive.m3u8": "online",
+      "https://stmv1.srvif.com/gospelf/gospelf/playlist.m3u8": "online",
+      "https://stmv1.srvif.com/gospelcartoon/gospelcartoon/playlist.m3u8": "online",
+      "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4": "online",
+      "https://archive.org/download/Sintel/sintel-2048-surround.mp4": "online",
+      "https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mp4": "online",
+      "https://archive.org/download/ElephantsDream/ed_1024.mp4": "online",
+      "https://archive.org/download/Sita_Sings_the_Blues/Sita_Sings_the_Blues_480p_2150kbps.mp4": "online",
+      "https://archive.org/download/JungleBook/Jungle_Book.mp4": "online",
+      "https://archive.org/download/tarzans_revenge/tarzans_revenge.mp4": "online",
+      "https://archive.org/download/TheFastandtheFuriousJohnIreland1954goofyrip/TheFastandtheFuriousJohnIreland1954goofyrip.mp4": "online",
+      "https://archive.org/download/The_Pied_Piper_of_Hamelin/pied.mp4": "online",
+      "https://archive.org/download/his_girl_friday/his_girl_friday.mp4": "online",
+      "https://archive.org/download/TheGeneral1926/The_General_1926_720p.mp4": "offline",
+      "https://archive.org/download/charlie_chaplin_film_fest/charlie_chaplin_film_fest.mp4": "online",
+      "https://archive.org/download/CC_1917_06_17_TheImmigrant/CC_1917_06_17_TheImmigrant_512kb.mp4": "online",
+      "https://archive.org/download/abraham_lincoln/abraham_lincoln.mp4": "online",
+      "https://archive.org/download/house_on_haunted_hill_ipod/house_on_haunted_hill.mp4": "online",
+      "https://archive.org/download/nosferatu_1922/nosferatu_1922.mp4": "online",
+      "https://archive.org/download/DasKabinettdesDoktorCaligariTheCabinetofDrCaligari/The_Cabinet_of_Dr._Caligari_512kb.mp4": "online",
+      "https://archive.org/download/TheLittleShopOfHorrors1960/The-Little-Shop-of-Horrors.mp4": "online",
+      "https://archive.org/download/TheStranger_0/The_Stranger.mp4": "online",
+      "https://archive.org/download/suddenly/suddenly.mp4": "online",
+      "https://archive.org/download/dressed_to_kill/dressed_to_kill.mp4": "online",
+      "https://archive.org/download/superman_1941/superman_1941_512kb.mp4": "online",
+      "https://archive.org/download/superman_the_mechanical_monsters/superman_the_mechanical_monsters_512kb.mp4": "online",
+      "https://archive.org/download/superman_electric_earthquake/superman_electric_earthquake_512kb.mp4": "online",
+      "https://archive.org/download/superman_eleventh_hour/superman_eleventh_hour_512kb.mp4": "online",
+      "https://archive.org/download/superman_the_mad_scientist/Superman-01-The_Mad_Scientist.mp4": "online",
+      "https://archive.org/download/Superman_The_Magnetic_Telescope/Superman_The_Magnetic_Telescope_512kb.mp4": "online",
+      "https://archive.org/download/superman_the_man_of_steele/superman1.mp4": "online",
+      "https://archive.org/download/popeye_shuteye_popeye/popeye_shuteye_popeye_512kb.mp4": "online",
+      "https://archive.org/download/popeye_patriotic_popeye/popeye_patriotic_popeye_512kb.mp4": "online",
+      "https://archive.org/download/popeye_private_eye_popeye/popeye_private_eye_popeye_512kb.mp4": "online",
+      "https://archive.org/download/popeye_i_dont_scare/popeye_i_dont_scare_512kb.mp4": "online",
+      "https://archive.org/download/popeye_fright_to_the_finish/popeye_fright_to_the_finish_512kb.mp4": "online",
+      "https://archive.org/download/popeye_taxi-turvey/popeye_taxi-turvey_512kb.mp4": "online",
+      "https://archive.org/download/popeye_the_sailor_ancient_fantasy/popeye_the_sailor_ancient_fantasy_512kb.mp4": "online",
+      "https://archive.org/download/popeye_big_bad_sinbad/popeye_big_bad_sinbad_512kb.mp4": "online",
+      "https://archive.org/download/BettyBoopCartoons/Betty_Boop_A_Song_a_Day_1936_512kb.mp4": "online",
+      "https://archive.org/download/bb_snow_white/bb_snow_white_512kb.mp4": "online",
+      "https://archive.org/download/bb_minnie_the_moocher/bb_minnie_the_moocher_512kb.mp4": "online",
+      "https://archive.org/download/bb_and_grampy/bb_and_grampy_512kb.mp4": "online",
+      "https://archive.org/download/bb_bamboo_isle/bb_bamboo_isle_512kb.mp4": "online",
+      "https://archive.org/download/bb_ill_be_glad_when_youre_dead/bb_ill_be_glad_when_youre_dead_512kb.mp4": "online",
+      "https://archive.org/download/bb_and_the_little_king/bb_and_the_little_king_512kb.mp4": "online",
+      "https://archive.org/download/bb_be_human/bb_be_human_512kb.mp4": "online",
+      "https://archive.org/download/3stooges/3stooges_NewApants2.mp4": "online",
+      "https://archive.org/download/ColorCrazinessTheThreeStooges/threestoogescolorcraziness.mp4": "online",
+      "https://archive.org/download/3StoogesPilot/ThreeStooges1949FailedPilot.mp4": "online",
+      "https://archive.org/download/TheThreeStoogesInThreeLittleBeers/TheThreeStoogesInThreeLittleBeers.mp4": "online",
+      "https://archive.org/download/the-three-stooges-dopey-dicks-1950-colorized-enhanced/The%20Three%20Stooges%20-%20Dopey%20Dicks%20%281950%29%20Colorized%20Enhanced.mp4": "online",
+      "https://archive.org/download/Bonanza_-_The_Trail_Gang/Bonanza_-_The_Trail_Gang.mp4": "online",
+      "https://archive.org/download/Bonanza_pd/BonanzaS02e11.mp4": "online",
+      "https://archive.org/download/Bonanza-BitterWater/Bonanza_Bitter_Water_S01-E29.mp4": "online",
+      "https://archive.org/download/Bonanza_-_Day_Of_Reckoning/Bonanza_-_Day_Of_Reckoning.mp4": "online",
+      "https://archive.org/download/Bonanza-TheFearMerchants/Bonanza_-_The_Fear_Merchants_S01-E20.mp4": "online",
+      "https://archive.org/download/Bonanza-TheStranger/Bonanza_-_The_Stranger_S01-E24.mp4": "online",
+      "https://archive.org/download/Bonanza_-_The_Spitfire/Bonanza_-_The_Spitfire.mp4": "online",
+      "https://archive.org/download/Bonanza_-_Silent_Thunder/Bonanza_-_Silent_Thunder.mp4": "online",
+      "https://archive.org/download/TheAdventuresOfFlashGordon/TheAdventuresOfFlashGordon7-15-1955.mp4": "online",
+      "https://archive.org/download/Flash_Gordon_VCD-001/Flash_Gordon_Subworld_Revenge-VCD.mp4": "online",
+      "https://archive.org/download/TheSpaceAdventuresOfFlashGordon/TheSpaceAdventuresOfFlashGordon2-11-1955.mp4": "online",
+      "https://archive.org/download/TheSpaceAdventuresOfFlashGordon_981/TheSpaceAdventuresOfFlashGordon11-5-1954.mp4": "online",
+      "https://archive.org/download/fg-1-12/FG%201-12.mp4": "online",
+      "https://archive.org/download/FlashGordon-TheBrainMachine-1955/FlashGordon121-TheBrainMachine.mp4": "online",
+      "https://archive.org/download/FlashGordon-ThePlanetOfDeath-1954/FlashGordon101-ThePlanetOfDeath.mp4": "online",
+      "https://archive.org/download/FlashGordon-DeadlineAtNoon-1955/FlashGordon136-DeadlineAtNoon.mp4": "online",
+      "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2025%20The%20Case%20Of%20The%20Violent%20Suitor.mp4": "online",
+      "https://archive.org/download/SherlockHolmes-TheCaseoftheShyBallerina/TheCaseoftheShyBallerina.mp4": "online",
+      "https://archive.org/download/SherlockHolmes-TheCaseofLadyBeryl/TheCaseofLadyBeryl.mp4": "online",
+      "https://archive.org/download/SherlockHolmes-TheCaseoftheCunninghamHeritage/TheCaseoftheCunninghamHeritage.mp4": "online",
+      "https://archive.org/download/SherlockHolmes-TheManWhoDisappearedfailedPilot/SherlockHolmes-TheManWhoDisappeared.mp4": "online",
+      "https://archive.org/download/SherlockHolmes-TheCaseoftheBelligerentGhost/TheCaseoftheBelligerentGhost.mp4": "online",
+      "https://archive.org/download/SherlockHolmes-TheCaseOfHarryCrocker/SherlockHolmes-TheCaseOfHarryCrocker.mp4": "online",
+      "https://archive.org/download/SherlockHolmes-TheCaseoftheTexasCowgirl/TheCaseoftheTexasCowgirl.mp4": "online",
+      "https://pdst.fm/e/traffic.megaphone.fm/JNPD4823114654.mp3": "online",
+      "https://pdst.fm/e/traffic.megaphone.fm/JNPD3476360771.mp3": "online",
+      "https://pdst.fm/e/traffic.megaphone.fm/JNPD7484237253.mp3": "online",
+      "https://pdst.fm/e/traffic.megaphone.fm/JNPD8297259018.mp3": "online",
+      "https://pdst.fm/e/traffic.megaphone.fm/JNPD4370993284.mp3": "online",
+      "https://traffic.omny.fm/d/clips/651a251e-06e1-47e0-9336-ac5a00f41628/04561b43-753d-4784-8e19-ac8b00e86411/50718f4b-70f1-4c5d-a47b-b529003590f9/audio.mp3?utm_source=Podcast&in_playlist=3036d550-85b2-4301-b1e4-ac8b00e8641f": "online",
+      "https://traffic.omny.fm/d/clips/651a251e-06e1-47e0-9336-ac5a00f41628/04561b43-753d-4784-8e19-ac8b00e86411/1b5e4df1-a12f-494b-804a-b52800359195/audio.mp3?utm_source=Podcast&in_playlist=3036d550-85b2-4301-b1e4-ac8b00e8641f": "online",
+      "https://traffic.omny.fm/d/clips/651a251e-06e1-47e0-9336-ac5a00f41628/04561b43-753d-4784-8e19-ac8b00e86411/eb09845d-2948-48ba-99c7-b527003591ad/audio.mp3?utm_source=Podcast&in_playlist=3036d550-85b2-4301-b1e4-ac8b00e8641f": "online",
+      "https://traffic.omny.fm/d/clips/651a251e-06e1-47e0-9336-ac5a00f41628/04561b43-753d-4784-8e19-ac8b00e86411/ca89ad2b-2982-4b4a-9f29-b524003591ca/audio.mp3?utm_source=Podcast&in_playlist=3036d550-85b2-4301-b1e4-ac8b00e8641f": "online",
+      "https://traffic.omny.fm/d/clips/651a251e-06e1-47e0-9336-ac5a00f41628/04561b43-753d-4784-8e19-ac8b00e86411/f9f8ba38-aad0-4424-bb37-b523003591c4/audio.mp3?utm_source=Podcast&in_playlist=3036d550-85b2-4301-b1e4-ac8b00e8641f": "online",
+      "https://anchor.fm/s/57bd30d8/podcast/play/57509317/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2022-8-13%2Fbc0a765f-4f75-c43e-3916-2843b4f6e9a5.mp3": "online",
+      "https://anchor.fm/s/57bd30d8/podcast/play/57508847/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2022-8-13%2F142a87f1-54c3-662d-2540-fd61df320f14.mp3": "online",
+      "https://anchor.fm/s/57bd30d8/podcast/play/57508450/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2022-8-13%2Ff56531ae-9305-d309-b400-27f5b42722d7.mp3": "online",
+      "https://anchor.fm/s/57bd30d8/podcast/play/57508128/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2022-8-13%2F28ac369e-da80-7c97-6cd7-ebe1728583d9.mp3": "online",
+      "https://anchor.fm/s/57bd30d8/podcast/play/57051616/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2022-8-3%2F435d5620-8884-6892-d22e-f2808791d7a7.mp3": "online",
+      "https://api.spreaker.com/v2/episodes/44517985/download.mp3": "online",
+      "https://api.spreaker.com/v2/episodes/44462933/download.mp3": "online",
+      "https://api.spreaker.com/v2/episodes/44459227/download.mp3": "online",
+      "https://api.spreaker.com/v2/episodes/44439681/download.mp3": "offline",
+      "https://api.spreaker.com/v2/episodes/44439432/download.mp3": "online",
+      "https://traffic.megaphone.fm/APO2741736902.mp3": "online",
+      "https://traffic.megaphone.fm/APO4452386263.mp3": "online",
+      "https://traffic.megaphone.fm/APO8111697184.mp3": "online",
+      "https://traffic.megaphone.fm/APO1607133321.mp3": "online",
+      "https://traffic.megaphone.fm/APO2744395283.mp3": "online",
+      "https://traffic.megaphone.fm/EDITORAALVINEGRALTDAREVISTAPIAU8366034614.mp3": "online",
+      "https://traffic.megaphone.fm/EDITORAALVINEGRALTDAREVISTAPIAU6363450608.mp3": "online",
+      "https://traffic.megaphone.fm/EDITORAALVINEGRALTDAREVISTAPIAU8512874685.mp3": "online",
+      "https://traffic.megaphone.fm/EDITORAALVINEGRALTDAREVISTAPIAU5270713968.mp3": "online",
+      "https://traffic.megaphone.fm/EDITORAALVINEGRALTDAREVISTAPIAU3436591093.mp3": "online",
+      "https://sphinx.acast.com/p/open/s/6b21a70d9135df291aaef049/e/6b22b280979b58e62c012049/media.mp3": "online",
+      "https://sphinx.acast.com/p/open/s/6b21a70d9135df291aaef049/e/8a11b142-f3f7-11f1-b731-8bacecdcb088/media.mp3": "online",
+      "https://sphinx.acast.com/p/open/s/6b21a70d9135df291aaef049/e/adffc802-ee82-11f1-a091-939c9b719a2c/media.mp3": "online",
+      "https://sphinx.acast.com/p/open/s/6b21a70d9135df291aaef049/e/45d1a1a8-e8f4-11f1-b487-ef27c62c9e60/media.mp3": "online",
+      "https://sphinx.acast.com/p/open/s/6b21a70d9135df291aaef049/e/be2876d4-e388-11f1-a000-a76530cc9322/media.mp3": "online",
+      "https://anchor.fm/s/10b948e30/podcast/play/129767871/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-10-19%2F437167527-44100-2-16564ba67fd31.mp3": "online",
+      "https://anchor.fm/s/10b948e30/podcast/play/130043726/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-10-24%2F437541344-44100-2-95b975ca72bd38.mp3": "online",
+      "https://anchor.fm/s/10b948e30/podcast/play/129626696/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-10-17%2F436976528-44100-2-888c910e22a3f8.mp3": "online",
+      "https://anchor.fm/s/10b948e30/podcast/play/129208836/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-10-10%2F436422703-44100-2-e182aebf788c18.mp3": "online",
+      "https://anchor.fm/s/10b948e30/podcast/play/128695693/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-10-3%2F435772004-44100-2-5f1abf67f9d48.mp3": "online",
+      "https://chtbl.com/track/BC6GF7/cdn.simplecast.com/media/audio/transcoded/46f77e2e-14b6-4366-8120-0a483dd33562/ab2964e7-bcad-4f2f-9698-45cb681f0d69/episodes/audio/group/30d2eb50-ff78-4a4b-a512-a4cefe2016e1/group-item/b605c1ba-5497-4915-8683-0acf82d3c545/128_default_tc.mp3?aid=rss_feed&feed=hwQVm5gy": "online",
+      "https://chtbl.com/track/BC6GF7/cdn.simplecast.com/media/audio/transcoded/46f77e2e-14b6-4366-8120-0a483dd33562/ab2964e7-bcad-4f2f-9698-45cb681f0d69/episodes/audio/group/86e1035e-9471-4852-9cc5-9603f5f6babd/group-item/35d0c741-c3b0-40a2-ab65-aebc753cac02/128_default_tc.mp3?aid=rss_feed&feed=hwQVm5gy": "online",
+      "https://chtbl.com/track/BC6GF7/cdn.simplecast.com/media/audio/transcoded/46f77e2e-14b6-4366-8120-0a483dd33562/ab2964e7-bcad-4f2f-9698-45cb681f0d69/episodes/audio/group/5f0a1d25-fbfe-48f6-bc0c-ec4bd8e82c65/group-item/56db3742-35a9-4df7-9411-ab2422dff05d/128_default_tc.mp3?aid=rss_feed&feed=hwQVm5gy": "online",
+      "https://chtbl.com/track/BC6GF7/cdn.simplecast.com/media/audio/transcoded/46f77e2e-14b6-4366-8120-0a483dd33562/ab2964e7-bcad-4f2f-9698-45cb681f0d69/episodes/audio/group/d34f9c9a-7b55-4770-b7d2-a9feb00e5201/group-item/72637539-db88-47b1-841a-5e9392bfce19/128_default_tc.mp3?aid=rss_feed&feed=hwQVm5gy": "online",
+      "https://chtbl.com/track/BC6GF7/cdn.simplecast.com/media/audio/transcoded/46f77e2e-14b6-4366-8120-0a483dd33562/ab2964e7-bcad-4f2f-9698-45cb681f0d69/episodes/audio/group/6f95bd24-5ab9-4141-bb64-ae932833ebfb/group-item/f3966fac-06b6-47f6-b0d8-605e57e62e79/128_default_tc.mp3?aid=rss_feed&feed=hwQVm5gy": "online",
+      "https://anchor.fm/s/44064584/podcast/play/131604640/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-11-17%2F1b7bfde1-9806-d1ec-d082-7dd67340d1f1.mp3": "online",
+      "https://anchor.fm/s/44064584/podcast/play/131604148/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-11-17%2F851fddfa-903d-717f-3af9-1dc13c1d428e.mp3": "online",
+      "https://anchor.fm/s/44064584/podcast/play/131602182/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-11-17%2Fdde131fe-d7ad-bbbd-948e-2adddd6964f7.mp3": "online",
+      "https://anchor.fm/s/44064584/podcast/play/131601927/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-11-17%2Fbc39a0f0-86f3-6950-9b17-b70b5cea062f.mp3": "online",
+      "https://anchor.fm/s/44064584/podcast/play/131352796/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-11-14%2Fbd598745-8804-a32d-68b6-2adb7a59abf5.mp3": "online",
+      "https://anchor.fm/s/814b18c/podcast/play/125416913/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-8-8%2F3ee06467-b18a-a132-70c8-3f9d438d7645.mp3": "online",
+      "https://anchor.fm/s/814b18c/podcast/play/85585300/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2024-3-18%2F85541f63-2f70-2600-f8af-a2cd64da5c74.mp3": "online",
+      "https://anchor.fm/s/814b18c/podcast/play/84965120/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2024-3-4%2F42e0daa2-4cf6-deda-34ed-8ba68d1d7952.mp3": "online",
+      "https://anchor.fm/s/814b18c/podcast/play/84027897/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2024-2-14%2F3d2a0429-6118-9e03-6939-86348d8f11a5.mp3": "online",
+      "https://anchor.fm/s/814b18c/podcast/play/83038316/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2024-1-22%2F8d512cc6-0fb5-02a7-20cd-c3d3b1424824.mp3": "online",
+      "https://pdst.fm/e/traffic.omny.fm/d/clips/651a251e-06e1-47e0-9336-ac5a00f41628/fc243b66-f34c-4656-9042-acd400edcca5/e3929ba4-620b-4d5f-8882-b528014fcbac/audio.mp3?utm_source=Podcast&in_playlist=d4c8e398-446c-447a-ad41-acd400edccc1": "online",
+      "https://pdst.fm/e/traffic.omny.fm/d/clips/651a251e-06e1-47e0-9336-ac5a00f41628/fc243b66-f34c-4656-9042-acd400edcca5/7b4b54db-7f4c-4f4a-9872-b52800f77549/audio.mp3?utm_source=Podcast&in_playlist=d4c8e398-446c-447a-ad41-acd400edccc1": "online",
+      "https://pdst.fm/e/traffic.omny.fm/d/clips/651a251e-06e1-47e0-9336-ac5a00f41628/fc243b66-f34c-4656-9042-acd400edcca5/6b6f6055-da2a-4800-90db-b52701230eeb/audio.mp3?utm_source=Podcast&in_playlist=d4c8e398-446c-447a-ad41-acd400edccc1": "online",
+      "https://pdst.fm/e/traffic.omny.fm/d/clips/651a251e-06e1-47e0-9336-ac5a00f41628/fc243b66-f34c-4656-9042-acd400edcca5/0adace61-c3de-43b5-8276-b51e00d63e07/audio.mp3?utm_source=Podcast&in_playlist=d4c8e398-446c-447a-ad41-acd400edccc1": "online",
+      "https://pdst.fm/e/traffic.omny.fm/d/clips/651a251e-06e1-47e0-9336-ac5a00f41628/fc243b66-f34c-4656-9042-acd400edcca5/b820646f-e8d8-4745-beef-b51a013105d1/audio.mp3?utm_source=Podcast&in_playlist=d4c8e398-446c-447a-ad41-acd400edccc1": "online",
+      "https://media.blubrry.com/hipsterstech/content.blubrry.com/hipsterstech/HpT-547.mp3": "online",
+      "https://media.blubrry.com/hipsterstech/content.blubrry.com/hipsterstech/HpTalks-4-oracle.mp3": "online",
+      "https://media.blubrry.com/hipsterstech/content.blubrry.com/hipsterstech/HpT-546a.mp3": "online",
+      "https://media.blubrry.com/hipsterstech/content.blubrry.com/hipsterstech/HpT-545.mp3": "online",
+      "https://media.blubrry.com/hipsterstech/content.blubrry.com/hipsterstech/hptalks-3.mp3": "online",
+      "https://traffic.megaphone.fm/NEXOJORNALLTDA6490404515.mp3": "online",
+      "https://traffic.megaphone.fm/NEXOJORNALLTDA1687090631.mp3": "online",
+      "https://traffic.megaphone.fm/NEXOJORNALLTDA7398227582.mp3": "online",
+      "https://traffic.megaphone.fm/NEXOJORNALLTDA5154329971.mp3": "online",
+      "https://traffic.megaphone.fm/NEXOJORNALLTDA5128040594.mp3": "online",
+      "https://traffic.megaphone.fm/GLT6725010719.mp3": "online",
+      "https://traffic.megaphone.fm/GLT5784448583.mp3": "online",
+      "https://traffic.megaphone.fm/GLT1521004866.mp3?updated=1778125177": "online",
+      "https://traffic.megaphone.fm/GLT4722268340.mp3?updated=1777520128": "online",
+      "https://traffic.megaphone.fm/GLT4019070361.mp3?updated=1776915210": "online",
+      "https://traffic.megaphone.fm/APO9352360973.mp3": "online",
+      "https://traffic.megaphone.fm/APO8949481947.mp3": "online",
+      "https://traffic.megaphone.fm/APO8011996273.mp3": "online",
+      "https://traffic.megaphone.fm/APO1201914587.mp3": "online",
+      "https://traffic.megaphone.fm/APO6435536166.mp3": "online",
+      "https://traffic.megaphone.fm/APO9569311260.mp3": "online",
+      "https://traffic.megaphone.fm/APO4422509168.mp3": "online",
+      "https://traffic.megaphone.fm/APO2895578765.mp3": "online",
+      "https://traffic.megaphone.fm/APO4814282855.mp3": "online",
+      "https://traffic.megaphone.fm/APO6483649388.mp3": "online",
+      "https://traffic.megaphone.fm/APO5030874350.mp3": "online",
+      "https://traffic.megaphone.fm/APO2660486046.mp3": "online",
+      "https://traffic.megaphone.fm/APO6773739387.mp3": "online",
+      "https://traffic.megaphone.fm/APO3656273036.mp3": "online",
+      "https://traffic.megaphone.fm/APO8236442339.mp3": "online",
+      "https://traffic.megaphone.fm/APO6792254147.mp3": "online",
+      "https://traffic.megaphone.fm/APO7948326119.mp3": "online",
+      "https://traffic.megaphone.fm/APO7455730375.mp3": "online",
+      "https://traffic.megaphone.fm/APO5341734714.mp3": "online",
+      "https://traffic.megaphone.fm/APO8561764166.mp3": "online",
+      "https://archive.org/download/mclintok_widescreen/McLintock.mp4": "online"
+    }
+  }
+}

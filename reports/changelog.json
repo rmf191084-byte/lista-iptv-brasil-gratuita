@@ -1,0 +1,29 @@
+{
+  "updated_at": "2026-12-24T05:39:31.293757+00:00",
+  "entries": [
+    {
+      "sha": "b5c6944",
+      "full_sha": "b5c694462278ed2429408931a2f114b55400f6e1",
+      "date": "2026-12-24T05:26:30Z",
+      "message": "Adiciona capas .jpg diretas em todos os filmes/series VOD e cria aba PARA com TVs e radios do Para"
+    },
+    {
+      "sha": "737375d",
+      "full_sha": "737375dfc95f7b7dfb8ce941d6503df6d5d3aa34",
+      "date": "2026-12-24T05:21:53Z",
+      "message": "Adiciona 11 canais oficiais de documentarios, historia, natureza e investigacao da Pluto TV em BRASIL - DOCUMENTARIOS"
+    },
+    {
+      "sha": "dd8aa4c",
+      "full_sha": "dd8aa4cacda90654de06909cf3588407f1d4f256",
+      "date": "2026-12-24T05:14:34Z",
+      "message": "Turbina lista.m3u (12.309 itens + 91 filmes + 12 series + 130 podcasts) e adiciona paises.m3u, radios_brasil.m3u e radios_mundo.m3u (33.392 radios)"
+    },
+    {
+      "sha": "7a0e727",
+      "full_sha": "7a0e72745589eaa360297169b185f63193ee4476",
+      "date": "2026-12-24T04:50:03Z",
+      "message": "Expande lista.m3u com 12.065 canais comunitarios gratuitos (Brasil, Free-TV HD, IPTV-org, Radios e VOD)"
+    }
+  ]
+}

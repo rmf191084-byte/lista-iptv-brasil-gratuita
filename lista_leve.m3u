@@ -1,0 +1,473 @@
+#EXTM3U url-tvg="https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/epg.xml.gz" x-tvg-url="https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/epg.xml.gz"
+#EXTINF:-1 tvg-id="BandBelem.br" tvg-name="RBATV Belém (Band PA)" tvg-logo="https://i.imgur.com/ZWFxlU1.png" group-title="BRASIL - BELEM & PARA (TV)",RBATV Belém (Band PA)
+https://cdn.live.br1.jmvstream.com/w/LVW-15748/LVW15748_Yed7yzLuRC/playlist.m3u8
+#EXTINF:-1 tvg-id="TVMarajoara.br@SD" tvg-name="TV Marajoara (Pará)" tvg-logo="https://i.imgur.com/9d9vBN7.png" group-title="BRASIL - BELEM & PARA (TV)",TV Marajoara (Pará)
+https://tv02.zas.media:1936/tvmarajoara/tvmarajoara/playlist.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Clube do Pará (Belém)" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Rádio Clube do Pará (Belém)
+https://carajas2.jmvstream.com/live
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Liberal FM 97.5 (Belém)" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Rádio Liberal FM 97.5 (Belém)
+http://177.105.192.70:9750/liberalfm.mp3
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Liberal FM Web (Belém)" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Rádio Liberal FM Web (Belém)
+https://s09.maxcast.com.br:8122/live
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Rauland FM 95.1 (Belém)" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Rádio Rauland FM 95.1 (Belém)
+https://stm1.srvif.com:6672/stream/1/
+#EXTINF:-1 tvg-id="" tvg-name="Diário FM 92.9 (Belém)" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Diário FM 92.9 (Belém)
+https://streams.radio.co/sd1bcd1376/listen
+#EXTINF:-1 tvg-id="" tvg-name="Antenna Web Belém" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Antenna Web Belém
+https://brasil.radioantennaweb.com/Belem
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Belém Online" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Rádio Belém Online
+https://sonicpanel.oficialserver.com/8110/stream
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Voz da Esperança Gospel (PA)" tvg-logo="" radio="true" group-title="BRASIL - BELEM & PARA (RADIOS)",Rádio Voz da Esperança Gospel (PA)
+https://stm.painelmegahost.com.br:7002/stream
+#EXTINF:-1 tvg-id="TVBRASILRIODEJANEIRO.br" tvg-name="TV Brasil" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/TV_Brasil_logo_2023.svg/512px-TV_Brasil_logo_2023.svg.png" group-title="BRASIL - TV ABERTA",TV Brasil
+https://tvbrasil-stream.ebc.com.br/index.m3u8
+#EXTINF:-1 tvg-id="Cultura.br" tvg-name="TV Cultura" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/82/Cultura_logo_2013.svg" group-title="BRASIL - TV ABERTA",TV Cultura
+https://player-tvcultura.stream.uol.com.br/live/tvcultura.m3u8
+#EXTINF:-1 tvg-id="CulturaFast.br@SD" tvg-name="Cultura Fast" tvg-logo="https://i.ibb.co/HDv0ZPZ1/quadrada-3-pequeno-1723832301.png" group-title="BRASIL - TV ABERTA",Cultura Fast
+https://fpa-gateway.tvcultura.com.br:8181/memfs/606caef0-a290-413d-9f1f-8fcdb3a73831.m3u8
+#EXTINF:-1 tvg-id="SBT.br" tvg-name="SBT Nacional" tvg-logo="https://i.imgur.com/tc1ALuu.png" group-title="BRASIL - TV ABERTA",SBT Nacional
+https://cdn.live.br1.jmvstream.com/w/LVW-10801/LVW10801_Xvg4R0u57n/chunklist.m3u8
+#EXTINF:-1 tvg-id="RedeBrasil.br" tvg-name="Rede Brasil" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/d/d1/Marca_rede_brasil_rgb-color.png" group-title="BRASIL - TV ABERTA",Rede Brasil
+https://video09.logicahost.com.br/redebrasiloficial/redebrasiloficial/playlist.m3u8
+#EXTINF:-1 tvg-id="TVACritica.br" tvg-name="TV A Crítica" tvg-logo="https://i.imgur.com/j51rBro.png" group-title="BRASIL - TV ABERTA",TV A Crítica
+https://cdn.live.br1.jmvstream.com/w/LVW-20715/LVW20715_50E3x2MCm2/playlist.m3u8
+#EXTINF:-1 tvg-id="RedeTV.br" tvg-name="RedeTV! Paraná" tvg-logo="https://i.imgur.com/D8R0Af4.png" group-title="BRASIL - TV ABERTA",RedeTV! Paraná
+https://tv01.zas.media:1936/redetvparana/redetvparana/playlist.m3u8
+#EXTINF:-1 tvg-id="RedeMinas.br" tvg-name="Rede Minas" tvg-logo="https://i.imgur.com/MtQWAHv.png" group-title="BRASIL - TV ABERTA",Rede Minas
+https://8hzcavccys.zoeweb.tv/redeminas/ngrp:redeminas_all/playlist.m3u8
+#EXTINF:-1 tvg-id="TVEducativaDePortoAlegre.br" tvg-name="TVE RS" tvg-logo="https://i.imgur.com/MQ6lJpS.png" group-title="BRASIL - TV ABERTA",TVE RS
+https://streaming.procergs.com.br:8443/tve/stve/playlist.m3u8
+#EXTINF:-1 tvg-id="COMBrasil.br@SD" tvg-name="COM Brasil" tvg-logo="https://i.imgur.com/GrjGwKM.png" group-title="BRASIL - TV ABERTA",COM Brasil
+https://dfr80qz435crc.cloudfront.net/EFGH/Amagi/NewCo/New_Brasil_BR/New_Brasil.m3u8
+#EXTINF:-1 tvg-id="AmazonSat.br" tvg-name="Amazon Sat" tvg-logo="https://i.imgur.com/7rjCS5i.png" group-title="BRASIL - TV ABERTA",Amazon Sat
+https://amazonsat.brasilstream.com.br/hls/amazonsat/index.m3u8
+#EXTINF:-1 tvg-id="TVCamara.br" tvg-name="TV Câmara" tvg-logo="https://i.imgur.com/Sdou1Ab.png" group-title="BRASIL - TV ABERTA",TV Câmara
+https://stream3.camara.gov.br/tv1/manifest.m3u8
+#EXTINF:-1 tvg-id="CanalGov.br" tvg-name="Canal Gov" tvg-logo="" group-title="BRASIL - TV ABERTA",Canal Gov
+https://canalgov-stream.ebc.com.br/index.m3u8
+#EXTINF:-1 tvg-id="CanalEducacao.br" tvg-name="Canal Educação" tvg-logo="" group-title="BRASIL - TV ABERTA",Canal Educação
+https://canaleducacao-stream.ebc.com.br/index.m3u8
+#EXTINF:-1 tvg-id="CanalFDR.br" tvg-name="Canal FDR" tvg-logo="https://i.imgur.com/7SE4CkE.png" group-title="BRASIL - TV ABERTA",Canal FDR
+https://v-us-01.wisestream.io/memfs/e4ade538-7924-4359-81ef-b9d4dd229e91.m3u8
+#EXTINF:-1 tvg-id="TVUFOP.br@HD" tvg-name="TV UFOP" tvg-logo="https://raw.githubusercontent.com/daniloroxette/tvufop/refs/heads/main/images/tvufop_logo.png" group-title="BRASIL - TV ABERTA",TV UFOP
+https://app.tvufop.com.br/hls/tvufop.m3u8
+#EXTINF:-1 tvg-id="RecordCuiaba.br" tvg-name="TV Vila Real (Record MT)" tvg-logo="https://i.imgur.com/Z1uWe7g.png" group-title="BRASIL - TV REGIONAIS",TV Vila Real (Record MT)
+https://cdn.jmvstream.com/w/LVW-10841/LVW10841_mT77z9o2cP/playlist.m3u8
+#EXTINF:-1 tvg-id="SICTV.br" tvg-name="SIC TV (Record RO)" tvg-logo="https://i.imgur.com/mHxQyB2.png" group-title="BRASIL - TV REGIONAIS",SIC TV (Record RO)
+https://parecisfmlive.brasilstream.com.br/hls/parecisfmlive/index.m3u8
+#EXTINF:-1 tvg-id="TVArapuan.br" tvg-name="TV Arapuan (Band PB)" tvg-logo="https://i.imgur.com/3395A2h.png" group-title="BRASIL - TV REGIONAIS",TV Arapuan (Band PB)
+https://5b7f3c45ab7c2.streamlock.net/arapuan/ngrp:arapuan_all/playlist.m3u8
+#EXTINF:-1 tvg-id="SBT.br" tvg-name="Aratu On (SBT BA)" tvg-logo="https://i.imgur.com/Ht4jCab.png" group-title="BRASIL - TV REGIONAIS",Aratu On (SBT BA)
+https://cdn.live.br1.jmvstream.com/w/LVW-9359/LVW9359_XSyReL0QVf/playlist.m3u8
+#EXTINF:-1 tvg-id="SBT.br" tvg-name="SBT Interior (SP)" tvg-logo="https://i.imgur.com/IkZfa4j.png" group-title="BRASIL - TV REGIONAIS",SBT Interior (SP)
+https://cdn.jmvstream.com/w/LVW-10801/LVW10801_Xvg4R0u57n/playlist.m3u8
+#EXTINF:-1 tvg-id="SBT.br" tvg-name="SBT Nova Mutum (MT)" tvg-logo="https://upload.wikimedia.org/wikipedia/pt/d/d0/Logotipo_do_SBT_Nova_Mutum.png" group-title="BRASIL - TV REGIONAIS",SBT Nova Mutum (MT)
+https://video09.logicahost.com.br/sbtmutum/sbtmutum/playlist.m3u8
+#EXTINF:-1 tvg-id="RedeTV.br" tvg-name="Rede TV! Mais" tvg-logo="https://i.ibb.co/F0Tm2WP/2103f4c07b851d64b4c96955765a9a95.png" group-title="BRASIL - TV REGIONAIS",Rede TV! Mais
+https://cdn.live.br1.jmvstream.com/webtv/AVJ-15235/playlist/playlist.m3u8
+#EXTINF:-1 tvg-id="RedeTV.br" tvg-name="O Dia TV (RedeTV! PI)" tvg-logo="https://i.imgur.com/1LUbAVP.png" group-title="BRASIL - TV REGIONAIS",O Dia TV (RedeTV! PI)
+https://6836041ea1117.streamlock.net/tvodia/tvodia/playlist.m3u8
+#EXTINF:-1 tvg-id="RedeMeioNorte.br@SD" tvg-name="Rede Meio Norte (PI)" tvg-logo="https://i.imgur.com/KVdTi0M.png" group-title="BRASIL - TV REGIONAIS",Rede Meio Norte (PI)
+https://maystreaming.cloudecast.com/redemeio/index.m3u8
+#EXTINF:-1 tvg-id="RedeNGT.br" tvg-name="Rede NGT (SP/RJ)" tvg-logo="https://i.imgur.com/ZFN1R4B.png" group-title="BRASIL - TV REGIONAIS",Rede NGT (SP/RJ)
+https://isaocorp.cloudecast.com/ngt/index.m3u8
+#EXTINF:-1 tvg-id="TVCidadeVerdeCuiaba.br@SD" tvg-name="TV Cidade Verde Cuiabá (MT)" tvg-logo="https://i.imgur.com/e67h04h.png" group-title="BRASIL - TV REGIONAIS",TV Cidade Verde Cuiabá (MT)
+https://televisaocidadeverde.brasilstream.com.br/hls/televisaocidadeverde/index.m3u8
+#EXTINF:-1 tvg-id="TVPassoFundo.br@SD" tvg-name="TV Passo Fundo (RS)" tvg-logo="https://i.imgur.com/QFE6TiV.png" group-title="BRASIL - TV REGIONAIS",TV Passo Fundo (RS)
+https://5a57bda70564a.streamlock.net/tvpasso/tvpasso.sdp/playlist.m3u8
+#EXTINF:-1 tvg-id="TVCOMMaceio.br@SD" tvg-name="TVCOM Maceió (AL)" tvg-logo="https://i.imgur.com/IE7IZzi.png" group-title="BRASIL - TV REGIONAIS",TVCOM Maceió (AL)
+https://srv5.zcast.com.br/tvcommaceio/tvcommaceio/playlist.m3u8
+#EXTINF:-1 tvg-id="TCM10HD.br@SD" tvg-name="TCM 10 HD (RN)" tvg-logo="https://i.imgur.com/aMuMVvB.png" group-title="BRASIL - TV REGIONAIS",TCM 10 HD (RN)
+https://live.tcm10.com.br/tcm10hd/stream.m3u8
+#EXTINF:-1 tvg-id="RecordNews.br" tvg-name="Record News" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/46/Record_News_logo_2023.svg" group-title="BRASIL - NOTICIAS",Record News
+https://rnw-rn.otteravision.com/rnw/rn/rnw_rn.m3u8
+#EXTINF:-1 tvg-id="SBTNews.br" tvg-name="SBT News" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/42/SBT_News_2025.svg" group-title="BRASIL - NOTICIAS",SBT News
+https://dai.google.com/linear/hls/event/1XSOdtQ0SH2G8OEmEfGgjQ/master.m3u8
+#EXTINF:-1 tvg-id="TIMESExclusivoCNBC.br" tvg-name="Times Brasil (CNBC)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Times_Brasil_CNBC_logo_2025.svg/960px-Times_Brasil_CNBC_logo_2025.svg.png" group-title="BRASIL - NOTICIAS",Times Brasil (CNBC)
+https://ssai2-ads.api.leiniao.com/global-adinsertion-api/hls/live/v2/21fdb6dd7491406bba86497a24390a25/playlist.m3u8
+#EXTINF:-1 tvg-id="VEJAPlusTV.br@HD" tvg-name="VEJA+ TV" tvg-logo="https://i.imgur.com/n0pxHo4.png" group-title="BRASIL - NOTICIAS",VEJA+ TV
+https://gpa-vja.otteravision.com/gpa/vja/vja.m3u8
+#EXTINF:-1 tvg-id="CANALUOL.br" tvg-name="Canal UOL" tvg-logo="https://conteudo.imguol.com.br/c/play/logo_canaluol_2024.svg" group-title="BRASIL - NOTICIAS",Canal UOL
+https://video24.mais.uol.com.br/live/6146.m3u8
+#EXTINF:-1 tvg-id="666c9c60a7efd40008f552f0" tvg-name="BM&C News" tvg-logo="https://i.imgur.com/pOUY2Uz.png" group-title="BRASIL - NOTICIAS",BM&C News
+https://jmp2.uk/plu-666c9c60a7efd40008f552f0.m3u8
+#EXTINF:-1 tvg-id="619e6614c9d9650007a2b171" tvg-name="Euronews Português" tvg-logo="https://i.imgur.com/8t9mdg9.png" group-title="BRASIL - NOTICIAS",Euronews Português
+https://jmp2.uk/plu-619e6614c9d9650007a2b171.m3u8
+#EXTINF:-1 tvg-id="5f120e94a5714d00074576a1" tvg-name="Pluto TV Cine Sucessos" tvg-logo="https://images.pluto.tv/channels/5f120e94a5714d00074576a1/colorLogoPNG.png" group-title="BRASIL - FILMES",Pluto TV Cine Sucessos
+https://jmp2.uk/plu-5f120e94a5714d00074576a1.m3u8
+#EXTINF:-1 tvg-id="5f120f41b7d403000783a6d6" tvg-name="Pluto TV Filmes Ação" tvg-logo="https://images.pluto.tv/channels/5f120f41b7d403000783a6d6/colorLogoPNG.png" group-title="BRASIL - FILMES",Pluto TV Filmes Ação
+https://jmp2.uk/plu-5f120f41b7d403000783a6d6.m3u8
+#EXTINF:-1 tvg-id="5f12101f0b12f00007844c7c" tvg-name="Pluto TV Cine Comédia" tvg-logo="https://images.pluto.tv/channels/5f12101f0b12f00007844c7c/colorLogoPNG_1732662798298.png" group-title="BRASIL - FILMES",Pluto TV Cine Comédia
+https://jmp2.uk/plu-5f12101f0b12f00007844c7c.m3u8
+#EXTINF:-1 tvg-id="5f1210d14ae1f80007bafb1d" tvg-name="Pluto TV Cine Drama" tvg-logo="https://images.pluto.tv/channels/5f1210d14ae1f80007bafb1d/colorLogoPNG.png" group-title="BRASIL - FILMES",Pluto TV Cine Drama
+https://jmp2.uk/plu-5f1210d14ae1f80007bafb1d.m3u8
+#EXTINF:-1 tvg-id="5f5a545d0dbf7f0007c09408" tvg-name="Pluto TV Filmes Nacionais" tvg-logo="https://images.pluto.tv/channels/5f5a545d0dbf7f0007c09408/colorLogoPNG_1732044719987.png" group-title="BRASIL - FILMES",Pluto TV Filmes Nacionais
+https://jmp2.uk/plu-5f5a545d0dbf7f0007c09408.m3u8
+#EXTINF:-1 tvg-id="5fa1612a669ba0000702017b" tvg-name="Pluto TV Cine Clássicos" tvg-logo="https://images.pluto.tv/channels/5fa1612a669ba0000702017b/colorLogoPNG_1733440556804.png" group-title="BRASIL - FILMES",Pluto TV Cine Clássicos
+https://jmp2.uk/plu-5fa1612a669ba0000702017b.m3u8
+#EXTINF:-1 tvg-id="5fa15ad6367e170007cdd098" tvg-name="Pluto TV Ficção Científica" tvg-logo="https://images.pluto.tv/channels/5fa15ad6367e170007cdd098/colorLogoPNG.png" group-title="BRASIL - FILMES",Pluto TV Ficção Científica
+https://jmp2.uk/plu-5fa15ad6367e170007cdd098.m3u8
+#EXTINF:-1 tvg-id="5f171d3442a0500007362f22" tvg-name="Pluto TV Filmes Suspense" tvg-logo="https://images.pluto.tv/channels/5f171d3442a0500007362f22/colorLogoPNG.png" group-title="BRASIL - FILMES",Pluto TV Filmes Suspense
+https://jmp2.uk/plu-5f171d3442a0500007362f22.m3u8
+#EXTINF:-1 tvg-id="5f12111c9e6c2c00078ef3bb" tvg-name="Pluto TV Cine Terror" tvg-logo="https://images.pluto.tv/channels/5f12111c9e6c2c00078ef3bb/colorLogoPNG.png" group-title="BRASIL - FILMES",Pluto TV Cine Terror
+https://jmp2.uk/plu-5f12111c9e6c2c00078ef3bb.m3u8
+#EXTINF:-1 tvg-id="MyTimeMovieNetwork.br@SD" tvg-name="MyTime Movie Network Brasil" tvg-logo="https://i.imgur.com/aiGQtzI.png" group-title="BRASIL - FILMES",MyTime Movie Network Brasil
+https://appletree-mytime-samsungbrazil.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="66c79a4262e5510008ff68a5" tvg-name="Pluto TV Filmes Aventura" tvg-logo="https://images.pluto.tv/channels/66c79a4262e5510008ff68a5/colorLogoPNG.png" group-title="BRASIL - FILMES",Pluto TV Filmes Aventura
+https://jmp2.uk/plu-66c79a4262e5510008ff68a5.m3u8
+#EXTINF:-1 tvg-id="6806d62369aec5b19cd628c0" tvg-name="Pluto TV Filmes de Luta" tvg-logo="https://images.pluto.tv/channels/6806d62369aec5b19cd628c0/colorLogoPNG_1746817781806.png" group-title="BRASIL - FILMES",Pluto TV Filmes de Luta
+https://jmp2.uk/plu-6806d62369aec5b19cd628c0.m3u8
+#EXTINF:-1 tvg-id="5f171f988ab9780007fa95ea" tvg-name="Pluto TV Cine Romance" tvg-logo="https://images.pluto.tv/channels/5f171f988ab9780007fa95ea/colorLogoPNG_1771344977802.png" group-title="BRASIL - FILMES",Pluto TV Cine Romance
+https://jmp2.uk/plu-5f171f988ab9780007fa95ea.m3u8
+#EXTINF:-1 tvg-id="5f171f032cd22e0007f17f3d" tvg-name="Pluto TV Cine Família" tvg-logo="https://images.pluto.tv/channels/5f171f032cd22e0007f17f3d/colorLogoPNG_1732045254120.png" group-title="BRASIL - FILMES",Pluto TV Cine Família
+https://jmp2.uk/plu-5f171f032cd22e0007f17f3d.m3u8
+#EXTINF:-1 tvg-id="6479ff764f5ba5000878dfe2" tvg-name="Pluto TV Cine Crime" tvg-logo="https://images.pluto.tv/channels/6479ff764f5ba5000878dfe2/colorLogoPNG.png" group-title="BRASIL - FILMES",Pluto TV Cine Crime
+https://jmp2.uk/plu-6479ff764f5ba5000878dfe2.m3u8
+#EXTINF:-1 tvg-id="663b9dc7cb3ea10008f1a0ce" tvg-name="Pluto TV Bang Bang" tvg-logo="https://images.pluto.tv/channels/663b9dc7cb3ea10008f1a0ce/colorLogoPNG.png" group-title="BRASIL - FILMES",Pluto TV Bang Bang
+https://jmp2.uk/plu-663b9dc7cb3ea10008f1a0ce.m3u8
+#EXTINF:-1 tvg-id="663b9de4f999220008230fa8" tvg-name="Pluto TV Netmovies" tvg-logo="https://images.pluto.tv/channels/663b9de4f999220008230fa8/colorLogoPNG.png" group-title="BRASIL - FILMES",Pluto TV Netmovies
+https://jmp2.uk/plu-663b9de4f999220008230fa8.m3u8
+#EXTINF:-1 tvg-id="61b790b985706b00072cb797" tvg-name="Adrenalina Pura TV (Pluto TV)" tvg-logo="https://i.imgur.com/Pvid2iH.png" group-title="BRASIL - FILMES",Adrenalina Pura TV (Pluto TV)
+https://jmp2.uk/plu-61b790b985706b00072cb797.m3u8
+#EXTINF:-1 tvg-id="6474ab1da51cb80008bfb5f4" tvg-name="Pluto TV Séries Ação" tvg-logo="https://images.pluto.tv/channels/6474ab1da51cb80008bfb5f4/colorLogoPNG.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",Pluto TV Séries Ação
+https://jmp2.uk/plu-6474ab1da51cb80008bfb5f4.m3u8
+#EXTINF:-1 tvg-id="655e5bc94261ca000810cb17" tvg-name="Pluto TV Séries Comédia" tvg-logo="https://images.pluto.tv/channels/655e5bc94261ca000810cb17/colorLogoPNG.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",Pluto TV Séries Comédia
+https://jmp2.uk/plu-655e5bc94261ca000810cb17.m3u8
+#EXTINF:-1 tvg-id="65f060d84e01740008d7421f" tvg-name="Pluto TV Séries Drama" tvg-logo="https://images.pluto.tv/channels/65f060d84e01740008d7421f/colorLogoPNG.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",Pluto TV Séries Drama
+https://jmp2.uk/plu-65f060d84e01740008d7421f.m3u8
+#EXTINF:-1 tvg-id="5f512365abe1f50007d3ff56" tvg-name="Pluto TV Novelas BR" tvg-logo="https://images.pluto.tv/channels/5f512365abe1f50007d3ff56/colorLogoPNG.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",Pluto TV Novelas BR
+https://jmp2.uk/plu-5f512365abe1f50007d3ff56.m3u8
+#EXTINF:-1 tvg-id="6077045b6031bd00078de127" tvg-name="MasterChef (Pluto TV)" tvg-logo="https://i.imgur.com/lOuySbz.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",MasterChef (Pluto TV)
+https://jmp2.uk/plu-6077045b6031bd00078de127.m3u8
+#EXTINF:-1 tvg-id="5fd1419a3b4f4b000773ba85" tvg-name="Tastemade Brasil" tvg-logo="https://i.imgur.com/FPy4zF4.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",Tastemade Brasil
+https://jmp2.uk/plu-5fd1419a3b4f4b000773ba85.m3u8
+#EXTINF:-1 tvg-id="5f5141c1605ddf000748eb1b" tvg-name="FailArmy Brasil" tvg-logo="https://i.imgur.com/VIpQJxL.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",FailArmy Brasil
+https://jmp2.uk/plu-5f5141c1605ddf000748eb1b.m3u8
+#EXTINF:-1 tvg-id="Lke.br@SD" tvg-name="L!ke" tvg-logo="https://i.imgur.com/chHsCzB.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",L!ke
+https://cnl-cl.otteravision.com/cnl/cl_h265/cl_h265.m3u8
+#EXTINF:-1 tvg-id="6474ab5cdc7a760008745008" tvg-name="Pluto TV Séries Criminais" tvg-logo="https://images.pluto.tv/channels/6474ab5cdc7a760008745008/colorLogoPNG.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",Pluto TV Séries Criminais
+https://jmp2.uk/plu-6474ab5cdc7a760008745008.m3u8
+#EXTINF:-1 tvg-id="63d2ba2f60bc8f0008981a0e" tvg-name="Pluto TV Séries Sci-Fi" tvg-logo="https://images.pluto.tv/channels/63d2ba2f60bc8f0008981a0e/colorLogoPNG.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",Pluto TV Séries Sci-Fi
+https://jmp2.uk/plu-63d2ba2f60bc8f0008981a0e.m3u8
+#EXTINF:-1 tvg-id="5f99ac4fded33000078f29ab" tvg-name="Star Trek (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/5efbd39f8c4ce900075d7698/colorLogoPNG.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",Star Trek (Pluto TV)
+https://jmp2.uk/plu-5f99ac4fded33000078f29ab.m3u8
+#EXTINF:-1 tvg-id="63eb9c5351f5d000085e8d7e" tvg-name="CSI: Miami BR (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/63eb9c5351f5d000085e8d7e/colorLogoPNG.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",CSI: Miami BR (Pluto TV)
+https://jmp2.uk/plu-63eb9c5351f5d000085e8d7e.m3u8
+#EXTINF:-1 tvg-id="63eb9fdda995710008991c54" tvg-name="NCIS (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/63eb9fdda995710008991c54/colorLogoPNG.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",NCIS (Pluto TV)
+https://jmp2.uk/plu-63eb9fdda995710008991c54.m3u8
+#EXTINF:-1 tvg-id="63eb9dc84e83e70008abea92" tvg-name="MacGyver (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/63eb9dc84e83e70008abea92/colorLogoPNG.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",MacGyver (Pluto TV)
+https://jmp2.uk/plu-63eb9dc84e83e70008abea92.m3u8
+#EXTINF:-1 tvg-id="5f357e91b18f0b00073583d2" tvg-name="Comedy Central Pluto TV BR" tvg-logo="https://images.pluto.tv/channels/5f357e91b18f0b00073583d2/colorLogoPNG.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",Comedy Central Pluto TV BR
+https://jmp2.uk/plu-5f357e91b18f0b00073583d2.m3u8
+#EXTINF:-1 tvg-id="609ae66b359b270007869ff1" tvg-name="South Park (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/609ae66b359b270007869ff1/colorLogoPNG_1733160636316.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",South Park (Pluto TV)
+https://jmp2.uk/plu-609ae66b359b270007869ff1.m3u8
+#EXTINF:-1 tvg-id="5f1212ad1728050007a523b8" tvg-name="Pluto TV Retrô" tvg-logo="https://i.imgur.com/wztO3GM.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",Pluto TV Retrô
+https://jmp2.uk/plu-5f1212ad1728050007a523b8.m3u8
+#EXTINF:-1 tvg-id="5f1ef23020a5ac0007e5e8ea" tvg-name="Pluto TV Cozinha" tvg-logo="https://images.pluto.tv/channels/5f1ef23020a5ac0007e5e8ea/colorLogoPNG.png" group-title="BRASIL - SERIES & ENTRETENIMENTO",Pluto TV Cozinha
+https://jmp2.uk/plu-5f1ef23020a5ac0007e5e8ea.m3u8
+#EXTINF:-1 tvg-id="6298bd10d88ef000073f16b7" tvg-name="Smithsonian Channel (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/6298bd10d88ef000073f16b7/colorLogoPNG.png" group-title="BRASIL - DOCUMENTARIOS",Smithsonian Channel (Pluto TV)
+https://jmp2.uk/plu-6298bd10d88ef000073f16b7.m3u8
+#EXTINF:-1 tvg-id="5f1ef1a8cec6be00072a7ac9" tvg-name="Pluto TV História" tvg-logo="https://images.pluto.tv/channels/5f1ef1a8cec6be00072a7ac9/colorLogoPNG_1754405659295.png" group-title="BRASIL - DOCUMENTARIOS",Pluto TV História
+https://jmp2.uk/plu-5f1ef1a8cec6be00072a7ac9.m3u8
+#EXTINF:-1 tvg-id="5f32cf37c9ff2b00082adbc8" tvg-name="Pluto TV Investigação" tvg-logo="https://i.imgur.com/JlQq0YJ.png" group-title="BRASIL - DOCUMENTARIOS",Pluto TV Investigação
+https://jmp2.uk/plu-5f32cf37c9ff2b00082adbc8.m3u8
+#EXTINF:-1 tvg-id="5f1213ba0ecebc00070e170f" tvg-name="Pluto TV Natureza" tvg-logo="https://images.pluto.tv/channels/5f1213ba0ecebc00070e170f/colorLogoPNG.png" group-title="BRASIL - DOCUMENTARIOS",Pluto TV Natureza
+https://jmp2.uk/plu-5f1213ba0ecebc00070e170f.m3u8
+#EXTINF:-1 tvg-id="6474aa984cfc2c0008883a92" tvg-name="Pluto TV Animais" tvg-logo="https://images.pluto.tv/channels/6474aa984cfc2c0008883a92/colorLogoPNG.png" group-title="BRASIL - DOCUMENTARIOS",Pluto TV Animais
+https://jmp2.uk/plu-6474aa984cfc2c0008883a92.m3u8
+#EXTINF:-1 tvg-id="6014761dfb91870008ea6463" tvg-name="Pluto TV Turbo" tvg-logo="https://images.pluto.tv/channels/6014761dfb91870008ea6463/colorLogoPNG.png" group-title="BRASIL - DOCUMENTARIOS",Pluto TV Turbo
+https://jmp2.uk/plu-6014761dfb91870008ea6463.m3u8
+#EXTINF:-1 tvg-id="5f32d432d612e50007e56133" tvg-name="Pluto TV Viagens" tvg-logo="https://images.pluto.tv/channels/5f32d432d612e50007e56133/colorLogoPNG_1769016717502.png" group-title="BRASIL - DOCUMENTARIOS",Pluto TV Viagens
+https://jmp2.uk/plu-5f32d432d612e50007e56133.m3u8
+#EXTINF:-1 tvg-id="WaterBear.ch@SD" tvg-name="WaterBear (Natureza Mundo)" tvg-logo="https://framerusercontent.com/images/41VQQ7F0fYlp1MX1N4Ixog5QnPI.png" group-title="BRASIL - DOCUMENTARIOS",WaterBear (Natureza Mundo)
+https://amg01415-waterbearnetwor-waterbear-samsunguk-1h0y8.amagi.tv/playlist/amg01415-waterbearnetwor-waterbear-samsunguk/playlist.m3u8
+#EXTINF:-1 tvg-id="FIFAPlus.uk@Portuguese" tvg-name="FIFA+ Português" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png" group-title="BRASIL - ESPORTES",FIFA+ Português
+https://e3be9ac5.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctYnJfRklGQVBsdXNQb3J0dWd1ZXNlX0hMUw/playlist.m3u8
+#EXTINF:-1 tvg-id="RedBullTV.at@BR" tvg-name="Red Bull TV Brasil" tvg-logo="https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png" group-title="BRASIL - ESPORTES",Red Bull TV Brasil
+https://d03ae6b5c6724c24867e97a3dc04934a.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-1026-WORBBRPTFAST-WHALETVPLUS/1026/hls/master/playlist.m3u8
+#EXTINF:-1 tvg-id="5f32d2db0af67400077f29c4" tvg-name="Pluto TV Esportes" tvg-logo="https://images.pluto.tv/channels/5f32d2db0af67400077f29c4/colorLogoSVG_1780355759776.svg" group-title="BRASIL - ESPORTES",Pluto TV Esportes
+https://jmp2.uk/plu-5f32d2db0af67400077f29c4.m3u8
+#EXTINF:-1 tvg-id="5f997e44949bc70007a6941e" tvg-name="Turma da Mônica (Pluto TV)" tvg-logo="https://i.imgur.com/nrvPPrW.png" group-title="BRASIL - INFANTIL & ANIMES",Turma da Mônica (Pluto TV)
+https://jmp2.uk/plu-5f997e44949bc70007a6941e.m3u8
+#EXTINF:-1 tvg-id="5f1214a637c6fd00079c652f" tvg-name="Pluto TV Kids" tvg-logo="https://images.pluto.tv/channels/5f1214a637c6fd00079c652f/colorLogoPNG.png" group-title="BRASIL - INFANTIL & ANIMES",Pluto TV Kids
+https://jmp2.uk/plu-5f1214a637c6fd00079c652f.m3u8
+#EXTINF:-1 tvg-id="5f12141b146d760007934ea7" tvg-name="Pluto TV Junior" tvg-logo="https://images.pluto.tv/channels/5f12141b146d760007934ea7/colorLogoPNG.png" group-title="BRASIL - INFANTIL & ANIMES",Pluto TV Junior
+https://jmp2.uk/plu-5f12141b146d760007934ea7.m3u8
+#EXTINF:-1 tvg-id="5f5c216df68f920007888315" tvg-name="O Reino Infantil" tvg-logo="https://i.imgur.com/qoVxc13.png" group-title="BRASIL - INFANTIL & ANIMES",O Reino Infantil
+https://jmp2.uk/plu-5f5c216df68f920007888315.m3u8
+#EXTINF:-1 tvg-id="655e5c4d2c46f3000877a54b" tvg-name="Pluto TV Desenhos Clássicos" tvg-logo="https://images.pluto.tv/channels/655e5c4d2c46f3000877a54b/colorLogoPNG.png" group-title="BRASIL - INFANTIL & ANIMES",Pluto TV Desenhos Clássicos
+https://jmp2.uk/plu-655e5c4d2c46f3000877a54b.m3u8
+#EXTINF:-1 tvg-id="5f12136385bccc00070142ed" tvg-name="Pluto TV Anime Brasil" tvg-logo="https://images.pluto.tv/channels/5f12136385bccc00070142ed/colorLogoPNG_1777595293242.png" group-title="BRASIL - INFANTIL & ANIMES",Pluto TV Anime Brasil
+https://jmp2.uk/plu-5f12136385bccc00070142ed.m3u8
+#EXTINF:-1 tvg-id="5f6df5a173d7340007c559f7" tvg-name="Naruto Brasil (Pluto TV)" tvg-logo="https://i.imgur.com/M8X3Kvc.png" group-title="BRASIL - INFANTIL & ANIMES",Naruto Brasil (Pluto TV)
+https://jmp2.uk/plu-5f6df5a173d7340007c559f7.m3u8
+#EXTINF:-1 tvg-id="624b1c8d4321e200073ee421" tvg-name="One Piece Brasil (Pluto TV)" tvg-logo="https://i.imgur.com/XsvbAWR.png" group-title="BRASIL - INFANTIL & ANIMES",One Piece Brasil (Pluto TV)
+https://jmp2.uk/plu-624b1c8d4321e200073ee421.m3u8
+#EXTINF:-1 tvg-id="62545c0b002f4b0007688b61" tvg-name="Bob Esponja (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/62545c0b002f4b0007688b61/colorLogoPNG.png" group-title="BRASIL - INFANTIL & ANIMES",Bob Esponja (Pluto TV)
+https://jmp2.uk/plu-62545c0b002f4b0007688b61.m3u8
+#EXTINF:-1 tvg-id="6759eeb1bd523200083b4f29" tvg-name="Avatar: A Lenda de Aang (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/6759eeb1bd523200083b4f29/colorLogoPNG.png" group-title="BRASIL - INFANTIL & ANIMES",Avatar: A Lenda de Aang (Pluto TV)
+https://jmp2.uk/plu-6759eeb1bd523200083b4f29.m3u8
+#EXTINF:-1 tvg-id="6824ce10c5d53e1351ceb8d1" tvg-name="Nickelodeon Clássico (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/5f12151794c1800007a8ae63/colorLogoPNG_1750157164414.png" group-title="BRASIL - INFANTIL & ANIMES",Nickelodeon Clássico (Pluto TV)
+https://jmp2.uk/plu-6824ce10c5d53e1351ceb8d1.m3u8
+#EXTINF:-1 tvg-id="6824ce95f09106f4b18f4114" tvg-name="Nick Jr. Club (Pluto TV)" tvg-logo="https://images.pluto.tv/channels/5f121460b73ac6000719fbaf/colorLogoPNG_1748348856602.png" group-title="BRASIL - INFANTIL & ANIMES",Nick Jr. Club (Pluto TV)
+https://jmp2.uk/plu-6824ce95f09106f4b18f4114.m3u8
+#EXTINF:-1 tvg-id="604b79c558393100078faeef" tvg-name="Pluto TV Anime Ação" tvg-logo="https://images.pluto.tv/channels/604b79c558393100078faeef/colorLogoPNG.png" group-title="BRASIL - INFANTIL & ANIMES",Pluto TV Anime Ação
+https://jmp2.uk/plu-604b79c558393100078faeef.m3u8
+#EXTINF:-1 tvg-id="5ff609de50ab210008025c1b" tvg-name="Tokusato (Pluto TV)" tvg-logo="https://i.imgur.com/tWpjXtl.png" group-title="BRASIL - INFANTIL & ANIMES",Tokusato (Pluto TV)
+https://jmp2.uk/plu-5ff609de50ab210008025c1b.m3u8
+#EXTINF:-1 tvg-id="TraceBrazuca.fr@HD" tvg-name="Trace Brazuca (Brasil)" tvg-logo="https://i.imgur.com/DFBocPu.png" group-title="BRASIL - MUSICA & CLIPS",Trace Brazuca (Brasil)
+https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01131-tracetv-tracebrazuca-samsungbr/playlist.m3u8
+#EXTINF:-1 tvg-id="6047fbdbbb776a0007e7f2ff" tvg-name="MTV Biggest Pop BR" tvg-logo="https://images.pluto.tv/channels/6047fbdbbb776a0007e7f2ff/colorLogoPNG.png" group-title="BRASIL - MUSICA & CLIPS",MTV Biggest Pop BR
+https://jmp2.uk/plu-6047fbdbbb776a0007e7f2ff.m3u8
+#EXTINF:-1 tvg-id="66a01dcb8561260008b0a41d" tvg-name="MTV Classic BR" tvg-logo="https://images.pluto.tv/channels/66a01dcb8561260008b0a41d/colorLogoPNG.png" group-title="BRASIL - MUSICA & CLIPS",MTV Classic BR
+https://jmp2.uk/plu-66a01dcb8561260008b0a41d.m3u8
+#EXTINF:-1 tvg-id="604b91e0692f770007d9f33f" tvg-name="Pluto TV Shows por Stingray" tvg-logo="https://images.pluto.tv/channels/604b91e0692f770007d9f33f/colorLogoPNG.png" group-title="BRASIL - MUSICA & CLIPS",Pluto TV Shows por Stingray
+https://jmp2.uk/plu-604b91e0692f770007d9f33f.m3u8
+#EXTINF:-1 tvg-id="RedeGospel.br" tvg-name="Rede Gospel" tvg-logo="https://i.imgur.com/mttSwgO.png" group-title="BRASIL - RELIGIOSOS",Rede Gospel
+https://cdn.live.br1.jmvstream.com/w/LVW-8719/LVW8719_AcLVAxWy5J/playlist.m3u8
+#EXTINF:-1 tvg-id="RITTV.br" tvg-name="RIT TV" tvg-logo="https://i.imgur.com/Unjs1wi.png" group-title="BRASIL - RELIGIOSOS",RIT TV
+https://acesso.ecast.site:3648/live/ritlive.m3u8
+#EXTINF:-1 tvg-id="RedeBoasNovas.br" tvg-name="Boas Novas" tvg-logo="https://i.imgur.com/ZqhizdP.png" group-title="BRASIL - RELIGIOSOS",Boas Novas
+https://cdn.jmvstream.com/w/LVW-9375/LVW9375_6i0wPBCHYc/playlist.m3u8
+#EXTINF:-1 tvg-id="GospelMovieTV.br@SD" tvg-name="Gospel Movie TV" tvg-logo="https://i.imgur.com/cQN3nWt.png" group-title="BRASIL - RELIGIOSOS",Gospel Movie TV
+https://stmv1.srvif.com/gospelf/gospelf/playlist.m3u8
+#EXTINF:-1 tvg-id="GospelCartoon.br@SD" tvg-name="Gospel Cartoon" tvg-logo="https://i.imgur.com/yxjPno5.png" group-title="BRASIL - RELIGIOSOS",Gospel Cartoon
+https://stmv1.srvif.com/gospelcartoon/gospelcartoon/playlist.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="Band FM 96.1 (SP)" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Band FM 96.1 (SP)
+https://playerservices.streamtheworld.com/api/livestream-redirect/BANDFM_SPAAC.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Bandeirantes 90.9 FM (SP)" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Rádio Bandeirantes 90.9 FM (SP)
+https://playerservices.streamtheworld.com/api/livestream-redirect/RadioBandeirantesAAC.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="BandNews FM (SP)" tvg-logo="https://img.radios.com.br/radio/lg/radio24477_1579261235.jpg" radio="true" group-title="BRASIL - RADIOS",BandNews FM (SP)
+https://playerservices.streamtheworld.com/api/livestream-redirect/BANDNEWSFM_SPAAC.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="CBN São Paulo" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",CBN São Paulo
+https://playerservices.streamtheworld.com/api/livestream-redirect/CBN_SPAAC.aac
+#EXTINF:-1 tvg-id="" tvg-name="Antena 1 FM 94.7 (SP)" tvg-logo="https://www.antena1.com.br/apple-touch-icon.png" radio="true" group-title="BRASIL - RADIOS",Antena 1 FM 94.7 (SP)
+http://antena1.newradio.it/stream
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Mix 106.3 FM (SP)" tvg-logo="https://img.radios.com.br/radio/lg/radio13955_1720711597.png" radio="true" group-title="BRASIL - RADIOS",Rádio Mix 106.3 FM (SP)
+https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_SAOPAULOAAC.aac
+#EXTINF:-1 tvg-id="" tvg-name="FM O Dia 100.5 (RJ)" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",FM O Dia 100.5 (RJ)
+http://streaming.livespanel.com:20000/live
+#EXTINF:-1 tvg-id="" tvg-name="Jovem Pan FM 99.1 (BH)" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Jovem Pan FM 99.1 (BH)
+https://8062.brasilstream.com.br/stream?origem=task_site
+#EXTINF:-1 tvg-id="" tvg-name="Positividade FM" tvg-logo="https://positividade.fm/wp-content/uploads/2022/04/positividade-fm.png" radio="true" group-title="BRASIL - RADIOS",Positividade FM
+https://27573.live.streamtheworld.com/POSITIVIDADE_FM_SC
+#EXTINF:-1 tvg-id="" tvg-name="Massa FM 101.1" tvg-logo="https://tudoradio.com/img/uploads/radios/radio_massafmpontagrossa.png" radio="true" group-title="BRASIL - RADIOS",Massa FM 101.1
+https://live.virtualcast.com.br/massapontagrossa
+#EXTINF:-1 tvg-id="" tvg-name="80 Hits Brasil" tvg-logo="https://i.ibb.co/5x1yHdR0/LOGO2025.png" radio="true" group-title="BRASIL - RADIOS",80 Hits Brasil
+https://stm5.painelcast.com:7662/stream
+#EXTINF:-1 tvg-id="" tvg-name="Tropical Smooth Jazz (BR)" tvg-logo="https://public-rf-upload.minhawebradio.net/47137/favicon/6c0b5a4fbc04adeb8117f49ccabeb70b.jpg" radio="true" group-title="BRASIL - RADIOS",Tropical Smooth Jazz (BR)
+https://servidor32-3.brlogic.com:8230/live
+#EXTINF:-1 tvg-id="" tvg-name="Antena 1 São Paulo, SP (ZYD823 94,7 MHz FM) [aac]" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Antena 1 São Paulo, SP (ZYD823 94,7 MHz FM) [aac]
+http://antena1.newradio.it/stream?ext=.mp3
+#EXTINF:-1 tvg-id="" tvg-name="Radio Transdutor - Underground Electronic Music" tvg-logo="https://transdutor.com/radio_transdutor.png" radio="true" group-title="BRASIL - RADIOS",Radio Transdutor - Underground Electronic Music
+https://server28.srvsh.com.br:9138/
+#EXTINF:-1 tvg-id="" tvg-name="MIX São Paulo" tvg-logo="http://radiomixfm.com.br/wp-content/uploads/2017/06/logo-mix-pequeno.png" radio="true" group-title="BRASIL - RADIOS",MIX São Paulo
+https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_SAOPAULOAAC.aac?dist=mix-web-player-radio-ao-vivo&934992.6600449783
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Flashback Fm" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Rádio Flashback Fm
+http://hd.matutos.com.br:8008/;stream.mp3
+#EXTINF:-1 tvg-id="" tvg-name="Eurodance 90's Best" tvg-logo="https://ui-avatars.com/api/?name=Eurodance+90%27s+Best&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" radio="true" group-title="BRASIL - RADIOS",Eurodance 90's Best
+https://stream.zeno.fm/pdgmg8eu8k0uv
+#EXTINF:-1 tvg-id="" tvg-name="Antena 1 Rio de Janeiro, RJ (ZYD 463, 103,7 MHz FM)" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Antena 1 Rio de Janeiro, RJ (ZYD 463, 103,7 MHz FM)
+http://a1rj.streams.com.br:7801/sm
+#EXTINF:-1 tvg-id="" tvg-name="Mix Rio 102.1 Rio de Janeiro, RJ" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Mix Rio 102.1 Rio de Janeiro, RJ
+http://27443.live.streamtheworld.com/MIXRIOAAC_SC
+#EXTINF:-1 tvg-id="" tvg-name="CBN São Paulo" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",CBN São Paulo
+https://playerservices.streamtheworld.com/api/livestream-redirect/CBN_SPAAC_SC
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Batuta MPB - A webradio do Instituto Moreira Salles" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Rádio Batuta MPB - A webradio do Instituto Moreira Salles
+http://radioims.out.airtime.pro:8000/radioims_a
+#EXTINF:-1 tvg-id="" tvg-name="Vagalume.FM - O Melhor de Madonna" tvg-logo="https://img.vagalume.fm/img/apple-touch-icon.png" radio="true" group-title="BRASIL - RADIOS",Vagalume.FM - O Melhor de Madonna
+https://stream.vagalume.fm/hls/1524166883702216/aac.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="Jovem pan 95,9 FM" tvg-logo="https://www.radios.com.br/aovivo/radio-jovem-pan-959-fm/24574" radio="true" group-title="BRASIL - RADIOS",Jovem pan 95,9 FM
+https://cast4.audiostream.com.br:20004/jp95
+#EXTINF:-1 tvg-id="" tvg-name="Sertaneja 106.7" tvg-logo="https://assets.clubefm.com.br/uploads/site/logo/2/106-sertaneja-4fff3e1f118ab621432fa4d74136e042e86b6eedbabf561ded0dfd61123d980e.png" radio="true" group-title="BRASIL - RADIOS",Sertaneja 106.7
+https://sc4s.cdn.upx.com:8067/stream
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Studio Flashback" tvg-logo="https://pbs.twimg.com/media/GE7jNgZWQAEcxNb?format=png&name=240x240" radio="true" group-title="BRASIL - RADIOS",Rádio Studio Flashback
+https://stream-163.zeno.fm/6gv76f1xruquv?zs=SvdWy-tsTtCXPZ9IZC0ASA
+#EXTINF:-1 tvg-id="" tvg-name="Nova Brasil Fm São Paulo" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Nova Brasil Fm São Paulo
+https://playerservices.streamtheworld.com/api/livestream-redirect/NOVABRASIL_SPAAC.aac
+#EXTINF:-1 tvg-id="" tvg-name="MGT FORRÓ" tvg-logo="https://www.mgtradio.net/favicon.ico" radio="true" group-title="BRASIL - RADIOS",MGT FORRÓ
+https://cast.mgtradio.net/radio/8050/aac
+#EXTINF:-1 tvg-id="" tvg-name="Rádio MGT Sertanejo" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Rádio MGT Sertanejo
+https://cast.mgtradio.net/radio/8000/aac
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Melodia 97.5 FM" tvg-logo="https://img.radios.com.br/radio/lg/radio13848_1439401456.jpg" radio="true" group-title="BRASIL - RADIOS",Rádio Melodia 97.5 FM
+https://26573.live.streamtheworld.com/MELODIAFMAAC.aac?1771864900231
+#EXTINF:-1 tvg-id="" tvg-name="Bons Tempos FM" tvg-logo="https://static.radios.com.br/img/apple-touch-icon.png" radio="true" group-title="BRASIL - RADIOS",Bons Tempos FM
+https://server02.ouvir.radio.br:8050/stream?1609720768800
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Clube FM 99.1 - Recife (Oficial)" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Rádio Clube FM 99.1 - Recife (Oficial)
+https://radio.saopaulo01.com.br/8016/stream
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Rap Brasil" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Rádio Rap Brasil
+https://stream.zeno.fm/7c83b37e32quv
+#EXTINF:-1 tvg-id="" tvg-name="Casa dos Caipiras" tvg-logo="https://www.facebook.com/photo/?fbid=609917337351676&set=a.609917284018348&__tn__=%3C" radio="true" group-title="BRASIL - RADIOS",Casa dos Caipiras
+https://8758.brasilstream.com.br/stream
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Itatiaia 95.7 FM" tvg-logo="https://img.radios.com.br/radio/lg/radio14_1646746883.jpeg" radio="true" group-title="BRASIL - RADIOS",Rádio Itatiaia 95.7 FM
+https://8903.brasilstream.com.br/stream
+#EXTINF:-1 tvg-id="" tvg-name="Vagalume.FM - O Melhor de Paramore" tvg-logo="https://img.vagalume.fm/img/apple-touch-icon.png" radio="true" group-title="BRASIL - RADIOS",Vagalume.FM - O Melhor de Paramore
+https://stream.vagalume.fm/hls/1618433830478191/aac.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Gaúcha 93.7 FM" tvg-logo="https://img.radios.com.br/radio/lg/radio13176_1628168105.png" radio="true" group-title="BRASIL - RADIOS",Rádio Gaúcha 93.7 FM
+https://liverdgaupoa.rbsdirect.com.br/primary/gaucha_rbs.sdp/playlist.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="Radio Retrô Brasil" tvg-logo="https://www.radioretro.com.br/favicon.ico" radio="true" group-title="BRASIL - RADIOS",Radio Retrô Brasil
+http://s1.reliastream.com/proxy/radioret?mp=/stream:8076/;
+#EXTINF:-1 tvg-id="" tvg-name="Kiss FM São Paulo" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Kiss FM São Paulo
+https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_KISSFMAAC.aac?1655609055880
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Metropolitana 98.5 FM" tvg-logo="https://metropolitanafm.com.br/wp-content/themes/metro/assets/imgs/favicon/favicon-96x96-2.png" radio="true" group-title="BRASIL - RADIOS",Rádio Metropolitana 98.5 FM
+https://ice.fabricahost.com.br/metropolitana985sp
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Transamérica Hits (Barreiras)" tvg-logo="" radio="true" group-title="BRASIL - RADIOS",Rádio Transamérica Hits (Barreiras)
+http://servidor39.brlogic.com:8146/live
+#EXTINF:-1 tvg-id="" tvg-name="Radio Reggae Brasil" tvg-logo="https://manager.suaradionanet.net/storage/radios/reggaebrasil/site_basic/63f193d9235468.08684969.png" radio="true" group-title="BRASIL - RADIOS",Radio Reggae Brasil
+https://casthttps.suaradionanet.net/13805/stream
+#EXTINF:-1 tvg-id="" tvg-name="Rádio FM O Dia 99.7 FM" tvg-logo="https://img.radios.com.br/radio/lg/radio229211_1706128532.jpeg" radio="true" group-title="BRASIL - RADIOS",Rádio FM O Dia 99.7 FM
+https://wz7.servidoresbrasil.com:8274/stream
+#EXTINF:-1 tvg-id="" tvg-name="Radio Jovem Pan 99.1 FM Belo Horizonte" tvg-logo="https://s.jpimg.com.br/wp-content/themes/jovempan/assets/build/images/favicons/favicon-32x32.png" radio="true" group-title="BRASIL - RADIOS",Radio Jovem Pan 99.1 FM Belo Horizonte
+https://8062.brasilstream.com.br//stream?origem=jovem_pan_site
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Dance Anos 90" tvg-logo="https://ui-avatars.com/api/?name=R%C3%A1dio+Dance+Anos+90&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" radio="true" group-title="BRASIL - RADIOS",Rádio Dance Anos 90
+https://stream.zeno.fm/zx9h2b61u8quv
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Alvorada (MP3)" tvg-logo="https://www.alvoradafm.com.br/favicon.ico" radio="true" group-title="BRASIL - RADIOS",Rádio Alvorada (MP3)
+https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_ALVORADA.mp3
+#EXTINF:-1 tvg-id="" tvg-name="Rádio Roberto Carlos" tvg-logo="https://a.favicon.im/www.robertocarlos.com" radio="true" group-title="BRASIL - RADIOS",Rádio Roberto Carlos
+https://stream.zeno.fm/erbpkq1cz55vv
+#EXTINF:-1 tvg-id="" tvg-name="A Casa dos Maus Espíritos (1959)" tvg-logo="https://archive.org/services/img/house_on_haunted_hill_ipod" group-title="FILMES VOD - TERROR & SUSPENSE",A Casa dos Maus Espíritos (1959)
+https://archive.org/download/house_on_haunted_hill_ipod/house_on_haunted_hill.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Nosferatu (1922)" tvg-logo="https://archive.org/services/img/nosferatu_1922" group-title="FILMES VOD - TERROR & SUSPENSE",Nosferatu (1922)
+https://archive.org/download/nosferatu_1922/nosferatu_1922.mp4
+#EXTINF:-1 tvg-id="" tvg-name="O Gabinete do Dr. Caligari (1920)" tvg-logo="https://archive.org/services/img/DasKabinettdesDoktorCaligariTheCabinetofDrCaligari" group-title="FILMES VOD - TERROR & SUSPENSE",O Gabinete do Dr. Caligari (1920)
+https://archive.org/download/DasKabinettdesDoktorCaligariTheCabinetofDrCaligari/The_Cabinet_of_Dr._Caligari_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="A Pequena Loja dos Horrores (1960)" tvg-logo="https://archive.org/services/img/TheLittleShopOfHorrors1960" group-title="FILMES VOD - TERROR & SUSPENSE",A Pequena Loja dos Horrores (1960)
+https://archive.org/download/TheLittleShopOfHorrors1960/The-Little-Shop-of-Horrors.mp4
+#EXTINF:-1 tvg-id="" tvg-name="O Estranho - Orson Welles (1946)" tvg-logo="https://archive.org/services/img/TheStranger_0" group-title="FILMES VOD - TERROR & SUSPENSE",O Estranho - Orson Welles (1946)
+https://archive.org/download/TheStranger_0/The_Stranger.mp4
+#EXTINF:-1 tvg-id="" tvg-name="De Repente - Frank Sinatra (1954)" tvg-logo="https://archive.org/services/img/suddenly" group-title="FILMES VOD - TERROR & SUSPENSE",De Repente - Frank Sinatra (1954)
+https://archive.org/download/suddenly/suddenly.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes: Vestida para Matar (1946)" tvg-logo="https://archive.org/services/img/dressed_to_kill" group-title="FILMES VOD - TERROR & SUSPENSE",Sherlock Holmes: Vestida para Matar (1946)
+https://archive.org/download/dressed_to_kill/dressed_to_kill.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Jejum de Amor - His Girl Friday (1940)" tvg-logo="https://archive.org/services/img/his_girl_friday" group-title="FILMES VOD - CLASSICOS & COMEDIA",Jejum de Amor - His Girl Friday (1940)
+https://archive.org/download/his_girl_friday/his_girl_friday.mp4
+#EXTINF:-1 tvg-id="" tvg-name="A General - Buster Keaton (1926)" tvg-logo="https://archive.org/services/img/TheGeneral1926" group-title="FILMES VOD - CLASSICOS & COMEDIA",A General - Buster Keaton (1926)
+https://archive.org/download/TheGeneral1926/The_General_1926_720p.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Festival Charlie Chaplin" tvg-logo="https://archive.org/services/img/charlie_chaplin_film_fest" group-title="FILMES VOD - CLASSICOS & COMEDIA",Festival Charlie Chaplin
+https://archive.org/download/charlie_chaplin_film_fest/charlie_chaplin_film_fest.mp4
+#EXTINF:-1 tvg-id="" tvg-name="O Imigrante - Charlie Chaplin (1917)" tvg-logo="https://archive.org/services/img/CC_1917_06_17_TheImmigrant" group-title="FILMES VOD - CLASSICOS & COMEDIA",O Imigrante - Charlie Chaplin (1917)
+https://archive.org/download/CC_1917_06_17_TheImmigrant/CC_1917_06_17_TheImmigrant_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Abraham Lincoln (1930)" tvg-logo="https://archive.org/services/img/abraham_lincoln" group-title="FILMES VOD - CLASSICOS & COMEDIA",Abraham Lincoln (1930)
+https://archive.org/download/abraham_lincoln/abraham_lincoln.mp4
+#EXTINF:-1 tvg-id="" tvg-name="O Livro da Selva - Jungle Book (1942)" tvg-logo="https://archive.org/services/img/JungleBook" group-title="FILMES VOD - AVENTURA & ACAO",O Livro da Selva - Jungle Book (1942)
+https://archive.org/download/JungleBook/Jungle_Book.mp4
+#EXTINF:-1 tvg-id="" tvg-name="A Vingança de Tarzan (1938)" tvg-logo="https://archive.org/services/img/tarzans_revenge" group-title="FILMES VOD - AVENTURA & ACAO",A Vingança de Tarzan (1938)
+https://archive.org/download/tarzans_revenge/tarzans_revenge.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Velozes e Furiosos Clássico (1954)" tvg-logo="https://archive.org/services/img/TheFastandtheFuriousJohnIreland1954goofyrip" group-title="FILMES VOD - AVENTURA & ACAO",Velozes e Furiosos Clássico (1954)
+https://archive.org/download/TheFastandtheFuriousJohnIreland1954goofyrip/TheFastandtheFuriousJohnIreland1954goofyrip.mp4
+#EXTINF:-1 tvg-id="" tvg-name="O Flautista de Hamelin (1957)" tvg-logo="https://archive.org/services/img/The_Pied_Piper_of_Hamelin" group-title="FILMES VOD - AVENTURA & ACAO",O Flautista de Hamelin (1957)
+https://archive.org/download/The_Pied_Piper_of_Hamelin/pied.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Big Buck Bunny (Animação HD)" tvg-logo="https://archive.org/services/img/BigBuckBunny_124" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Big Buck Bunny (Animação HD)
+https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sintel (Animação HD)" tvg-logo="https://archive.org/services/img/Sintel" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Sintel (Animação HD)
+https://archive.org/download/Sintel/sintel-2048-surround.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Tears of Steel (Ficção HD)" tvg-logo="https://archive.org/services/img/Tears-of-Steel" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Tears of Steel (Ficção HD)
+https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Elephants Dream (Animação HD)" tvg-logo="https://archive.org/services/img/ElephantsDream" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Elephants Dream (Animação HD)
+https://archive.org/download/ElephantsDream/ed_1024.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sita Sings the Blues (Animação)" tvg-logo="https://archive.org/services/img/Sita_Sings_the_Blues" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Sita Sings the Blues (Animação)
+https://archive.org/download/Sita_Sings_the_Blues/Sita_Sings_the_Blues_480p_2150kbps.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E01" tvg-logo="https://archive.org/services/img/superman_1941" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E01
+https://archive.org/download/superman_1941/superman_1941_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E02" tvg-logo="https://archive.org/services/img/superman_the_mechanical_monsters" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E02
+https://archive.org/download/superman_the_mechanical_monsters/superman_the_mechanical_monsters_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E03" tvg-logo="https://archive.org/services/img/superman_electric_earthquake" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E03
+https://archive.org/download/superman_electric_earthquake/superman_electric_earthquake_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E04" tvg-logo="https://archive.org/services/img/superman_eleventh_hour" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E04
+https://archive.org/download/superman_eleventh_hour/superman_eleventh_hour_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E05" tvg-logo="https://archive.org/services/img/superman_the_mad_scientist" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E05
+https://archive.org/download/superman_the_mad_scientist/Superman-01-The_Mad_Scientist.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E06" tvg-logo="https://archive.org/services/img/Superman_The_Magnetic_Telescope" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E06
+https://archive.org/download/Superman_The_Magnetic_Telescope/Superman_The_Magnetic_Telescope_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E07" tvg-logo="https://archive.org/services/img/superman_the_man_of_steele" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E07
+https://archive.org/download/superman_the_man_of_steele/superman1.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E01" tvg-logo="https://archive.org/services/img/popeye_shuteye_popeye" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E01
+https://archive.org/download/popeye_shuteye_popeye/popeye_shuteye_popeye_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E02" tvg-logo="https://archive.org/services/img/popeye_patriotic_popeye" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E02
+https://archive.org/download/popeye_patriotic_popeye/popeye_patriotic_popeye_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E03" tvg-logo="https://archive.org/services/img/popeye_private_eye_popeye" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E03
+https://archive.org/download/popeye_private_eye_popeye/popeye_private_eye_popeye_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E04" tvg-logo="https://archive.org/services/img/popeye_i_dont_scare" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E04
+https://archive.org/download/popeye_i_dont_scare/popeye_i_dont_scare_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E05" tvg-logo="https://archive.org/services/img/popeye_fright_to_the_finish" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E05
+https://archive.org/download/popeye_fright_to_the_finish/popeye_fright_to_the_finish_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E06" tvg-logo="https://archive.org/services/img/popeye_taxi-turvey" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E06
+https://archive.org/download/popeye_taxi-turvey/popeye_taxi-turvey_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E07" tvg-logo="https://archive.org/services/img/popeye_the_sailor_ancient_fantasy" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E07
+https://archive.org/download/popeye_the_sailor_ancient_fantasy/popeye_the_sailor_ancient_fantasy_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E08" tvg-logo="https://archive.org/services/img/popeye_big_bad_sinbad" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E08
+https://archive.org/download/popeye_big_bad_sinbad/popeye_big_bad_sinbad_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E01" tvg-logo="https://archive.org/services/img/BettyBoopCartoons" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E01
+https://archive.org/download/BettyBoopCartoons/Betty_Boop_A_Song_a_Day_1936_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E02" tvg-logo="https://archive.org/services/img/bb_snow_white" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E02
+https://archive.org/download/bb_snow_white/bb_snow_white_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E03" tvg-logo="https://archive.org/services/img/bb_minnie_the_moocher" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E03
+https://archive.org/download/bb_minnie_the_moocher/bb_minnie_the_moocher_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E04" tvg-logo="https://archive.org/services/img/bb_and_grampy" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E04
+https://archive.org/download/bb_and_grampy/bb_and_grampy_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E05" tvg-logo="https://archive.org/services/img/bb_bamboo_isle" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E05
+https://archive.org/download/bb_bamboo_isle/bb_bamboo_isle_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E06" tvg-logo="https://archive.org/services/img/bb_ill_be_glad_when_youre_dead" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E06
+https://archive.org/download/bb_ill_be_glad_when_youre_dead/bb_ill_be_glad_when_youre_dead_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E07" tvg-logo="https://archive.org/services/img/bb_and_the_little_king" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E07
+https://archive.org/download/bb_and_the_little_king/bb_and_the_little_king_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E08" tvg-logo="https://archive.org/services/img/bb_be_human" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E08
+https://archive.org/download/bb_be_human/bb_be_human_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E01" tvg-logo="https://archive.org/services/img/3stooges" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E01
+https://archive.org/download/3stooges/3stooges_NewApants2.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E02" tvg-logo="https://archive.org/services/img/ColorCrazinessTheThreeStooges" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E02
+https://archive.org/download/ColorCrazinessTheThreeStooges/threestoogescolorcraziness.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E03" tvg-logo="https://archive.org/services/img/3StoogesPilot" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E03
+https://archive.org/download/3StoogesPilot/ThreeStooges1949FailedPilot.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E04" tvg-logo="https://archive.org/services/img/TheThreeStoogesInThreeLittleBeers" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E04
+https://archive.org/download/TheThreeStoogesInThreeLittleBeers/TheThreeStoogesInThreeLittleBeers.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E05" tvg-logo="https://archive.org/services/img/the-three-stooges-dopey-dicks-1950-colorized-enhanced" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E05
+https://archive.org/download/the-three-stooges-dopey-dicks-1950-colorized-enhanced/The%20Three%20Stooges%20-%20Dopey%20Dicks%20%281950%29%20Colorized%20Enhanced.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E01" tvg-logo="https://archive.org/services/img/SherlockHolmes1954" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E01
+https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2025%20The%20Case%20Of%20The%20Violent%20Suitor.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E02" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseoftheShyBallerina" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E02
+https://archive.org/download/SherlockHolmes-TheCaseoftheShyBallerina/TheCaseoftheShyBallerina.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E03" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseofLadyBeryl" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E03
+https://archive.org/download/SherlockHolmes-TheCaseofLadyBeryl/TheCaseofLadyBeryl.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E04" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseoftheCunninghamHeritage" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E04
+https://archive.org/download/SherlockHolmes-TheCaseoftheCunninghamHeritage/TheCaseoftheCunninghamHeritage.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E05" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheManWhoDisappearedfailedPilot" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E05
+https://archive.org/download/SherlockHolmes-TheManWhoDisappearedfailedPilot/SherlockHolmes-TheManWhoDisappeared.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E06" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseoftheBelligerentGhost" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E06
+https://archive.org/download/SherlockHolmes-TheCaseoftheBelligerentGhost/TheCaseoftheBelligerentGhost.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E07" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseOfHarryCrocker" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E07
+https://archive.org/download/SherlockHolmes-TheCaseOfHarryCrocker/SherlockHolmes-TheCaseOfHarryCrocker.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E08" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseoftheTexasCowgirl" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E08
+https://archive.org/download/SherlockHolmes-TheCaseoftheTexasCowgirl/TheCaseoftheTexasCowgirl.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E01" tvg-logo="https://archive.org/services/img/Bonanza_-_The_Trail_Gang" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E01
+https://archive.org/download/Bonanza_-_The_Trail_Gang/Bonanza_-_The_Trail_Gang.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E02" tvg-logo="https://archive.org/services/img/Bonanza_pd" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E02
+https://archive.org/download/Bonanza_pd/BonanzaS02e11.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E03" tvg-logo="https://archive.org/services/img/Bonanza-BitterWater" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E03
+https://archive.org/download/Bonanza-BitterWater/Bonanza_Bitter_Water_S01-E29.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E04" tvg-logo="https://archive.org/services/img/Bonanza_-_Day_Of_Reckoning" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E04
+https://archive.org/download/Bonanza_-_Day_Of_Reckoning/Bonanza_-_Day_Of_Reckoning.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E05" tvg-logo="https://archive.org/services/img/Bonanza-TheFearMerchants" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E05
+https://archive.org/download/Bonanza-TheFearMerchants/Bonanza_-_The_Fear_Merchants_S01-E20.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E06" tvg-logo="https://archive.org/services/img/Bonanza-TheStranger" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E06
+https://archive.org/download/Bonanza-TheStranger/Bonanza_-_The_Stranger_S01-E24.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E07" tvg-logo="https://archive.org/services/img/Bonanza_-_The_Spitfire" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E07
+https://archive.org/download/Bonanza_-_The_Spitfire/Bonanza_-_The_Spitfire.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E08" tvg-logo="https://archive.org/services/img/Bonanza_-_Silent_Thunder" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E08
+https://archive.org/download/Bonanza_-_Silent_Thunder/Bonanza_-_Silent_Thunder.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E01" tvg-logo="https://archive.org/services/img/TheAdventuresOfFlashGordon" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E01
+https://archive.org/download/TheAdventuresOfFlashGordon/TheAdventuresOfFlashGordon7-15-1955.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E02" tvg-logo="https://archive.org/services/img/Flash_Gordon_VCD-001" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E02
+https://archive.org/download/Flash_Gordon_VCD-001/Flash_Gordon_Subworld_Revenge-VCD.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E03" tvg-logo="https://archive.org/services/img/TheSpaceAdventuresOfFlashGordon" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E03
+https://archive.org/download/TheSpaceAdventuresOfFlashGordon/TheSpaceAdventuresOfFlashGordon2-11-1955.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E04" tvg-logo="https://archive.org/services/img/TheSpaceAdventuresOfFlashGordon_981" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E04
+https://archive.org/download/TheSpaceAdventuresOfFlashGordon_981/TheSpaceAdventuresOfFlashGordon11-5-1954.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E05" tvg-logo="https://archive.org/services/img/fg-1-12" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E05
+https://archive.org/download/fg-1-12/FG%201-12.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E06" tvg-logo="https://archive.org/services/img/FlashGordon-TheBrainMachine-1955" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E06
+https://archive.org/download/FlashGordon-TheBrainMachine-1955/FlashGordon121-TheBrainMachine.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E07" tvg-logo="https://archive.org/services/img/FlashGordon-ThePlanetOfDeath-1954" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E07
+https://archive.org/download/FlashGordon-ThePlanetOfDeath-1954/FlashGordon101-ThePlanetOfDeath.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E08" tvg-logo="https://archive.org/services/img/FlashGordon-DeadlineAtNoon-1955" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E08
+https://archive.org/download/FlashGordon-DeadlineAtNoon-1955/FlashGordon136-DeadlineAtNoon.mp4

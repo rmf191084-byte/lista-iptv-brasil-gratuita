@@ -1,4 +1,4 @@
-#EXTM3U url-tvg="https://www.open-epg.com/files/brazil.xml.gz,https://i.mjh.nz/PlutoTV/br.xml.gz" x-tvg-url="https://www.open-epg.com/files/brazil.xml.gz,https://i.mjh.nz/PlutoTV/br.xml.gz"
+#EXTM3U url-tvg="https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/epg.xml.gz" x-tvg-url="https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/epg.xml.gz"
 #EXTINF:-1 tvg-id="BandBelem.br" tvg-name="RBATV Belém (Band PA)" tvg-logo="https://i.imgur.com/ZWFxlU1.png" group-title="BRASIL - BELEM & PARA (TV)",RBATV Belém (Band PA)
 https://cdn.live.br1.jmvstream.com/w/LVW-15748/LVW15748_Yed7yzLuRC/playlist.m3u8
 #EXTINF:-1 tvg-id="TVMarajoara.br@SD" tvg-name="TV Marajoara (Pará)" tvg-logo="https://i.imgur.com/9d9vBN7.png" group-title="BRASIL - BELEM & PARA (TV)",TV Marajoara (Pará)
@@ -4349,3 +4349,149 @@ http://ic1.smcdn.pl/3990-1.mp3
 http://icecast.radiofrance.fr/franceculture-hifi.aac
 #EXTINF:-1 tvg-id="" tvg-name="Bayern 3 [DE]" tvg-logo="https://api.ardmediathek.de/image-service/images/urn:ard:image:52fd25fc45de7c6a?w=512" radio="true" group-title="MUNDO - RADIOS",Bayern 3 [DE]
 https://dispatcher.rndfnk.com/br/br3/live/mp3/mid
+#EXTINF:-1 tvg-id="" tvg-name="A Casa dos Maus Espíritos (1959)" tvg-logo="https://archive.org/services/img/house_on_haunted_hill_ipod" group-title="FILMES VOD - TERROR & SUSPENSE",A Casa dos Maus Espíritos (1959)
+https://archive.org/download/house_on_haunted_hill_ipod/house_on_haunted_hill.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Nosferatu (1922)" tvg-logo="https://archive.org/services/img/nosferatu_1922" group-title="FILMES VOD - TERROR & SUSPENSE",Nosferatu (1922)
+https://archive.org/download/nosferatu_1922/nosferatu_1922.mp4
+#EXTINF:-1 tvg-id="" tvg-name="O Gabinete do Dr. Caligari (1920)" tvg-logo="https://archive.org/services/img/DasKabinettdesDoktorCaligariTheCabinetofDrCaligari" group-title="FILMES VOD - TERROR & SUSPENSE",O Gabinete do Dr. Caligari (1920)
+https://archive.org/download/DasKabinettdesDoktorCaligariTheCabinetofDrCaligari/The_Cabinet_of_Dr._Caligari_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="A Pequena Loja dos Horrores (1960)" tvg-logo="https://archive.org/services/img/TheLittleShopOfHorrors1960" group-title="FILMES VOD - TERROR & SUSPENSE",A Pequena Loja dos Horrores (1960)
+https://archive.org/download/TheLittleShopOfHorrors1960/The-Little-Shop-of-Horrors.mp4
+#EXTINF:-1 tvg-id="" tvg-name="O Estranho - Orson Welles (1946)" tvg-logo="https://archive.org/services/img/TheStranger_0" group-title="FILMES VOD - TERROR & SUSPENSE",O Estranho - Orson Welles (1946)
+https://archive.org/download/TheStranger_0/The_Stranger.mp4
+#EXTINF:-1 tvg-id="" tvg-name="De Repente - Frank Sinatra (1954)" tvg-logo="https://archive.org/services/img/suddenly" group-title="FILMES VOD - TERROR & SUSPENSE",De Repente - Frank Sinatra (1954)
+https://archive.org/download/suddenly/suddenly.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes: Vestida para Matar (1946)" tvg-logo="https://archive.org/services/img/dressed_to_kill" group-title="FILMES VOD - TERROR & SUSPENSE",Sherlock Holmes: Vestida para Matar (1946)
+https://archive.org/download/dressed_to_kill/dressed_to_kill.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Jejum de Amor - His Girl Friday (1940)" tvg-logo="https://archive.org/services/img/his_girl_friday" group-title="FILMES VOD - CLASSICOS & COMEDIA",Jejum de Amor - His Girl Friday (1940)
+https://archive.org/download/his_girl_friday/his_girl_friday.mp4
+#EXTINF:-1 tvg-id="" tvg-name="A General - Buster Keaton (1926)" tvg-logo="https://archive.org/services/img/TheGeneral1926" group-title="FILMES VOD - CLASSICOS & COMEDIA",A General - Buster Keaton (1926)
+https://archive.org/download/TheGeneral1926/The_General_1926_720p.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Festival Charlie Chaplin" tvg-logo="https://archive.org/services/img/charlie_chaplin_film_fest" group-title="FILMES VOD - CLASSICOS & COMEDIA",Festival Charlie Chaplin
+https://archive.org/download/charlie_chaplin_film_fest/charlie_chaplin_film_fest.mp4
+#EXTINF:-1 tvg-id="" tvg-name="O Imigrante - Charlie Chaplin (1917)" tvg-logo="https://archive.org/services/img/CC_1917_06_17_TheImmigrant" group-title="FILMES VOD - CLASSICOS & COMEDIA",O Imigrante - Charlie Chaplin (1917)
+https://archive.org/download/CC_1917_06_17_TheImmigrant/CC_1917_06_17_TheImmigrant_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Abraham Lincoln (1930)" tvg-logo="https://archive.org/services/img/abraham_lincoln" group-title="FILMES VOD - CLASSICOS & COMEDIA",Abraham Lincoln (1930)
+https://archive.org/download/abraham_lincoln/abraham_lincoln.mp4
+#EXTINF:-1 tvg-id="" tvg-name="O Livro da Selva - Jungle Book (1942)" tvg-logo="https://archive.org/services/img/JungleBook" group-title="FILMES VOD - AVENTURA & ACAO",O Livro da Selva - Jungle Book (1942)
+https://archive.org/download/JungleBook/Jungle_Book.mp4
+#EXTINF:-1 tvg-id="" tvg-name="A Vingança de Tarzan (1938)" tvg-logo="https://archive.org/services/img/tarzans_revenge" group-title="FILMES VOD - AVENTURA & ACAO",A Vingança de Tarzan (1938)
+https://archive.org/download/tarzans_revenge/tarzans_revenge.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Velozes e Furiosos Clássico (1954)" tvg-logo="https://archive.org/services/img/TheFastandtheFuriousJohnIreland1954goofyrip" group-title="FILMES VOD - AVENTURA & ACAO",Velozes e Furiosos Clássico (1954)
+https://archive.org/download/TheFastandtheFuriousJohnIreland1954goofyrip/TheFastandtheFuriousJohnIreland1954goofyrip.mp4
+#EXTINF:-1 tvg-id="" tvg-name="O Flautista de Hamelin (1957)" tvg-logo="https://archive.org/services/img/The_Pied_Piper_of_Hamelin" group-title="FILMES VOD - AVENTURA & ACAO",O Flautista de Hamelin (1957)
+https://archive.org/download/The_Pied_Piper_of_Hamelin/pied.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Big Buck Bunny (Animação HD)" tvg-logo="https://archive.org/services/img/BigBuckBunny_124" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Big Buck Bunny (Animação HD)
+https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sintel (Animação HD)" tvg-logo="https://archive.org/services/img/Sintel" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Sintel (Animação HD)
+https://archive.org/download/Sintel/sintel-2048-surround.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Tears of Steel (Ficção HD)" tvg-logo="https://archive.org/services/img/Tears-of-Steel" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Tears of Steel (Ficção HD)
+https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Elephants Dream (Animação HD)" tvg-logo="https://archive.org/services/img/ElephantsDream" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Elephants Dream (Animação HD)
+https://archive.org/download/ElephantsDream/ed_1024.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sita Sings the Blues (Animação)" tvg-logo="https://archive.org/services/img/Sita_Sings_the_Blues" group-title="FILMES VOD - ANIMACAO & FICCAO HD",Sita Sings the Blues (Animação)
+https://archive.org/download/Sita_Sings_the_Blues/Sita_Sings_the_Blues_480p_2150kbps.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E01" tvg-logo="https://archive.org/services/img/superman_1941" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E01
+https://archive.org/download/superman_1941/superman_1941_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E02" tvg-logo="https://archive.org/services/img/superman_the_mechanical_monsters" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E02
+https://archive.org/download/superman_the_mechanical_monsters/superman_the_mechanical_monsters_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E03" tvg-logo="https://archive.org/services/img/superman_electric_earthquake" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E03
+https://archive.org/download/superman_electric_earthquake/superman_electric_earthquake_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E04" tvg-logo="https://archive.org/services/img/superman_eleventh_hour" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E04
+https://archive.org/download/superman_eleventh_hour/superman_eleventh_hour_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E05" tvg-logo="https://archive.org/services/img/superman_the_mad_scientist" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E05
+https://archive.org/download/superman_the_mad_scientist/Superman-01-The_Mad_Scientist.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E06" tvg-logo="https://archive.org/services/img/Superman_The_Magnetic_Telescope" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E06
+https://archive.org/download/Superman_The_Magnetic_Telescope/Superman_The_Magnetic_Telescope_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Superman Clássico (1941) S01 E07" tvg-logo="https://archive.org/services/img/superman_the_man_of_steele" group-title="SERIES VOD - ANIMACAO CLASSICA",Superman Clássico (1941) S01 E07
+https://archive.org/download/superman_the_man_of_steele/superman1.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E01" tvg-logo="https://archive.org/services/img/popeye_shuteye_popeye" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E01
+https://archive.org/download/popeye_shuteye_popeye/popeye_shuteye_popeye_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E02" tvg-logo="https://archive.org/services/img/popeye_patriotic_popeye" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E02
+https://archive.org/download/popeye_patriotic_popeye/popeye_patriotic_popeye_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E03" tvg-logo="https://archive.org/services/img/popeye_private_eye_popeye" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E03
+https://archive.org/download/popeye_private_eye_popeye/popeye_private_eye_popeye_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E04" tvg-logo="https://archive.org/services/img/popeye_i_dont_scare" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E04
+https://archive.org/download/popeye_i_dont_scare/popeye_i_dont_scare_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E05" tvg-logo="https://archive.org/services/img/popeye_fright_to_the_finish" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E05
+https://archive.org/download/popeye_fright_to_the_finish/popeye_fright_to_the_finish_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E06" tvg-logo="https://archive.org/services/img/popeye_taxi-turvey" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E06
+https://archive.org/download/popeye_taxi-turvey/popeye_taxi-turvey_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E07" tvg-logo="https://archive.org/services/img/popeye_the_sailor_ancient_fantasy" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E07
+https://archive.org/download/popeye_the_sailor_ancient_fantasy/popeye_the_sailor_ancient_fantasy_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Popeye Clássico S01 E08" tvg-logo="https://archive.org/services/img/popeye_big_bad_sinbad" group-title="SERIES VOD - ANIMACAO CLASSICA",Popeye Clássico S01 E08
+https://archive.org/download/popeye_big_bad_sinbad/popeye_big_bad_sinbad_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E01" tvg-logo="https://archive.org/services/img/BettyBoopCartoons" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E01
+https://archive.org/download/BettyBoopCartoons/Betty_Boop_A_Song_a_Day_1936_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E02" tvg-logo="https://archive.org/services/img/bb_snow_white" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E02
+https://archive.org/download/bb_snow_white/bb_snow_white_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E03" tvg-logo="https://archive.org/services/img/bb_minnie_the_moocher" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E03
+https://archive.org/download/bb_minnie_the_moocher/bb_minnie_the_moocher_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E04" tvg-logo="https://archive.org/services/img/bb_and_grampy" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E04
+https://archive.org/download/bb_and_grampy/bb_and_grampy_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E05" tvg-logo="https://archive.org/services/img/bb_bamboo_isle" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E05
+https://archive.org/download/bb_bamboo_isle/bb_bamboo_isle_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E06" tvg-logo="https://archive.org/services/img/bb_ill_be_glad_when_youre_dead" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E06
+https://archive.org/download/bb_ill_be_glad_when_youre_dead/bb_ill_be_glad_when_youre_dead_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E07" tvg-logo="https://archive.org/services/img/bb_and_the_little_king" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E07
+https://archive.org/download/bb_and_the_little_king/bb_and_the_little_king_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Betty Boop Clássico S01 E08" tvg-logo="https://archive.org/services/img/bb_be_human" group-title="SERIES VOD - ANIMACAO CLASSICA",Betty Boop Clássico S01 E08
+https://archive.org/download/bb_be_human/bb_be_human_512kb.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E01" tvg-logo="https://archive.org/services/img/3stooges" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E01
+https://archive.org/download/3stooges/3stooges_NewApants2.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E02" tvg-logo="https://archive.org/services/img/ColorCrazinessTheThreeStooges" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E02
+https://archive.org/download/ColorCrazinessTheThreeStooges/threestoogescolorcraziness.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E03" tvg-logo="https://archive.org/services/img/3StoogesPilot" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E03
+https://archive.org/download/3StoogesPilot/ThreeStooges1949FailedPilot.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E04" tvg-logo="https://archive.org/services/img/TheThreeStoogesInThreeLittleBeers" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E04
+https://archive.org/download/TheThreeStoogesInThreeLittleBeers/TheThreeStoogesInThreeLittleBeers.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Os Três Patetas Clássico S01 E05" tvg-logo="https://archive.org/services/img/the-three-stooges-dopey-dicks-1950-colorized-enhanced" group-title="SERIES VOD - COMEDIA CLASSICA",Os Três Patetas Clássico S01 E05
+https://archive.org/download/the-three-stooges-dopey-dicks-1950-colorized-enhanced/The%20Three%20Stooges%20-%20Dopey%20Dicks%20%281950%29%20Colorized%20Enhanced.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E01" tvg-logo="https://archive.org/services/img/SherlockHolmes1954" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E01
+https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2025%20The%20Case%20Of%20The%20Violent%20Suitor.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E02" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseoftheShyBallerina" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E02
+https://archive.org/download/SherlockHolmes-TheCaseoftheShyBallerina/TheCaseoftheShyBallerina.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E03" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseofLadyBeryl" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E03
+https://archive.org/download/SherlockHolmes-TheCaseofLadyBeryl/TheCaseofLadyBeryl.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E04" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseoftheCunninghamHeritage" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E04
+https://archive.org/download/SherlockHolmes-TheCaseoftheCunninghamHeritage/TheCaseoftheCunninghamHeritage.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E05" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheManWhoDisappearedfailedPilot" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E05
+https://archive.org/download/SherlockHolmes-TheManWhoDisappearedfailedPilot/SherlockHolmes-TheManWhoDisappeared.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E06" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseoftheBelligerentGhost" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E06
+https://archive.org/download/SherlockHolmes-TheCaseoftheBelligerentGhost/TheCaseoftheBelligerentGhost.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E07" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseOfHarryCrocker" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E07
+https://archive.org/download/SherlockHolmes-TheCaseOfHarryCrocker/SherlockHolmes-TheCaseOfHarryCrocker.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Sherlock Holmes (1954) S01 E08" tvg-logo="https://archive.org/services/img/SherlockHolmes-TheCaseoftheTexasCowgirl" group-title="SERIES VOD - INVESTIGACAO",Sherlock Holmes (1954) S01 E08
+https://archive.org/download/SherlockHolmes-TheCaseoftheTexasCowgirl/TheCaseoftheTexasCowgirl.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E01" tvg-logo="https://archive.org/services/img/Bonanza_-_The_Trail_Gang" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E01
+https://archive.org/download/Bonanza_-_The_Trail_Gang/Bonanza_-_The_Trail_Gang.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E02" tvg-logo="https://archive.org/services/img/Bonanza_pd" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E02
+https://archive.org/download/Bonanza_pd/BonanzaS02e11.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E03" tvg-logo="https://archive.org/services/img/Bonanza-BitterWater" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E03
+https://archive.org/download/Bonanza-BitterWater/Bonanza_Bitter_Water_S01-E29.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E04" tvg-logo="https://archive.org/services/img/Bonanza_-_Day_Of_Reckoning" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E04
+https://archive.org/download/Bonanza_-_Day_Of_Reckoning/Bonanza_-_Day_Of_Reckoning.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E05" tvg-logo="https://archive.org/services/img/Bonanza-TheFearMerchants" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E05
+https://archive.org/download/Bonanza-TheFearMerchants/Bonanza_-_The_Fear_Merchants_S01-E20.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E06" tvg-logo="https://archive.org/services/img/Bonanza-TheStranger" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E06
+https://archive.org/download/Bonanza-TheStranger/Bonanza_-_The_Stranger_S01-E24.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E07" tvg-logo="https://archive.org/services/img/Bonanza_-_The_Spitfire" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E07
+https://archive.org/download/Bonanza_-_The_Spitfire/Bonanza_-_The_Spitfire.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Bonanza Clássico S01 E08" tvg-logo="https://archive.org/services/img/Bonanza_-_Silent_Thunder" group-title="SERIES VOD - FAROESTE",Bonanza Clássico S01 E08
+https://archive.org/download/Bonanza_-_Silent_Thunder/Bonanza_-_Silent_Thunder.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E01" tvg-logo="https://archive.org/services/img/TheAdventuresOfFlashGordon" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E01
+https://archive.org/download/TheAdventuresOfFlashGordon/TheAdventuresOfFlashGordon7-15-1955.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E02" tvg-logo="https://archive.org/services/img/Flash_Gordon_VCD-001" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E02
+https://archive.org/download/Flash_Gordon_VCD-001/Flash_Gordon_Subworld_Revenge-VCD.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E03" tvg-logo="https://archive.org/services/img/TheSpaceAdventuresOfFlashGordon" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E03
+https://archive.org/download/TheSpaceAdventuresOfFlashGordon/TheSpaceAdventuresOfFlashGordon2-11-1955.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E04" tvg-logo="https://archive.org/services/img/TheSpaceAdventuresOfFlashGordon_981" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E04
+https://archive.org/download/TheSpaceAdventuresOfFlashGordon_981/TheSpaceAdventuresOfFlashGordon11-5-1954.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E05" tvg-logo="https://archive.org/services/img/fg-1-12" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E05
+https://archive.org/download/fg-1-12/FG%201-12.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E06" tvg-logo="https://archive.org/services/img/FlashGordon-TheBrainMachine-1955" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E06
+https://archive.org/download/FlashGordon-TheBrainMachine-1955/FlashGordon121-TheBrainMachine.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E07" tvg-logo="https://archive.org/services/img/FlashGordon-ThePlanetOfDeath-1954" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E07
+https://archive.org/download/FlashGordon-ThePlanetOfDeath-1954/FlashGordon101-ThePlanetOfDeath.mp4
+#EXTINF:-1 tvg-id="" tvg-name="Flash Gordon (1936) S01 E08" tvg-logo="https://archive.org/services/img/FlashGordon-DeadlineAtNoon-1955" group-title="SERIES VOD - FICCAO CLASSICA",Flash Gordon (1936) S01 E08
+https://archive.org/download/FlashGordon-DeadlineAtNoon-1955/FlashGordon136-DeadlineAtNoon.mp4

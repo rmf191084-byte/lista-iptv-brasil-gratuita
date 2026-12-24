@@ -23769,7 +23769,7 @@ http://shoutcast2.radio24.it:8000/;
 https://a10.asurahosting.com:7100/radio.mp3
 #EXTINF:-1 tvg-logo="https://rmc.bfmtv.com/android-icon-192x192.png" group-title="MUNDO - RADIOS",RMC Info Talk Sport [FR]
 https://audio.bfmtv.com/rmcradio_128.mp3?aw_0_1st.playerId=RMC_audio_web&aggregator=RMC_audio_web
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8cR1r7W.png" group-title="MUNDO - RADIOS",📺 RFI Monde [FR]
+#EXTINF:-1 tvg-logo="https://i.imgur.com/8cR1r7W.png" group-title="MUNDO - RADIOS", RFI Monde [FR]
 https://rfiafrique64k.ice.infomaniak.ch/rfimonde-64.mp3
 #EXTINF:-1 tvg-logo="http://assets6.capitalfm.com/2016/11/capital-3d-network-logo-large-canvas-1458228638-herowidev4-0.jpg" group-title="MUNDO - RADIOS",Capital FM London [GB]
 http://media-ice.musicradio.com/CapitalMP3

@@ -600,7 +600,7 @@
 
     // Main Horizontal Carousels: TV Pará & Brasil + Séries + Filmes por Gênero
     const paraAndBrTv = state.channels.filter((c) =>
-      c.active !== false && (c.group === 'PARA - TV & EMISSORAS' || c.group === 'BRASIL - TV ABERTA' || c.group === 'BRASIL - DOCUMENTARIOS')
+      c.active !== false && /^(01 PARA|02 TV ABERTA|03 NOTICIAS|04 ESPORTES|07 DOCS|PARA -|BRASIL -)/i.test(c.group || '')
     ).slice(0, 18);
 
     const blocks = [];
@@ -1479,7 +1479,20 @@
       const saved = state.progress[url];
       const resumeAt = (kind === 'movie' || kind === 'episode') && saved && saved.time > 5 ? saved.time : 0;
 
-      if ((url.includes('.m3u8') || url.includes('m3u')) && window.Hls && Hls.isSupported()) {
+      const tryNativePlay = () => {
+        videoEl.src = url;
+        videoEl.onloadedmetadata = () => {
+          if (resumeAt && videoEl.duration && resumeAt < videoEl.duration - 10) {
+            videoEl.currentTime = resumeAt;
+          }
+        };
+        videoEl.play().catch(() => {});
+      };
+
+      const isHlsUrl = url.includes('.m3u8') || url.includes('m3u');
+      const hasNativeHls = Boolean(videoEl.canPlayType && videoEl.canPlayType('application/vnd.apple.mpegurl'));
+
+      if (isHlsUrl && window.Hls && Hls.isSupported()) {
         const hls = new Hls({ enableWorker: true, lowLatencyMode: false });
         state.hlsInstance = hls;
         hls.loadSource(url);
@@ -1499,19 +1512,24 @@
         });
         hls.on(Hls.Events.ERROR, (_, data) => {
           if (data.fatal) {
+            if (hasNativeHls) {
+              try { hls.destroy(); } catch {}
+              state.hlsInstance = null;
+              tryNativePlay();
+              return;
+            }
             notice.textContent = 'Não foi possível reproduzir este stream no navegador (bloqueio de CORS ou sinal indisponível). Você pode copiar a URL abaixo e testar no Essencial Player ou VLC.';
             notice.classList.add('visible');
           }
         });
       } else {
-        videoEl.src = url;
-        videoEl.onloadedmetadata = () => {
-          if (resumeAt && videoEl.duration && resumeAt < videoEl.duration - 10) {
-            videoEl.currentTime = resumeAt;
-          }
-        };
-        videoEl.play().catch(() => {});
+        tryNativePlay();
       }
+    }
+
+    const zapGroup = $('playerZapGroup');
+    if (zapGroup) {
+      zapGroup.style.display = (kind === 'channel' || kind === 'ch') ? '' : 'none';
     }
 
     // EPG snippet inside player modal
@@ -1535,6 +1553,12 @@
     }
 
     $('playerModal').classList.add('open');
+    if (document.body.classList.contains('tv-mode')) {
+      setTimeout(() => {
+        const btn = $('fullscreenBtn') || $('playerModal').querySelector('[data-close]');
+        if (btn) btn.focus();
+      }, 60);
+    }
   }
 
   // Track Continue Watching progress on video timeupdate
@@ -1728,8 +1752,12 @@
     document.querySelectorAll('.sidebar .nav-btn[data-view]').forEach((b) => {
       b.classList.toggle('active', b.dataset.view === view);
     });
+    document.querySelectorAll('.mobile-bottom-nav .mobile-nav-btn[data-view]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.view === view);
+    });
     $('sidebar').classList.remove('open');
     $('sidebarOverlay').classList.remove('open');
+    window.scrollTo({ top: 0, behavior: 'auto' });
 
     if (view === 'home') renderHomeView();
     else if (view === 'channels') renderChannels();
@@ -2143,16 +2171,263 @@
       const idx = parseInt(e.target.value, 10);
       if (state.hlsInstance) state.hlsInstance.subtitleTrack = idx;
     });
-    $('fullscreenBtn').addEventListener('click', () => {
+    const copyTextSafe = (text, okMsg) => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    };
+    const fallbackCopy = (text, okMsg) => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        toast(okMsg);
+      } catch {
+        toast('Não foi possível copiar automaticamente neste navegador.', 'warn');
+      }
+    };
+
+    const toggleFullscreen = () => {
       const v = $('videoEl');
-      if (v.requestFullscreen) v.requestFullscreen();
-      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
-    });
+      const stage = $('playerStage') || v;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+      if (fsEl) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+        if (exit) exit.call(document);
+        return;
+      }
+      if (v && v.webkitEnterFullscreen && /iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        v.webkitEnterFullscreen();
+      } else if (stage.requestFullscreen) {
+        stage.requestFullscreen().catch(() => { if (v.requestFullscreen) v.requestFullscreen(); });
+      } else if (stage.webkitRequestFullscreen) {
+        stage.webkitRequestFullscreen();
+      } else if (v.webkitEnterFullscreen) {
+        v.webkitEnterFullscreen();
+      } else if (stage.mozRequestFullScreen) {
+        stage.mozRequestFullScreen();
+      } else if (stage.msRequestFullscreen) {
+        stage.msRequestFullscreen();
+      }
+    };
+
+    const zapChannel = (delta) => {
+      const cp = state.currentPlaying;
+      if (!cp || (cp.kind !== 'channel' && cp.kind !== 'ch')) return;
+      const list = getFilteredChannels();
+      const pool = list.length ? list : state.channels;
+      if (!pool.length) return;
+      let idx = pool.findIndex((c) => c.id === cp.id || c.url === cp.url);
+      if (idx < 0) idx = 0;
+      const next = pool[(idx + delta + pool.length) % pool.length];
+      if (!next) return;
+      openPlayer({
+        title: next.name,
+        subtitle: next.group,
+        url: next.url,
+        poster: next.logo,
+        isRadio: next.isRadio,
+        tvgId: next.tvgId,
+        kind: 'ch',
+        id: next.id,
+      });
+    };
+
+    $('fullscreenBtn').addEventListener('click', toggleFullscreen);
+    if ($('playerPrevChBtn')) $('playerPrevChBtn').addEventListener('click', () => zapChannel(-1));
+    if ($('playerNextChBtn')) $('playerNextChBtn').addEventListener('click', () => zapChannel(1));
     $('copyPlayerUrlBtn').addEventListener('click', () => {
-      navigator.clipboard.writeText($('playerUrlCode').textContent).then(() => toast('URL copiada!'));
+      copyTextSafe($('playerUrlCode').textContent, 'URL copiada!');
     });
     $('copyRawBtn').addEventListener('click', () => {
-      navigator.clipboard.writeText(RAW_M3U_URL).then(() => toast('URL RAW principal copiada!'));
+      copyTextSafe(RAW_M3U_URL, 'URL RAW principal copiada!');
+    });
+
+    // Mobile bottom navigation bar
+    document.querySelectorAll('.mobile-bottom-nav .mobile-nav-btn[data-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.view === 'channels') {
+          state.selectedCategory = 'ALL';
+          state.selectedBrand = '';
+        }
+        switchView(btn.dataset.view);
+      });
+    });
+    if ($('mobNavMenuBtn')) {
+      $('mobNavMenuBtn').addEventListener('click', () => {
+        $('sidebar').classList.toggle('open');
+        $('sidebarOverlay').classList.toggle('open');
+      });
+    }
+
+    // Smart TV Mode (auto-detection for any Smart TV brand + manual toggle)
+    const TV_UA_RE = /Tizen|Web0S|webOS|SMART-TV|SmartTV|BRAVIA|VIDAA|NetCast|Android TV|AFT[A-Z]|FireTV|Silk|Roku|Viera|HbbTV|Opera TV|CrKey|Xbox|PlayStation/i;
+    const applyTvMode = (enabled, silent = false) => {
+      document.body.classList.toggle('tv-mode', enabled);
+      const btn = $('tvModeToggleBtn');
+      const lbl = $('tvModeLabel');
+      if (btn) btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+      if (lbl) lbl.textContent = enabled ? 'Modo TV ✓' : 'Modo TV';
+      if (!silent) {
+        toast(enabled ? 'Modo Smart TV ativado (controle remoto e letras grandes).' : 'Modo padrão (PC / Celular) ativado.');
+      }
+    };
+    const savedTvPref = localStorage.getItem('rmf_iptv_tv_mode');
+    const autoTv = TV_UA_RE.test(navigator.userAgent || '');
+    applyTvMode(savedTvPref === '1' || (savedTvPref === null && autoTv), true);
+    if ($('tvModeToggleBtn')) {
+      $('tvModeToggleBtn').addEventListener('click', () => {
+        const next = !document.body.classList.contains('tv-mode');
+        localStorage.setItem('rmf_iptv_tv_mode', next ? '1' : '0');
+        applyTvMode(next, false);
+      });
+    }
+
+    // Universal Spatial Navigation (D-Pad Controle Remoto Smart TV + Teclado PC)
+    const FOCUSABLE_SEL = 'button:not([disabled]):not([style*="display:none"]), a[href], input:not([disabled]), select:not([disabled]), [tabindex="0"]';
+    const makeCardsFocusable = () => {
+      document.querySelectorAll('.channel-card, .poster-card, .free-card, .episode-row').forEach((el) => {
+        if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+      });
+    };
+    makeCardsFocusable();
+    const cardObserver = new MutationObserver(() => makeCardsFocusable());
+    cardObserver.observe(document.body, { childList: true, subtree: true });
+
+    const getVisibleFocusables = () => {
+      const openModal = document.querySelector('.modal-backdrop.open');
+      const root = openModal || document;
+      return Array.from(root.querySelectorAll(FOCUSABLE_SEL)).filter((el) => {
+        if (el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+    };
+
+    const moveSpatialFocus = (dir) => {
+      const candidates = getVisibleFocusables();
+      if (!candidates.length) return;
+      const cur = document.activeElement;
+      if (!cur || !candidates.includes(cur)) {
+        candidates[0].focus();
+        candidates[0].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        return;
+      }
+      const cr = cur.getBoundingClientRect();
+      const cx = cr.left + cr.width / 2;
+      const cy = cr.top + cr.height / 2;
+      let best = null;
+      let bestScore = Infinity;
+      for (const el of candidates) {
+        if (el === cur) continue;
+        const r = el.getBoundingClientRect();
+        const ex = r.left + r.width / 2;
+        const ey = r.top + r.height / 2;
+        const dx = ex - cx;
+        const dy = ey - cy;
+        let primary = 0, secondary = 0;
+        if (dir === 'right') { if (dx <= 6) continue; primary = dx; secondary = Math.abs(dy); }
+        else if (dir === 'left') { if (dx >= -6) continue; primary = -dx; secondary = Math.abs(dy); }
+        else if (dir === 'down') { if (dy <= 6) continue; primary = dy; secondary = Math.abs(dx); }
+        else if (dir === 'up') { if (dy >= -6) continue; primary = -dy; secondary = Math.abs(dx); }
+        const score = primary + secondary * 2.4;
+        if (score < bestScore) {
+          bestScore = score;
+          best = el;
+        }
+      }
+      if (best) {
+        best.focus();
+        best.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    };
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      const key = e.key;
+      const code = e.keyCode || e.which;
+      const playerOpen = $('playerModal').classList.contains('open');
+
+      // Universal Back button (PC Esc/Backspace, LG webOS 461, Samsung Tizen 10009, Android TV XF86Back)
+      const isBack = key === 'Escape' || key === 'XF86Back' || key === 'BrowserBack' || key === 'GoBack' ||
+        code === 461 || code === 10009 || (key === 'Backspace' && !typing);
+      if (isBack) {
+        const openModal = document.querySelector('.modal-backdrop.open');
+        if (openModal) {
+          e.preventDefault();
+          if (openModal.id === 'playerModal') stopPlayer();
+          openModal.classList.remove('open');
+          return;
+        }
+        if ($('sidebar').classList.contains('open')) {
+          e.preventDefault();
+          $('sidebar').classList.remove('open');
+          $('sidebarOverlay').classList.remove('open');
+          return;
+        }
+        if (state.activeView === 'detail') {
+          e.preventDefault();
+          switchView(state.previousCatalogView || 'home');
+          return;
+        }
+        return;
+      }
+
+      // Player remote & keyboard hotkeys
+      if (playerOpen && !typing) {
+        if (key === ' ' || key === 'MediaPlayPause' || code === 179 || code === 415 || code === 19) {
+          e.preventDefault();
+          const v = $('videoEl');
+          const a = $('audioEl');
+          const media = v.style.display !== 'none' ? v : a;
+          if (media.paused) media.play().catch(() => {}); else media.pause();
+          return;
+        }
+        if (key === 'f' || key === 'F') { e.preventDefault(); toggleFullscreen(); return; }
+        if (key === 'm' || key === 'M') {
+          e.preventDefault();
+          const v = $('videoEl');
+          v.muted = !v.muted;
+          toast(v.muted ? 'Áudio silenciado' : 'Áudio ativado');
+          return;
+        }
+        if (key === 'ChannelUp' || key === 'PageUp' || code === 427) { e.preventDefault(); zapChannel(1); return; }
+        if (key === 'ChannelDown' || key === 'PageDown' || code === 428) { e.preventDefault(); zapChannel(-1); return; }
+      }
+
+      // Quick search shortcut '/' on desktop
+      if (key === '/' && !typing && !playerOpen) {
+        e.preventDefault();
+        $('searchInput').focus();
+        return;
+      }
+
+      // D-Pad Arrow spatial navigation (outside text inputs)
+      if (!typing && (key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight')) {
+        e.preventDefault();
+        const dirMap = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+        moveSpatialFocus(dirMap[key]);
+        return;
+      }
+
+      // Enter / OK on focused card triggers its primary play/open click
+      if (key === 'Enter' && !typing && document.activeElement) {
+        const ae = document.activeElement;
+        if (ae.matches('.channel-card, .poster-card, .free-card, .episode-row')) {
+          e.preventDefault();
+          const primaryBtn = ae.querySelector('[data-play], [data-open-detail], a.btn, button.btn-primary, button');
+          if (primaryBtn) primaryBtn.click();
+          else ae.click();
+        }
+      }
     });
 
     // Audit actions

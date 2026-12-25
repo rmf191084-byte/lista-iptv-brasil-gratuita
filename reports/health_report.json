@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-12-24T15:34:49.721259+00:00",
+  "generated_at": "2026-12-25T12:35:31.455394+00:00",
   "file": "lista.m3u",
-  "file_size_bytes": 2328406,
+  "file_size_bytes": 2399457,
   "valid_syntax": true,
   "syntax_errors": [],
   "summary": {
-    "total_entries": 10775,
-    "live_tv": 10503,
+    "total_entries": 11077,
+    "live_tv": 10805,
     "radios_podcasts": 0,
     "vod_movies_series": 272,
     "duplicate_urls": 0,
     "duplicate_names": 200,
     "missing_logos": 0,
     "http_logos": 4,
-    "http_streams": 581,
+    "http_streams": 739,
     "epg_matched_entries": 404,
     "epg_channels": 398,
     "epg_programmes": 8551,
@@ -21,62 +21,74 @@
     "categories_sub": 38
   },
   "main_categories": {
-    "TV ABERTA": 7073,
-    "FILMES": 1015,
+    "TV ABERTA": 7104,
+    "FILMES": 1189,
     "NOTÍCIAS": 1001,
-    "MÚSICA": 596,
-    "SÉRIES": 391,
-    "INFANTIS": 386,
+    "MÚSICA": 594,
+    "SÉRIES": 454,
+    "INFANTIS": 422,
     "ESPORTES": 313
   },
   "sub_categories": {
-    "25 MUNDO GERAL": 4682,
+    "25 MUNDO GERAL": 4669,
     "18 MUNDO HD": 1603,
-    "23 MUNDO NEWS": 974,
-    "19 MUNDO FILMES": 717,
-    "21 MUNDO DOCS": 647,
-    "24 MUNDO MUSICA": 504,
-    "22 MUNDO KIDS": 307,
-    "20 MUNDO SPORT": 265,
-    "12 FAST SERIES": 214,
-    "11 FAST FILMES": 127,
+    "23 MUNDO NEWS": 970,
+    "19 MUNDO FILMES": 858,
+    "21 MUNDO DOCS": 646,
+    "24 MUNDO MUSICA": 499,
+    "22 MUNDO KIDS": 320,
+    "12 FAST SERIES": 275,
+    "20 MUNDO SPORT": 264,
+    "11 FAST FILMES": 153,
     "17 FAST MUSICA": 84,
-    "13 FAST DOCS": 74,
-    "06 SERIES BR": 47,
-    "15 FAST KIDS": 42,
+    "13 FAST DOCS": 80,
+    "15 FAST KIDS": 59,
+    "02 TV ABERTA BR": 53,
+    "06 SERIES BR": 49,
+    "08 INFANTIL BR": 43,
     "SERIES - CLASSICOS": 42,
-    "08 INFANTIL BR": 37,
+    "07 DOCS BR": 39,
+    "05 FILMES BR": 38,
     "14 FAST SPORT": 36,
     "FILMES - ACAO": 35,
-    "02 TV ABERTA BR": 33,
-    "05 FILMES BR": 31,
     "FILMES - FAROESTE": 30,
     "FILMES - CLASSICOS": 28,
-    "07 DOCS BR": 26,
     "SERIES - COMEDIA": 25,
     "SERIES - ANIMACAO": 23,
     "SERIES - AVENTURA": 22,
     "FILMES - DRAMA": 20,
     "SERIES - SUSPENSE": 18,
     "16 FAST NEWS": 17,
-    "04 ESPORTES BR": 12,
-    "03 NOTICIAS BR": 10,
+    "03 NOTICIAS BR": 14,
+    "04 ESPORTES BR": 13,
+    "09 MUSICA BR": 11,
+    "10 RELIGIOSOS BR": 10,
     "FILMES - DOCS": 9,
-    "09 MUSICA BR": 8,
     "FILMES - TERROR": 7,
     "FILMES - ANIMACAO": 6,
     "FILMES - COMEDIA": 5,
-    "01 PARA TV": 4,
-    "10 RELIGIOSOS BR": 4
+    "01 PARA TV": 4
   },
   "duplicate_urls": [],
   "duplicate_names": [
     {
       "name": "tv cultura",
+      "count": 3
+    },
+    {
+      "name": "tv brasil",
+      "count": 2
+    },
+    {
+      "name": "eutv",
       "count": 2
     },
     {
       "name": "rede brasil",
+      "count": 2
+    },
+    {
+      "name": "canal educação",
       "count": 2
     },
     {
@@ -85,6 +97,14 @@
     },
     {
       "name": "tve rs",
+      "count": 2
+    },
+    {
+      "name": "jovem pan news",
+      "count": 2
+    },
+    {
+      "name": "record news",
       "count": 2
     },
     {
@@ -144,7 +164,15 @@
       "count": 2
     },
     {
+      "name": "kpoptv play",
+      "count": 2
+    },
+    {
       "name": "stingray cityscapes",
+      "count": 2
+    },
+    {
+      "name": "tiktok radio brasil",
       "count": 2
     },
     {
@@ -177,11 +205,11 @@
     },
     {
       "name": "dark matter tv",
-      "count": 2
+      "count": 3
     },
     {
       "name": "ebony tv by lionsgate",
-      "count": 2
+      "count": 3
     },
     {
       "name": "gravitas movies",
@@ -256,6 +284,10 @@
       "count": 2
     },
     {
+      "name": "cold case files",
+      "count": 2
+    },
+    {
       "name": "crunchyroll",
       "count": 2
     },
@@ -265,6 +297,18 @@
     },
     {
       "name": "deal or no deal",
+      "count": 2
+    },
+    {
+      "name": "diagnosis murder",
+      "count": 2
+    },
+    {
+      "name": "dog the bounty hunter",
+      "count": 2
+    },
+    {
+      "name": "duck dynasty",
       "count": 2
     },
     {
@@ -278,6 +322,10 @@
     {
       "name": "hsn",
       "count": 2
+    },
+    {
+      "name": "johnny carson tv",
+      "count": 3
     },
     {
       "name": "just for laughs gags",
@@ -312,6 +360,10 @@
       "count": 2
     },
     {
+      "name": "the chat show channel",
+      "count": 2
+    },
+    {
       "name": "this old house",
       "count": 2
     },
@@ -333,10 +385,6 @@
     },
     {
       "name": "ghost hunters",
-      "count": 2
-    },
-    {
-      "name": "johnny carson tv",
       "count": 2
     },
     {
@@ -821,54 +869,6 @@
     },
     {
       "name": "gstv",
-      "count": 2
-    },
-    {
-      "name": "heartland",
-      "count": 2
-    },
-    {
-      "name": "hero",
-      "count": 2
-    },
-    {
-      "name": "high tv",
-      "count": 2
-    },
-    {
-      "name": "himlen tv7",
-      "count": 2
-    },
-    {
-      "name": "hirshabelle tv",
-      "count": 2
-    },
-    {
-      "name": "ici rdi",
-      "count": 2
-    },
-    {
-      "name": "india today",
-      "count": 2
-    },
-    {
-      "name": "inews",
-      "count": 2
-    },
-    {
-      "name": "italian fishing tv",
-      "count": 2
-    },
-    {
-      "name": "iunior tv",
-      "count": 2
-    },
-    {
-      "name": "jim",
-      "count": 2
-    },
-    {
-      "name": "kapos tv",
       "count": 2
     }
   ],

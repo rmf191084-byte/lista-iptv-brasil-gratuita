@@ -1,56 +1,56 @@
 {
-  "generated_at": "2026-12-25T12:35:31.455394+00:00",
+  "generated_at": "2026-12-25T13:09:09.866706+00:00",
   "file": "lista.m3u",
-  "file_size_bytes": 2399457,
+  "file_size_bytes": 1868643,
   "valid_syntax": true,
   "syntax_errors": [],
   "summary": {
-    "total_entries": 11077,
-    "live_tv": 10805,
+    "total_entries": 8474,
+    "live_tv": 8203,
     "radios_podcasts": 0,
-    "vod_movies_series": 272,
+    "vod_movies_series": 271,
     "duplicate_urls": 0,
     "duplicate_names": 200,
     "missing_logos": 0,
-    "http_logos": 4,
-    "http_streams": 739,
-    "epg_matched_entries": 404,
+    "http_logos": 3,
+    "http_streams": 380,
+    "epg_matched_entries": 392,
     "epg_channels": 398,
     "epg_programmes": 8551,
     "categories_main": 7,
     "categories_sub": 38
   },
   "main_categories": {
-    "TV ABERTA": 7104,
-    "FILMES": 1189,
-    "NOTÍCIAS": 1001,
-    "MÚSICA": 594,
-    "SÉRIES": 454,
-    "INFANTIS": 422,
-    "ESPORTES": 313
+    "TV ABERTA": 5150,
+    "FILMES": 992,
+    "NOTÍCIAS": 776,
+    "MÚSICA": 499,
+    "SÉRIES": 445,
+    "INFANTIS": 367,
+    "ESPORTES": 245
   },
   "sub_categories": {
-    "25 MUNDO GERAL": 4669,
-    "18 MUNDO HD": 1603,
-    "23 MUNDO NEWS": 970,
-    "19 MUNDO FILMES": 858,
-    "21 MUNDO DOCS": 646,
-    "24 MUNDO MUSICA": 499,
-    "22 MUNDO KIDS": 320,
-    "12 FAST SERIES": 275,
-    "20 MUNDO SPORT": 264,
-    "11 FAST FILMES": 153,
+    "25 MUNDO GERAL": 3502,
+    "18 MUNDO HD": 980,
+    "23 MUNDO NEWS": 748,
+    "19 MUNDO FILMES": 678,
+    "21 MUNDO DOCS": 512,
+    "24 MUNDO MUSICA": 407,
+    "22 MUNDO KIDS": 269,
+    "12 FAST SERIES": 267,
+    "20 MUNDO SPORT": 196,
+    "11 FAST FILMES": 138,
     "17 FAST MUSICA": 84,
-    "13 FAST DOCS": 80,
+    "13 FAST DOCS": 79,
     "15 FAST KIDS": 59,
-    "02 TV ABERTA BR": 53,
-    "06 SERIES BR": 49,
-    "08 INFANTIL BR": 43,
+    "06 SERIES BR": 48,
     "SERIES - CLASSICOS": 42,
-    "07 DOCS BR": 39,
-    "05 FILMES BR": 38,
+    "02 TV ABERTA BR": 40,
+    "08 INFANTIL BR": 39,
+    "05 FILMES BR": 36,
     "14 FAST SPORT": 36,
     "FILMES - ACAO": 35,
+    "07 DOCS BR": 30,
     "FILMES - FAROESTE": 30,
     "FILMES - CLASSICOS": 28,
     "SERIES - COMEDIA": 25,
@@ -59,36 +59,28 @@
     "FILMES - DRAMA": 20,
     "SERIES - SUSPENSE": 18,
     "16 FAST NEWS": 17,
-    "03 NOTICIAS BR": 14,
     "04 ESPORTES BR": 13,
-    "09 MUSICA BR": 11,
-    "10 RELIGIOSOS BR": 10,
+    "03 NOTICIAS BR": 11,
     "FILMES - DOCS": 9,
+    "09 MUSICA BR": 8,
     "FILMES - TERROR": 7,
     "FILMES - ANIMACAO": 6,
     "FILMES - COMEDIA": 5,
-    "01 PARA TV": 4
+    "10 RELIGIOSOS BR": 4,
+    "01 PARA TV": 3
   },
   "duplicate_urls": [],
   "duplicate_names": [
-    {
-      "name": "tv cultura",
-      "count": 3
-    },
-    {
-      "name": "tv brasil",
-      "count": 2
-    },
     {
       "name": "eutv",
       "count": 2
     },
     {
-      "name": "rede brasil",
+      "name": "tv cultura",
       "count": 2
     },
     {
-      "name": "canal educação",
+      "name": "rede brasil",
       "count": 2
     },
     {
@@ -97,14 +89,6 @@
     },
     {
       "name": "tve rs",
-      "count": 2
-    },
-    {
-      "name": "jovem pan news",
-      "count": 2
-    },
-    {
-      "name": "record news",
       "count": 2
     },
     {
@@ -164,15 +148,7 @@
       "count": 2
     },
     {
-      "name": "kpoptv play",
-      "count": 2
-    },
-    {
       "name": "stingray cityscapes",
-      "count": 2
-    },
-    {
-      "name": "tiktok radio brasil",
       "count": 2
     },
     {
@@ -209,7 +185,7 @@
     },
     {
       "name": "ebony tv by lionsgate",
-      "count": 3
+      "count": 2
     },
     {
       "name": "gravitas movies",
@@ -284,10 +260,6 @@
       "count": 2
     },
     {
-      "name": "cold case files",
-      "count": 2
-    },
-    {
       "name": "crunchyroll",
       "count": 2
     },
@@ -304,14 +276,6 @@
       "count": 2
     },
     {
-      "name": "dog the bounty hunter",
-      "count": 2
-    },
-    {
-      "name": "duck dynasty",
-      "count": 2
-    },
-    {
       "name": "fear factor",
       "count": 2
     },
@@ -322,10 +286,6 @@
     {
       "name": "hsn",
       "count": 2
-    },
-    {
-      "name": "johnny carson tv",
-      "count": 3
     },
     {
       "name": "just for laughs gags",
@@ -360,10 +320,6 @@
       "count": 2
     },
     {
-      "name": "the chat show channel",
-      "count": 2
-    },
-    {
       "name": "this old house",
       "count": 2
     },
@@ -385,6 +341,10 @@
     },
     {
       "name": "ghost hunters",
+      "count": 2
+    },
+    {
+      "name": "johnny carson tv",
       "count": 2
     },
     {
@@ -460,10 +420,6 @@
       "count": 2
     },
     {
-      "name": "mtv teen mom",
-      "count": 2
-    },
-    {
       "name": "naruto",
       "count": 2
     },
@@ -477,7 +433,7 @@
     },
     {
       "name": "teletubbies",
-      "count": 4
+      "count": 3
     },
     {
       "name": "yu-gi-oh!",
@@ -500,23 +456,11 @@
       "count": 2
     },
     {
-      "name": "cbs news chicago",
-      "count": 2
-    },
-    {
       "name": "cbs news los angeles",
       "count": 2
     },
     {
       "name": "cbs news new york",
-      "count": 2
-    },
-    {
-      "name": "cbs news pittsburgh",
-      "count": 2
-    },
-    {
-      "name": "cnn",
       "count": 2
     },
     {
@@ -680,39 +624,11 @@
       "count": 2
     },
     {
-      "name": "ada tv",
-      "count": 2
-    },
-    {
-      "name": "aguacate tv",
-      "count": 2
-    },
-    {
       "name": "al jazeera mubasher",
       "count": 2
     },
     {
-      "name": "al quran al kareem tv",
-      "count": 2
-    },
-    {
-      "name": "al sunnah al nabawiyah tv",
-      "count": 2
-    },
-    {
-      "name": "alpo tv",
-      "count": 2
-    },
-    {
       "name": "america's voice",
-      "count": 2
-    },
-    {
-      "name": "antenna sud",
-      "count": 2
-    },
-    {
-      "name": "antenna sud extra",
       "count": 2
     },
     {
@@ -728,14 +644,6 @@
       "count": 2
     },
     {
-      "name": "bfm tv",
-      "count": 2
-    },
-    {
-      "name": "bom cine",
-      "count": 2
-    },
-    {
       "name": "canal 8",
       "count": 2
     },
@@ -748,27 +656,11 @@
       "count": 2
     },
     {
-      "name": "canale italia",
-      "count": 2
-    },
-    {
-      "name": "cbc news network",
-      "count": 2
-    },
-    {
-      "name": "cbs news",
-      "count": 2
-    },
-    {
       "name": "cgtn español",
       "count": 2
     },
     {
       "name": "cgtn français",
-      "count": 2
-    },
-    {
-      "name": "cgtv",
       "count": 2
     },
     {
@@ -780,10 +672,6 @@
       "count": 2
     },
     {
-      "name": "cnbc indonesia",
-      "count": 2
-    },
-    {
       "name": "cnn portugal",
       "count": 2
     },
@@ -792,27 +680,11 @@
       "count": 2
     },
     {
-      "name": "cosmos tv",
-      "count": 3
-    },
-    {
       "name": "court tv",
       "count": 2
     },
     {
       "name": "delta tv",
-      "count": 2
-    },
-    {
-      "name": "entella tv",
-      "count": 2
-    },
-    {
-      "name": "equtv",
-      "count": 2
-    },
-    {
-      "name": "ert cosmos",
       "count": 2
     },
     {
@@ -828,15 +700,7 @@
       "count": 2
     },
     {
-      "name": "euronews",
-      "count": 2
-    },
-    {
       "name": "failarmy",
-      "count": 2
-    },
-    {
-      "name": "fano tv",
       "count": 2
     },
     {
@@ -848,15 +712,7 @@
       "count": 2
     },
     {
-      "name": "fuel tv",
-      "count": 2
-    },
-    {
       "name": "gb news",
-      "count": 2
-    },
-    {
-      "name": "giovanni paolo tv",
       "count": 2
     },
     {
@@ -864,11 +720,155 @@
       "count": 2
     },
     {
-      "name": "gold tv",
+      "name": "heartland",
       "count": 2
     },
     {
-      "name": "gstv",
+      "name": "hero",
+      "count": 2
+    },
+    {
+      "name": "high tv",
+      "count": 2
+    },
+    {
+      "name": "himlen tv7",
+      "count": 2
+    },
+    {
+      "name": "india today",
+      "count": 2
+    },
+    {
+      "name": "inews",
+      "count": 2
+    },
+    {
+      "name": "iunior tv",
+      "count": 2
+    },
+    {
+      "name": "jim",
+      "count": 2
+    },
+    {
+      "name": "kapos tv",
+      "count": 2
+    },
+    {
+      "name": "la 1",
+      "count": 2
+    },
+    {
+      "name": "la 2",
+      "count": 2
+    },
+    {
+      "name": "la nuova tv",
+      "count": 2
+    },
+    {
+      "name": "liv",
+      "count": 2
+    },
+    {
+      "name": "maria vision",
+      "count": 2
+    },
+    {
+      "name": "mega",
+      "count": 2
+    },
+    {
+      "name": "monster jam",
+      "count": 2
+    },
+    {
+      "name": "mtv ava",
+      "count": 2
+    },
+    {
+      "name": "mtv sub",
+      "count": 2
+    },
+    {
+      "name": "mtv3",
+      "count": 2
+    },
+    {
+      "name": "ndtv india",
+      "count": 2
+    },
+    {
+      "name": "ndtv profit",
+      "count": 2
+    },
+    {
+      "name": "nelonen",
+      "count": 2
+    },
+    {
+      "name": "newsmax tv",
+      "count": 2
+    },
+    {
+      "name": "nhk world japan",
+      "count": 2
+    },
+    {
+      "name": "now 70s",
+      "count": 2
+    },
+    {
+      "name": "now 80s",
+      "count": 2
+    },
+    {
+      "name": "ntk tv",
+      "count": 2
+    },
+    {
+      "name": "ntv",
+      "count": 2
+    },
+    {
+      "name": "omroep brabant",
+      "count": 2
+    },
+    {
+      "name": "omroep zeeland",
+      "count": 2
+    },
+    {
+      "name": "onda novara tv",
+      "count": 2
+    },
+    {
+      "name": "one channel",
+      "count": 2
+    },
+    {
+      "name": "pluto tv comedy",
+      "count": 2
+    },
+    {
+      "name": "pluto tv crime movies",
+      "count": 2
+    },
+    {
+      "name": "pluto tv drama",
+      "count": 2
+    },
+    {
+      "name": "pluto tv fantastic",
+      "count": 2
+    },
+    {
+      "name": "pluto tv horror",
+      "count": 2
+    },
+    {
+      "name": "pluto tv romance",
       "count": 2
     }
   ],

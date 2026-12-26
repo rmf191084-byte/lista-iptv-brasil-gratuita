@@ -1545,6 +1545,128 @@
   // =========================================================
   // ADVANCED INTEGRATED IPTV PLAYER (HLS.js + MP4 + Audio + Resume + Tracks)
   // =========================================================
+  function getActiveMediaEl() {
+    const v = $('videoEl');
+    const a = $('audioEl');
+    return (v && v.style.display !== 'none') ? v : a;
+  }
+
+  function stepMedia(delta) {
+    const cp = state.currentPlaying;
+    if (!cp) return;
+    if (cp.kind === 'channel' || cp.kind === 'ch') {
+      const list = getFilteredChannels();
+      const pool = list.length ? list : state.channels;
+      if (!pool.length) return;
+      let idx = pool.findIndex((c) => c.id === cp.id || c.url === cp.url);
+      if (idx < 0) idx = 0;
+      const next = pool[(idx + delta + pool.length) % pool.length];
+      if (!next) return;
+      openPlayer({
+        title: next.name,
+        subtitle: next.group,
+        url: next.url,
+        poster: next.logo,
+        isRadio: next.isRadio,
+        tvgId: next.tvgId,
+        kind: 'ch',
+        id: next.id,
+      });
+      return;
+    }
+    if (cp.kind === 'movie') {
+      const movies = (state.catalog && state.catalog.movies || []).filter((m) => m.active !== false);
+      if (!movies.length) return;
+      let idx = movies.findIndex((m) => m.id === cp.id || m.url === cp.url);
+      if (idx < 0) idx = 0;
+      const next = movies[(idx + delta + movies.length) % movies.length];
+      if (!next) return;
+      openPlayer({
+        title: next.title,
+        subtitle: `${next.genre || 'Filme'}${next.year ? ' · ' + next.year : ''}`,
+        url: next.url,
+        poster: next.poster || '',
+        kind: 'movie',
+        id: next.id,
+      });
+      return;
+    }
+    if (cp.kind === 'episode') {
+      const allSeries = state.catalog && state.catalog.series || [];
+      const ser = allSeries.find((s) => s.id === cp.id) || allSeries.find((s) => (s.seasons || []).some((se) => (se.episodes || []).some((ep) => ep.url === cp.url)));
+      if (!ser) return;
+      const flat = [];
+      for (const sea of (ser.seasons || [])) {
+        for (const ep of (sea.episodes || [])) {
+          if (ep.active !== false) flat.push({ sea, ep });
+        }
+      }
+      if (!flat.length) return;
+      let idx = flat.findIndex((x) => x.ep.url === cp.url);
+      if (idx < 0) idx = 0;
+      const next = flat[(idx + delta + flat.length) % flat.length];
+      if (!next) return;
+      openPlayer({
+        title: `${ser.title} · T${next.sea.number}E${next.ep.number} — ${next.ep.title}`,
+        subtitle: ser.title,
+        url: next.ep.url,
+        poster: ser.poster || '',
+        kind: 'episode',
+        id: ser.id,
+      });
+    }
+  }
+
+  function updateMediaSession({ title, subtitle, poster }) {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      if (typeof window.MediaMetadata === 'function') {
+        const artwork = poster && /^https?:\/\//i.test(poster)
+          ? [{ src: poster, sizes: '512x512', type: 'image/png' }]
+          : [];
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: title || 'CENTRAL IPTV – RMF',
+          artist: subtitle || 'CENTRAL IPTV – RMF',
+          album: 'CENTRAL IPTV – RMF',
+          artwork,
+        });
+      }
+      navigator.mediaSession.playbackState = 'playing';
+      const setH = (action, fn) => {
+        try { navigator.mediaSession.setActionHandler(action, fn); } catch (_) {}
+      };
+      setH('play', () => {
+        const m = getActiveMediaEl();
+        if (m) m.play().catch(() => {});
+        try { navigator.mediaSession.playbackState = 'playing'; } catch (_) {}
+      });
+      setH('pause', () => {
+        const m = getActiveMediaEl();
+        if (m) m.pause();
+        try { navigator.mediaSession.playbackState = 'paused'; } catch (_) {}
+      });
+      setH('stop', () => {
+        stopPlayer();
+        const pm = $('playerModal');
+        if (pm) pm.classList.remove('open');
+      });
+      setH('nexttrack', () => stepMedia(1));
+      setH('previoustrack', () => stepMedia(-1));
+      setH('seekforward', (details) => {
+        const m = getActiveMediaEl();
+        if (m && isFinite(m.duration)) {
+          m.currentTime = Math.min(m.duration, m.currentTime + ((details && details.seekOffset) || 15));
+        }
+      });
+      setH('seekbackward', (details) => {
+        const m = getActiveMediaEl();
+        if (m && isFinite(m.duration)) {
+          m.currentTime = Math.max(0, m.currentTime - ((details && details.seekOffset) || 15));
+        }
+      });
+    } catch (_) {}
+  }
+
   function stopPlayer() {
     if (state.hlsInstance) {
       try { state.hlsInstance.stopLoad(); } catch (_) {}
@@ -1564,6 +1686,9 @@
     a.removeAttribute('src');
     a.load();
     state.currentPlaying = null;
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.playbackState = 'none'; } catch (_) {}
+    }
   }
 
   function openPlayer({ title, subtitle = '', url, poster = '', isRadio = false, tvgId = '', kind = 'channel', id = '' }) {
@@ -1712,9 +1837,12 @@
       }
     }
 
+    // Register Bluetooth steering wheel & lock screen controls (Media Session API)
+    updateMediaSession({ title, subtitle: subtitle || (isRadio ? 'Rádio / Áudio' : 'CENTRAL IPTV – RMF'), poster });
+
     const zapGroup = $('playerZapGroup');
     if (zapGroup) {
-      zapGroup.style.display = (kind === 'channel' || kind === 'ch') ? '' : 'none';
+      zapGroup.style.display = (kind === 'channel' || kind === 'ch' || kind === 'movie' || kind === 'episode') ? '' : 'none';
     }
 
     // EPG snippet inside player modal
@@ -2403,31 +2531,27 @@
       }
     };
 
-    const zapChannel = (delta) => {
-      const cp = state.currentPlaying;
-      if (!cp || (cp.kind !== 'channel' && cp.kind !== 'ch')) return;
-      const list = getFilteredChannels();
-      const pool = list.length ? list : state.channels;
-      if (!pool.length) return;
-      let idx = pool.findIndex((c) => c.id === cp.id || c.url === cp.url);
-      if (idx < 0) idx = 0;
-      const next = pool[(idx + delta + pool.length) % pool.length];
-      if (!next) return;
-      openPlayer({
-        title: next.name,
-        subtitle: next.group,
-        url: next.url,
-        poster: next.logo,
-        isRadio: next.isRadio,
-        tvgId: next.tvgId,
-        kind: 'ch',
-        id: next.id,
+    const zapChannel = (delta) => stepMedia(delta);
+
+    // Sync Media Session playbackState when user pauses/resumes on screen or via Bluetooth
+    ['videoEl', 'audioEl'].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('play', () => {
+        if ('mediaSession' in navigator) {
+          try { navigator.mediaSession.playbackState = 'playing'; } catch (_) {}
+        }
       });
-    };
+      el.addEventListener('pause', () => {
+        if ('mediaSession' in navigator && state.currentPlaying) {
+          try { navigator.mediaSession.playbackState = 'paused'; } catch (_) {}
+        }
+      });
+    });
 
     $('fullscreenBtn').addEventListener('click', toggleFullscreen);
-    if ($('playerPrevChBtn')) $('playerPrevChBtn').addEventListener('click', () => zapChannel(-1));
-    if ($('playerNextChBtn')) $('playerNextChBtn').addEventListener('click', () => zapChannel(1));
+    if ($('playerPrevChBtn')) $('playerPrevChBtn').addEventListener('click', () => stepMedia(-1));
+    if ($('playerNextChBtn')) $('playerNextChBtn').addEventListener('click', () => stepMedia(1));
     $('copyPlayerUrlBtn').addEventListener('click', () => {
       copyTextSafe($('playerUrlCode').textContent, 'URL copiada!');
     });
@@ -2566,26 +2690,48 @@
         return;
       }
 
-      // Player remote & keyboard hotkeys
+      // Player remote, keyboard & Bluetooth HID media hotkeys
       if (playerOpen && !typing) {
         if (key === ' ' || key === 'MediaPlayPause' || code === 179 || code === 415 || code === 19) {
           e.preventDefault();
-          const v = $('videoEl');
-          const a = $('audioEl');
-          const media = v.style.display !== 'none' ? v : a;
-          if (media.paused) media.play().catch(() => {}); else media.pause();
+          const media = getActiveMediaEl();
+          if (media) {
+            if (media.paused) media.play().catch(() => {}); else media.pause();
+          }
           return;
         }
+        if (key === 'MediaPlay') {
+          e.preventDefault();
+          const media = getActiveMediaEl();
+          if (media) media.play().catch(() => {});
+          return;
+        }
+        if (key === 'MediaPause') {
+          e.preventDefault();
+          const media = getActiveMediaEl();
+          if (media) media.pause();
+          return;
+        }
+        if (key === 'MediaStop' || code === 178 || code === 413) {
+          e.preventDefault();
+          stopPlayer();
+          $('playerModal').classList.remove('open');
+          return;
+        }
+        if (key === 'MediaTrackNext' || code === 176) { e.preventDefault(); stepMedia(1); return; }
+        if (key === 'MediaTrackPrevious' || code === 177) { e.preventDefault(); stepMedia(-1); return; }
         if (key === 'f' || key === 'F') { e.preventDefault(); toggleFullscreen(); return; }
         if (key === 'm' || key === 'M') {
           e.preventDefault();
-          const v = $('videoEl');
-          v.muted = !v.muted;
-          toast(v.muted ? 'Áudio silenciado' : 'Áudio ativado');
+          const media = getActiveMediaEl();
+          if (media) {
+            media.muted = !media.muted;
+            toast(media.muted ? 'Áudio silenciado' : 'Áudio ativado');
+          }
           return;
         }
-        if (key === 'ChannelUp' || key === 'PageUp' || code === 427) { e.preventDefault(); zapChannel(1); return; }
-        if (key === 'ChannelDown' || key === 'PageDown' || code === 428) { e.preventDefault(); zapChannel(-1); return; }
+        if (key === 'ChannelUp' || key === 'PageUp' || code === 427) { e.preventDefault(); stepMedia(1); return; }
+        if (key === 'ChannelDown' || key === 'PageDown' || code === 428) { e.preventDefault(); stepMedia(-1); return; }
       }
 
       // Quick search shortcut '/' on desktop

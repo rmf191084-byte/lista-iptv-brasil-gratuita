@@ -71,7 +71,7 @@
   const $ = (id) => document.getElementById(id);
 
   function esc(str) {
-    return String(str ?? '')
+    return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
@@ -132,9 +132,14 @@
   }
 
   async function fetchRepoText(relPath) {
+    const baseName = relPath.split('/').pop();
+    const ts = Date.now();
+    const sameOriginUrl = `./data/${baseName}?t=${ts}`;
+    const cdnUrl = `https://cdn.jsdelivr.net/gh/${REPO_OWNER}/${REPO_NAME}@${BRANCH}/${relPath}?t=${ts}`;
+    const rawUrl = `${RAW_BASE}/${relPath}?t=${ts}`;
     const urls = isLocalhost()
-      ? [`../${relPath}?t=${Date.now()}`, `${RAW_BASE}/${relPath}?t=${Date.now()}`]
-      : [`${RAW_BASE}/${relPath}?t=${Date.now()}`, `../${relPath}?t=${Date.now()}`];
+      ? [`../${relPath}?t=${ts}`, sameOriginUrl, rawUrl]
+      : [rawUrl, sameOriginUrl, cdnUrl];
     for (const u of urls) {
       try {
         const res = await fetch(u);
@@ -292,8 +297,8 @@
         const stop = parseXmltvDate(p.getAttribute('stop'));
         if (!cid || !start || !stop) continue;
         if (stop.getTime() < now - 3600 * 1000 || start.getTime() > windowEnd) continue;
-        const title = p.querySelector('title')?.textContent?.trim() || 'Sem título';
-        const desc = p.querySelector('desc')?.textContent?.trim() || '';
+        const tEl = p.querySelector('title'); const title = (tEl && tEl.textContent ? tEl.textContent.trim() : '') || 'Sem título';
+        const dEl = p.querySelector('desc'); const desc = (dEl && dEl.textContent ? dEl.textContent.trim() : '');
         if (!map.has(cid)) map.set(cid, []);
         map.get(cid).push({ start, stop, title, desc });
       }
@@ -358,7 +363,7 @@
       if (healthText) {
         try {
           state.healthReport = JSON.parse(healthText);
-          const map = state.healthReport?.link_checks?.status_by_url || {};
+          const map = (state.healthReport && state.healthReport.link_checks && state.healthReport.link_checks.status_by_url) || {};
           state.offlineUrls = new Set(Object.entries(map).filter(([, s]) => s !== 'online').map(([u]) => u));
           state.onlineUrls = new Set(Object.entries(map).filter(([, s]) => s === 'online').map(([u]) => u));
         } catch (_) {}
@@ -465,10 +470,10 @@
     $('statSplit').textContent = `${liveTv.toLocaleString('pt-BR')} TV · ${radios.toLocaleString('pt-BR')} Rádios/Podcasts`;
 
     const epgMatched = state.channels.filter((c) => c.tvgId && state.epgMap.has(c.tvgId)).length;
-    $('statEpg').textContent = epgMatched || state.healthReport?.summary?.epg_matched_entries || 0;
-    $('statEpgProgs').textContent = `${state.healthReport?.summary?.epg_programmes?.toLocaleString('pt-BR') || '—'} programas no guia`;
+    $('statEpg').textContent = epgMatched || (state.healthReport && state.healthReport.summary && state.healthReport.summary.epg_matched_entries) || 0;
+    const epgProgsVal = state.healthReport && state.healthReport.summary && state.healthReport.summary.epg_programmes; $('statEpgProgs').textContent = `${epgProgsVal ? epgProgsVal.toLocaleString('pt-BR') : '—'} programas no guia`;
 
-    const lc = state.healthReport?.link_checks;
+    const lc = state.healthReport && state.healthReport.link_checks;
     if (lc && lc.total_checked) {
       const pct = Math.round((lc.online_count / lc.total_checked) * 100);
       $('statHealth').textContent = `${pct}%`;
@@ -493,7 +498,7 @@
     const pct = prog && prog.duration > 0 ? Math.min(100, Math.round((prog.time / prog.duration) * 100)) : 0;
     const sub = kind === 'movie'
       ? `${item.year || ''} · ${item.genre || ''}`
-      : `${item.seasons?.length || 1} temp. · ${(item.seasons || []).reduce((a, s) => a + s.episodes.length, 0)} eps.`;
+      : `${(item.seasons && item.seasons.length) || 1} temp. · ${(item.seasons || []).reduce((a, s) => a + s.episodes.length, 0)} eps.`;
     const title = kind === 'movie' ? item.title : item.name;
 
     return `
@@ -728,7 +733,7 @@
                     <td><span class="badge">${esc(ch.group)}</span></td>
                     <td>
                       ${ch.active === false ? '<span class="badge badge-warn">Desativado</span>' : off ? '<span class="badge badge-err">Offline</span>' : '<span class="badge badge-ok">Ativo</span>'}
-                      ${epg?.now ? `<div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px;">${esc(epg.now.title)}</div>` : ''}
+                      ${epg && epg.now ? `<div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px;">${esc(epg.now.title)}</div>` : ''}
                     </td>
                     <td>
                       <div class="toolbar-group">
@@ -770,7 +775,7 @@
             ${ch.url.startsWith('http://') ? '<span class="badge badge-warn">HTTP</span>' : ''}
             ${ch.isVod ? '<span class="badge badge-info">VOD</span>' : ch.isRadio ? '<span class="badge badge-info">Áudio</span>' : ''}
           </div>
-          ${epg?.now ? `
+          ${epg && epg.now ? `
             <div class="epg-snippet">
               <div class="epg-now" title="${esc(epg.now.title)}">${esc(epg.now.title)}</div>
               <div class="epg-time">${formatTimeBR(epg.now.start)} – ${formatTimeBR(epg.now.stop)}</div>
@@ -949,7 +954,7 @@
   // VIEW 5: EPG GUIDE
   // =========================================================
   function renderEpgView() {
-    const q = ($('epgSearchInput')?.value || '').trim().toLowerCase();
+    const q = (($('epgSearchInput') && $('epgSearchInput').value) || '').trim().toLowerCase();
     const matched = [];
     const seen = new Set();
     for (const ch of state.channels) {
@@ -1005,7 +1010,7 @@
   // =========================================================
   function renderAuditView() {
     const a = computeAuditMetrics();
-    const lc = state.healthReport?.link_checks;
+    const lc = state.healthReport && state.healthReport.link_checks;
     $('auditSummaryBox').innerHTML = `
       <div class="issue-item"><span>Estrutura M3U (#EXTM3U + pares)</span><span class="badge badge-ok">Válida</span></div>
       <div class="issue-item"><span>Total de entradas na lista</span><strong>${state.channels.length.toLocaleString('pt-BR')}</strong></div>
@@ -1015,8 +1020,8 @@
       <div class="issue-item"><span>Conteúdos desativados</span><span class="badge">${a.inactive}</span></div>
     `;
 
-    const offItems = lc?.offline_items || [];
-    if (lc?.checked_at) {
+    const offItems = (lc && lc.offline_items) || [];
+    if (lc && lc.checked_at) {
       $('offlineReportMeta').textContent = `Última checagem: ${new Date(lc.checked_at).toLocaleString('pt-BR')} (${lc.online_count} online / ${lc.offline_count} offline).`;
     }
     $('offlineList').innerHTML = offItems.length
@@ -1196,7 +1201,7 @@
         </div>
       `;
     } else if (ctype === 'season') {
-      const preSeriesId = data?.seriesId || state.catalog.series[0]?.id || '';
+      const preSeriesId = (data && data.seriesId) || (state.catalog.series[0] && state.catalog.series[0].id) || '';
       c.innerHTML = `
         <div class="form-grid">
           <div class="form-field full">
@@ -1205,14 +1210,14 @@
               ${state.catalog.series.map((s) => `<option value="${esc(s.id)}" ${s.id === preSeriesId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
             </select>
           </div>
-          <div class="form-field"><label>Número da Temporada *</label><input id="seaNumber" type="number" min="1" class="form-input" value="${data?.nextSeason || 2}" /></div>
+          <div class="form-field"><label>Número da Temporada *</label><input id="seaNumber" type="number" min="1" class="form-input" value="${(data && data.nextSeason) || 2}" /></div>
           <div class="form-field"><label>Título da Temporada</label><input id="seaTitle" class="form-input" placeholder="Ex.: Temporada 2" /></div>
         </div>
       `;
     } else if (ctype === 'episode') {
-      const preSeriesId = data?.seriesId || state.catalog.series[0]?.id || '';
-      const preSeason = data?.seasonNum || 1;
-      const ep = data?.ep || {};
+      const preSeriesId = (data && data.seriesId) || (state.catalog.series[0] && state.catalog.series[0].id) || '';
+      const preSeason = (data && data.seasonNum) || 1;
+      const ep = (data && data.ep) || {};
       c.innerHTML = `
         <div class="form-grid">
           <div class="form-field full">
@@ -1358,7 +1363,7 @@
       s.seasons.sort((a, b) => a.number - b.number);
       markDirty('added');
       toast(`${title} adicionada em "${s.name}"!`);
-      if (state.activeView === 'detail' && state.currentDetail?.id === sid) {
+      if (state.activeView === 'detail' && state.currentDetail && state.currentDetail.id === sid) {
         state.currentDetail.seasonNum = num;
         renderDetailPage();
       }
@@ -1394,7 +1399,7 @@
       markDirty(exIdx >= 0 ? 'edited' : 'added');
       toast(`Episódio ${m3uLabel} salvo!`);
       updateStats();
-      if (state.activeView === 'detail' && state.currentDetail?.id === sid) {
+      if (state.activeView === 'detail' && state.currentDetail && state.currentDetail.id === sid) {
         state.currentDetail.seasonNum = sNum;
         renderDetailPage();
       }
@@ -1408,9 +1413,9 @@
   // =========================================================
   function stopPlayer() {
     if (state.hlsInstance) {
-      try { state.hlsInstance.stopLoad(); } catch {}
-      try { state.hlsInstance.detachMedia(); } catch {}
-      try { state.hlsInstance.destroy(); } catch {}
+      try { state.hlsInstance.stopLoad(); } catch (_) {}
+      try { state.hlsInstance.detachMedia(); } catch (_) {}
+      try { state.hlsInstance.destroy(); } catch (_) {}
       state.hlsInstance = null;
     }
     const v = $('videoEl');
@@ -1534,7 +1539,7 @@
         hls.on(Hls.Events.ERROR, (_, data) => {
           if (data.fatal) {
             if (hasNativeHls) {
-              try { hls.destroy(); } catch {}
+              try { hls.destroy(); } catch (_) {}
               state.hlsInstance = null;
               tryNativePlay();
               return;
@@ -1556,7 +1561,7 @@
     // EPG snippet inside player modal
     const epgBox = $('playerEpgBox');
     const epg = getNowAndNext(tvgId);
-    if (epg?.upcoming?.length) {
+    if (epg && epg.upcoming && epg.upcoming.length) {
       epgBox.style.display = 'block';
       epgBox.innerHTML = `
         <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">PROGRAMAÇÃO (EPG · UTC-3)</div>
@@ -1722,7 +1727,7 @@
       .map((c) => `<button class="chip ${activeFreeCategory === c ? 'active' : ''}" data-free-cat="${escHtml(c)}">${escHtml(c)}</button>`)
       .join('');
 
-    const q = ($('freeStreamingSearch')?.value || '').trim().toLowerCase();
+    const q = (($('freeStreamingSearch') && $('freeStreamingSearch').value) || '').trim().toLowerCase();
     const list = FREE_STREAMING_PLATFORMS.filter((p) => {
       if (activeFreeCategory !== 'Todas' && p.category !== activeFreeCategory) return false;
       if (q && !`${p.name} ${p.category} ${p.region} ${p.desc}`.toLowerCase().includes(q)) return false;
@@ -2045,7 +2050,7 @@
       if (btn.dataset.addEpisodeFor) {
         const s = state.catalog.series.find((x) => x.id === btn.dataset.addEpisodeFor);
         const sNum = parseInt(btn.dataset.season || '1', 10);
-        const sea = s?.seasons.find((se) => se.number === sNum);
+        const sea = s && s.seasons && s.seasons.find((se) => se.number === sNum);
         const nextEp = sea ? Math.max(0, ...sea.episodes.map((e) => e.number)) + 1 : 1;
         openContentModal('episode', { seriesId: btn.dataset.addEpisodeFor, seasonNum: sNum, ep: { number: nextEp } });
         state.editingContext.mode = 'add';
@@ -2054,16 +2059,16 @@
       if (btn.dataset.editEp) {
         const [sid, sNumStr, eNumStr] = btn.dataset.editEp.split('|');
         const s = state.catalog.series.find((x) => x.id === sid);
-        const sea = s?.seasons.find((se) => se.number === parseInt(sNumStr, 10));
-        const ep = sea?.episodes.find((e) => e.number === parseInt(eNumStr, 10));
+        const sea = s && s.seasons && s.seasons.find((se) => se.number === parseInt(sNumStr, 10));
+        const ep = sea && sea.episodes && sea.episodes.find((e) => e.number === parseInt(eNumStr, 10));
         if (ep) openContentModal('episode', { seriesId: sid, seasonNum: sea.number, ep });
         return;
       }
       if (btn.dataset.delEp) {
         const [sid, sNumStr, eNumStr] = btn.dataset.delEp.split('|');
         const s = state.catalog.series.find((x) => x.id === sid);
-        const sea = s?.seasons.find((se) => se.number === parseInt(sNumStr, 10));
-        const ep = sea?.episodes.find((e) => e.number === parseInt(eNumStr, 10));
+        const sea = s && s.seasons && s.seasons.find((se) => se.number === parseInt(sNumStr, 10));
+        const ep = sea && sea.episodes && sea.episodes.find((e) => e.number === parseInt(eNumStr, 10));
         if (ep && confirm(`Excluir Episódio ${ep.number} (${ep.title})?`)) {
           sea.episodes = sea.episodes.filter((e) => e.number !== ep.number);
           state.channels = state.channels.filter((c) => c.url !== ep.url);
@@ -2159,20 +2164,20 @@
 
     // Preview before saving inside content modal
     $('previewContentBtn').addEventListener('click', () => {
-      const ctype = state.editingContext?.ctype;
+      const ctype = state.editingContext && state.editingContext.ctype;
       let url = '', title = 'Pré-visualização', poster = '', isRadio = false;
       if (ctype === 'channel') {
-        url = $('cfUrl')?.value.trim() || '';
-        title = $('cfName')?.value.trim() || 'Canal';
-        poster = $('cfLogo')?.value.trim() || '';
-        isRadio = $('cfRadio')?.value === 'true';
+        url = ($('cfUrl') && $('cfUrl').value.trim()) || '';
+        title = ($('cfName') && $('cfName').value.trim()) || 'Canal';
+        poster = ($('cfLogo') && $('cfLogo').value.trim()) || '';
+        isRadio = Boolean($('cfRadio') && $('cfRadio').value === 'true');
       } else if (ctype === 'movie') {
-        url = $('mfUrl')?.value.trim() || '';
-        title = $('mfTitle')?.value.trim() || 'Filme';
-        poster = $('mfPoster')?.value.trim() || '';
+        url = ($('mfUrl') && $('mfUrl').value.trim()) || '';
+        title = ($('mfTitle') && $('mfTitle').value.trim()) || 'Filme';
+        poster = ($('mfPoster') && $('mfPoster').value.trim()) || '';
       } else if (ctype === 'episode') {
-        url = $('epUrl')?.value.trim() || '';
-        title = $('epTitle')?.value.trim() || 'Episódio';
+        url = ($('epUrl') && $('epUrl').value.trim()) || '';
+        title = ($('epTitle') && $('epTitle').value.trim()) || 'Episódio';
       }
       if (!url.startsWith('http')) return toast('Informe uma URL válida antes de testar.', 'err');
       openPlayer({ title: `Teste · ${title}`, url, poster, isRadio });
@@ -2210,7 +2215,7 @@
         document.execCommand('copy');
         document.body.removeChild(ta);
         toast(okMsg);
-      } catch {
+      } catch (_) {
         toast('Não foi possível copiar automaticamente neste navegador.', 'warn');
       }
     };
@@ -2474,7 +2479,7 @@
 
     // Import / Export M3U
     $('importFile').addEventListener('change', async (e) => {
-      const f = e.target.files?.[0];
+      const f = e.target.files && e.target.files[0];
       if (f) $('importText').value = await f.text();
     });
     $('doImportBtn').addEventListener('click', () => {

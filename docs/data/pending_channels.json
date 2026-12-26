@@ -1,0 +1,401 @@
+{
+  "updated_at": "2026-12-24T06:35:22.589286+00:00",
+  "policy": "Canais sem endereço autorizado permanecem pendentes (sem URL inventada e sem contorno de DRM).",
+  "categories": [
+    "TV ABERTA",
+    "DISCOVERY",
+    "HISTORY",
+    "NATIONAL GEOGRAPHIC",
+    "HBO",
+    "TELECINE",
+    "ESPN",
+    "SPORTV",
+    "WARNER",
+    "SONY",
+    "AXN",
+    "UNIVERSAL",
+    "TNT",
+    "SPACE",
+    "CNN",
+    "BBC",
+    "CARTOON NETWORK",
+    "DISCOVERY KIDS",
+    "FILMES",
+    "SÉRIES",
+    "DOCUMENTÁRIOS",
+    "RÁDIOS"
+  ],
+  "total_pending": 37,
+  "channels": [
+    {
+      "id": "pend-001",
+      "category": "DISCOVERY",
+      "name": "Discovery Channel",
+      "tvg_id": "Discovery.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/2019_Discovery_logo.svg/512px-2019_Discovery_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-002",
+      "category": "DISCOVERY",
+      "name": "Discovery Science",
+      "tvg_id": "DiscoveryScience.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Discovery_Science_logo.svg/512px-Discovery_Science_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-003",
+      "category": "DISCOVERY",
+      "name": "Discovery Turbo",
+      "tvg_id": "DiscoveryTurbo.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Discovery_Turbo_logo.svg/512px-Discovery_Turbo_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-004",
+      "category": "DISCOVERY",
+      "name": "Discovery Home & Health",
+      "tvg_id": "DiscoveryHomeAndHealth.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/2019_Discovery_logo.svg/512px-2019_Discovery_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-005",
+      "category": "DISCOVERY",
+      "name": "ID - Investigação Discovery",
+      "tvg_id": "ID.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Investigation_Discovery_logo_2020.svg/512px-Investigation_Discovery_logo_2020.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-006",
+      "category": "DISCOVERY",
+      "name": "Animal Planet",
+      "tvg_id": "AnimalPlanet.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/2018_Animal_Planet_logo.svg/512px-2018_Animal_Planet_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-007",
+      "category": "HISTORY",
+      "name": "History Channel",
+      "tvg_id": "History.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/History_Logo.svg/512px-History_Logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-008",
+      "category": "HISTORY",
+      "name": "History 2 (H2)",
+      "tvg_id": "H2.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/History_Logo.svg/512px-History_Logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-009",
+      "category": "NATIONAL GEOGRAPHIC",
+      "name": "National Geographic",
+      "tvg_id": "NationalGeographic.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Natgeologo.svg/512px-Natgeologo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-010",
+      "category": "NATIONAL GEOGRAPHIC",
+      "name": "Nat Geo Wild",
+      "tvg_id": "NatGeoWild.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Natgeologo.svg/512px-Natgeologo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-011",
+      "category": "HBO",
+      "name": "HBO",
+      "tvg_id": "HBO.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/HBO_logo.svg/512px-HBO_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-012",
+      "category": "HBO",
+      "name": "HBO 2",
+      "tvg_id": "HBO2.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/HBO_logo.svg/512px-HBO_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-013",
+      "category": "HBO",
+      "name": "HBO Plus",
+      "tvg_id": "HBOPlus.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/HBO_logo.svg/512px-HBO_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-014",
+      "category": "TELECINE",
+      "name": "Telecine Premium",
+      "tvg_id": "TelecinePremium.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Telecine_logo.svg/512px-Telecine_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-015",
+      "category": "TELECINE",
+      "name": "Telecine Action",
+      "tvg_id": "TelecineAction.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Telecine_logo.svg/512px-Telecine_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-016",
+      "category": "TELECINE",
+      "name": "Telecine Pipoca",
+      "tvg_id": "TelecinePipoca.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Telecine_logo.svg/512px-Telecine_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-017",
+      "category": "TELECINE",
+      "name": "Telecine Fun",
+      "tvg_id": "TelecineFun.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Telecine_logo.svg/512px-Telecine_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-018",
+      "category": "TELECINE",
+      "name": "Telecine Touch",
+      "tvg_id": "TelecineTouch.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Telecine_logo.svg/512px-Telecine_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-019",
+      "category": "ESPN",
+      "name": "ESPN",
+      "tvg_id": "ESPN.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/512px-ESPN_wordmark.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-020",
+      "category": "ESPN",
+      "name": "ESPN 2",
+      "tvg_id": "ESPN2.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/512px-ESPN_wordmark.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-021",
+      "category": "SPORTV",
+      "name": "SporTV",
+      "tvg_id": "SporTV.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/SporTV_2021.svg/512px-SporTV_2021.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-022",
+      "category": "SPORTV",
+      "name": "SporTV 2",
+      "tvg_id": "SporTV2.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/SporTV_2021.svg/512px-SporTV_2021.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-023",
+      "category": "WARNER",
+      "name": "Warner Channel",
+      "tvg_id": "WarnerChannel.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Warner_Bros_logo.svg/512px-Warner_Bros_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-024",
+      "category": "SONY",
+      "name": "Sony Channel",
+      "tvg_id": "SonyChannel.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Sony_logo.svg/512px-Sony_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-025",
+      "category": "AXN",
+      "name": "AXN",
+      "tvg_id": "AXN.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/512px-AXN_logo_%282015%29.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-026",
+      "category": "UNIVERSAL",
+      "name": "Universal TV",
+      "tvg_id": "UniversalTV.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Universal_TV_logo.svg/512px-Universal_TV_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-027",
+      "category": "TNT",
+      "name": "TNT",
+      "tvg_id": "TNT.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/TNT_Logo_2016.svg/512px-TNT_Logo_2016.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-028",
+      "category": "SPACE",
+      "name": "Space",
+      "tvg_id": "Space.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/SpaceLogo.svg/512px-SpaceLogo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-029",
+      "category": "CNN",
+      "name": "CNN Brasil",
+      "tvg_id": "CNNBrasil.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/CNN.svg/512px-CNN.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-030",
+      "category": "CNN",
+      "name": "CNN International",
+      "tvg_id": "CNNInternational.us",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/CNN.svg/512px-CNN.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-031",
+      "category": "BBC",
+      "name": "BBC News",
+      "tvg_id": "BBCNews.uk",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/BBC.svg/512px-BBC.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-032",
+      "category": "CARTOON NETWORK",
+      "name": "Cartoon Network",
+      "tvg_id": "CartoonNetwork.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/512px-Cartoon_Network_2010_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-033",
+      "category": "DISCOVERY KIDS",
+      "name": "Discovery Kids",
+      "tvg_id": "DiscoveryKids.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Discovery_Kids_2021_logo.svg/512px-Discovery_Kids_2021_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-034",
+      "category": "TV ABERTA",
+      "name": "TV Liberal Belém (Globo PA)",
+      "tvg_id": "GloboBelem.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/TV_Globo_logo.svg/512px-TV_Globo_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-035",
+      "category": "TV ABERTA",
+      "name": "Record Belém (PA)",
+      "tvg_id": "RecordTVBelem.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Record_News_logo_2023.svg/512px-Record_News_logo_2023.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-036",
+      "category": "TV ABERTA",
+      "name": "SBT Pará (Belém)",
+      "tvg_id": "SBTBelem.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/SBT_News_2025.svg/512px-SBT_News_2025.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    },
+    {
+      "id": "pend-037",
+      "category": "TV ABERTA",
+      "name": "TV Cultura do Pará (FUNTELPA)",
+      "tvg_id": "TVCulturaPA.br",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/8/82/Cultura_logo_2013.svg",
+      "url": "",
+      "status": "pendente",
+      "notes": "Aguardando endereço oficial/licenciado fornecido pelo administrador."
+    }
+  ]
+}

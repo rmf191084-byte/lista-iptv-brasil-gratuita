@@ -427,8 +427,8 @@
         const builtMovies = [];
         let mIdx = 1;
         for (const ch of state.channels) {
-          if (/^FILMES\s*-/i.test(ch.group || '')) {
-            const rawGenre = (ch.group || '').replace(/^FILMES\s*-\s*/i, '').trim() || 'Clássicos';
+          if (/^FILMES(?:\s+VOD)?\s*-/i.test(ch.group || '')) {
+            const rawGenre = (ch.group || '').replace(/^FILMES(?:\s+VOD)?\s*-\s*/i, '').trim() || 'Clássicos';
             const gMap = { ACAO: 'Ação', ANIMACAO: 'Animação', CLASSICOS: 'Clássicos', COMEDIA: 'Comédia', DOCS: 'Documentários', DRAMA: 'Drama', FAROESTE: 'Aventura', TERROR: 'Terror' };
             builtMovies.push({
               id: `mov-m3u-${mIdx++}`,
@@ -453,7 +453,7 @@
       if (!Array.isArray(state.catalog.series) || state.catalog.series.length === 0) {
         const serMap = new Map();
         for (const ch of state.channels) {
-          if (/^SERIES\s*-/i.test(ch.group || '')) {
+          if (/^SERIES(?:\s+VOD)?\s*-/i.test(ch.group || '')) {
             const m = /^(.*?)\s+S(\d+)\s*E(\d+)\s*[-–:]?\s*(.*)$/i.exec(ch.name || '');
             const sName = (m ? m[1] : ch.name).trim();
             const sNum = m ? parseInt(m[2], 10) : 1;
@@ -462,10 +462,11 @@
             if (!serMap.has(sName)) {
               serMap.set(sName, {
                 id: `ser-m3u-${serMap.size + 1}`,
-                title: sName,
+                name: sName,
                 poster: ch.logo || '',
                 description: 'Série gratuita sob demanda disponível na lista principal.',
                 year: '',
+                genre: (ch.group || '').replace(/^SERIES(?:\s+VOD)?\s*-\s*/i, '').trim() || 'Clássicos',
                 rating: '12',
                 language: 'Original / PT',
                 subtitles: '',
@@ -1524,7 +1525,7 @@
       else sea.episodes.push(epObj);
       sea.episodes.sort((a, b) => a.number - b.number);
 
-      const m3uLabel = `${s.name} S${String(sNum).padStart(2, '0')} E${String(eNum).padStart(2, '0')}`;
+      const m3uLabel = `${s.name} S${String(sNum).padStart(2, '0')}E${String(eNum).padStart(2, '0')}`;
       syncVodItemToChannels({
         name: m3uLabel, url, logo: s.poster,
         group: s.source_group || 'SERIES VOD - CLASSICOS',
@@ -1956,12 +1957,17 @@
       const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
       await ghPutFile(token, `backups/lista_${ts}.m3u`, currentRaw, `backup: snapshot automatico antes de atualizar lista.m3u`);
 
-      prog.textContent = '3/4 Atualizando catalog/catalog.json...';
+      prog.textContent = '3/5 Atualizando catalog/catalog.json e docs/data/catalog.json...';
       state.catalog.updated_at = new Date().toISOString();
-      await ghPutFile(token, 'catalog/catalog.json', JSON.stringify(state.catalog, null, 2), `catalogo: ${commitMsg}`);
+      const catJson = JSON.stringify(state.catalog, null, 2);
+      await ghPutFile(token, 'catalog/catalog.json', catJson, `catalogo: ${commitMsg}`);
+      await ghPutFile(token, 'docs/data/catalog.json', catJson, `docs: sincroniza catalog.json`);
 
-      prog.textContent = '4/4 Publicando lista.m3u (preservando link RAW principal)...';
+      prog.textContent = '4/5 Publicando lista.m3u (preservando link RAW principal)...';
       await ghPutFile(token, 'lista.m3u', m3uOut, commitMsg);
+
+      prog.textContent = '5/5 Sincronizando espelho local docs/data/lista.m3u...';
+      await ghPutFile(token, 'docs/data/lista.m3u', m3uOut, `docs: sincroniza lista.m3u`);
 
       clearDirty();
       prog.textContent = 'Publicado com sucesso! URL RAW preservada.';
@@ -2011,7 +2017,7 @@
 
     const cats = ['Todas', ...new Set(FREE_STREAMING_PLATFORMS.map((p) => p.category))];
     chipsEl.innerHTML = cats
-      .map((c) => `<button class="chip ${activeFreeCategory === c ? 'active' : ''}" data-free-cat="${escHtml(c)}">${escHtml(c)}</button>`)
+      .map((c) => `<button class="chip ${activeFreeCategory === c ? 'active' : ''}" data-free-cat="${esc(c)}">${esc(c)}</button>`)
       .join('');
 
     const q = (($('freeStreamingSearch') && $('freeStreamingSearch').value) || '').trim().toLowerCase();
@@ -2035,19 +2041,19 @@
       return `
         <article class="free-card">
           <div class="free-card-head">
-            <div class="free-card-icon" style="background:${p.color};">${escHtml(p.abbr)}</div>
+            <div class="free-card-icon" style="background:${p.color};">${esc(p.abbr)}</div>
             <div style="min-width:0;">
-              <div class="free-card-title">${escHtml(p.name)}</div>
+              <div class="free-card-title">${esc(p.name)}</div>
               <div class="free-card-meta">
-                <span class="badge badge-info">${escHtml(p.category)}</span>
-                <span class="badge">${escHtml(p.region)}</span>
+                <span class="badge badge-info">${esc(p.category)}</span>
+                <span class="badge">${esc(p.region)}</span>
               </div>
             </div>
           </div>
-          <p class="free-card-desc">${escHtml(p.desc)}</p>
+          <p class="free-card-desc">${esc(p.desc)}</p>
           <div class="free-card-footer">
-            <span class="free-card-domain">${escHtml(domain)}</span>
-            <a class="btn btn-primary btn-sm" href="${escHtml(p.url)}" target="_blank" rel="noopener noreferrer">Abrir Oficial ↗</a>
+            <span class="free-card-domain">${esc(domain)}</span>
+            <a class="btn btn-primary btn-sm" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Abrir Oficial ↗</a>
           </div>
         </article>
       `;

@@ -1554,7 +1554,10 @@
     }
     const v = $('videoEl');
     const a = $('audioEl');
+    v.onerror = null;
+    v.onloadedmetadata = null;
     v.pause();
+    v.innerHTML = '';
     v.removeAttribute('src');
     v.load();
     a.pause();
@@ -1583,9 +1586,10 @@
 
     const notice = $('playerNotice');
     notice.classList.remove('visible');
-    notice.textContent = '';
+    notice.innerHTML = '';
 
     const videoEl = $('videoEl');
+    videoEl.removeAttribute('crossorigin');
     const audioEl = $('audioEl');
     const radioStage = $('radioStage');
     const controlsBar = $('playerControlsBar');
@@ -1594,9 +1598,13 @@
     audioSel.innerHTML = '<option value="-1">Padrão</option>';
     subSel.innerHTML = '<option value="-1">Desativadas</option>';
 
-    if (location.protocol === 'https:' && url.startsWith('http://')) {
-      notice.textContent = 'Aviso: este endereço usa HTTP (sem HTTPS). Navegadores modernos bloqueiam HTTP dentro de páginas HTTPS, mas o link funciona normalmente no Essencial Player da sua TV ou no VLC.';
+    const showPlaybackNotice = (msg) => {
+      notice.innerHTML = `${esc(msg)} <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="color:#fff;text-decoration:underline;margin-left:6px;font-weight:700;">Abrir link direto ↗</a>`;
       notice.classList.add('visible');
+    };
+
+    if (location.protocol === 'https:' && url.startsWith('http://')) {
+      showPlaybackNotice('Este canal usa HTTP (sem HTTPS). Navegadores bloqueiam HTTP dentro de páginas HTTPS, mas o link funciona no Essencial Player da TV ou VLC.');
     }
 
     const looksAudio = isRadio || /\.(mp3|aac|ogg)(\?|$)/i.test(url);
@@ -1625,20 +1633,38 @@
       const saved = state.progress[url];
       const resumeAt = (kind === 'movie' || kind === 'episode') && saved && saved.time > 5 ? saved.time : 0;
 
-      const tryNativePlay = () => {
-        videoEl.src = url;
+      const isHlsUrl = /\.m3u8(\?|$)/i.test(url) || /m3u/i.test(url) || /jmp2\.uk\//i.test(url);
+      const hasNativeHls = Boolean(videoEl.canPlayType && (videoEl.canPlayType('application/vnd.apple.mpegurl') || videoEl.canPlayType('application/x-mpegURL')));
+      const isAppleOrTvNative = hasNativeHls && (/iPad|iPhone|iPod|Macintosh|Tizen|Web0S|webOS|SMART-TV|BRAVIA/i.test(navigator.userAgent || '') || !window.Hls || !Hls.isSupported());
+
+      const tryNativePlay = (asHlsSource) => {
+        videoEl.innerHTML = '';
+        videoEl.removeAttribute('src');
+        if (asHlsSource) {
+          const srcEl = document.createElement('source');
+          srcEl.src = url;
+          srcEl.type = 'application/vnd.apple.mpegurl';
+          videoEl.appendChild(srcEl);
+        } else {
+          videoEl.src = url;
+        }
         videoEl.onloadedmetadata = () => {
           if (resumeAt && videoEl.duration && resumeAt < videoEl.duration - 10) {
             videoEl.currentTime = resumeAt;
           }
         };
+        videoEl.onerror = () => {
+          showPlaybackNotice('Este canal tem restrição de região/CORS neste navegador. Tente o botão "Próximo ▶" ou abra no Essencial Player / VLC.');
+        };
+        videoEl.load();
         videoEl.play().catch(() => {});
       };
 
-      const isHlsUrl = url.includes('.m3u8') || url.includes('m3u');
-      const hasNativeHls = Boolean(videoEl.canPlayType && videoEl.canPlayType('application/vnd.apple.mpegurl'));
-
-      if (isHlsUrl && window.Hls && Hls.isSupported()) {
+      // On iPad, iPhone, Mac Safari, and native Smart TVs, prefer hardware native HLS WITHOUT crossorigin
+      // so 302 redirected streams (like jmp2.uk Pluto/Samsung FAST) play directly without CORS blocks!
+      if (isHlsUrl && isAppleOrTvNative) {
+        tryNativePlay(true);
+      } else if (isHlsUrl && window.Hls && Hls.isSupported()) {
         const hls = new Hls({
           enableWorker: true,
           lowLatencyMode: false,
@@ -1675,15 +1701,14 @@
             if (hasNativeHls) {
               try { hls.destroy(); } catch (_) {}
               state.hlsInstance = null;
-              tryNativePlay();
+              tryNativePlay(true);
               return;
             }
-            notice.textContent = 'Não foi possível reproduzir este stream no navegador (bloqueio de CORS ou sinal indisponível). Você pode copiar a URL abaixo e testar no Essencial Player ou VLC.';
-            notice.classList.add('visible');
+            showPlaybackNotice('Este stream bloqueia reprodução via navegador Chrome/Firefox (política CORS do servidor de origem). Ele abre normalmente no Safari, Essencial Player da TV ou VLC.');
           }
         });
       } else {
-        tryNativePlay();
+        tryNativePlay(false);
       }
     }
 

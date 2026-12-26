@@ -11,8 +11,9 @@
   const ADULT_BLOCK_RE = /\b(\+18|18\+|xxx|adult|adulto|porn|erotic|playboy|brazzers|hustler|penthouse|sex\s*tv)\b/i;
 
   const MAIN_CATEGORIES = [
-    'TV ABERTA', 'NOTÍCIAS', 'ESPORTES', 'FILMES', 'SÉRIES',
-    'DOCUMENTÁRIOS', 'INFANTIS', 'MÚSICA', 'INTERNACIONAIS', 'RÁDIOS'
+    'PARÁ TV', 'PORTUGUÊS', 'ESPANHOL', 'INGLÊS', 'OUTROS IDIOMAS',
+    'FILMES', 'SÉRIES', 'INFANTIL', 'ESPORTES',
+    'DOCUMENTÁRIOS', 'NOTÍCIAS', 'MÚSICA', 'RELIGIOSOS'
   ];
 
   const TV_BRAND_CATEGORIES = [
@@ -29,7 +30,7 @@
   ];
 
   const RATINGS = ['L', '10', '12', '14', '16'];
-  const PAGE_SIZE = 60;
+  const PAGE_SIZE = 48;
 
   const state = {
     header: `#EXTM3U url-tvg="${RAW_BASE}/epg.xml.gz" x-tvg-url="${RAW_BASE}/epg.xml.gz"`,
@@ -108,18 +109,22 @@
   }
 
   function mapMainCategory(group, isRadio) {
-    const g = (group || '').toUpperCase();
-    if (isRadio || g.includes('RADIO') || g.includes('RÁDIO') || g.includes('PODCAST')) return 'RÁDIOS';
-    if (g.includes('FILME') || g.includes('HBO') || g.includes('TELECINE') || g.includes('CINEMAX') || g.includes('TNT') || g.includes('SPACE')) return 'FILMES';
-    if (g.includes('SERIE') || g.includes('SÉRIE') || g.includes('NOVELA') || g.includes('WARNER') || g.includes('SONY') || g.includes('AXN') || g.includes('UNIVERSAL')) return 'SÉRIES';
-    if (g.includes('NOTICIA') || g.includes('NOTÍCIA') || g.includes('NEWS') || g.includes('CNN') || g.includes('BBC')) return 'NOTÍCIAS';
-    if (g.includes('ESPORTE') || g.includes('SPORT') || g.includes('ESPN')) return 'ESPORTES';
-    if (g.includes('DOCUMENTARIO') || g.includes('DOCUMENTÁRIO') || g.includes('CIENCIA') || g.includes('DISCOVERY') || g.includes('HISTORY') || g.includes('NAT GEO') || g.includes('NATIONAL GEOGRAPHIC') || g.includes('ANIMAL PLANET')) return 'DOCUMENTÁRIOS';
-    if (g.includes('INFANTIL') || g.includes('ANIME') || g.includes('KIDS') || g.includes('CARTOON') || g.includes('NICKELODEON')) return 'INFANTIS';
-    if (g.includes('MUSICA') || g.includes('MÚSICA') || g.includes('CLIP')) return 'MÚSICA';
-    if (g.startsWith('PARA -') || g.startsWith('BRASIL - TV') || g.startsWith('BRASIL - RELIGIOSOS') || g === 'TV ABERTA') return 'TV ABERTA';
-    if (g.startsWith('MUNDO -')) return 'INTERNACIONAIS';
-    return 'TV ABERTA';
+    const g = (group || '').toUpperCase().trim();
+    if (g.startsWith('01 PARA')) return 'PARÁ TV';
+    if (g.startsWith('02 PORTUGUES')) return 'PORTUGUÊS';
+    if (g.startsWith('03 ESPANHOL')) return 'ESPANHOL';
+    if (g.startsWith('04 INGLES')) return 'INGLÊS';
+    if (g.startsWith('05 OUTROS')) return 'OUTROS IDIOMAS';
+    if (g.startsWith('06 FILMES') || g.includes('FILME') || g.includes('HBO') || g.includes('TELECINE') || g.includes('CINEMAX')) return 'FILMES';
+    if (g.startsWith('07 SERIES') || g.includes('SERIE') || g.includes('SÉRIE') || g.includes('NOVELA')) return 'SÉRIES';
+    if (g.startsWith('08 INFANTIL') || g.includes('INFANTIL') || g.includes('KIDS') || g.includes('ANIME') || g.includes('CARTOON')) return 'INFANTIL';
+    if (g.startsWith('09 ESPORTES') || g.includes('ESPORTE') || g.includes('SPORT') || g.includes('ESPN')) return 'ESPORTES';
+    if (g.startsWith('10 DOCUMENTARIOS') || g.includes('DOC') || g.includes('CIENCIA') || g.includes('DISCOVERY') || g.includes('HISTORY') || g.includes('NAT GEO')) return 'DOCUMENTÁRIOS';
+    if (g.startsWith('11 NOTICIAS') || g.includes('NOTICIA') || g.includes('NOTÍCIA') || g.includes('NEWS') || g.includes('CNN') || g.includes('BBC')) return 'NOTÍCIAS';
+    if (g.startsWith('12 MUSICA') || g.includes('MUSICA') || g.includes('MÚSICA') || g.includes('CLIP')) return 'MÚSICA';
+    if (g.startsWith('13 RELIGIOSOS') || g.includes('RELIG')) return 'RELIGIOSOS';
+    if (isRadio || g.includes('RADIO') || g.includes('RÁDIO') || g.includes('PODCAST')) return 'MÚSICA';
+    return 'PORTUGUÊS';
   }
 
   function isLocalhost() {
@@ -600,7 +605,7 @@
 
     // Main Horizontal Carousels: TV Pará & Brasil + Séries + Filmes por Gênero
     const paraAndBrTv = state.channels.filter((c) =>
-      c.active !== false && /^(01 PARA|02 TV ABERTA|03 NOTICIAS|04 ESPORTES|07 DOCS|PARA -|BRASIL -)/i.test(c.group || '')
+      c.active !== false && /^(01 PARA|02 PORTUGUES|02 TV ABERTA|PARA -|BRASIL -)/i.test(c.group || '')
     ).slice(0, 18);
 
     const blocks = [];
@@ -1403,7 +1408,9 @@
   // =========================================================
   function stopPlayer() {
     if (state.hlsInstance) {
-      state.hlsInstance.destroy();
+      try { state.hlsInstance.stopLoad(); } catch {}
+      try { state.hlsInstance.detachMedia(); } catch {}
+      try { state.hlsInstance.destroy(); } catch {}
       state.hlsInstance = null;
     }
     const v = $('videoEl');
@@ -1461,7 +1468,7 @@
       $('radioTitle').textContent = title;
       $('radioArtwork').innerHTML = poster ? `<img src="${esc(poster)}" />` : '<span class="logo-fallback">FM</span>';
       if (url.includes('.m3u8') && window.Hls && Hls.isSupported()) {
-        const hls = new Hls();
+        const hls = new Hls({ maxBufferLength: 10, manifestLoadingTimeOut: 6000 });
         state.hlsInstance = hls;
         hls.loadSource(url);
         hls.attachMedia(audioEl);
@@ -1493,7 +1500,21 @@
       const hasNativeHls = Boolean(videoEl.canPlayType && videoEl.canPlayType('application/vnd.apple.mpegurl'));
 
       if (isHlsUrl && window.Hls && Hls.isSupported()) {
-        const hls = new Hls({ enableWorker: true, lowLatencyMode: false });
+        const hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: false,
+          startLevel: -1,
+          capLevelToPlayerSize: true,
+          maxBufferLength: 10,
+          maxMaxBufferLength: 20,
+          maxBufferHole: 0.5,
+          manifestLoadingTimeOut: 6000,
+          manifestLoadingMaxRetry: 1,
+          levelLoadingTimeOut: 6000,
+          levelLoadingMaxRetry: 1,
+          fragLoadingTimeOut: 8000,
+          fragLoadingMaxRetry: 2,
+        });
         state.hlsInstance = hls;
         hls.loadSource(url);
         hls.attachMedia(videoEl);

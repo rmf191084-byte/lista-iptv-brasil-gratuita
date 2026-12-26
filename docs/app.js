@@ -32,6 +32,30 @@
   const RATINGS = ['L', '10', '12', '14', '16'];
   const PAGE_SIZE = 48;
 
+  function safeStorageGet(key, fallback) {
+    try {
+      const v = window.localStorage && localStorage.getItem(key);
+      return v !== null && v !== undefined ? v : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function safeStorageSet(key, val) {
+    try {
+      if (window.localStorage) localStorage.setItem(key, val);
+    } catch (_) {}
+  }
+
+  function safeParseJson(str, fallback) {
+    try {
+      const parsed = JSON.parse(str);
+      return parsed !== null && parsed !== undefined ? parsed : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
   const state = {
     header: `#EXTM3U url-tvg="${RAW_BASE}/epg.xml.gz" x-tvg-url="${RAW_BASE}/epg.xml.gz"`,
     channels: [],
@@ -60,8 +84,8 @@
     page: 1,
     dirtyCount: 0,
     statsDelta: { added: 0, edited: 0, deleted: 0 },
-    favorites: new Set(JSON.parse(localStorage.getItem('rmf_iptv_favs') || '[]')),
-    progress: JSON.parse(localStorage.getItem('rmf_iptv_progress') || '{}'), // url -> {time, duration, title, poster, kind, id, updatedAt}
+    favorites: new Set(safeParseJson(safeStorageGet('rmf_iptv_favs', '[]'), [])),
+    progress: safeParseJson(safeStorageGet('rmf_iptv_progress', '{}'), {}), // url -> {time, duration, title, poster, kind, id, updatedAt}
     currentDetail: null, // {kind: 'movie'|'series', id, seasonNum}
     editingContext: null, // {ctype, mode:'add'|'edit', id, seriesId, seasonNum, epNum}
     hlsInstance: null,
@@ -80,6 +104,7 @@
 
   function toast(msg, type = 'ok') {
     const stack = $('toastStack');
+    if (!stack) return;
     const el = document.createElement('div');
     el.className = `toast ${type}`;
     el.textContent = msg;
@@ -88,8 +113,8 @@
   }
 
   function saveLocalPrefs() {
-    localStorage.setItem('rmf_iptv_favs', JSON.stringify([...state.favorites]));
-    localStorage.setItem('rmf_iptv_progress', JSON.stringify(state.progress));
+    safeStorageSet('rmf_iptv_favs', JSON.stringify(Array.from(state.favorites)));
+    safeStorageSet('rmf_iptv_progress', JSON.stringify(state.progress));
   }
 
   function markDirty(kind = 'edited') {
@@ -131,6 +156,44 @@
     return ['localhost', '127.0.0.1'].includes(location.hostname);
   }
 
+  function fetchTextUniversal(url, timeoutMs) {
+    if (typeof window.fetch === 'function') {
+      return new Promise((resolve, reject) => {
+        let done = false;
+        const timer = setTimeout(() => {
+          if (!done) { done = true; reject(new Error('timeout')); }
+        }, timeoutMs || 7000);
+        fetch(url, { cache: 'no-store' })
+          .then((res) => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+          })
+          .then((txt) => {
+            if (!done) { done = true; clearTimeout(timer); resolve(txt); }
+          })
+          .catch((err) => {
+            if (!done) { done = true; clearTimeout(timer); reject(err); }
+          });
+      });
+    }
+    return new Promise((resolve, reject) => {
+      try {
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', url, true);
+        xhr.timeout = timeoutMs || 7000;
+        xhr.onload = function () {
+          if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.responseText);
+          else reject(new Error('HTTP ' + xhr.status));
+        };
+        xhr.onerror = function () { reject(new Error('network')); };
+        xhr.ontimeout = function () { reject(new Error('timeout')); };
+        xhr.send();
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
   async function fetchRepoText(relPath) {
     const baseName = relPath.split('/').pop();
     const ts = Date.now();
@@ -139,23 +202,28 @@
     const rawUrl = `${RAW_BASE}/${relPath}?t=${ts}`;
     const urls = isLocalhost()
       ? [`../${relPath}?t=${ts}`, sameOriginUrl, rawUrl]
-      : [rawUrl, sameOriginUrl, cdnUrl];
+      : [sameOriginUrl, rawUrl, cdnUrl];
     for (const u of urls) {
       try {
-        const res = await fetch(u);
-        if (res.ok) return await res.text();
+        const txt = await fetchTextUniversal(u, 6500);
+        if (txt && txt.length > 10) return txt;
       } catch (_) {}
     }
     throw new Error(`Falha ao carregar ${relPath}`);
   }
 
   async function fetchRepoBuffer(relPath) {
+    const baseName = relPath.split('/').pop();
+    const ts = Date.now();
+    const sameOriginUrl = `./data/${baseName}?t=${ts}`;
+    const cdnUrl = `https://cdn.jsdelivr.net/gh/${REPO_OWNER}/${REPO_NAME}@${BRANCH}/${relPath}?t=${ts}`;
+    const rawUrl = `${RAW_BASE}/${relPath}?t=${ts}`;
     const urls = isLocalhost()
-      ? [`../${relPath}?t=${Date.now()}`, `${RAW_BASE}/${relPath}?t=${Date.now()}`]
-      : [`${RAW_BASE}/${relPath}?t=${Date.now()}`, `../${relPath}?t=${Date.now()}`];
+      ? [`../${relPath}?t=${ts}`, sameOriginUrl, rawUrl]
+      : [sameOriginUrl, rawUrl, cdnUrl];
     for (const u of urls) {
       try {
-        const res = await fetch(u);
+        const res = await fetch(u, { cache: 'no-store' });
         if (res.ok) return await res.arrayBuffer();
       } catch (_) {}
     }
@@ -353,6 +421,70 @@
         } catch (_) {}
       }
 
+      // Bulletproof fallback: if catalog.json failed or was empty on any device/network,
+      // automatically rebuild Movies and Series from the VOD entries inside lista.m3u!
+      if (!Array.isArray(state.catalog.movies) || state.catalog.movies.length === 0) {
+        const builtMovies = [];
+        let mIdx = 1;
+        for (const ch of state.channels) {
+          if (/^FILMES\s*-/i.test(ch.group || '')) {
+            const rawGenre = (ch.group || '').replace(/^FILMES\s*-\s*/i, '').trim() || 'Clássicos';
+            const gMap = { ACAO: 'Ação', ANIMACAO: 'Animação', CLASSICOS: 'Clássicos', COMEDIA: 'Comédia', DOCS: 'Documentários', DRAMA: 'Drama', FAROESTE: 'Aventura', TERROR: 'Terror' };
+            builtMovies.push({
+              id: `mov-m3u-${mIdx++}`,
+              title: ch.name,
+              poster: ch.logo || '',
+              synopsis: 'Filme gratuito sob demanda disponível no catálogo da lista principal.',
+              year: '',
+              genre: gMap[rawGenre.toUpperCase()] || rawGenre,
+              duration: '',
+              rating: '12',
+              language: 'Original / PT',
+              subtitles: '',
+              url: ch.url,
+              trailer: '',
+              active: true,
+            });
+          }
+        }
+        if (builtMovies.length) state.catalog.movies = builtMovies;
+      }
+
+      if (!Array.isArray(state.catalog.series) || state.catalog.series.length === 0) {
+        const serMap = new Map();
+        for (const ch of state.channels) {
+          if (/^SERIES\s*-/i.test(ch.group || '')) {
+            const m = /^(.*?)\s+S(\d+)\s*E(\d+)\s*[-–:]?\s*(.*)$/i.exec(ch.name || '');
+            const sName = (m ? m[1] : ch.name).trim();
+            const sNum = m ? parseInt(m[2], 10) : 1;
+            const eNum = m ? parseInt(m[3], 10) : 1;
+            const eTitle = (m && m[4] ? m[4] : `Episódio ${eNum}`).trim();
+            if (!serMap.has(sName)) {
+              serMap.set(sName, {
+                id: `ser-m3u-${serMap.size + 1}`,
+                title: sName,
+                poster: ch.logo || '',
+                description: 'Série gratuita sob demanda disponível na lista principal.',
+                year: '',
+                rating: '12',
+                language: 'Original / PT',
+                subtitles: '',
+                active: true,
+                seasons: [],
+              });
+            }
+            const ser = serMap.get(sName);
+            let sea = ser.seasons.find((x) => x.number === sNum);
+            if (!sea) {
+              sea = { number: sNum, title: `Temporada ${sNum}`, episodes: [] };
+              ser.seasons.push(sea);
+            }
+            sea.episodes.push({ number: eNum, title: eTitle, duration: '', url: ch.url, active: true });
+          }
+        }
+        if (serMap.size) state.catalog.series = Array.from(serMap.values());
+      }
+
       if (pendingText) {
         try {
           const pdoc = JSON.parse(pendingText);
@@ -372,7 +504,9 @@
       populateCategoryNavs();
       populateSubGroupSelect();
       updateStats();
-      $('epgStatusBadge').textContent = 'Pronto · carrega sob demanda';
+      const epgCountHint = state.healthReport && state.healthReport.summary && state.healthReport.summary.epg_matched_entries;
+      if (epgCountHint && $('countEpg')) $('countEpg').textContent = epgCountHint;
+      $('epgStatusBadge').textContent = epgCountHint ? `${epgCountHint} canais com guia EPG` : 'Pronto · carrega sob demanda';
       // Render only the active view on boot for instant startup
       switchView(state.activeView || 'home');
     } catch (err) {
@@ -2305,13 +2439,13 @@
         toast(enabled ? 'Modo Smart TV ativado (controle remoto e letras grandes).' : 'Modo padrão (PC / Celular) ativado.');
       }
     };
-    const savedTvPref = localStorage.getItem('rmf_iptv_tv_mode');
+    const savedTvPref = safeStorageGet('rmf_iptv_tv_mode', null);
     const autoTv = TV_UA_RE.test(navigator.userAgent || '');
     applyTvMode(savedTvPref === '1' || (savedTvPref === null && autoTv), true);
     if ($('tvModeToggleBtn')) {
       $('tvModeToggleBtn').addEventListener('click', () => {
         const next = !document.body.classList.contains('tv-mode');
-        localStorage.setItem('rmf_iptv_tv_mode', next ? '1' : '0');
+        safeStorageSet('rmf_iptv_tv_mode', next ? '1' : '0');
         applyTvMode(next, false);
       });
     }

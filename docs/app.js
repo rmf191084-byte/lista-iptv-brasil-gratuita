@@ -658,35 +658,36 @@
     `;
   }
 
+  function renderHeartSvg(filled) {
+    return filled
+      ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+  }
+
   function renderHomeView() {
     const activeMovies = state.catalog.movies.filter((m) => m.active !== false);
     const activeSeries = state.catalog.series.filter((s) => s.active !== false);
 
-    // Hero Banner (featured movie)
+    // Hero Featured Banner (Print 8 style)
     const featured = activeMovies.find((m) => m.title.includes('Sintel')) || activeMovies[0];
     if (featured) {
       const favKey = `movie:${featured.id}`;
       const isFav = state.favorites.has(favKey);
       $('heroContainer').innerHTML = `
-        <div class="hero-banner">
-          <div>
-            <div class="hero-eyebrow">Destaque da Plataforma · RMF PLAY</div>
-            <h2 class="hero-title">${esc(featured.title)}</h2>
-            <div class="hero-meta-row">
-              <span class="badge badge-warn">${esc(featured.rating || 'L')}</span>
-              <span class="badge">${esc(featured.year || 'Clássico')}</span>
-              <span class="badge badge-info">${esc(featured.genre || 'Filmes')}</span>
-              <span class="badge">${esc(featured.duration || 'HD')}</span>
+        <div class="ott-hero">
+          <img class="ott-hero-bg" src="${esc(featured.poster)}" alt="" onerror="this.style.display='none'" />
+          <div class="ott-hero-vig"></div>
+          <div class="ott-hero-fg">
+            <div>
+              <span class="ott-feat-pill">FEATURED MOVIE</span>
+              <span class="ott-hero-cat">${esc(featured.genre || 'FILMES VOD')}</span>
             </div>
-            <p class="hero-synopsis">${esc(featured.synopsis || '')}</p>
-            <div class="toolbar-group">
-              <button class="btn btn-primary" data-play-url="${esc(featured.url)}" data-play-title="${esc(featured.title)}" data-play-poster="${esc(featured.poster)}" data-play-kind="movie" data-play-id="${esc(featured.id)}">▶ Assistir Agora</button>
-              <button class="btn btn-secondary" data-open-detail="movie" data-id="${esc(featured.id)}">Mais Informações</button>
-              <button class="btn btn-secondary" data-toggle-fav="${esc(favKey)}">${isFav ? '★ Nos Favoritos' : '☆ Favoritar'}</button>
+            <h2 class="ott-hero-title">${esc(featured.title)}</h2>
+            <div class="ott-hero-actions">
+              <button class="ott-btn-white" data-play-url="${esc(featured.url)}" data-play-title="${esc(featured.title)}" data-play-poster="${esc(featured.poster)}" data-play-kind="movie" data-play-id="${esc(featured.id)}">▶ Reproduzir</button>
+              <button class="ott-btn-glass" data-open-detail="movie" data-id="${esc(featured.id)}">ⓘ Info</button>
+              <button class="ott-btn-glass" data-toggle-fav="${esc(favKey)}">${isFav ? '♥ Favorito' : '♡ Favoritar'}</button>
             </div>
-          </div>
-          <div class="hero-poster-wrap">
-            <img class="hero-poster" src="${esc(featured.poster)}" alt="${esc(featured.title)}" />
           </div>
         </div>
       `;
@@ -702,7 +703,7 @@
     if (cwItems.length) {
       cwSec.style.display = 'block';
       cwSec.innerHTML = `
-        <div class="carousel-header"><h2>Continuar Assistindo</h2></div>
+        <div class="ott-sec-head"><div><div class="ott-sec-title">Continuar assistindo</div><div class="ott-sec-sub">Retome de onde parou</div></div></div>
         <div class="carousel-track">
           ${cwItems.map((p) => {
             const pct = p.duration ? Math.min(100, Math.round((p.time / p.duration) * 100)) : 20;
@@ -742,74 +743,115 @@
     if (favCards.length) {
       favSec.style.display = 'block';
       favSec.innerHTML = `
-        <div class="carousel-header"><h2>Meus Favoritos</h2></div>
+        <div class="ott-sec-head">
+          <div><div class="ott-sec-title">Meus favoritos</div><div class="ott-sec-sub">Seus títulos salvos</div></div>
+          <button class="ott-see-all" data-goto-view="favorites">Ver tudo ›</button>
+        </div>
         <div class="carousel-track">${favCards.join('')}</div>
       `;
     } else {
       favSec.style.display = 'none';
     }
 
-    // Main Horizontal Carousels: TV Pará & Brasil + Séries + Filmes por Gênero
+    // 1. Ao vivo agora (Print 8-9 16:10 tiles with ● AO VIVO)
     const paraAndBrTv = state.channels.filter((c) =>
-      c.active !== false && /^(01 PARA|02 PORTUGUES|02 TV ABERTA|PARA -|BRASIL -)/i.test(c.group || '')
-    ).slice(0, 18);
+      c.active !== false && !c.isRadio && /^(01 PARA|02 PORTUGUES|02 TV ABERTA|PARA -|BRASIL -)/i.test(c.group || '')
+    ).slice(0, 16);
 
     const blocks = [];
-    blocks.push(`
-      <div class="carousel-section">
-        <div class="carousel-header">
-          <h2>TV ao Vivo em Destaque · Pará &amp; Brasil</h2>
-          <button class="btn btn-secondary btn-sm" data-goto-view="channels">Ver todos os ${state.channels.length.toLocaleString('pt-BR')} canais</button>
-        </div>
-        <div class="carousel-track">
-          ${paraAndBrTv.map((ch) => `
-            <article class="channel-card" style="width:230px;flex-shrink:0;cursor:pointer;" data-play-ch="${esc(ch.id)}">
-              <div class="card-top">
-                <div class="logo-box">${ch.logo ? `<img src="${esc(ch.logo)}" alt="${esc(ch.name)}" loading="lazy" onerror="this.remove()" />` : `<span class="logo-fallback">${esc(ch.name.slice(0, 2).toUpperCase())}</span>`}</div>
-                <div class="card-meta">
-                  <div class="card-title">${esc(ch.name)}</div>
-                  <div class="card-sub">${esc(ch.group)}</div>
+    if (paraAndBrTv.length) {
+      blocks.push(`
+        <div class="carousel-section">
+          <div class="ott-sec-head">
+            <div><div class="ott-sec-title">Ao vivo agora</div><div class="ott-sec-sub">Canais em tempo real</div></div>
+            <button class="ott-see-all" data-goto-view="channels">Ver tudo ›</button>
+          </div>
+          <div class="carousel-track">
+            ${paraAndBrTv.map((ch) => `
+              <button class="ott-live-tile" data-play-ch="${esc(ch.id)}">
+                <div class="ott-live-art">
+                  ${ch.logo ? `<img src="${esc(ch.logo)}" alt="${esc(ch.name)}" loading="lazy" onerror="this.remove()" />` : `<span style="font-weight:900;font-size:20px;color:#fff;">${esc(ch.name.slice(0, 3).toUpperCase())}</span>`}
+                  <span class="ott-ao-vivo"><span class="ott-red-dot"></span>AO VIVO</span>
                 </div>
-              </div>
-              <div class="badge-row"><span class="badge badge-ok">Ao Vivo</span>${state.epgMap.has(ch.tvgId) ? '<span class="badge badge-info">EPG</span>' : ''}</div>
-            </article>
-          `).join('')}
+                <div class="ott-tile-name">${esc(ch.name)}</div>
+                <div class="ott-tile-sub">Live</div>
+              </button>
+            `).join('')}
+          </div>
         </div>
-      </div>
-    `);
+      `);
+    }
 
+    // 2. Em alta esta noite (Movies)
+    if (activeMovies.length) {
+      blocks.push(`
+        <div class="carousel-section">
+          <div class="ott-sec-head">
+            <div><div class="ott-sec-title">Em alta esta noite</div><div class="ott-sec-sub">Mais bem avaliados (${activeMovies.length} filmes)</div></div>
+            <button class="ott-see-all" data-goto-view="movies">Ver tudo ›</button>
+          </div>
+          <div class="carousel-track">${activeMovies.slice(0, 16).map((m) => renderPosterCard(m, 'movie')).join('')}</div>
+        </div>
+      `);
+    }
+
+    // 3. Categorias (Print 9-10 vibrant royal-blue cards with tag watermark)
+    const groupOrder = [];
+    const seenGrp = new Set();
+    for (const c of state.channels) {
+      if (c.active !== false && c.group && !seenGrp.has(c.group)) {
+        seenGrp.add(c.group);
+        groupOrder.push(c.group);
+        if (groupOrder.length >= 12) break;
+      }
+    }
+    if (groupOrder.length) {
+      const tagSvg = '<svg class="ott-cat-wm" viewBox="0 0 24 24" width="54" height="54" fill="#fff"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>';
+      blocks.push(`
+        <div class="carousel-section">
+          <div class="ott-sec-head">
+            <div><div class="ott-sec-title">Categorias</div><div class="ott-sec-sub">Descobrir por gênero</div></div>
+            <button class="ott-see-all" data-goto-view="channels">Ver tudo ›</button>
+          </div>
+          <div class="carousel-track">
+            ${groupOrder.map((g) => `<button class="ott-cat-tile" data-jump-subgroup="${esc(g)}">${tagSvg}<span>${esc(g)}</span></button>`).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    // 4. Adicionados recentemente
+    if (activeMovies.length > 6) {
+      blocks.push(`
+        <div class="carousel-section">
+          <div class="ott-sec-head">
+            <div><div class="ott-sec-title">Adicionados recentemente</div><div class="ott-sec-sub">Novo na sua biblioteca</div></div>
+            <button class="ott-see-all" data-goto-view="movies">Ver tudo ›</button>
+          </div>
+          <div class="carousel-track">${activeMovies.slice(-14).reverse().map((m) => renderPosterCard(m, 'movie')).join('')}</div>
+        </div>
+      `);
+    }
+
+    // 5. Séries para maratonar (Print 10)
     if (activeSeries.length) {
       blocks.push(`
         <div class="carousel-section">
-          <div class="carousel-header">
-            <h2>Séries por Temporadas (${activeSeries.length})</h2>
-            <button class="btn btn-secondary btn-sm" data-goto-view="series">Ver todas</button>
+          <div class="ott-sec-head">
+            <div><div class="ott-sec-title">Séries para maratonar</div><div class="ott-sec-sub">Programas aclamados (${activeSeries.length} séries)</div></div>
+            <button class="ott-see-all" data-goto-view="series">Ver tudo ›</button>
           </div>
           <div class="carousel-track">${activeSeries.map((s) => renderPosterCard(s, 'series')).join('')}</div>
         </div>
       `);
     }
 
-    // Movies grouped by genre carousels
-    for (const genre of MOVIE_GENRES) {
-      const list = activeMovies.filter((m) => (m.genre || '').toLowerCase() === genre.toLowerCase());
-      if (!list.length) continue;
-      blocks.push(`
-        <div class="carousel-section">
-          <div class="carousel-header">
-            <h2>Filmes · ${esc(genre)} (${list.length})</h2>
-            <button class="btn btn-secondary btn-sm" data-goto-genre="${esc(genre)}">Ver todos</button>
-          </div>
-          <div class="carousel-track">${list.slice(0, 16).map((m) => renderPosterCard(m, 'movie')).join('')}</div>
-        </div>
-      `);
-    }
-
     $('homeCarousels').innerHTML = blocks.join('');
+    if ($('countFavs')) $('countFavs').textContent = state.favorites.size;
   }
 
   // =========================================================
-  // VIEW 1: CHANNELS (TV AO VIVO & RADIOS)
+  // VIEW 1: CHANNELS (TV AO VIVO & RADIOS — PRINT 11 STYLE)
   // =========================================================
   function getFilteredChannels() {
     const q = state.searchQuery.trim().toLowerCase();
@@ -821,7 +863,7 @@
         if (ch.group.toLowerCase() !== b && !ch.name.toLowerCase().includes(b)) return false;
       }
       if (state.activeSubGroup && ch.group !== state.activeSubGroup) return false;
-      if (state.activeFilters.has('para') && !ch.group.startsWith('PARA -')) return false;
+      if (state.activeFilters.has('para') && !/PARA/i.test(ch.group || '')) return false;
       if (state.activeFilters.has('epg') && !(ch.tvgId && state.epgMap.has(ch.tvgId))) return false;
       if (state.activeFilters.has('fav') && !state.favorites.has(`ch:${ch.id}`)) return false;
       if (state.activeFilters.has('nologo') && ch.logo) return false;
@@ -847,13 +889,14 @@
     const slice = filtered.slice(start, start + PAGE_SIZE);
 
     $('paginationInfo').textContent = `${filtered.length.toLocaleString('pt-BR')} canal(is) encontrado(s)`;
+    if ($('statTotalTop')) $('statTotalTop').textContent = `${filtered.length.toLocaleString('pt-BR')} canais`;
     $('pageIndicator').textContent = `${state.page} / ${totalPages}`;
     $('prevPageBtn').disabled = state.page <= 1;
     $('nextPageBtn').disabled = state.page >= totalPages;
 
     const container = $('channelContainer');
     if (!slice.length) {
-      container.innerHTML = `<div class="empty-state"><strong>Nenhum canal encontrado para os filtros atuais.</strong><br/><span style="font-size:12.5px;">Use "+ Novo Conteúdo" para cadastrar um canal autorizado nesta categoria ou limpe a busca.</span></div>`;
+      container.innerHTML = `<div class="empty-state"><strong>Nenhum canal encontrado para os filtros atuais.</strong><br/><span style="font-size:12.5px;">Limpe a busca ou troque a categoria selecionada.</span></div>`;
       return;
     }
 
@@ -894,43 +937,28 @@
       return;
     }
 
-    container.innerHTML = `<div class="channel-grid">${slice.map((ch) => {
+    container.innerHTML = `<div class="ott-ch-list">${slice.map((ch, idx) => {
+      const num = String(start + idx + 1).padStart(3, '0');
       const epg = getNowAndNext(ch.tvgId);
-      const off = state.offlineUrls.has(ch.url);
       const isFav = state.favorites.has(`ch:${ch.id}`);
       const initials = ch.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || 'TV';
       return `
-        <article class="channel-card" style="${ch.active === false ? 'opacity:0.5' : ''}">
-          <div class="card-top">
-            <div class="logo-box ${ch.isVod ? 'poster' : ''}">
-              ${ch.logo ? `<img src="${esc(ch.logo)}" alt="${esc(ch.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" /><span class="logo-fallback" style="display:none">${esc(initials)}</span>` : `<span class="logo-fallback">${esc(initials)}</span>`}
-            </div>
-            <div class="card-meta">
-              <div class="card-title" title="${esc(ch.name)}">${esc(ch.name)}</div>
-              <div class="card-sub" title="${esc(ch.group)}">${esc(ch.group)}</div>
-            </div>
+        <article class="ott-ch-row" style="${ch.active === false ? 'opacity:0.48' : ''}">
+          <div class="ott-ch-logo" data-play-ch="${esc(ch.id)}">
+            ${ch.logo ? `<img src="${esc(ch.logo)}" alt="${esc(ch.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" /><span class="logo-fallback" style="display:none">${esc(initials)}</span>` : `<span class="logo-fallback">${esc(initials)}</span>`}
           </div>
-          <div class="badge-row">
-            <span class="badge">${esc(ch.mainCategory)}</span>
-            ${ch.active === false ? '<span class="badge badge-warn">Desativado</span>' : off ? '<span class="badge badge-err">Offline</span>' : state.onlineUrls.has(ch.url) ? '<span class="badge badge-ok">Online</span>' : ''}
-            ${ch.url.startsWith('http://') ? '<span class="badge badge-warn">HTTP</span>' : ''}
-            ${ch.isVod ? '<span class="badge badge-info">VOD</span>' : ch.isRadio ? '<span class="badge badge-info">Áudio</span>' : ''}
+          <div class="ott-ch-mid" data-play-ch="${esc(ch.id)}">
+            <div class="ott-ch-top">
+              <span class="ott-ch-num">${num}</span>
+              <span class="ott-ch-name" title="${esc(ch.name)}">${esc(ch.name)}</span>
+              <span class="ott-ch-live"><span class="ott-red-dot"></span>${ch.isRadio ? 'RÁDIO' : 'AO VIVO'}</span>
+            </div>
+            <div class="ott-ch-sub">${epg && epg.now ? `${esc(epg.now.title)} · ${formatTimeBR(epg.now.start)}–${formatTimeBR(epg.now.stop)}` : `Agora ao vivo · ${esc(ch.group)}`}</div>
           </div>
-          ${epg && epg.now ? `
-            <div class="epg-snippet">
-              <div class="epg-now" title="${esc(epg.now.title)}">${esc(epg.now.title)}</div>
-              <div class="epg-time">${formatTimeBR(epg.now.start)} – ${formatTimeBR(epg.now.stop)}</div>
-              <div class="epg-bar"><div class="epg-bar-fill" style="width:${Math.round(epg.pct)}%"></div></div>
-            </div>
-          ` : ''}
-          <div class="card-actions">
-            <button class="btn btn-primary btn-sm" data-play-ch="${esc(ch.id)}">▶ Assistir</button>
-            <div class="toolbar-group" style="gap:4px;">
-              <button class="btn-icon" data-toggle-fav="ch:${esc(ch.id)}" title="Favoritar">${isFav ? '★' : '☆'}</button>
-              <button class="btn-icon" data-edit-ch="${esc(ch.id)}" title="Editar">✎</button>
-              <button class="btn-icon" data-toggle-ch-active="${esc(ch.id)}" title="${ch.active === false ? 'Ativar' : 'Desativar'}">${ch.active === false ? '⏻' : '⏸'}</button>
-              <button class="btn-icon" data-del-ch="${esc(ch.id)}" title="Excluir">✕</button>
-            </div>
+          <div class="ott-ch-actions">
+            <button class="ott-mini-admin" data-edit-ch="${esc(ch.id)}" title="Editar">✎</button>
+            <button class="ott-mini-admin" data-del-ch="${esc(ch.id)}" title="Excluir">✕</button>
+            <button class="ott-heart-btn ${isFav ? 'fav' : ''}" data-toggle-fav="ch:${esc(ch.id)}" title="Favoritar">${renderHeartSvg(isFav)}</button>
           </div>
         </article>
       `;
@@ -2067,6 +2095,109 @@
   }
 
   // =========================================================
+  // RMF PLAY v3.0 — 9 LIVE THEMES, FAVORITOS & AJUSTES
+  // =========================================================
+  const WEB_THEMES = [
+    { id: 'midnight', name: 'Midnight', desc: 'Cinematic dark · default', bg: '#0b1020', blk: 'rgba(255,255,255,0.09)', d1: '#4b82ff', d2: '#ec4899' },
+    { id: 'obsidian', name: 'Obsidian', desc: 'True black · OLED-friendly', bg: '#000000', blk: 'rgba(255,255,255,0.09)', d1: '#4b82ff', d2: '#ec4899' },
+    { id: 'daylight', name: 'Daylight', desc: 'Standard light mode', bg: '#f8fafc', blk: 'rgba(148,163,184,0.22)', d1: '#4b82ff', d2: '#ec4899' },
+    { id: 'premium-dark', name: 'Premium Dark', desc: 'Futuristic · indigo · cyan', bg: '#0b0e17', blk: 'rgba(139,92,246,0.18)', d1: '#8b5cf6', d2: '#ec4899' },
+    { id: 'cinema-red', name: 'Cinema Red', desc: 'Cinematic red · streaming mood', bg: '#141212', blk: 'rgba(255,255,255,0.08)', d1: '#dc2626', d2: '#ffffff' },
+    { id: 'crystal-glass', name: 'Crystal Glass', desc: 'Glass · clean · elegant', bg: '#f8fafc', blk: 'rgba(148,163,184,0.20)', d1: '#0ea5e9', d2: '#22c55e' },
+    { id: 'cyber-neon', name: 'Cyber Neon', desc: 'Energetic neon · gamer-style', bg: '#0b1120', blk: 'rgba(255,255,255,0.09)', d1: '#14f1b2', d2: '#ec4899' },
+    { id: 'luxury-gold', name: 'Luxury Gold', desc: 'Gold accents · premium feel', bg: '#14120e', blk: 'rgba(255,255,255,0.09)', d1: '#eab308', d2: '#991b1b' },
+    { id: 'calm-minimal', name: 'Calm Minimal', desc: 'Soft light · easy on the eyes', bg: '#f8fafc', blk: 'rgba(148,163,184,0.18)', d1: '#2563eb', d2: '#f59e0b' }
+  ];
+
+  let webUiPrefs = { theme: 'midnight', largeText: false, highContrast: false };
+  try {
+    const savedUi = JSON.parse(localStorage.getItem('rmfplay_web_prefs') || '{}');
+    if (savedUi && typeof savedUi === 'object') webUiPrefs = { ...webUiPrefs, ...savedUi };
+  } catch (_) {}
+
+  function saveWebUiPrefs() {
+    try { localStorage.setItem('rmfplay_web_prefs', JSON.stringify(webUiPrefs)); } catch (_) {}
+  }
+
+  function applyWebThemeAndA11y() {
+    WEB_THEMES.forEach((t) => document.body.classList.remove(`theme-${t.id}`));
+    document.body.classList.add(`theme-${webUiPrefs.theme || 'midnight'}`);
+    document.body.classList.toggle('large-text', !!webUiPrefs.largeText);
+    document.body.classList.toggle('high-contrast', !!webUiPrefs.highContrast);
+  }
+
+  function renderFavoritesView() {
+    const body = $('favoritesPageBody');
+    if (!body) return;
+    const chRows = [];
+    const vodCards = [];
+    for (const key of state.favorites) {
+      const [kind, id] = key.split(':');
+      if (kind === 'ch') {
+        const ch = state.channels.find((x) => x.id === id);
+        if (ch) {
+          chRows.push(`
+            <article class="ott-ch-row">
+              <div class="ott-ch-logo" data-play-ch="${esc(ch.id)}">
+                ${ch.logo ? `<img src="${esc(ch.logo)}" alt="${esc(ch.name)}" loading="lazy" onerror="this.remove()" />` : `<span class="logo-fallback">${esc(ch.name.slice(0, 2).toUpperCase())}</span>`}
+              </div>
+              <div class="ott-ch-mid" data-play-ch="${esc(ch.id)}">
+                <div class="ott-ch-top"><span class="ott-ch-name">${esc(ch.name)}</span><span class="ott-ch-live"><span class="ott-red-dot"></span>AO VIVO</span></div>
+                <div class="ott-ch-sub">${esc(ch.group)}</div>
+              </div>
+              <button class="ott-heart-btn fav" data-toggle-fav="ch:${esc(ch.id)}" title="Remover favorito">${renderHeartSvg(true)}</button>
+            </article>
+          `);
+        }
+      } else if (kind === 'movie') {
+        const m = state.catalog.movies.find((x) => x.id === id);
+        if (m) vodCards.push(renderPosterCard(m, 'movie'));
+      } else if (kind === 'series') {
+        const s = state.catalog.series.find((x) => x.id === id);
+        if (s) vodCards.push(renderPosterCard(s, 'series'));
+      }
+    }
+    const total = chRows.length + vodCards.length;
+    if ($('favoritesCountTop')) $('favoritesCountTop').textContent = `${total} favoritos`;
+    if ($('countFavs')) $('countFavs').textContent = total;
+    if (!total) {
+      body.innerHTML = '<div class="empty-state">Nenhum favorito salvo ainda. Toque no coração ♡ em qualquer canal, filme ou série para salvar aqui.</div>';
+      return;
+    }
+    body.innerHTML =
+      (chRows.length ? `<div class="ott-ch-list" style="margin-bottom:22px;">${chRows.join('')}</div>` : '') +
+      (vodCards.length ? `<div class="poster-grid">${vodCards.join('')}</div>` : '');
+  }
+
+  function renderSettingsView() {
+    const grid = $('webThemeGrid');
+    if (grid) {
+      grid.innerHTML = WEB_THEMES.map((t) => {
+        const act = (webUiPrefs.theme || 'midnight') === t.id;
+        return `
+          <button class="ott-t-card ${act ? 'active' : ''}" data-web-theme="${t.id}">
+            <div class="ott-t-prev" style="background:${t.bg};">
+              <div class="ott-t-dots">
+                <span class="ott-t-dot" style="background:${t.d1};"></span>
+                <span class="ott-t-dot" style="background:${t.d2};"></span>
+              </div>
+              <div class="ott-t-blks">
+                <span class="ott-t-b1" style="background:${t.blk};"></span>
+                <span class="ott-t-b2" style="background:${t.blk};"></span>
+              </div>
+            </div>
+            <div class="ott-t-nm"><span>${esc(t.name)}</span>${act ? '<span class="ott-chk">✓</span>' : ''}</div>
+            <div class="ott-t-desc">${esc(t.desc)}</div>
+          </button>
+        `;
+      }).join('');
+    }
+    if ($('webTogLargeText')) $('webTogLargeText').classList.toggle('on', !!webUiPrefs.largeText);
+    if ($('webTogHighContrast')) $('webTogHighContrast').classList.toggle('on', !!webUiPrefs.highContrast);
+    if ($('webTogTvMode')) $('webTogTvMode').classList.toggle('on', document.body.classList.contains('tv-mode'));
+  }
+
+  // =========================================================
   // VIEW SWITCHING & EVENTS
   // =========================================================
   function switchView(view) {
@@ -2088,6 +2219,8 @@
     else if (view === 'channels') renderChannels();
     else if (view === 'movies') renderMoviesView();
     else if (view === 'series') renderSeriesView();
+    else if (view === 'favorites') renderFavoritesView();
+    else if (view === 'settings') renderSettingsView();
     else if (view === 'epg') {
       ensureEPGLoaded();
       renderEpgView();
@@ -2119,10 +2252,63 @@
       $('sidebarOverlay').classList.remove('open');
     });
 
+    if ($('webTogLargeText')) {
+      $('webTogLargeText').addEventListener('click', () => {
+        webUiPrefs.largeText = !webUiPrefs.largeText;
+        saveWebUiPrefs();
+        applyWebThemeAndA11y();
+        renderSettingsView();
+      });
+    }
+    if ($('webTogHighContrast')) {
+      $('webTogHighContrast').addEventListener('click', () => {
+        webUiPrefs.highContrast = !webUiPrefs.highContrast;
+        saveWebUiPrefs();
+        applyWebThemeAndA11y();
+        renderSettingsView();
+      });
+    }
+    if ($('webTogTvMode')) {
+      $('webTogTvMode').addEventListener('click', () => {
+        $('tvModeToggleBtn').click();
+        renderSettingsView();
+      });
+    }
+    if ($('webClearLocalBtn')) {
+      $('webClearLocalBtn').addEventListener('click', () => {
+        state.favorites.clear();
+        state.progress = {};
+        saveLocalPrefs();
+        if ($('countFavs')) $('countFavs').textContent = '0';
+        toast('Favoritos e histórico limpos deste navegador.');
+      });
+    }
+
     // Global click delegation
     document.addEventListener('click', async (e) => {
       const btn = e.target.closest('button, [data-open-detail], [data-play-ch], [data-play-url]');
       if (!btn) return;
+
+      // RMF PLAY 9-theme live switcher
+      if (btn.dataset.webTheme) {
+        webUiPrefs.theme = btn.dataset.webTheme;
+        saveWebUiPrefs();
+        applyWebThemeAndA11y();
+        renderSettingsView();
+        toast(`Tema alterado: ${btn.dataset.webTheme}`);
+        return;
+      }
+
+      // Jump directly to a subgroup from Home "Categorias" blue cards
+      if (btn.dataset.jumpSubgroup) {
+        state.activeMainCategory = '';
+        state.activeBrandCategory = '';
+        state.activeSubGroup = btn.dataset.jumpSubgroup;
+        state.page = 1;
+        if ($('subGroupSelect')) $('subGroupSelect').value = state.activeSubGroup;
+        switchView('channels');
+        return;
+      }
 
       // Favorite toggle (stop propagation so card doesn't open detail)
       if (btn.dataset.toggleFav) {
@@ -2136,11 +2322,13 @@
           toast('Adicionado aos favoritos!');
         }
         saveLocalPrefs();
-        if (btn.id === 'playerFavBtn') btn.textContent = state.favorites.has(k) ? '★ Favorito' : '☆ Favoritar';
+        if ($('countFavs')) $('countFavs').textContent = state.favorites.size;
+        if (btn.id === 'playerFavBtn') btn.textContent = state.favorites.has(k) ? '♥ Favorito' : '♡ Favoritar';
         if (state.activeView === 'home') renderHomeView();
         else if (state.activeView === 'channels') renderChannels();
         else if (state.activeView === 'movies') renderMoviesView();
         else if (state.activeView === 'series') renderSeriesView();
+        else if (state.activeView === 'favorites') renderFavoritesView();
         else if (state.activeView === 'detail') renderDetailPage();
         return;
       }
@@ -2854,6 +3042,7 @@
   }
 
   // Boot
+  applyWebThemeAndA11y();
   bindEvents();
   loadAllData();
 })();

@@ -3,64 +3,82 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090b0f" />
+  <meta name="theme-color" content="#0b0e18" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Central IPTV" />
+  <meta name="apple-mobile-web-app-title" content="RMF PLAY" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <title>RMF PLAY | Plataforma de TV, Filmes, Séries &amp; Gestão GitHub</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23e5a00d'/><text x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='sans-serif' font-weight='800' font-size='22' fill='%230b0d11'>RMF</text></svg>" />
-  <meta name="description" content="Central IPTV RMF: plataforma completa de gerenciamento de TV ao vivo, filmes, séries por temporada/episódio, podcasts, EPG, player HLS/MP4 e publicação automática com backup no GitHub." />
+  <title>RMF PLAY | TV ao Vivo, Filmes, Séries &amp; EPG</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23100b22'/><text x='7' y='36' font-family='sans-serif' font-weight='900' font-size='20' fill='%233a6ee8'>rmf</text><path d='M45 17h5v16h-5zM39.5 22.5h16v5h-16z' fill='%23f51094'/><text x='32' y='52' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='10' fill='%23e04888'>PLAY</text></svg>" />
+  <meta name="description" content="RMF PLAY: plataforma web de TV ao vivo, filmes, séries por temporada/episódio, rádios, guia EPG e player HLS/MP4." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261226" />
+  <link rel="stylesheet" href="styles.css?v=20261227d" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js" defer></script>
 </head>
-<body>
+<body class="theme-midnight">
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
   <div class="app-shell">
-    <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
+    <!-- Slide-Over Glass Drawer (Categorias & Administração) -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu e Categorias">
       <div class="brand">
-        <div class="brand-mark">RMF</div>
+        <div class="rmf-logo-badge">
+          <div class="rmf-logo-top"><span>rmf</span><b>+</b></div>
+          <div class="rmf-logo-sub">PLAY</div>
+        </div>
         <div class="brand-text">
           <h1>RMF PLAY</h1>
-          <span>Streaming &amp; Gestão · GitHub</span>
+          <span>Web · Mobile · Smart TV</span>
         </div>
       </div>
 
       <div class="sidebar-scroll">
-        <div class="nav-section-label">Plataforma</div>
+        <div class="nav-section-label">Navegação</div>
         <button class="nav-btn active" data-view="home" id="navHome">
           <span class="nav-btn-left">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            <span>Início &amp; Destaques</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 7.5v9.5a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H4.5A1.5 1.5 0 0 1 3 20v-9.5L12 3z"/></svg>
+            <span>Início</span>
           </span>
         </button>
         <button class="nav-btn" data-view="channels" id="navChannels">
           <span class="nav-btn-left">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
-            <span>TV ao Vivo &amp; Rádios</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+            <span>TV ao vivo &amp; Rádios</span>
           </span>
           <span class="nav-count" id="countAll">0</span>
         </button>
         <button class="nav-btn" data-view="movies" id="navMovies">
           <span class="nav-btn-left">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2.5"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
             <span>Filmes</span>
           </span>
           <span class="nav-count" id="countMovies">0</span>
         </button>
         <button class="nav-btn" data-view="series" id="navSeries">
           <span class="nav-btn-left">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><polygon points="10,8.8 16,12 10,15.2" fill="#0b0e18"/></svg>
             <span>Séries</span>
           </span>
           <span class="nav-count" id="countSeries">0</span>
         </button>
+        <button class="nav-btn" data-view="favorites" id="navFavorites">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            <span>Favoritos</span>
+          </span>
+          <span class="nav-count" id="countFavs">0</span>
+        </button>
+        <button class="nav-btn" data-view="settings" id="navSettings">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Ajustes &amp; Temas</span>
+          </span>
+        </button>
+
+        <div class="nav-section-label">Guia &amp; Extras</div>
         <button class="nav-btn" data-view="epg" id="navEpg">
           <span class="nav-btn-left">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -101,12 +119,12 @@
         <div class="nav-section-label">Categorias Principais</div>
         <div id="categoryNav"></div>
 
-        <div class="nav-section-label">Emissoras (Organização)</div>
+        <div class="nav-section-label">Emissoras</div>
         <div id="brandCategoryNav"></div>
       </div>
 
       <div class="sidebar-footer">
-        <div style="font-size:10.5px;color:var(--text-muted);margin-bottom:5px;font-weight:600;">URL RAW PRINCIPAL (FIXA) · +18 DESATIVADO</div>
+        <div style="font-size:10.5px;color:var(--text-muted);margin-bottom:5px;font-weight:600;">LISTA M3U OFICIAL · +18 DESATIVADO</div>
         <div class="raw-box">
           <code id="rawUrlText">.../main/lista.m3u</code>
           <button class="btn btn-secondary btn-sm" id="copyRawBtn" title="Copiar URL RAW">Copiar</button>
@@ -114,42 +132,57 @@
       </div>
     </aside>
 
-    <!-- Main Area -->
+    <!-- Main Full-Bleed Area (RMF PLAY Ott+ Style) -->
     <main class="main-area">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <button class="playlist-pill-btn" id="mobileMenuBtn" aria-label="Abrir menu e categorias">
+            <span class="pill-blue-circle">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </span>
+            <span>RMF PLAY</span>
+            <svg class="pill-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"/><polyline points="7 9 12 4 17 9"/></svg>
           </button>
+
           <div class="search-wrap">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" id="searchInput" class="search-input" placeholder="Busca inteligente: canais, filmes, séries, gêneros, URL ou tvg-id..." autocomplete="off" />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="searchInput" class="search-input" placeholder="Pesquisar canais, filmes ou séries..." autocomplete="off" />
           </div>
         </div>
 
         <div class="topbar-actions">
           <span class="dirty-badge" id="dirtyBadge">Alterações pendentes</span>
-          <button class="btn btn-secondary btn-tv-toggle" id="tvModeToggleBtn" title="Ativar/Desativar Modo Smart TV (controle remoto e letras grandes)" aria-pressed="false">
+          <button class="btn btn-secondary btn-tv-toggle" id="tvModeToggleBtn" title="Ativar/Desativar Modo Smart TV" aria-pressed="false">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
             <span id="tvModeLabel">Modo TV</span>
           </button>
-          <button class="btn btn-primary" id="newContentBtn">+ Novo Conteúdo</button>
-          <button class="btn btn-secondary" id="publishGithubBtn">Publicar no GitHub</button>
+          <button class="btn btn-primary btn-pill-top" id="newContentBtn">+ Adicionar</button>
+          <button class="btn btn-secondary btn-pill-top" id="publishGithubBtn">Publicar</button>
+          <button class="crown-circle-btn" data-goto-view="settings" title="Ajustes e 9 Temas RMF PLAY" aria-label="Ajustes e Temas">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18l-2-11-4.5 4.5L12 5l-2.5 6.5L5 7 3 18z"/><line x1="3" y1="21" x2="21" y2="21"/></svg>
+          </button>
         </div>
       </header>
 
       <div class="content-body">
-        <!-- VIEW 0: HOME / STREAMING HUB -->
+        <!-- VIEW 0: HOME (ESTILO OTT+ RMF PLAY) -->
         <section class="view-panel active" id="view-home">
+          <div class="ott-greeting">Olá</div>
+          <h1 class="ott-page-h1">Escolha desta noite</h1>
           <div id="heroContainer"></div>
           <div id="continueWatchingSection" class="carousel-section" style="display:none;"></div>
           <div id="favoritesSection" class="carousel-section" style="display:none;"></div>
           <div id="homeCarousels"></div>
         </section>
 
-        <!-- VIEW 1: TV AO VIVO & RADIOS -->
+        <!-- VIEW 1: TV AO VIVO & RADIOS (PRINT 11) -->
         <section class="view-panel" id="view-channels">
-          <div class="stats-strip">
+          <div class="ott-view-head">
+            <h1 class="ott-page-h1" style="margin-bottom:0;">TV ao vivo</h1>
+            <span class="ott-top-count" id="statTotalTop">0 canais</span>
+          </div>
+
+          <div class="stats-strip compact-stats">
             <div class="stat-card">
               <div class="stat-label">Total em lista.m3u</div>
               <div class="stat-value" id="statTotal">—</div>
@@ -168,14 +201,14 @@
             <div class="stat-card">
               <div class="stat-label">Catálogo VOD</div>
               <div class="stat-value" id="statVod">—</div>
-              <div class="stat-sub" id="statAlertsSub">Filmes, séries e alertas</div>
+              <div class="stat-sub" id="statAlertsSub">Filmes e séries</div>
             </div>
           </div>
 
-          <div class="toolbar">
+          <div class="toolbar ott-toolbar">
             <div class="toolbar-group">
               <select class="select-ctrl" id="subGroupSelect" aria-label="Filtrar subcategoria">
-                <option value="">Todas as subcategorias (group-title)</option>
+                <option value="">Todas as categorias</option>
               </select>
               <button class="chip" data-filter="para" id="chipPara">Pará</button>
               <button class="chip" data-filter="epg" id="chipEpg">Com EPG</button>
@@ -186,7 +219,7 @@
               <button class="chip" data-filter="inactive" id="chipInactive">Desativados</button>
             </div>
             <div class="toolbar-group">
-              <button class="btn btn-secondary btn-sm" id="toggleViewBtn">Modo Lista</button>
+              <button class="btn btn-secondary btn-sm" id="toggleViewBtn">Modo Tabela</button>
               <button class="btn btn-secondary btn-sm" id="reloadDataBtn">Recarregar</button>
             </div>
           </div>
@@ -196,36 +229,140 @@
           <div class="pagination" id="paginationBar">
             <div class="pagination-info" id="paginationInfo">0 canais</div>
             <div class="toolbar-group">
-              <button class="btn btn-secondary btn-sm" id="prevPageBtn">Anterior</button>
+              <button class="btn btn-secondary btn-sm" id="prevPageBtn">◀ Anterior</button>
               <span class="pagination-info" id="pageIndicator">1 / 1</span>
-              <button class="btn btn-secondary btn-sm" id="nextPageBtn">Próxima</button>
+              <button class="btn btn-secondary btn-sm" id="nextPageBtn">Próxima ▶</button>
             </div>
           </div>
         </section>
 
         <!-- VIEW 2: MOVIES CATALOG -->
         <section class="view-panel" id="view-movies">
-          <div class="toolbar">
+          <div class="ott-view-head">
+            <h1 class="ott-page-h1" style="margin-bottom:0;">Filmes</h1>
+            <button class="btn btn-primary btn-sm" id="addMovieQuickBtn">+ Novo Filme</button>
+          </div>
+          <div class="toolbar ott-toolbar">
             <div class="toolbar-group" id="movieGenreChips"></div>
-            <div class="toolbar-group">
-              <button class="btn btn-primary btn-sm" id="addMovieQuickBtn">+ Novo Filme</button>
-            </div>
           </div>
           <div class="poster-grid" id="moviesGrid"></div>
         </section>
 
         <!-- VIEW 3: SERIES CATALOG -->
         <section class="view-panel" id="view-series">
-          <div class="toolbar">
-            <div class="toolbar-group">
-              <strong style="font-size:15px;">Biblioteca de Séries (Temporadas e Episódios)</strong>
-            </div>
+          <div class="ott-view-head">
+            <h1 class="ott-page-h1" style="margin-bottom:0;">Séries</h1>
             <div class="toolbar-group">
               <button class="btn btn-primary btn-sm" id="addSeriesQuickBtn">+ Nova Série</button>
-              <button class="btn btn-secondary btn-sm" id="addEpisodeQuickBtn">+ Novo Episódio</button>
+              <button class="btn btn-secondary btn-sm" id="addEpisodeQuickBtn">+ Episódio</button>
             </div>
           </div>
           <div class="poster-grid" id="seriesGrid"></div>
+        </section>
+
+        <!-- VIEW: FAVORITOS (DOCK TAB 5) -->
+        <section class="view-panel" id="view-favorites">
+          <div class="ott-view-head">
+            <h1 class="ott-page-h1" style="margin-bottom:0;">Favoritos</h1>
+            <span class="ott-top-count" id="favoritesCountTop">0 favoritos</span>
+          </div>
+          <div id="favoritesPageBody"></div>
+        </section>
+
+        <!-- VIEW: AJUSTES & 9 TEMAS (DOCK TAB 6 — PRINTS 3-7) -->
+        <section class="view-panel" id="view-settings">
+          <div class="settings-max">
+            <h1 class="ott-page-h1">Ajustes</h1>
+
+            <!-- CARD 1: LISTAS & LINKS OFICIAIS -->
+            <div class="ott-set-card">
+              <div class="ott-card-head">
+                <span class="ott-blue-sq">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="15" y2="13"/></svg>
+                </span>
+                <h2>Listas &amp; Links Oficiais</h2>
+              </div>
+              <p class="ott-muted-p">RMF PLAY — Lista unificada ativa com TV ao Vivo, Filmes VOD, Séries VOD, Rádios e Guia EPG.</p>
+              <div class="issue-list" style="margin-bottom:14px;">
+                <div class="issue-item">
+                  <div><strong>Painel Web (RMF PLAY)</strong><code>https://rmf191084-byte.github.io/lista-iptv-brasil-gratuita/</code></div>
+                  <button class="btn btn-secondary btn-sm" data-copy="https://rmf191084-byte.github.io/lista-iptv-brasil-gratuita/">Copiar</button>
+                </div>
+                <div class="issue-item">
+                  <div><strong>Lista M3U Unificada (10.092 itens)</strong><code>https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u</code></div>
+                  <button class="btn btn-secondary btn-sm" data-copy="https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u">Copiar</button>
+                </div>
+                <div class="issue-item">
+                  <div><strong>Guia EPG 48h (epg.xml.gz)</strong><code>https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/epg.xml.gz</code></div>
+                  <button class="btn btn-secondary btn-sm" data-copy="https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/epg.xml.gz">Copiar</button>
+                </div>
+              </div>
+              <button class="ott-full-blue" data-goto-view="io">⊕ Importar / Exportar Lista M3U</button>
+            </div>
+
+            <!-- CARD 2: TEMA (9 TEMAS AO VIVO) -->
+            <div class="ott-set-card">
+              <div class="ott-card-head">
+                <span class="ott-blue-sq">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="#fff"/><circle cx="17.5" cy="10.5" r=".5" fill="#fff"/><circle cx="8.5" cy="7.5" r=".5" fill="#fff"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.43-.18-.83-.44-1.12a1.64 1.64 0 0 1 1.23-2.79h2c3.05 0 5.56-2.5 5.56-5.55C22 6.01 17.5 2 12 2z"/></svg>
+                </span>
+                <h2>Tema</h2>
+              </div>
+              <div class="ott-theme-grid" id="webThemeGrid"></div>
+            </div>
+
+            <!-- CARD 3: ACESSIBILIDADE & SMART TV -->
+            <div class="ott-set-card">
+              <div class="ott-card-head">
+                <span class="ott-blue-sq">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="7.5" r="1.2" fill="#fff" stroke="none"/><path d="M8 10.5h8M12 10.5v4.5M10 18l2-3 2 3"/></svg>
+                </span>
+                <h2>Acessibilidade &amp; Exibição</h2>
+              </div>
+              <div class="ott-toggle-row">
+                <span>Texto grande</span>
+                <button class="ios-sw" id="webTogLargeText" aria-label="Texto grande"><span></span></button>
+              </div>
+              <div class="ott-toggle-row">
+                <span>Alto contraste</span>
+                <button class="ios-sw" id="webTogHighContrast" aria-label="Alto contraste"><span></span></button>
+              </div>
+              <div class="ott-toggle-row">
+                <span>Modo Smart TV (Controle Remoto)</span>
+                <button class="ios-sw" id="webTogTvMode" aria-label="Modo Smart TV"><span></span></button>
+              </div>
+            </div>
+
+            <!-- CARD 4: FERRAMENTAS & GESTÃO -->
+            <div class="ott-set-card">
+              <div class="ott-card-head">
+                <span class="ott-blue-sq">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                </span>
+                <h2>Guia, Streaming &amp; Gestão GitHub</h2>
+              </div>
+              <div class="ott-link-list">
+                <button class="ott-link-row" data-goto-view="epg"><span>Guia EPG (Programação 48h)</span><span>↗</span></button>
+                <button class="ott-link-row" data-goto-view="free-streaming"><span>Streaming Grátis Oficial (20 plataformas)</span><span>↗</span></button>
+                <button class="ott-link-row" data-goto-view="audit"><span>Auditoria &amp; Saúde dos Links</span><span>↗</span></button>
+                <button class="ott-link-row" data-goto-view="history"><span>Histórico de Commits &amp; Backups</span><span>↗</span></button>
+              </div>
+            </div>
+
+            <!-- CARD 5: SOBRE & DADOS -->
+            <div class="ott-set-card">
+              <div class="ott-card-head">
+                <span class="ott-blue-sq">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="1" fill="#fff" stroke="none"/></svg>
+                </span>
+                <h2>Sobre</h2>
+              </div>
+              <div style="font-size:17px;font-weight:800;">RMF PLAY</div>
+              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Versão 3.0 · Web Player, Mobile &amp; Smart TV</div>
+              <p class="ott-muted-p" style="margin-bottom:14px;">Projetado para IPTV premium com lista unificada, guia EPG e 9 temas visuais.</p>
+              <button class="ott-full-red" id="webClearLocalBtn">🗑 Limpar favoritos e histórico deste navegador</button>
+            </div>
+          </div>
         </section>
 
         <!-- VIEW 4: DETAIL PAGE (Individual Movie or Series) -->
@@ -240,7 +377,7 @@
         <section class="view-panel" id="view-epg">
           <div class="toolbar">
             <div class="toolbar-group">
-              <strong style="font-size:15px;">Guia de Programação (UTC-3 · Belém/Brasília)</strong>
+              <strong style="font-size:16px;">Guia de Programação (UTC-3 · Belém/Brasília)</strong>
               <span class="badge badge-info" id="epgStatusBadge">Carregando...</span>
             </div>
             <div class="toolbar-group">
@@ -297,7 +434,7 @@
             </div>
             <div class="panel-card" style="grid-column:1/-1;">
               <h2>Cadastros Pendentes (Aguardando Endereço Autorizado)</h2>
-              <p class="desc">Canais preparados com categoria, <code>tvg-id</code> e logotipo oficiais em <code>catalog/pending_channels.json</code>. Clique em <strong>Inserir URL</strong> quando tiver um endereço gratuito, oficial ou licenciado.</p>
+              <p class="desc">Canais preparados com categoria, <code>tvg-id</code> e logotipo oficiais em <code>catalog/pending_channels.json</code>.</p>
               <div class="issue-list" id="pendingChannelsList"></div>
             </div>
           </div>
@@ -328,7 +465,7 @@
 
             <div class="panel-card">
               <h2>Exportar Lista &amp; Links Públicos</h2>
-              <p class="desc">Exporte a lista completa (respeitando itens ativos) ou copie os links RAW fixos para sua TV.</p>
+              <p class="desc">Exporte a lista completa (respeitando itens ativos) ou copie os links oficiais fixos para sua TV.</p>
               <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
                 <button class="btn btn-primary" id="exportFullBtn">Baixar lista.m3u Completa</button>
                 <button class="btn btn-secondary" id="exportFilteredBtn">Baixar Apenas Filtro Atual</button>
@@ -340,7 +477,7 @@
                   <button class="btn btn-secondary btn-sm" data-copy="https://rmf191084-byte.github.io/lista-iptv-brasil-gratuita/">Copiar</button>
                 </div>
                 <div class="issue-item">
-                  <div><strong>Lista M3U Unificada (TV + Filmes VOD + Séries VOD + Rádios &amp; Podcasts · 10.092 itens · 2,02 MB)</strong><code>https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u</code></div>
+                  <div><strong>Lista M3U Unificada (10.092 itens · 2,02 MB)</strong><code>https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u</code></div>
                   <button class="btn btn-secondary btn-sm" data-copy="https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u">Copiar</button>
                 </div>
                 <div class="issue-item">
@@ -371,35 +508,36 @@
     </main>
   </div>
 
-  <!-- MOBILE BOTTOM NAVIGATION BAR (Celular / Tablet pequeno) -->
-  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Navegação rápida mobile">
+  <!-- FLOATING GLASS BOTTOM PILL DOCK (UNIVERSAL: DESKTOP, MOBILE & SMART TV) -->
+  <nav class="mobile-bottom-nav rmf-floating-dock" id="mobileBottomNav" aria-label="Navegação principal RMF PLAY">
     <button class="mobile-nav-btn active" data-view="home" id="mobNavHome">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 7.5v9.5a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H4.5A1.5 1.5 0 0 1 3 20v-9.5L12 3z"/></svg>
       <span>Início</span>
     </button>
     <button class="mobile-nav-btn" data-view="channels" id="mobNavChannels">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
-      <span>TV</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/><path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+      <span>TV ao vivo</span>
     </button>
     <button class="mobile-nav-btn" data-view="movies" id="mobNavMovies">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2.5"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
       <span>Filmes</span>
     </button>
     <button class="mobile-nav-btn" data-view="series" id="mobNavSeries">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><polygon points="10,8.8 16,12 10,15.2" fill="#0d111c"/></svg>
       <span>Séries</span>
     </button>
-    <button class="mobile-nav-btn" data-view="free-streaming" id="mobNavFree">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
-      <span>Grátis</span>
+    <button class="mobile-nav-btn" data-view="favorites" id="mobNavFree">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <span>Favoritos</span>
     </button>
-    <button class="mobile-nav-btn" id="mobNavMenuBtn" aria-label="Abrir categorias e menu">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      <span>Menu</span>
+    <button class="mobile-nav-btn" data-view="settings" id="mobNavSettings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54a.49.49 0 0 0-.49-.42h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.58.23-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .61.22l2.39-.96c.5.39 1.05.71 1.63.94l.36 2.54c.05.24.25.42.49.42h3.84c.24 0 .44-.18.49-.42l.36-2.54c.58-.23 1.13-.55 1.63-.94l2.39.96c.23.09.49 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+      <span>Ajustes</span>
     </button>
+    <button style="display:none;" id="mobNavMenuBtn" aria-hidden="true"></button>
   </nav>
 
-  <!-- MODAL: + NOVO CONTEÚDO / EDITAR (Canal, Filme, Série, Temporada, Episódio) -->
+  <!-- MODAL: + NOVO CONTEÚDO / EDITAR -->
   <div class="modal-backdrop" id="contentModal" role="dialog" aria-modal="true" aria-labelledby="contentModalTitle">
     <div class="modal modal-lg">
       <div class="modal-header">
@@ -432,11 +570,11 @@
     <div class="modal modal-lg modal-player">
       <div class="modal-header">
         <div style="min-width:0;">
-          <h3 id="playerTitle">Player IPTV</h3>
+          <h3 id="playerTitle">RMF PLAY</h3>
           <div id="playerSubtitle" style="font-size:12px;color:var(--text-secondary);"></div>
         </div>
         <div class="toolbar-group">
-          <button class="btn btn-secondary btn-sm" id="playerFavBtn">☆ Favoritar</button>
+          <button class="btn btn-secondary btn-sm" id="playerFavBtn">♡ Favoritar</button>
           <button class="btn-icon" data-close="playerModal" aria-label="Fechar player">✕</button>
         </div>
       </div>
@@ -451,8 +589,8 @@
         </div>
         <div class="player-controls-bar" id="playerControlsBar">
           <div class="toolbar-group player-zap-group" id="playerZapGroup">
-            <button class="btn btn-secondary btn-sm" id="playerPrevChBtn" title="Canal Anterior (Ch- / PageDown)">◀ Anterior</button>
-            <button class="btn btn-secondary btn-sm" id="playerNextChBtn" title="Próximo Canal (Ch+ / PageUp)">Próximo ▶</button>
+            <button class="btn btn-secondary btn-sm" id="playerPrevChBtn" title="Canal Anterior">◀ Anterior</button>
+            <button class="btn btn-secondary btn-sm" id="playerNextChBtn" title="Próximo Canal">Próximo ▶</button>
           </div>
           <div class="toolbar-group">
             <label style="font-size:12px;color:var(--text-secondary);">Áudio:</label>
@@ -491,18 +629,15 @@
         <button class="btn-icon" data-close="publishModal" aria-label="Fechar">✕</button>
       </div>
       <div class="modal-body">
-        <div id="publishSummary" style="padding:12px;border-radius:8px;background:var(--bg-input);border:1px solid var(--border-subtle);font-size:13px;"></div>
+        <div id="publishSummary" style="padding:12px;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-subtle);font-size:13px;"></div>
         <div class="form-field">
-          <label for="ghTokenInput">GitHub Personal Access Token (Fine-grained PAT · salvo apenas no navegador)</label>
+          <label for="ghTokenInput">GitHub Personal Access Token (salvo apenas no navegador)</label>
           <input type="password" id="ghTokenInput" class="form-input" placeholder="github_pat_..." autocomplete="off" />
-          <span style="font-size:11.5px;color:var(--text-muted);">Crie em GitHub → Settings → Developer settings → Fine-grained tokens com <strong>Contents: Read and write</strong> apenas para <code>lista-iptv-brasil-gratuita</code>.</span>
+          <span style="font-size:11.5px;color:var(--text-muted);">Fine-grained token com <strong>Contents: Read and write</strong> para <code>lista-iptv-brasil-gratuita</code>.</span>
         </div>
         <div class="form-field">
-          <label for="ghCommitMsg">Mensagem do histórico (commit)</label>
+          <label for="ghCommitMsg">Mensagem do commit</label>
           <input type="text" id="ghCommitMsg" class="form-input" value="Atualiza catalogo e lista.m3u via RMF PLAY" />
-        </div>
-        <div style="font-size:12px;color:var(--text-secondary);">
-          <strong>Proteção automática:</strong> valida a estrutura M3U, cria backup datado em <code>backups/</code>, atualiza <code>catalog/catalog.json</code> e <code>lista.m3u</code> mantendo a URL RAW fixa.
         </div>
         <div id="publishProgress" style="font-family:var(--font-mono);font-size:12px;color:var(--accent-hover);display:none;"></div>
       </div>
@@ -516,6 +651,6 @@
 
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script src="app.js?v=20261227c" defer></script>
+  <script src="app.js?v=20261227d" defer></script>
 </body>
 </html>

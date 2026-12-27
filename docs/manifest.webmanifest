@@ -1,16 +1,16 @@
 {
   "name": "RMF PLAY",
-  "short_name": "Central IPTV",
-  "description": "Plataforma de TV ao vivo, filmes, séries, EPG e gestão IPTV adaptada para celular, computador e Smart TV.",
+  "short_name": "RMF PLAY",
+  "description": "RMF PLAY: plataforma de TV ao vivo, filmes, séries, rádios, EPG e gestão IPTV adaptada para celular, computador e Smart TV.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#090b0f",
-  "theme_color": "#090b0f",
+  "background_color": "#0b0e18",
+  "theme_color": "#0b0e18",
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='38' fill='%23e5a00d'/><text x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='sans-serif' font-weight='800' font-size='64' fill='%230b0d11'>RMF</text></svg>",
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='42' fill='%23100b22'/><text x='24' y='108' font-family='sans-serif' font-weight='900' font-size='58' fill='%233a6ee8'>rmf</text><path d='M138 56h12v44h-12zM122 72h44v12h-44z' fill='%23f51094'/><text x='96' y='152' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='26' fill='%23e04888'>PLAY</text></svg>",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any"

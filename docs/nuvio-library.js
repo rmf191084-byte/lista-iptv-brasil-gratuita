@@ -947,13 +947,23 @@
         const input = $('webStremioServerUrl');
         const val = (input && input.value) ? input.value.trim().replace(/\/+$/, '') : '';
         if (val && !/^https?:\/\//i.test(val)) {
-          setStatus('Informe a URL com http:// ou https:// (ex.: http://192.168.1.203:11470).', true);
+          setStatus('Informe a URL com http:// ou https:// (ex.: http://192.168.1.19:11470).', true);
           return;
         }
         cfg.stremioServerUrl = val;
         store.streamCache = {};
         saveCfg();
         setStatus(val ? `Servidor Stremio salvo: ${val}` : 'Servidor Stremio removido.', false);
+      });
+    }
+    if ($('webUseZimaStremioBtn')) {
+      $('webUseZimaStremioBtn').addEventListener('click', () => {
+        const zimaUrl = 'http://192.168.1.19:11470';
+        cfg.stremioServerUrl = zimaUrl;
+        if ($('webStremioServerUrl')) $('webStremioServerUrl').value = zimaUrl;
+        store.streamCache = {};
+        saveCfg();
+        setStatus(`Servidor Stremio ZimaOS salvo: ${zimaUrl}`, false);
       });
     }
     if ($('webSendIntegToTvBtn')) {

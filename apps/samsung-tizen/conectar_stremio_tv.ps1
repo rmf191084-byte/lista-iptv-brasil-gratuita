@@ -369,20 +369,26 @@ function Invoke-RMFStremioConnect {
 
     Write-Host ""
     Write-Host "============================================================" -ForegroundColor Cyan
-    Write-Host "  RMF PLAY v3.6 - Conectar Stremio / Nuvio na Smart TV      " -ForegroundColor Cyan
+    Write-Host "  RMF PLAY v3.6.1 - Conectar Stremio / Nuvio na Smart TV    " -ForegroundColor Cyan
     Write-Host "============================================================" -ForegroundColor Cyan
     Write-Host "Suas credenciais sao usadas APENAS localmente para ler seus" -ForegroundColor Gray
     Write-Host "addons na API oficial do Stremio. Nada e salvo nem enviado." -ForegroundColor Gray
     Write-Host ""
 
+    $zimaServerUrl = "http://192.168.1.19:11470"
     $pcIp = Get-LocalIpForTarget -TargetIp "192.168.1.197" -FallbackIp "192.168.1.203"
     Write-Host "IP local deste PC detectado: $pcIp" -ForegroundColor Gray
 
-    $serverRunning = Start-StremioDesktopIfNeeded
-    $defaultServer = if ($serverRunning) { "http://${pcIp}:11470" } else { "" }
+    if (Test-TcpPort -HostIp "192.168.1.19" -Port 11470 -TimeoutMs 1000) {
+        Write-Host "[OK] Servidor Stremio ZimaOS 24h detectado em $zimaServerUrl!" -ForegroundColor Green
+        $defaultServer = $zimaServerUrl
+    } else {
+        $serverRunning = Start-StremioDesktopIfNeeded
+        $defaultServer = if ($serverRunning) { "http://${pcIp}:11470" } else { $zimaServerUrl }
+    }
 
     Write-Host ""
-    $promptSrv = if ($defaultServer) { "Servidor Stremio Local [ENTER para $defaultServer, ou 'nenhum' para vazio]" } else { "Servidor Stremio Local (ex: http://${pcIp}:11470, ou ENTER para pular)" }
+    $promptSrv = "Servidor Stremio Local [ENTER para $defaultServer, ou 'nenhum' para vazio]"
     $srvIn = Read-Host $promptSrv
     if ([string]::IsNullOrWhiteSpace($srvIn)) {
         $stremioServerUrl = $defaultServer

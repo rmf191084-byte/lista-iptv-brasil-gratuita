@@ -1234,22 +1234,23 @@
           <img class="detail-poster" src="${esc(m.poster)}" alt="${esc(m.title)}" />
           <div class="detail-info">
             <div class="badge-row" style="margin-bottom:10px;">
-              ${m.isNuvio ? '<span class="badge badge-info">Biblioteca Nuvio</span>' : ''}
+              ${m.isNuvio ? `<span class="badge badge-info">${esc(m.sourceBadge || 'NUVIO')}</span>` : ''}
               <span class="badge badge-warn">${m.isNuvio ? esc(m.rating || 'NUVIO') : `Classificação: ${esc(m.rating || 'L')}`}</span>
               <span class="badge badge-info">${esc(m.genre || 'Filmes')}</span>
               <span class="badge">${esc(m.year || '—')}</span>
               <span class="badge" id="detailRuntimeBadge">${esc(m.runtime || m.duration || '—')}</span>
             </div>
             <h2>${esc(m.title)}</h2>
-            <p class="detail-desc" id="detailDescText">${esc(m.synopsis || (m.isNuvio ? 'Carregando sinopse na Biblioteca Nuvio...' : 'Sem sinopse cadastrada.'))}</p>
+            <p class="detail-desc" id="detailDescText">${esc(m.synopsis || (m.isNuvio ? 'Carregando sinopse na Biblioteca Nuvio & Stremio...' : 'Sem sinopse cadastrada.'))}</p>
             <div id="detailExtraInfo" style="font-size:12.5px;color:var(--text-secondary);margin-bottom:16px;">
-              <strong>Origem:</strong> ${esc(m.addonName || 'Biblioteca Nuvio')}
+              <strong>Origem:</strong> ${esc(m.addonName || 'Biblioteca Nuvio & Stremio')}
             </div>
             <div class="toolbar-group">
               <button class="btn btn-primary" data-nuvio-play-movie="${esc(m.id)}">▶ Assistir agora</button>
               <span id="detailTrailerBtnWrap"></span>
               <button class="btn btn-secondary" data-toggle-fav="${esc(favKey)}">${isFav ? '★ Favorito' : '☆ Favoritar'}</button>
             </div>
+            <div id="webDetailPlayHint" style="font-size:12px;color:var(--text-secondary);margin-top:8px;"></div>
             ${m.isNuvio ? '<div class="nuvio-streams-panel" id="webNuvioStreamsBox" style="display:none;"></div>' : ''}
           </div>
         </div>
@@ -1262,7 +1263,7 @@
           if ($('detailDescText') && meta.description) $('detailDescText').textContent = meta.description;
           if ($('detailRuntimeBadge') && meta.runtime) $('detailRuntimeBadge').textContent = meta.runtime;
           if ($('detailExtraInfo')) {
-            const bits = [`<strong>Origem:</strong> ${esc(m.addonName || 'Biblioteca Nuvio')}`];
+            const bits = [`<strong>Origem:</strong> ${esc(m.addonName || 'Biblioteca Nuvio & Stremio')}`];
             if (Array.isArray(meta.director) && meta.director.length) bits.push(`<strong>Direção:</strong> ${esc(meta.director.slice(0, 2).join(', '))}`);
             if (Array.isArray(meta.cast) && meta.cast.length) bits.push(`<strong>Elenco:</strong> ${esc(meta.cast.slice(0, 4).join(', '))}`);
             $('detailExtraInfo').innerHTML = bits.join(' &nbsp;·&nbsp; ');
@@ -1273,6 +1274,16 @@
         });
         window.RMFNuvio.fetchStreams('movie', m.nuvioId, []).then((streams) => {
           if (!state.currentDetail || state.currentDetail.id !== reqId) return;
+          const hint = $('webDetailPlayHint');
+          if (hint) {
+            if (streams && streams.length > 0) {
+              hint.textContent = `✓ Pronto para reproduzir no player interno (${streams.length} fonte(s))`;
+            } else if (window.RMFNuvio.lastHadTorrentWithoutServer && window.RMFNuvio.lastHadTorrentWithoutServer()) {
+              hint.textContent = 'Addon retornou torrent: configure o Servidor Stremio Local em Ajustes → Integrações.';
+            } else {
+              hint.textContent = 'Catálogo oficial (capas e sinopses). Para assistir direto, conecte seu servidor Nuvio (manifest.json) ou conta Stremio em Ajustes → Integrações.';
+            }
+          }
           const box = $('webNuvioStreamsBox');
           if (box) {
             if (streams && streams.length > 1) {
@@ -1295,26 +1306,33 @@
     const isFav = state.favorites.has(favKey);
     const seasons = s.seasons || [];
     const activeSeason = seasons.find((se) => se.number === ctx.seasonNum) || seasons[0];
+    const firstEp = activeSeason && activeSeason.episodes && activeSeason.episodes[0];
+    const firstEpPlayId = firstEp ? (firstEp.id || `${s.nuvioId}:${activeSeason.number}:${firstEp.number}`) : `${s.nuvioId}:1:1`;
+    const firstEpLabel = firstEp
+      ? `${s.name} S${String(activeSeason.number).padStart(2, '0')}E${String(firstEp.number).padStart(2, '0')} · ${firstEp.title}`
+      : `${s.name} S01E01`;
 
     container.innerHTML = `
       <div class="detail-layout" ${s.imdbId ? `data-imdb-id="${esc(s.imdbId)}"` : ''}>
         <img class="detail-poster" src="${esc(s.poster)}" alt="${esc(s.name)}" />
         <div class="detail-info">
           <div class="badge-row" style="margin-bottom:10px;">
-            ${s.isNuvio ? '<span class="badge badge-info">Biblioteca Nuvio</span>' : ''}
+            ${s.isNuvio ? `<span class="badge badge-info">${esc(s.sourceBadge || 'NUVIO')}</span>` : ''}
             <span class="badge badge-warn">${s.isNuvio ? esc(s.rating || 'NUVIO') : `Classificação: ${esc(s.rating || 'L')}`}</span>
             <span class="badge badge-info">${esc(s.genre || 'Série')}</span>
             <span class="badge">${esc(s.year || '—')}</span>
             <span class="badge">${seasons.length} Temporada(s)</span>
           </div>
           <h2>${esc(s.name)}</h2>
-          <p class="detail-desc" id="detailDescText">${esc(s.description || (s.isNuvio ? 'Carregando temporadas e episódios na Biblioteca Nuvio...' : 'Sem descrição cadastrada.'))}</p>
+          <p class="detail-desc" id="detailDescText">${esc(s.description || (s.isNuvio ? 'Carregando temporadas e episódios na Biblioteca Nuvio & Stremio...' : 'Sem descrição cadastrada.'))}</p>
           <div id="detailExtraInfo" style="font-size:12.5px;color:var(--text-secondary);margin-bottom:18px;">
-            <strong>Origem:</strong> ${esc(s.addonName || 'Biblioteca Nuvio')}
+            <strong>Origem:</strong> ${esc(s.addonName || 'Biblioteca Nuvio & Stremio')}
           </div>
           <div class="toolbar-group">
+            <button class="btn btn-primary" data-nuvio-ep-play="${esc(firstEpPlayId)}" data-ep-label="${esc(firstEpLabel)}" data-ep-sea="${activeSeason ? activeSeason.number : 1}" data-ep-num="${firstEp ? firstEp.number : 1}">▶ Assistir agora${firstEp ? ` (T${activeSeason.number}E${String(firstEp.number).padStart(2, '0')})` : ' (T1E01)'}</button>
             <button class="btn btn-secondary" data-toggle-fav="${esc(favKey)}">${isFav ? '★ Favorita' : '☆ Favoritar'}</button>
           </div>
+          <div id="webDetailPlayHint" style="font-size:12px;color:var(--text-secondary);margin-top:8px;"></div>
         </div>
       </div>
 
@@ -1336,7 +1354,7 @@
               <div>
                 <strong>E${String(ep.number).padStart(2, '0')} — ${esc(ep.title)}</strong>
                 <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
-                  ${esc(ep.released || ep.overview || 'Episódio Nuvio')}
+                  ${esc(ep.released || ep.overview || 'Episódio Nuvio & Stremio')}
                 </div>
               </div>
               <div class="toolbar-group">
@@ -1344,7 +1362,7 @@
               </div>
             </div>
           `;
-        }).join('') : `<div class="empty-state">${s.isNuvio ? 'Carregando episódios na Biblioteca Nuvio...' : 'Nenhum episódio nesta temporada.'}</div>`}
+        }).join('') : `<div class="empty-state">${s.isNuvio ? 'Carregando episódios na Biblioteca Nuvio & Stremio...' : 'Nenhum episódio nesta temporada.'}</div>`}
       </div>
     `;
 

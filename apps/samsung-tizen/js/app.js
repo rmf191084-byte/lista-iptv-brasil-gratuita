@@ -454,7 +454,8 @@
     try {
       var xhr = new XMLHttpRequest();
       xhr.open('POST', url, true);
-      xhr.setRequestHeader('Content-Type', 'application/json');
+      var cType = (String(url || '').indexOf('api.strem.io') >= 0) ? 'text/plain;charset=UTF-8' : 'application/json';
+      xhr.setRequestHeader('Content-Type', cType);
       xhr.timeout = 24000;
       xhr.onload = function () {
         if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) onOk(xhr.responseText);
@@ -2063,7 +2064,7 @@
         return aPref - bPref;
       });
       state.nuvioLastHadTorrent = sawTorrentNoServer && remote.length === 0;
-      state.nuvioStreamCache[cKey] = remote;
+      if (remote.length > 0) state.nuvioStreamCache[cKey] = remote;
       onDone(localMatches.concat(remote));
     }
 
@@ -2121,9 +2122,47 @@
       title: title || streamObj.title || 'Video',
       url: streamObj.url,
       poster: poster || FALLBACK_POSTER,
-      group: streamObj.addonName || 'Biblioteca Nuvio'
+      group: streamObj.addonName || 'Biblioteca Nuvio & Stremio'
     }, null, 0, saved && saved.sec > 20 ? saved.sec : 0);
     return true;
+  }
+
+  function playNuvioSeriesEpisode(targetSer, seaNum, selEp) {
+    if (!targetSer || !selEp) return;
+    var epNum = selEp.number || 1;
+    var epLabel = 'T' + seaNum + 'E' + ('0' + epNum).slice(-2) + ' · ' + (selEp.title || ('Episodio ' + epNum));
+    var streamId = selEp.id || (targetSer.nuvioId + ':' + seaNum + ':' + epNum);
+    var reqId = targetSer.id;
+    showToast('Buscando episodio...');
+    fetchNuvioStreams('series', streamId, targetSer.name, seaNum, epNum, function (streams) {
+      if (!state.detailCtx || state.detailCtx.id !== reqId) return;
+      state.detailStreamsList = streams || [];
+      var box = $('detailNuvioStreams');
+      var hintEl = $('detailPlayHint');
+      if (streams && streams.length > 0) {
+        if (hintEl) hintEl.textContent = '✓ Pronto para reproduzir no player interno (' + streams.length + ' fonte(s))';
+        if (box) {
+          if (streams.length > 1) {
+            box.innerHTML = renderNuvioStreamsHtml(streams, epLabel);
+            box.style.display = 'flex';
+          } else {
+            box.innerHTML = '';
+            box.style.display = 'none';
+          }
+        }
+        playDirectNuvioStream(streams[0], targetSer.name + ' · ' + epLabel, targetSer.poster);
+      } else {
+        if (box) {
+          box.innerHTML = '';
+          box.style.display = 'none';
+        }
+        var msg = state.nuvioLastHadTorrent
+          ? 'Addon retornou torrent/infoHash. Configure o Servidor Stremio (ex: http://192.168.1.203:11470) em Ajustes -> Integracoes.'
+          : 'Nenhuma fonte de video conectada. Adicione seu servidor (manifest.json) ou conta Stremio em Ajustes -> Integracoes.';
+        if (hintEl) hintEl.textContent = msg;
+        showToast(msg);
+      }
+    });
   }
 
   function getCombinedMovies() {
@@ -2412,12 +2451,13 @@
         '<div class="detail-layout">' +
           '<img class="detail-poster" src="' + esc(m.poster || FALLBACK_POSTER) + '" alt="" onerror="this.src=\'' + FALLBACK_POSTER + '\'" />' +
           '<div class="detail-info">' +
-            '<div class="detail-title">' + esc(m.title) + (m.isNuvio ? '<span class="nuvio-tag">NUVIO</span>' : '') + '</div>' +
+            '<div class="detail-title">' + esc(m.title) + (m.isNuvio ? '<span class="nuvio-tag">' + esc(m.sourceBadge || 'NUVIO') + '</span>' : '') + '</div>' +
             '<div class="detail-meta">' + esc(m.genre || 'Filme') + (m.year ? ' · ' + esc(m.year) : '') + (m.runtime ? ' · ' + esc(m.runtime) : '') + (m.rating ? ' · ' + esc(m.rating) : '') + '</div>' +
             '<div class="detail-extra-meta" id="detailMetaExtra"></div>' +
             '<div class="ratings-bar" id="detailRatingsBar"></div>' +
-            '<div class="detail-desc">' + esc(m.synopsis || (m.isNuvio ? 'Carregando sinopse na Biblioteca Nuvio...' : 'Disponivel para reproducao sob demanda no RMF PLAY.')) + '</div>' +
+            '<div class="detail-desc">' + esc(m.synopsis || (m.isNuvio ? 'Carregando sinopse na Biblioteca Nuvio & Stremio...' : 'Disponivel para reproducao sob demanda no RMF PLAY.')) + '</div>' +
             '<div class="detail-actions">' + actionsHtml + '</div>' +
+            '<div class="set-pane-sub" id="detailPlayHint" style="margin-top:8px;"></div>' +
             (m.isNuvio ? '<div class="nuvio-streams-box" id="detailNuvioStreams" style="display:none;"></div>' : '') +
           '</div>' +
         '</div>';
@@ -2441,6 +2481,16 @@
         fetchNuvioStreams('movie', m.nuvioId, m.title, 0, 0, function (streams) {
           if (!state.detailCtx || state.detailCtx.id !== reqMovieId) return;
           state.detailStreamsList = streams || [];
+          var hintEl = $('detailPlayHint');
+          if (hintEl) {
+            if (streams && streams.length > 0) {
+              hintEl.textContent = '✓ Pronto para reproduzir no player interno (' + streams.length + ' fonte(s))';
+            } else if (state.nuvioLastHadTorrent) {
+              hintEl.textContent = 'Addon retornou torrent: configure o Servidor Stremio Local em Ajustes -> Integracoes.';
+            } else {
+              hintEl.textContent = 'Catalogo oficial (capas e sinopses). Para assistir direto, conecte seu servidor Nuvio (manifest.json) ou conta Stremio em Ajustes -> Integracoes.';
+            }
+          }
           var box = $('detailNuvioStreams');
           if (box) {
             if (streams && streams.length > 1) {
@@ -2461,6 +2511,14 @@
       var sIdx = ctx.seasonIdx || 0;
       if (sIdx >= seasons.length) sIdx = 0;
       var curSea = seasons[sIdx];
+      var firstEp = (curSea && curSea.episodes && curSea.episodes.length) ? curSea.episodes[0] : null;
+      var sFavKey = s.isNuvio ? ('nuvio:' + s.id) : ('vod:' + s.id);
+      var playSerLabel = firstEp
+        ? ('▶ Assistir agora (T' + curSea.number + 'E' + ('0' + firstEp.number).slice(-2) + ')')
+        : '▶ Assistir agora (T1E01)';
+      var serActionsHtml =
+        '<button class="pill-action-btn primary focusable" data-zone="detail" id="btnDetailPlaySeries">' + playSerLabel + '</button>' +
+        '<button class="pill-action-btn secondary focusable" data-zone="detail" id="btnDetailFavSeries">' + (state.favorites[sFavKey] ? '★ Favoritada' : '☆ Favoritar') + '</button>';
       var seaTabs = '';
       for (var t = 0; t < seasons.length; t++) {
         seaTabs += '<button class="chip-btn focusable' + (t === sIdx ? ' active' : '') + '" data-zone="detail" data-sea-idx="' + t + '">' + esc(seasons[t].title || ('Temporada ' + seasons[t].number)) + '</button>';
@@ -2469,18 +2527,20 @@
       if (curSea && curSea.episodes) {
         for (var e = 0; e < curSea.episodes.length; e++) {
           var ep = curSea.episodes[e];
-          epsHtml += '<button class="ep-card focusable" data-zone="detail" data-ep-idx="' + e + '">' + esc(ep.number ? ('E' + ('0' + ep.number).slice(-2) + ' · ') : '') + esc(ep.title || 'Episodio') + '</button>';
+          epsHtml += '<button class="ep-card focusable" data-zone="detail" data-ep-idx="' + e + '">▶ ' + esc(ep.number ? ('E' + ('0' + ep.number).slice(-2) + ' · ') : '') + esc(ep.title || 'Episodio') + '</button>';
         }
       }
       $('detailBody').innerHTML =
         '<div class="detail-layout">' +
           '<img class="detail-poster" src="' + esc(s.poster || FALLBACK_POSTER) + '" alt="" onerror="this.src=\'' + FALLBACK_POSTER + '\'" />' +
           '<div class="detail-info">' +
-            '<div class="detail-title">' + esc(s.name) + (s.isNuvio ? '<span class="nuvio-tag">NUVIO</span>' : '') + '</div>' +
+            '<div class="detail-title">' + esc(s.name) + (s.isNuvio ? '<span class="nuvio-tag">' + esc(s.sourceBadge || 'NUVIO') + '</span>' : '') + '</div>' +
             '<div class="detail-meta">' + esc(s.genre || 'Serie') + (s.year ? ' · ' + esc(s.year) : '') + (seasons.length ? (' · ' + seasons.length + ' temp.') : '') + (s.rating ? ' · ' + esc(s.rating) : '') + '</div>' +
             '<div class="detail-extra-meta" id="detailMetaExtra"></div>' +
             '<div class="ratings-bar" id="detailRatingsBar"></div>' +
-            '<div class="detail-desc">' + esc(s.description || (s.isNuvio ? 'Carregando temporadas e episodios na Biblioteca Nuvio...' : 'Organizada por temporadas e episodios no RMF PLAY.')) + '</div>' +
+            '<div class="detail-desc">' + esc(s.description || (s.isNuvio ? 'Carregando temporadas e episodios na Biblioteca Nuvio & Stremio...' : 'Organizada por temporadas e episodios no RMF PLAY.')) + '</div>' +
+            '<div class="detail-actions">' + serActionsHtml + '</div>' +
+            '<div class="set-pane-sub" id="detailPlayHint" style="margin-top:8px;"></div>' +
             '<div class="chip-strip" id="detailSeriesSeasons">' + seaTabs + '</div>' +
             '<div class="episodes-grid" id="detailSeriesEpisodes">' + (epsHtml || (s.isNuvio ? '<div class="set-pane-sub">Carregando episodios...</div>' : '')) + '</div>' +
             (s.isNuvio ? '<div class="nuvio-streams-box" id="detailNuvioStreams" style="display:none;"></div>' : '') +
@@ -2495,7 +2555,7 @@
           if (!state.detailCtx || state.detailCtx.id !== reqSeriesId) return;
           if (meta && s.seasons && s.seasons.length > 0) {
             renderDetailView();
-            setFocus(document.querySelector('#detailSeriesEpisodes .focusable') || $('detailBackBtn'));
+            setFocus($('btnDetailPlaySeries') || document.querySelector('#detailSeriesEpisodes .focusable') || $('detailBackBtn'));
           } else if ($('detailSeriesEpisodes')) {
             $('detailSeriesEpisodes').innerHTML = '<div class="set-pane-sub">Nenhum episodio listado para esta serie.</div>';
           }
@@ -2614,7 +2674,7 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.5.0 · Samsung Tizen</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.6.0 · Samsung Tizen</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Biblioteca Nuvio &amp; Stremio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +
@@ -2801,7 +2861,11 @@
                 '<div class="integ-sub">Filmes vao para Filmes e Series vao para Series · Carrosseis por categoria</div>' +
               '</div>' +
             '</div>' +
-            '<button class="set-option-bar focusable' + (nuvOn ? ' selected' : '') + '" data-zone="settings-right" data-toggle-pref="useNuvio"><span>Ativar Biblioteca Nuvio &amp; Stremio</span><span class="set-check">' + (nuvOn ? 'Ativo ✓' : 'Desativado') + '</span></button>' +
+            '<div class="set-pane-heading" style="margin-top:4px;">Configuracao Rapida pelo PC ou Celular (sem digitar no controle!)</div>' +
+            '<div class="set-pane-sub" id="tvIntegSyncStatus">' + esc(state.syncRoom ? ((state.syncConnected ? 'Conectado! Digite o codigo ' + state.syncRoom + ' no PC ou Celular.' : 'Conectando sala ' + state.syncRoom + '...')) : 'Gere um codigo e envie seus addons e servidor pelo Painel Web ou PowerShell.') + '</div>' +
+            (state.syncRoom ? '<div class="set-option-bar selected"><span>Codigo da TV</span><span class="set-check" style="font-size:22px;letter-spacing:0.08em;">' + esc(state.syncRoom) + '</span></div>' : '') +
+            '<button class="pill-action-btn primary focusable" data-zone="settings-right" id="btnStartIntegSync">' + (state.syncRoom ? '🔄 Gerar Novo Codigo' : '📡 Gerar Codigo para Receber do PC/Celular') + '</button>' +
+            '<button class="set-option-bar focusable' + (nuvOn ? ' selected' : '') + '" data-zone="settings-right" data-toggle-pref="useNuvio" style="margin-top:10px;"><span>Ativar Biblioteca Nuvio &amp; Stremio</span><span class="set-check">' + (nuvOn ? 'Ativo ✓' : 'Desativado') + '</span></button>' +
             '<div class="set-pane-sub">' + esc(state.nuvioSyncStatus) + '</div>' +
             '<input type="text" id="cfgNuvioAddonUrl" class="form-bar-input focusable" data-zone="settings-right" placeholder="http://SEU_IP:PORTA/manifest.json ou https://.../manifest.json" value="" />' +
             '<div class="pin-fields-row">' +
@@ -2817,7 +2881,10 @@
             '<button class="pill-action-btn primary focusable" data-zone="settings-right" id="btnImportStremioAccount">' + (state.stremioImporting ? 'Importando...' : 'Importar addons Stremio') + '</button>' +
             '<div class="set-pane-heading" style="margin-top:12px;">Servidor Stremio Local (torrents / infoHash)</div>' +
             '<input type="text" id="cfgStremioServerUrl" class="form-bar-input focusable" data-zone="settings-right" placeholder="http://192.168.1.203:11470 (opcional)" value="' + esc(state.prefs.stremioServerUrl || '') + '" />' +
-            '<button class="pill-action-btn secondary focusable" data-zone="settings-right" id="btnSaveStremioServer">Salvar Servidor Stremio</button>' +
+            '<div class="pin-fields-row">' +
+              '<button class="pill-action-btn secondary focusable" data-zone="settings-right" id="btnSaveStremioServer">Salvar Servidor Stremio</button>' +
+              '<button class="pill-action-btn secondary focusable" data-zone="settings-right" id="btnUseDefaultPcStremio">Usar PC (192.168.1.203:11470)</button>' +
+            '</div>' +
             '<div class="nuvio-addon-list">' + nuvListHtml + '</div>' +
           '</div>' +
           '<div class="integ-group-card">' +
@@ -3314,34 +3381,7 @@
           var eNum = parseInt(epIdx, 10);
           var selEp = sea.episodes[eNum];
           if (targetSer.isNuvio && selEp) {
-            var epLabel = 'T' + sea.number + 'E' + selEp.number + ' · ' + selEp.title;
-            var reqId = targetSer.id;
-            showToast('Buscando episodio...');
-            fetchNuvioStreams('series', selEp.id || targetSer.nuvioId, targetSer.name, sea.number, selEp.number, function (streams) {
-              if (!state.detailCtx || state.detailCtx.id !== reqId) return;
-              state.detailStreamsList = streams || [];
-              var box = $('detailNuvioStreams');
-              if (streams && streams.length > 0) {
-                if (box) {
-                  if (streams.length > 1) {
-                    box.innerHTML = renderNuvioStreamsHtml(streams, epLabel);
-                    box.style.display = 'flex';
-                  } else {
-                    box.innerHTML = '';
-                    box.style.display = 'none';
-                  }
-                }
-                playDirectNuvioStream(streams[0], targetSer.name + ' · ' + epLabel, targetSer.poster);
-              } else {
-                if (box) {
-                  box.innerHTML = '';
-                  box.style.display = 'none';
-                }
-                showToast(state.nuvioLastHadTorrent
-                  ? 'Addon retornou torrent/infoHash. Configure o Servidor Stremio (ex: http://192.168.1.203:11470) em Ajustes -> Integracoes.'
-                  : 'Nenhuma fonte de video conectada. Adicione seu servidor (manifest.json) ou conta Stremio em Ajustes -> Integracoes.');
-              }
-            });
+            playNuvioSeriesEpisode(targetSer, sea.number, selEp);
           } else {
             var q = [];
             for (var ei = 0; ei < sea.episodes.length; ei++) {
@@ -3645,6 +3685,36 @@
         if (state.favorites[mk]) delete state.favorites[mk];
         else state.favorites[mk] = { title: fm.title, url: fm.url || '', logo: fm.poster, group: fm.genre || 'Filme', isVod: true, isNuvio: !!fm.isNuvio };
         saveFavs(); renderDetailView();
+        setFocus($('btnDetailFavMovie'));
+      }
+      return;
+    }
+    if (id === 'btnDetailPlaySeries' && state.detailCtx && state.detailCtx.kind === 'series') {
+      var ps = findSeriesById(state.detailCtx.id);
+      if (!ps) return;
+      var pSea = ps.seasons && ps.seasons[state.detailCtx.seasonIdx || 0];
+      var pEp = (pSea && pSea.episodes && pSea.episodes.length) ? pSea.episodes[0] : null;
+      if (ps.isNuvio) {
+        var pSeaNum = pSea ? pSea.number : 1;
+        var targetEp = pEp || { number: 1, title: 'Episodio 1', id: ps.nuvioId + ':1:1' };
+        playNuvioSeriesEpisode(ps, pSeaNum, targetEp);
+      } else if (pSea && pSea.episodes && pSea.episodes.length > 0) {
+        var sq = [];
+        for (var sqi = 0; sqi < pSea.episodes.length; sqi++) {
+          sq.push({ title: ps.name + ' - ' + pSea.episodes[sqi].title, url: pSea.episodes[sqi].url, poster: ps.poster, group: ps.genre || 'Serie' });
+        }
+        openVodPlayer(sq[0], sq, 0, 0);
+      }
+      return;
+    }
+    if (id === 'btnDetailFavSeries' && state.detailCtx && state.detailCtx.kind === 'series') {
+      var fs = findSeriesById(state.detailCtx.id);
+      if (fs) {
+        var sk = fs.isNuvio ? ('nuvio:' + fs.id) : ('vod:' + fs.id);
+        if (state.favorites[sk]) delete state.favorites[sk];
+        else state.favorites[sk] = { title: fs.name, url: '', logo: fs.poster, group: fs.genre || 'Serie', isVod: true, isNuvio: !!fs.isNuvio };
+        saveFavs(); renderDetailView();
+        setFocus($('btnDetailFavSeries'));
       }
       return;
     }
@@ -3843,6 +3913,24 @@
       renderSettingsDetail();
       setFocus($('btnSaveStremioServer'));
       showToast(srvRaw ? ('Servidor Stremio salvo: ' + srvRaw) : 'Servidor Stremio removido.');
+      return;
+    }
+    if (id === 'btnUseDefaultPcStremio') {
+      state.prefs.stremioServerUrl = 'http://192.168.1.203:11470';
+      state.nuvioStreamCache = {};
+      state.nuvioLastHadTorrent = false;
+      savePrefs();
+      renderSettingsDetail();
+      setFocus($('btnUseDefaultPcStremio'));
+      showToast('Servidor Stremio definido: http://192.168.1.203:11470');
+      return;
+    }
+    if (id === 'btnStartIntegSync') {
+      var pairCode = generatePairingCode();
+      connectTvSync(pairCode);
+      renderSettingsDetail();
+      setFocus($('btnStartIntegSync'));
+      showToast('Codigo gerado: ' + pairCode + ' — digite no PC ou Celular!');
       return;
     }
     if (id === 'btnCycleTmdbLang') {
@@ -4231,6 +4319,15 @@
     showToast('Live Sync desconectado.');
   }
 
+  function generatePairingCode() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var out = 'RMF-';
+    for (var i = 0; i < 6; i++) {
+      out += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return out;
+  }
+
   function connectTvSync(roomCode) {
     disconnectTvSync();
     if (typeof window.WebSocket === 'undefined' || typeof window.Uint8Array === 'undefined') {
@@ -4268,6 +4365,9 @@
         syncPingTimer = setInterval(function () {
           try { if (state.syncWs && state.syncWs.readyState === 1) state.syncWs.send(new Uint8Array([0xc0, 0x00]).buffer); } catch (e) {}
         }, 25000);
+        if ($('tvIntegSyncStatus')) {
+          $('tvIntegSyncStatus').textContent = 'Conectado! Digite o codigo ' + roomCode + ' no PC ou Celular.';
+        }
         showToast('Live Sync conectado na sala ' + roomCode + '!');
       } else if (ptype === 0x30) {
         // PUBLISH
@@ -4278,10 +4378,13 @@
           rem += (byte & 127) * mult;
           mult *= 128;
         } while ((byte & 128) !== 0);
+        var headerEnd = pos;
         if (pos + 2 > data.length) return;
         var tLen = (data[pos] << 8) | data[pos + 1];
         pos += 2 + tLen;
-        var payload = bytesToStr(data, pos, data.length);
+        var endPos = Math.min(data.length, headerEnd + rem);
+        if (pos > endPos) return;
+        var payload = bytesToStr(data, pos, endPos);
         try {
           var msg = JSON.parse(payload);
           handleRemoteSync(msg);
@@ -4292,6 +4395,9 @@
     ws.onerror = function () {
       state.syncConnected = false;
       updateSyncBadges();
+      if ($('tvIntegSyncStatus')) {
+        $('tvIntegSyncStatus').textContent = 'Falha ao conectar no canal de pareamento.';
+      }
     };
     ws.onclose = function () {
       if (syncPingTimer) { clearInterval(syncPingTimer); syncPingTimer = null; }
@@ -4322,6 +4428,43 @@
 
   function handleRemoteSync(msg) {
     if (!msg || msg.sender === syncSenderId) return;
+    if (msg.action === 'sync_integrations') {
+      var addedCount = 0;
+      var incomingAddons = Array.isArray(msg.addons) ? msg.addons : [];
+      for (var ai = 0; ai < incomingAddons.length; ai++) {
+        var entry = incomingAddons[ai];
+        if (!entry || !entry.id || !entry.url) continue;
+        var aId = String(entry.id);
+        if (aId === 'org.stremio.watchhub' || aId === 'org.stremio.local') continue;
+        var tUrl = normalizeManifestUrl(entry.url);
+        if (!tUrl || !/^https?:\/\//i.test(tUrl)) continue;
+        mergeAddonIntoPrefs({
+          id: aId,
+          name: String(entry.name || aId),
+          resources: Array.isArray(entry.resources) ? entry.resources : ['catalog', 'meta', 'stream'],
+          types: Array.isArray(entry.types) ? entry.types : ['movie', 'series'],
+          idPrefixes: Array.isArray(entry.idPrefixes) ? entry.idPrefixes : null,
+          catalogs: Array.isArray(entry.catalogs) ? entry.catalogs : []
+        }, tUrl, aId === 'com.linvo.cinemeta');
+        addedCount++;
+      }
+      if (typeof msg.stremioServerUrl === 'string') {
+        var srv = msg.stremioServerUrl.replace(/^\s+|\s+$/g, '').replace(/\/+$/, '');
+        if (!srv || /^https?:\/\//i.test(srv)) {
+          state.prefs.stremioServerUrl = srv;
+        }
+      }
+      state.prefs.useNuvio = true;
+      state.nuvioStreamCache = {};
+      state.nuvioLastHadTorrent = false;
+      savePrefs();
+      syncNuvioLibrary(true);
+      if (state.activeView === 'settings') renderSettingsDetail();
+      var okMsg = '✓ Recebido do PC/Celular: ' + addedCount + ' addon(s)' + (state.prefs.stremioServerUrl ? ' + Servidor Stremio!' : '!');
+      if ($('tvIntegSyncStatus')) $('tvIntegSyncStatus').textContent = okMsg;
+      showToast(okMsg);
+      return;
+    }
     state.applyingRemoteSync = true;
     try {
       if (msg.url && (!state.currentPlay || state.currentPlay.url !== msg.url)) {

@@ -246,10 +246,8 @@
         <section class="view-panel" id="view-movies">
           <div class="ott-view-head">
             <h1 class="ott-page-h1" style="margin-bottom:0;">Filmes</h1>
-            <button class="btn btn-primary btn-sm" id="addMovieQuickBtn">+ Novo Filme</button>
           </div>
           <div class="toolbar ott-toolbar" style="flex-direction:column;align-items:stretch;gap:8px;">
-            <div class="toolbar-group" id="movieSourceChips"></div>
             <div class="toolbar-group" id="movieGenreChips"></div>
           </div>
           <div class="poster-grid" id="moviesGrid"></div>
@@ -260,13 +258,8 @@
         <section class="view-panel" id="view-series">
           <div class="ott-view-head">
             <h1 class="ott-page-h1" style="margin-bottom:0;">Séries</h1>
-            <div class="toolbar-group">
-              <button class="btn btn-primary btn-sm" id="addSeriesQuickBtn">+ Nova Série</button>
-              <button class="btn btn-secondary btn-sm" id="addEpisodeQuickBtn">+ Episódio</button>
-            </div>
           </div>
           <div class="toolbar ott-toolbar" style="flex-direction:column;align-items:stretch;gap:8px;">
-            <div class="toolbar-group" id="seriesSourceChips"></div>
             <div class="toolbar-group" id="seriesGenreChips"></div>
           </div>
           <div class="poster-grid" id="seriesGrid"></div>
@@ -398,14 +391,14 @@
                 </span>
                 <h2>Listas &amp; Links Oficiais</h2>
               </div>
-              <p class="ott-muted-p">RMF PLAY — Lista unificada ativa com TV ao Vivo, Filmes VOD, Séries VOD, Rádios e Guia EPG.</p>
+              <p class="ott-muted-p">RMF PLAY — TV ao Vivo, Rádios, Guia EPG e Biblioteca Nuvio (Filmes e Séries).</p>
               <div class="issue-list" style="margin-bottom:14px;">
                 <div class="issue-item">
                   <div><strong>Painel Web (RMF PLAY)</strong><code>https://rmf191084-byte.github.io/lista-iptv-brasil-gratuita/</code></div>
                   <button class="btn btn-secondary btn-sm" data-copy="https://rmf191084-byte.github.io/lista-iptv-brasil-gratuita/">Copiar</button>
                 </div>
                 <div class="issue-item">
-                  <div><strong>Lista M3U Unificada (10.092 itens)</strong><code>https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u</code></div>
+                  <div><strong>Lista M3U Unificada (9.822 canais e rádios)</strong><code>https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u</code></div>
                   <button class="btn btn-secondary btn-sm" data-copy="https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u">Copiar</button>
                 </div>
                 <div class="issue-item">
@@ -433,7 +426,7 @@
                     <div class="integ-badge integ-badge-nuvio">N</div>
                     <div class="integ-text">
                       <strong>Biblioteca Nuvio (Addons manifest.json)</strong>
-                      <span>Filmes vão para Filmes e Séries vão para Séries (Cinemeta + WatchHub ativos)</span>
+                      <span>Filmes vão para Filmes e Séries vão para Séries (Cinemeta ativo + seus addons de stream)</span>
                     </div>
                     <label class="integ-switch">
                       <input type="checkbox" id="webNuvioEnabled" checked />
@@ -590,7 +583,7 @@
                 <h2>Sobre</h2>
               </div>
               <div style="font-size:17px;font-weight:800;">RMF PLAY</div>
-              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Criado por Robson Miranda · Versão 3.3 · Todos os dispositivos</div>
+              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Criado por Robson Miranda · Versão 3.4 · Todos os dispositivos</div>
               <p class="ott-muted-p" style="margin-bottom:14px;">Projeto 100% livre e gratuito, aberto a contribuições no GitHub. Suporta Biblioteca Nuvio (Addons), TMDB, MDBList, Media Manager, Live Sync e 9 temas visuais.</p>
               <button class="ott-full-red" id="webClearLocalBtn">🗑 Limpar favoritos e histórico deste navegador</button>
             </div>
@@ -709,7 +702,7 @@
                   <button class="btn btn-secondary btn-sm" data-copy="https://rmf191084-byte.github.io/lista-iptv-brasil-gratuita/">Copiar</button>
                 </div>
                 <div class="issue-item">
-                  <div><strong>Lista M3U Unificada (10.092 itens · 2,02 MB)</strong><code>https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u</code></div>
+                  <div><strong>Lista M3U Unificada (9.822 canais e rádios)</strong><code>https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u</code></div>
                   <button class="btn btn-secondary btn-sm" data-copy="https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u">Copiar</button>
                 </div>
                 <div class="issue-item">
@@ -818,6 +811,7 @@
             <strong id="radioTitle" style="font-size:16px;"></strong>
             <audio id="audioEl" controls></audio>
           </div>
+          <div id="ytTrailerWrap" style="display:none;width:100%;aspect-ratio:16/9;"></div>
         </div>
         <div class="player-controls-bar" id="playerControlsBar">
           <div class="toolbar-group player-zap-group" id="playerZapGroup">
@@ -883,8 +877,8 @@
 
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script src="nuvio-library.js?v=20261227c" defer></script>
-  <script src="app.js?v=20261227e" defer></script>
+  <script src="nuvio-library.js?v=20261227d" defer></script>
+  <script src="app.js?v=20261227f" defer></script>
   <script src="media-manager.js?v=20261227c" defer></script>
 </body>
 </html>

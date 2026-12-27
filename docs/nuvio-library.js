@@ -1,4 +1,4 @@
-/* RMF PLAY v3.3 | Biblioteca Nuvio (Protocolo Addons Nuvio / Stremio manifest.json) */
+/* RMF PLAY v3.4 | Biblioteca Nuvio (Protocolo Addons Nuvio / Stremio manifest.json) */
 (() => {
   'use strict';
 
@@ -22,16 +22,6 @@
         { type: 'series', id: 'year', name: 'New' },
         { type: 'series', id: 'imdbRating', name: 'Featured' },
       ],
-    },
-    {
-      id: 'org.stremio.watchhub',
-      name: 'WatchHub (Onde Assistir Oficial)',
-      url: 'https://watchhub.strem.io/manifest.json',
-      enabled: true,
-      builtin: true,
-      resources: ['stream'],
-      types: ['movie', 'series'],
-      catalogs: [],
     },
   ];
 
@@ -73,9 +63,13 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
-          const addons = Array.isArray(parsed.addons) && parsed.addons.length
+          const rawAddons = Array.isArray(parsed.addons) && parsed.addons.length
             ? parsed.addons
             : JSON.parse(JSON.stringify(DEFAULT_ADDONS));
+          const addons = rawAddons.filter((a) => a && a.id !== 'org.stremio.watchhub');
+          if (!addons.some((a) => a && a.id === 'com.linvo.cinemeta')) {
+            addons.unshift(JSON.parse(JSON.stringify(DEFAULT_ADDONS[0])));
+          }
           return { enabled: parsed.enabled !== false, addons };
         }
       }
@@ -546,20 +540,25 @@
           for (const st of list) {
             if (!st) continue;
             const hasDirect = st.url && /^https?:\/\//i.test(st.url);
-            const hasExt = st.externalUrl && /^https?:\/\//i.test(st.externalUrl);
-            if (!hasDirect && !hasExt) continue;
+            if (!hasDirect) continue;
             remote.push({
               addonName: job.addon.name || job.addon.id,
               title: st.name || st.title || job.addon.name || 'Fonte',
-              meta: (st.title || st.description || (hasDirect ? 'Reprodução direta' : 'Disponível em plataforma externa')).replace(/\n+/g, ' · '),
-              url: hasDirect ? st.url : '',
-              externalUrl: hasExt ? st.externalUrl : '',
-              isDirect: Boolean(hasDirect),
+              meta: (st.title || st.description || 'Reprodução direta').replace(/\n+/g, ' · '),
+              url: st.url,
+              notWebReady: Boolean(st.behaviorHints && st.behaviorHints.notWebReady),
+              isDirect: true,
             });
           }
         } catch (_) {}
       })
     );
+    remote.sort((a, b) => {
+      if (a.notWebReady !== b.notWebReady) return a.notWebReady ? 1 : -1;
+      const aPref = /\.(m3u8|mp4)(\?|$)/i.test(a.url) ? 0 : 1;
+      const bPref = /\.(m3u8|mp4)(\?|$)/i.test(b.url) ? 0 : 1;
+      return aPref - bPref;
+    });
     store.streamCache[cKey] = remote;
     return locals.concat(remote);
   }

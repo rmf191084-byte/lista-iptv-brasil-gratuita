@@ -61,16 +61,6 @@
         { type: 'series', id: 'year', name: 'New' },
         { type: 'series', id: 'imdbRating', name: 'Featured' }
       ]
-    },
-    {
-      id: 'org.stremio.watchhub',
-      name: 'WatchHub (Onde Assistir Oficial)',
-      url: 'https://watchhub.strem.io/manifest.json',
-      enabled: true,
-      builtin: true,
-      resources: ['stream'],
-      types: ['movie', 'series'],
-      catalogs: []
     }
   ];
 
@@ -358,7 +348,19 @@
   }
   if (!Array.isArray(state.prefs.nuvioAddons) || state.prefs.nuvioAddons.length === 0) {
     state.prefs.nuvioAddons = JSON.parse(JSON.stringify(NUVIO_DEFAULT_ADDONS));
+  } else {
+    var cleanAddons = [];
+    var hasCinemeta = false;
+    for (var ai = 0; ai < state.prefs.nuvioAddons.length; ai++) {
+      var cand = state.prefs.nuvioAddons[ai];
+      if (!cand || cand.id === 'org.stremio.watchhub') continue;
+      if (cand.id === 'com.linvo.cinemeta') hasCinemeta = true;
+      cleanAddons.push(cand);
+    }
+    if (!hasCinemeta) cleanAddons.unshift(JSON.parse(JSON.stringify(NUVIO_DEFAULT_ADDONS[0])));
+    state.prefs.nuvioAddons = cleanAddons;
   }
+  if (state.prefs.useNuvio === undefined) state.prefs.useNuvio = true;
   if (!Array.isArray(state.prefs.quickCats)) state.prefs.quickCats = [];
   if (!Array.isArray(state.prefs.customCats)) state.prefs.customCats = [];
   if (!Array.isArray(state.customVideos)) state.customVideos = [];
@@ -690,7 +692,7 @@
       pl.updatedAt = todayIso();
       savePlaylists();
 
-      state.lastSyncMsg = 'Sincronizado em ' + todayIso() + ' (' + fmtNum(state.liveChannels.length) + ' canais, ' + fmtNum(state.movies.length) + ' filmes, ' + fmtNum(state.series.length) + ' series).';
+      state.lastSyncMsg = 'Sincronizado em ' + todayIso() + ' (' + fmtNum(state.liveChannels.length) + ' canais e radios · Biblioteca Nuvio ativa).';
 
       $('bootLoader').className = 'boot-loader hidden';
       updateHomeCounters();
@@ -733,8 +735,8 @@
 
   function updateHomeCounters() {
     var pl = getActivePlaylist();
-    var mTotal = state.movies.length + state.nuvioMovies.length;
-    var sTotal = state.series.length + state.nuvioSeries.length;
+    var mTotal = state.nuvioMovies.length;
+    var sTotal = state.nuvioSeries.length;
     if ($('homePlaylistSub')) $('homePlaylistSub').textContent = pl ? pl.name : DEFAULT_NAME;
     if ($('tileLiveCount')) $('tileLiveCount').textContent = fmtNum(state.liveChannels.length) + ' canais';
     if ($('tileMoviesCount')) $('tileMoviesCount').textContent = fmtNum(mTotal) + ' filmes';
@@ -1726,26 +1728,37 @@
               var st = list[k];
               if (!st) continue;
               var hasDirect = st.url && /^https?:\/\//i.test(st.url);
-              var hasExt = st.externalUrl && /^https?:\/\//i.test(st.externalUrl);
-              if (!hasDirect && !hasExt) continue;
+              if (!hasDirect) continue;
               remote.push({
                 addonName: job.addon.name || job.addon.id,
                 title: st.name || st.title || job.addon.name || 'Fonte',
-                meta: (st.title || st.description || (hasDirect ? 'Reproducao direta' : 'Disponivel em plataforma externa')).replace(/\n+/g, ' · '),
-                url: hasDirect ? st.url : '',
-                externalUrl: hasExt ? st.externalUrl : '',
-                isDirect: !!hasDirect
+                meta: (st.title || st.description || 'Reproducao direta').replace(/\n+/g, ' · '),
+                url: st.url,
+                notWebReady: !!(st.behaviorHints && st.behaviorHints.notWebReady),
+                isDirect: true
               });
             }
           } catch (e) {}
           done++;
           if (done >= jobs.length) {
+            remote.sort(function (a, b) {
+              if (a.notWebReady !== b.notWebReady) return a.notWebReady ? 1 : -1;
+              var aPref = /\.(m3u8|mp4)(\?|$)/i.test(a.url) ? 0 : 1;
+              var bPref = /\.(m3u8|mp4)(\?|$)/i.test(b.url) ? 0 : 1;
+              return aPref - bPref;
+            });
             state.nuvioStreamCache[cKey] = remote;
             onDone(localMatches.concat(remote));
           }
         }, function () {
           done++;
           if (done >= jobs.length) {
+            remote.sort(function (a, b) {
+              if (a.notWebReady !== b.notWebReady) return a.notWebReady ? 1 : -1;
+              var aPref = /\.(m3u8|mp4)(\?|$)/i.test(a.url) ? 0 : 1;
+              var bPref = /\.(m3u8|mp4)(\?|$)/i.test(b.url) ? 0 : 1;
+              return aPref - bPref;
+            });
             state.nuvioStreamCache[cKey] = remote;
             onDone(localMatches.concat(remote));
           }
@@ -1754,22 +1767,28 @@
     }
   }
 
+  function playDirectNuvioStream(streamObj, title, poster) {
+    if (!streamObj || !streamObj.url) return false;
+    var saved = state.progress[streamObj.url];
+    openVodPlayer({
+      title: title || streamObj.title || 'Video',
+      url: streamObj.url,
+      poster: poster || FALLBACK_POSTER,
+      group: streamObj.addonName || 'Biblioteca Nuvio'
+    }, null, 0, saved && saved.sec > 20 ? saved.sec : 0);
+    return true;
+  }
+
   function getCombinedMovies() {
-    var src = state.movieSource || 'all';
     var q = (state.movieQuery || '').trim();
     var nuvioList = (q.length >= 3 && Array.isArray(state.nuvioSearchMovies)) ? state.nuvioSearchMovies : state.nuvioMovies;
-    if (src === 'local') return state.movies.slice();
-    if (src === 'nuvio') return nuvioList.slice();
-    return state.movies.concat(nuvioList);
+    return nuvioList.slice();
   }
 
   function getCombinedSeries() {
-    var src = state.seriesSource || 'all';
     var q = (state.seriesQuery || '').trim();
     var nuvioList = (q.length >= 3 && Array.isArray(state.nuvioSearchSeries)) ? state.nuvioSearchSeries : state.nuvioSeries;
-    if (src === 'local') return state.series.slice();
-    if (src === 'nuvio') return nuvioList.slice();
-    return state.series.concat(nuvioList);
+    return nuvioList.slice();
   }
 
   function findMovieById(id) {
@@ -1794,21 +1813,15 @@
 
   function renderNuvioStreamsHtml(streams, targetLabel) {
     state.detailStreamsList = streams || [];
-    if (!streams || streams.length === 0) {
-      return (
-        '<div class="nuvio-streams-heading">Fontes Nuvio' + (targetLabel ? ' · ' + esc(targetLabel) : '') + '</div>' +
-        '<div class="set-pane-sub">Nenhum link direto encontrado ainda. Instale seu addon de streaming (manifest.json) em Ajustes → Integracoes.</div>' +
-        '<button class="pill-action-btn secondary focusable" data-zone="detail" id="btnDetailOpenNuvioCfg">Configurar Addons Nuvio</button>'
-      );
+    if (!streams || streams.length <= 1) {
+      return '';
     }
-    var html = '<div class="nuvio-streams-heading">Fontes disponiveis (' + streams.length + ')' + (targetLabel ? ' · ' + esc(targetLabel) : '') + '</div>';
+    var html = '<div class="nuvio-streams-heading">Trocar fonte / qualidade (' + streams.length + ')' + (targetLabel ? ' · ' + esc(targetLabel) : '') + '</div>';
     for (var i = 0; i < Math.min(streams.length, 20); i++) {
       var st = streams[i];
-      var cls = 'nuvio-stream-btn focusable' + (st.isDirect ? ' primary-stream' : '');
-      var prefix = st.isDirect ? '▶ ' : '↗ ';
       html +=
-        '<button class="' + cls + '" data-zone="detail" data-nuvio-stream-idx="' + i + '">' +
-          '<span class="nuvio-stream-title">' + prefix + esc(st.addonName) + ' · ' + esc(st.title) + '</span>' +
+        '<button class="nuvio-stream-btn focusable primary-stream" data-zone="detail" data-nuvio-stream-idx="' + i + '">' +
+          '<span class="nuvio-stream-title">▶ ' + esc(st.addonName) + ' · ' + esc(st.title) + '</span>' +
           '<span class="nuvio-stream-meta">' + esc(st.meta) + '</span>' +
         '</button>';
     }
@@ -1844,14 +1857,6 @@
   }
 
   function renderMoviesView() {
-    var src = state.movieSource || 'all';
-    if ($('movieSourceBar')) {
-      $('movieSourceBar').innerHTML =
-        '<button class="chip-btn focusable' + (src === 'all' ? ' active' : '') + '" data-zone="movies" data-msrc="all">Todos (' + fmtNum(state.movies.length + state.nuvioMovies.length) + ')</button>' +
-        '<button class="chip-btn focusable' + (src === 'nuvio' ? ' active' : '') + '" data-zone="movies" data-msrc="nuvio">Biblioteca Nuvio (' + fmtNum(state.nuvioMovies.length) + ')</button>' +
-        '<button class="chip-btn focusable' + (src === 'local' ? ' active' : '') + '" data-zone="movies" data-msrc="local">Catalogo Local (' + fmtNum(state.movies.length) + ')</button>';
-    }
-
     var baseList = getCombinedMovies();
     var genres = {}, order = [];
     for (var i = 0; i < baseList.length; i++) {
@@ -1878,21 +1883,13 @@
     $('moviesGrid').innerHTML = html || '<div class="set-pane-sub">' + (state.nuvioLoading ? 'Carregando biblioteca Nuvio...' : 'Nenhum filme encontrado.') + '</div>';
 
     if ($('moviesLoadMoreWrap')) {
-      $('moviesLoadMoreWrap').innerHTML = (state.prefs.useNuvio && src !== 'local')
+      $('moviesLoadMoreWrap').innerHTML = state.prefs.useNuvio
         ? '<button class="pill-action-btn secondary focusable" data-zone="movies" id="btnLoadMoreNuvioMovies">+ Carregar mais filmes (Nuvio +50)</button>'
         : '';
     }
   }
 
   function renderSeriesView() {
-    var src = state.seriesSource || 'all';
-    if ($('seriesSourceBar')) {
-      $('seriesSourceBar').innerHTML =
-        '<button class="chip-btn focusable' + (src === 'all' ? ' active' : '') + '" data-zone="series" data-ssrc="all">Todas (' + fmtNum(state.series.length + state.nuvioSeries.length) + ')</button>' +
-        '<button class="chip-btn focusable' + (src === 'nuvio' ? ' active' : '') + '" data-zone="series" data-ssrc="nuvio">Biblioteca Nuvio (' + fmtNum(state.nuvioSeries.length) + ')</button>' +
-        '<button class="chip-btn focusable' + (src === 'local' ? ' active' : '') + '" data-zone="series" data-ssrc="local">Catalogo Local (' + fmtNum(state.series.length) + ')</button>';
-    }
-
     var baseList = getCombinedSeries();
     if ($('seriesGenreBar')) {
       var genres = {}, order = [];
@@ -1921,7 +1918,7 @@
     $('seriesGrid').innerHTML = html || '<div class="set-pane-sub">' + (state.nuvioLoading ? 'Carregando biblioteca Nuvio...' : 'Nenhuma serie encontrada.') + '</div>';
 
     if ($('seriesLoadMoreWrap')) {
-      $('seriesLoadMoreWrap').innerHTML = (state.prefs.useNuvio && src !== 'local')
+      $('seriesLoadMoreWrap').innerHTML = state.prefs.useNuvio
         ? '<button class="pill-action-btn secondary focusable" data-zone="series" id="btnLoadMoreNuvioSeries">+ Carregar mais series (Nuvio +50)</button>'
         : '';
     }
@@ -1937,10 +1934,9 @@
       $('detailTopTitle').textContent = m.title;
       var saved = m.url ? state.progress[m.url] : null;
       var favKey = m.isNuvio ? ('nuvio:' + m.id) : ('vod:' + m.url);
-      var actionsHtml = m.isNuvio
-        ? '<button class="pill-action-btn secondary focusable" data-zone="detail" id="btnDetailFavMovie">' + (state.favorites[favKey] ? '★ Favoritado' : '☆ Favoritar') + '</button>'
-        : '<button class="pill-action-btn primary focusable" data-zone="detail" id="btnDetailPlayMovie">▶ ' + (saved && saved.sec > 20 ? 'Continuar (' + fmtSeconds(saved.sec) + ')' : 'Assistir agora') + '</button>' +
-          '<button class="pill-action-btn secondary focusable" data-zone="detail" id="btnDetailFavMovie">' + (state.favorites[favKey] ? '★ Favoritado' : '☆ Favoritar') + '</button>';
+      var actionsHtml =
+        '<button class="pill-action-btn primary focusable" data-zone="detail" id="btnDetailPlayMovie">▶ ' + (saved && saved.sec > 20 ? 'Continuar (' + fmtSeconds(saved.sec) + ')' : 'Assistir agora') + '</button>' +
+        '<button class="pill-action-btn secondary focusable" data-zone="detail" id="btnDetailFavMovie">' + (state.favorites[favKey] ? '★ Favoritado' : '☆ Favoritar') + '</button>';
 
       $('detailBody').innerHTML =
         '<div class="detail-layout">' +
@@ -1952,7 +1948,7 @@
             '<div class="ratings-bar" id="detailRatingsBar"></div>' +
             '<div class="detail-desc">' + esc(m.synopsis || (m.isNuvio ? 'Carregando sinopse na Biblioteca Nuvio...' : 'Disponivel para reproducao sob demanda no RMF PLAY.')) + '</div>' +
             '<div class="detail-actions">' + actionsHtml + '</div>' +
-            (m.isNuvio ? '<div class="nuvio-streams-box" id="detailNuvioStreams"><div class="set-pane-sub">Buscando fontes nos addons Nuvio...</div></div>' : '') +
+            (m.isNuvio ? '<div class="nuvio-streams-box" id="detailNuvioStreams" style="display:none;"></div>' : '') +
           '</div>' +
         '</div>';
 
@@ -1974,8 +1970,17 @@
         });
         fetchNuvioStreams('movie', m.nuvioId, m.title, 0, 0, function (streams) {
           if (!state.detailCtx || state.detailCtx.id !== reqMovieId) return;
+          state.detailStreamsList = streams || [];
           var box = $('detailNuvioStreams');
-          if (box) box.innerHTML = renderNuvioStreamsHtml(streams, m.title);
+          if (box) {
+            if (streams && streams.length > 1) {
+              box.innerHTML = renderNuvioStreamsHtml(streams, m.title);
+              box.style.display = 'flex';
+            } else {
+              box.innerHTML = '';
+              box.style.display = 'none';
+            }
+          }
         });
       }
     } else {
@@ -2139,10 +2144,9 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.3.0 · Samsung Tizen</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.4.0 · Samsung Tizen</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
-            '<div class="info-kv-row"><span>Filmes / Series VOD</span><span>' + fmtNum(state.movies.length) + ' / ' + fmtNum(state.series.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Biblioteca Nuvio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +
             '<div class="info-kv-row"><span>Motor de video</span><span>' + esc(window.TVPlayer.getEngineLabel(false)) + '</span></div>' +
           '</div>' +
@@ -2643,22 +2647,6 @@
       return;
     }
 
-    var mSrc = el.getAttribute('data-msrc');
-    if (mSrc) {
-      state.movieSource = mSrc;
-      state.movieGenre = '';
-      renderMoviesView();
-      return;
-    }
-
-    var sSrc = el.getAttribute('data-ssrc');
-    if (sSrc) {
-      state.seriesSource = sSrc;
-      state.seriesGenre = '';
-      renderSeriesView();
-      return;
-    }
-
     var sGenre = el.getAttribute('data-sgenre');
     if (sGenre !== null && sGenre !== undefined) {
       state.seriesGenre = sGenre;
@@ -2676,14 +2664,14 @@
     var nuvStreamIdx = el.getAttribute('data-nuvio-stream-idx');
     if (nuvStreamIdx !== null && nuvStreamIdx !== undefined && nuvStreamIdx !== '') {
       var stObj = state.detailStreamsList[parseInt(nuvStreamIdx, 10)];
-      if (stObj) {
-        if (stObj.isDirect && stObj.url) {
-          var dTitle = $('detailTopTitle') ? $('detailTopTitle').textContent : stObj.title;
-          openVodPlayer({ title: dTitle + ' · ' + stObj.addonName, url: stObj.url, poster: FALLBACK_POSTER, group: stObj.addonName }, null, 0, 0);
-        } else if (stObj.externalUrl) {
-          showToast('Disponivel em ' + stObj.addonName + ' (link externo).');
-          try { window.open(stObj.externalUrl, '_blank'); } catch (e) {}
+      if (stObj && stObj.url) {
+        var dTitle = $('detailTopTitle') ? $('detailTopTitle').textContent : stObj.title;
+        var dPoster = FALLBACK_POSTER;
+        if (state.detailCtx) {
+          var dItem = state.detailCtx.kind === 'movie' ? findMovieById(state.detailCtx.id) : findSeriesById(state.detailCtx.id);
+          if (dItem && dItem.poster) dPoster = dItem.poster;
         }
+        playDirectNuvioStream(stObj, dTitle, dPoster);
       }
       return;
     }
@@ -2704,21 +2692,31 @@
           var eNum = parseInt(epIdx, 10);
           var selEp = sea.episodes[eNum];
           if (targetSer.isNuvio && selEp) {
-            var sBox = $('detailNuvioStreams');
-            if (sBox) {
-              sBox.style.display = 'flex';
-              sBox.innerHTML = '<div class="set-pane-sub">Buscando fontes para ' + esc(selEp.title) + '...</div>';
-            }
             var epLabel = 'T' + sea.number + 'E' + selEp.number + ' · ' + selEp.title;
             var reqId = targetSer.id;
+            showToast('Buscando episodio...');
             fetchNuvioStreams('series', selEp.id || targetSer.nuvioId, targetSer.name, sea.number, selEp.number, function (streams) {
               if (!state.detailCtx || state.detailCtx.id !== reqId) return;
+              state.detailStreamsList = streams || [];
               var box = $('detailNuvioStreams');
-              if (!box) return;
-              box.style.display = 'flex';
-              box.innerHTML = renderNuvioStreamsHtml(streams, epLabel);
-              var firstStream = box.querySelector('.nuvio-stream-btn.primary-stream') || box.querySelector('.focusable');
-              if (firstStream) setFocus(firstStream);
+              if (streams && streams.length > 0) {
+                if (box) {
+                  if (streams.length > 1) {
+                    box.innerHTML = renderNuvioStreamsHtml(streams, epLabel);
+                    box.style.display = 'flex';
+                  } else {
+                    box.innerHTML = '';
+                    box.style.display = 'none';
+                  }
+                }
+                playDirectNuvioStream(streams[0], targetSer.name + ' · ' + epLabel, targetSer.poster);
+              } else {
+                if (box) {
+                  box.innerHTML = '';
+                  box.style.display = 'none';
+                }
+                showToast('Nenhuma fonte de video conectada. Adicione seu servidor (manifest.json) em Ajustes -> Integracoes.');
+              }
             });
           } else {
             var q = [];
@@ -2978,11 +2976,39 @@
 
     // Detail actions
     if (id === 'btnDetailPlayMovie' && state.detailCtx) {
-      for (var mi = 0; mi < state.movies.length; mi++) if (state.movies[mi].id === state.detailCtx.id) {
-        var mv = state.movies[mi];
+      var mv = findMovieById(state.detailCtx.id);
+      if (!mv) return;
+      if (mv.url) {
         var sv = state.progress[mv.url];
         openVodPlayer(mv, [mv], 0, sv ? sv.sec : 0);
-        break;
+      } else if (state.detailStreamsList && state.detailStreamsList.length > 0) {
+        playDirectNuvioStream(state.detailStreamsList[0], mv.title, mv.poster);
+      } else if (mv.isNuvio) {
+        var reqMovId = mv.id;
+        showToast('Buscando filme...');
+        fetchNuvioStreams('movie', mv.nuvioId, mv.title, 0, 0, function (streams) {
+          if (!state.detailCtx || state.detailCtx.id !== reqMovId) return;
+          state.detailStreamsList = streams || [];
+          var box = $('detailNuvioStreams');
+          if (streams && streams.length > 0) {
+            if (box) {
+              if (streams.length > 1) {
+                box.innerHTML = renderNuvioStreamsHtml(streams, mv.title);
+                box.style.display = 'flex';
+              } else {
+                box.innerHTML = '';
+                box.style.display = 'none';
+              }
+            }
+            playDirectNuvioStream(streams[0], mv.title, mv.poster);
+          } else {
+            if (box) {
+              box.innerHTML = '';
+              box.style.display = 'none';
+            }
+            showToast('Nenhuma fonte de video conectada. Adicione seu servidor (manifest.json) em Ajustes -> Integracoes.');
+          }
+        });
       }
       return;
     }
@@ -2994,11 +3020,6 @@
         else state.favorites[mk] = { title: fm.title, url: fm.url || '', logo: fm.poster, group: fm.genre || 'Filme', isVod: true, isNuvio: !!fm.isNuvio };
         saveFavs(); renderDetailView();
       }
-      return;
-    }
-    if (id === 'btnDetailOpenNuvioCfg') {
-      state.settingsSection = 'integrations';
-      switchView('settings');
       return;
     }
     if (id === 'btnLoadMoreNuvioMovies') { loadMoreNuvio('movie'); return; }
@@ -3113,11 +3134,14 @@
     if (id === 'btnBufPlus') { state.prefs.bufferSec = Math.min(15, (state.prefs.bufferSec || 6) + 1); savePrefs(); applyThemeAndPrefs(); renderSettingsDetail(); return; }
     if (id === 'btnRestoreDefaults') {
       state.prefs = mergeObj(defaultPrefs, { theme: state.prefs.theme || 'midnight' });
+      state.prefs.nuvioAddons = JSON.parse(JSON.stringify(NUVIO_DEFAULT_ADDONS));
       state.playlists = defaultPlaylists.slice();
       state.activePlaylistId = 'rmf-default';
       savePrefs(); savePlaylists(); applyThemeAndPrefs();
       showToast('Padroes restaurados! Atualizando...');
-      syncAllData(false); return;
+      syncAllData(false);
+      syncNuvioLibrary(true);
+      return;
     }
     if (id === 'btnSaveTmdbKey' || id === 'btnSaveIntegTmdb') {
       state.prefs.tmdbApiKey = ($('cfgTmdbKey').value || '').trim();

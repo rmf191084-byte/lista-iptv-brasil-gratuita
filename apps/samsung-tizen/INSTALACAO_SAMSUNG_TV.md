@@ -15,7 +15,38 @@ Aplicativo oficial do projeto **RMF PLAY** construído sob medida para **Samsung
 
 ---
 
-## Como instalar na sua Samsung Smart TV (Modo Desenvolvedor — Gratuito)
+## Método 1 — Instalação Automática em 1 Comando (Sem Tizen Studio — Recomendado)
+
+Não é necessário baixar ou configurar o Tizen Studio (3 GB). O instalador automático baixa uma ferramenta leve (`apps2samsung-cli`), detecta a sua TV Samsung, aguarda o Modo Desenvolvedor, assina o pacote **RMF PLAY**, instala e já abre o aplicativo na tela da TV.
+
+### Passo 1 — Ativar o Modo Desenvolvedor na TV Samsung
+1. Ligue a TV Samsung e conecte-a no **mesmo Wi-Fi** do seu computador.
+2. Abra a loja **Apps** na TV.
+3. No controle remoto, digite **`12345`** (se o controle não tiver números, aperte o botão `123` para abrir o teclado numérico na tela).
+4. Na janela **Developer Mode**, mude para **ON**.
+5. Digite o **IP do seu computador** (ex.: `192.168.1.203`).
+6. Clique em **OK** e **segure o botão Power** do controle por 5 segundos até a TV desligar e reiniciar.
+
+### Passo 2 — Rodar o instalador em 1 comando
+
+**No Windows 10/11 (PowerShell / Terminal):**
+Clique com o botão direito no menu **Iniciar** → **Terminal** (ou **PowerShell**), cole e aperte **Enter**:
+```powershell
+irm https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/apps/samsung-tizen/instalar_tv.ps1 | iex
+```
+*(Ou dê dois cliques em `apps/samsung-tizen/INSTALAR_NA_TV_WINDOWS.bat` se você baixou o repositório.)*
+
+**No Linux / macOS:**
+```bash
+curl -fSL https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/apps/samsung-tizen/instalar_tv.sh | bash
+```
+
+> **Dica:** Para TVs Samsung até Tizen 6.5 o certificado Tizen Public pré-assinado instala direto sem login. Em TVs mais novas (2023+ / Tizen 7, 8 ou 9), o instalador abre automaticamente uma aba para login gratuito na sua Conta Samsung, gera o certificado vinculado à sua TV e conclui a instalação.
+> Para forçar outro IP de TV sem prompt, defina a variável de ambiente `RMF_TV_IP` antes de rodar o script.
+
+---
+
+## Método 2 — Instalação Manual via Tizen Studio
 
 > A Samsung exige que todo pacote `.wgt` seja assinado com um **Certificado de Desenvolvedor Samsung** (gratuito, feito com sua conta Samsung) para instalar via Wi-Fi.
 

@@ -204,4 +204,24 @@
       return aspectZoom;
     }
   };
+
+  var wasSuspendedByVisibility = false;
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', function () {
+      if (!hasAVPlay || !hwDecode) return;
+      try {
+        var av = global.webapis.avplay;
+        if (document.hidden) {
+          var st = av.getState();
+          if (st === 'PLAYING' || st === 'PAUSED' || st === 'READY') {
+            av.suspend();
+            wasSuspendedByVisibility = true;
+          }
+        } else if (wasSuspendedByVisibility) {
+          wasSuspendedByVisibility = false;
+          av.restore();
+        }
+      } catch (e) {}
+    });
+  }
 })(window);

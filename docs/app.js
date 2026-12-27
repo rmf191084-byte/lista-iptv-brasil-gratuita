@@ -682,10 +682,12 @@
         : `${(item.seasons && item.seasons.length) || 1} temp. · ${(item.seasons || []).reduce((a, s) => a + s.episodes.length, 0)} eps.`);
     const title = kind === 'movie' ? item.title : item.name;
 
+    const srcBadge = item.sourceBadge || 'NUVIO';
+    const srcCls = srcBadge === 'STREMIO' ? 'poster-nuvio-tag stremio' : 'poster-nuvio-tag nuvio';
     return `
       <article class="poster-card ${item.active === false ? 'inactive-item' : ''}" data-open-detail="${kind}" data-id="${esc(item.id)}">
         <div class="poster-img-wrap">
-          ${item.isNuvio ? '<span class="poster-nuvio-tag">NUVIO</span>' : ''}
+          ${item.isNuvio ? `<span class="${srcCls}">${esc(srcBadge)}</span>` : ''}
           <img src="${esc(item.poster)}" alt="${esc(title)}" loading="lazy" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Film_reel_icon.svg/512px-Film_reel_icon.svg.png'" />
           <span class="poster-rating">${esc(item.rating || 'L')}</span>
           <button class="poster-fav-btn ${isFav ? 'fav-active' : ''}" data-toggle-fav="${esc(favKey)}" title="Favoritar">${isFav ? '★' : '☆'}</button>
@@ -1035,36 +1037,128 @@
             <strong>${esc(st.addonName)} · ${esc(st.title)}</strong>
             <span>${esc(st.meta)}</span>
           </div>
-          <button class="btn btn-primary btn-sm" data-play-url="${esc(st.url)}" data-play-title="${esc(title)}" data-play-poster="${esc(poster || '')}" data-play-kind="${esc(kind)}" data-play-id="${esc(id)}">▶ Reproduzir</button>
+          ${st.youtubeId
+            ? `<button class="btn btn-primary btn-sm" data-play-yt="${esc(st.youtubeId)}" data-yt-title="${esc(title)}">▶ Reproduzir</button>`
+            : `<button class="btn btn-primary btn-sm" data-play-url="${esc(st.url)}" data-play-title="${esc(title)}" data-play-poster="${esc(poster || '')}" data-play-kind="${esc(kind)}" data-play-id="${esc(id)}">▶ Reproduzir</button>`}
         </div>
       `).join('')}
     `;
   }
 
+  function webUniqueItems(list) {
+    const seen = new Set();
+    const out = [];
+    for (const it of list) {
+      if (!it || !it.id || seen.has(it.id)) continue;
+      seen.add(it.id);
+      out.push(it);
+    }
+    return out;
+  }
+
+  function webFilterBucket(items, key) {
+    return webUniqueItems(items.filter((it) => Array.isArray(it.catalogBuckets) && it.catalogBuckets.includes(key)));
+  }
+
+  function webItemHasGenre(item, genreLabel) {
+    const target = String(genreLabel || '').toLowerCase();
+    if (!target) return true;
+    if (Array.isArray(item.genresPt) && item.genresPt.some((g) => String(g || '').toLowerCase() === target)) return true;
+    return String(item.genre || '').toLowerCase() === target;
+  }
+
+  function buildWebCatalogRails(kind, allItems) {
+    const rails = [];
+    const topList = webFilterBucket(allItems, 'top');
+    if (topList.length) rails.push({ title: 'Em Alta · Nuvio & Stremio', items: topList, moreKey: 'top' });
+    else if (allItems.length) rails.push({ title: 'Em Alta · Nuvio & Stremio', items: webUniqueItems(allItems.slice(0, 40)), moreKey: 'top' });
+
+    const yearList = webFilterBucket(allItems, 'year');
+    if (yearList.length) rails.push({ title: 'Lançamentos', items: yearList, moreKey: 'year' });
+
+    const ratedList = webFilterBucket(allItems, 'imdbRating');
+    if (ratedList.length) rails.push({ title: 'Mais Bem Avaliados (IMDb)', items: ratedList, moreKey: 'imdbRating' });
+
+    const addons = (window.RMFNuvio && window.RMFNuvio.getAddons) ? window.RMFNuvio.getAddons() : [];
+    for (const ad of addons) {
+      if (!ad || ad.enabled === false || ad.id === 'com.linvo.cinemeta' || !Array.isArray(ad.catalogs)) continue;
+      for (const cat of ad.catalogs) {
+        if (!cat || cat.type !== kind || !cat.id) continue;
+        const bKey = `addon:${ad.id}:${cat.id}`;
+        const adItems = webFilterBucket(allItems, bKey);
+        if (adItems.length) {
+          rails.push({ title: `${ad.name || ad.id}${cat.name ? ` · ${cat.name}` : ''}`, items: adItems, moreKey: bKey });
+        }
+      }
+    }
+
+    const genreOrder = ['Ação', 'Aventura', 'Animação', 'Comédia', 'Drama', 'Ficção científica', 'Suspense', 'Terror', 'Romance', 'Fantasia', 'Documentários', 'Família', 'Clássicos'];
+    for (const g of genreOrder) {
+      const gItems = webUniqueItems(allItems.filter((it) => webItemHasGenre(it, g)));
+      if (gItems.length) rails.push({ title: g, items: gItems, moreKey: `genre:${g}` });
+    }
+    return rails;
+  }
+
+  function renderWebRailsHtml(kind, rails) {
+    return rails.map((rail) => `
+      <section class="carousel-section">
+        <div class="web-rail-head">
+          <h2>${esc(rail.title)} <span style="opacity:.55;font-size:13px;font-weight:600;">(${rail.items.length})</span></h2>
+          <div class="web-rail-arrows">
+            <button type="button" class="web-rail-arrow-btn" data-scroll-rail="-1" title="Anterior">◀</button>
+            <button type="button" class="web-rail-arrow-btn" data-scroll-rail="1" title="Próximo">▶</button>
+          </div>
+        </div>
+        <div class="carousel-track">
+          ${rail.items.map((it) => renderPosterCard(it, kind)).join('')}
+          ${rail.moreKey ? `<button type="button" class="web-rail-more-card" data-nuvio-more-rail="${kind}|${esc(rail.moreKey)}"><strong>+</strong><span>Carregar mais</span></button>` : ''}
+        </div>
+      </section>
+    `).join('');
+  }
+
   function renderMoviesView() {
     const q = state.searchQuery.trim().toLowerCase();
     const baseList = getAllMovies('', q);
-    const dynamicGenres = [...new Set([...MOVIE_GENRES, ...baseList.map((m) => m.genre).filter(Boolean)])];
+    const allGenreTags = baseList.flatMap((m) => (Array.isArray(m.genresPt) && m.genresPt.length ? m.genresPt : (m.genre ? [m.genre] : [])));
+    const dynamicGenres = [...new Set(['Ação', 'Aventura', 'Animação', 'Comédia', 'Drama', 'Ficção científica', 'Suspense', 'Terror', 'Romance', 'Fantasia', 'Documentários', 'Família', 'Clássicos', ...MOVIE_GENRES, ...allGenreTags].filter(Boolean))];
     const chips = ['Todos', ...dynamicGenres].map((g) => {
       const val = g === 'Todos' ? '' : g;
-      return `<button class="chip ${state.activeMovieGenre === val ? 'active' : ''}" data-mgenre="${esc(val)}">${esc(g)}</button>`;
+      return `<button class="chip ${state.activeMovieGenre === val ? 'active' : ''}" data-mgenre="${esc(val)}">${esc(g === 'Todos' ? 'Todos (Carrosséis)' : g)}</button>`;
     });
     $('movieGenreChips').innerHTML = chips.join('');
 
+    const isLoading = window.RMFNuvio && window.RMFNuvio.isLoading();
+    if (!state.activeMovieGenre && !q) {
+      const rails = buildWebCatalogRails('movie', baseList);
+      $('moviesGrid').innerHTML = rails.length
+        ? renderWebRailsHtml('movie', rails)
+        : `<div class="empty-state">${isLoading ? 'Carregando filmes da Biblioteca Nuvio & Stremio...' : 'Nenhum filme encontrado.'}</div>`;
+      if ($('moviesLoadMoreWrap')) {
+        $('moviesLoadMoreWrap').innerHTML = (!rails.length && window.RMFNuvio && window.RMFNuvio.isEnabled())
+          ? '<button class="btn btn-secondary" data-nuvio-more="movie">+ Carregar mais filmes</button>'
+          : '';
+      }
+      return;
+    }
+
     const list = baseList.filter((m) => {
-      if (state.activeMovieGenre && (m.genre || '').toLowerCase() !== state.activeMovieGenre.toLowerCase()) return false;
+      if (state.activeMovieGenre && !webItemHasGenre(m, state.activeMovieGenre)) return false;
       if (q && !`${m.title} ${m.genre} ${m.synopsis || ''} ${m.year || ''}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
-    const isLoading = window.RMFNuvio && window.RMFNuvio.isLoading();
     $('moviesGrid').innerHTML = list.length
-      ? list.map((m) => renderPosterCard(m, 'movie')).join('')
-      : `<div class="empty-state" style="grid-column:1/-1;">${isLoading ? 'Carregando filmes da Biblioteca Nuvio...' : 'Nenhum filme nesta categoria.'}</div>`;
+      ? `<div class="poster-grid">${list.map((m) => renderPosterCard(m, 'movie')).join('')}</div>`
+      : `<div class="empty-state">${isLoading ? 'Carregando filmes da Biblioteca Nuvio & Stremio...' : 'Nenhum filme nesta categoria.'}</div>`;
 
     if ($('moviesLoadMoreWrap')) {
-      $('moviesLoadMoreWrap').innerHTML = (window.RMFNuvio && window.RMFNuvio.isEnabled())
-        ? '<button class="btn btn-secondary" data-nuvio-more="movie">+ Carregar mais filmes (Nuvio +50)</button>'
+      const moreKey = state.activeMovieGenre ? `genre:${state.activeMovieGenre}` : '';
+      $('moviesLoadMoreWrap').innerHTML = (window.RMFNuvio && window.RMFNuvio.isEnabled() && !q)
+        ? (moreKey
+          ? `<button class="btn btn-secondary" data-nuvio-more-rail="movie|${esc(moreKey)}">+ Carregar mais em ${esc(state.activeMovieGenre)}</button>`
+          : '<button class="btn btn-secondary" data-nuvio-more="movie">+ Carregar mais filmes</button>')
         : '';
     }
   }
@@ -1073,26 +1167,43 @@
     const q = state.searchQuery.trim().toLowerCase();
     const baseList = getAllSeries('', q);
     if ($('seriesGenreChips')) {
-      const sGenres = ['Todos', ...new Set(baseList.map((s) => s.genre).filter(Boolean))];
+      const allGenreTags = baseList.flatMap((s) => (Array.isArray(s.genresPt) && s.genresPt.length ? s.genresPt : (s.genre ? [s.genre] : [])));
+      const sGenres = ['Todos', ...new Set(['Ação', 'Aventura', 'Animação', 'Comédia', 'Drama', 'Ficção científica', 'Suspense', 'Terror', 'Romance', 'Fantasia', 'Documentários', 'Família', 'Clássicos', ...allGenreTags].filter(Boolean))];
       $('seriesGenreChips').innerHTML = sGenres.map((g) => {
         const val = g === 'Todos' ? '' : g;
-        return `<button class="chip ${state.activeSeriesGenre === val ? 'active' : ''}" data-sgenre="${esc(val)}">${esc(g)}</button>`;
+        return `<button class="chip ${state.activeSeriesGenre === val ? 'active' : ''}" data-sgenre="${esc(val)}">${esc(g === 'Todos' ? 'Todos (Carrosséis)' : g)}</button>`;
       }).join('');
     }
 
+    const isLoading = window.RMFNuvio && window.RMFNuvio.isLoading();
+    if (!state.activeSeriesGenre && !q) {
+      const rails = buildWebCatalogRails('series', baseList);
+      $('seriesGrid').innerHTML = rails.length
+        ? renderWebRailsHtml('series', rails)
+        : `<div class="empty-state">${isLoading ? 'Carregando séries da Biblioteca Nuvio & Stremio...' : 'Nenhuma série encontrada.'}</div>`;
+      if ($('seriesLoadMoreWrap')) {
+        $('seriesLoadMoreWrap').innerHTML = (!rails.length && window.RMFNuvio && window.RMFNuvio.isEnabled())
+          ? '<button class="btn btn-secondary" data-nuvio-more="series">+ Carregar mais séries</button>'
+          : '';
+      }
+      return;
+    }
+
     const list = baseList.filter((s) => {
-      if (state.activeSeriesGenre && (s.genre || '').toLowerCase() !== state.activeSeriesGenre.toLowerCase()) return false;
+      if (state.activeSeriesGenre && !webItemHasGenre(s, state.activeSeriesGenre)) return false;
       if (q && !`${s.name} ${s.description || ''} ${s.genre || ''} ${s.year || ''}`.toLowerCase().includes(q)) return false;
       return true;
     });
-    const isLoading = window.RMFNuvio && window.RMFNuvio.isLoading();
     $('seriesGrid').innerHTML = list.length
-      ? list.map((s) => renderPosterCard(s, 'series')).join('')
-      : `<div class="empty-state" style="grid-column:1/-1;">${isLoading ? 'Carregando séries da Biblioteca Nuvio...' : 'Nenhuma série encontrada.'}</div>`;
+      ? `<div class="poster-grid">${list.map((s) => renderPosterCard(s, 'series')).join('')}</div>`
+      : `<div class="empty-state">${isLoading ? 'Carregando séries da Biblioteca Nuvio & Stremio...' : 'Nenhuma série encontrada.'}</div>`;
 
     if ($('seriesLoadMoreWrap')) {
-      $('seriesLoadMoreWrap').innerHTML = (window.RMFNuvio && window.RMFNuvio.isEnabled())
-        ? '<button class="btn btn-secondary" data-nuvio-more="series">+ Carregar mais séries (Nuvio +50)</button>'
+      const moreKey = state.activeSeriesGenre ? `genre:${state.activeSeriesGenre}` : '';
+      $('seriesLoadMoreWrap').innerHTML = (window.RMFNuvio && window.RMFNuvio.isEnabled() && !q)
+        ? (moreKey
+          ? `<button class="btn btn-secondary" data-nuvio-more-rail="series|${esc(moreKey)}">+ Carregar mais em ${esc(state.activeSeriesGenre)}</button>`
+          : '<button class="btn btn-secondary" data-nuvio-more="series">+ Carregar mais séries</button>')
         : '';
     }
   }
@@ -2442,7 +2553,7 @@
 
     // Global click delegation
     document.addEventListener('click', async (e) => {
-      const btn = e.target.closest('button, [data-open-detail], [data-play-ch], [data-play-url], [data-nuvio-play-movie], [data-nuvio-ep-play], [data-play-yt]');
+      const btn = e.target.closest('button, [data-open-detail], [data-play-ch], [data-play-url], [data-nuvio-play-movie], [data-nuvio-ep-play], [data-play-yt], [data-scroll-rail], [data-nuvio-more-rail]');
       if (!btn) return;
 
       // RMF PLAY 9-theme live switcher
@@ -2541,6 +2652,28 @@
         renderSeriesView();
         return;
       }
+      if (btn.dataset.scrollRail) {
+        const section = btn.closest('.carousel-section');
+        const track = section ? section.querySelector('.carousel-track') : null;
+        if (track) {
+          const dir = parseInt(btn.dataset.scrollRail, 10) || 1;
+          track.scrollBy({ left: dir * Math.max(280, Math.round(track.clientWidth * 0.75)), behavior: 'smooth' });
+        }
+        return;
+      }
+      if (btn.dataset.nuvioMoreRail && window.RMFNuvio) {
+        const sep = btn.dataset.nuvioMoreRail.indexOf('|');
+        const kind = sep >= 0 ? btn.dataset.nuvioMoreRail.slice(0, sep) : btn.dataset.nuvioMoreRail;
+        const railKey = sep >= 0 ? btn.dataset.nuvioMoreRail.slice(sep + 1) : '';
+        btn.disabled = true;
+        const lblSpan = btn.querySelector('span');
+        if (lblSpan) lblSpan.textContent = 'Carregando...';
+        else btn.textContent = 'Carregando...';
+        window.RMFNuvio.loadMore(kind, railKey).then((added) => {
+          toast(added > 0 ? `+${added} novos títulos carregados!` : 'Sem novos títulos nesta página.');
+        });
+        return;
+      }
       if (btn.dataset.nuvioMore && window.RMFNuvio) {
         const kind = btn.dataset.nuvioMore;
         btn.disabled = true;
@@ -2575,16 +2708,30 @@
               box.style.display = 'none';
             }
           }
-          openPlayer({
-            title: m.title,
-            subtitle: streams[0].addonName || 'Biblioteca Nuvio',
-            url: streams[0].url,
-            poster: m.poster || '',
-            kind: 'movie',
-            id: m.id,
-          });
+          if (streams[0].youtubeId) {
+            openPlayer({
+              title: m.title,
+              subtitle: streams[0].addonName || 'Biblioteca Nuvio & Stremio',
+              youtubeId: streams[0].youtubeId,
+              poster: m.poster || '',
+              kind: 'trailer',
+              id: m.id,
+            });
+          } else {
+            openPlayer({
+              title: m.title,
+              subtitle: streams[0].addonName || 'Biblioteca Nuvio & Stremio',
+              url: streams[0].url,
+              poster: m.poster || '',
+              kind: 'movie',
+              id: m.id,
+            });
+          }
         } else {
-          toast('Nenhuma fonte de vídeo conectada. Adicione seu servidor (manifest.json) em Ajustes → Integrações para assistir aqui dentro.', 'warn');
+          const hadTorrent = window.RMFNuvio.lastHadTorrentWithoutServer && window.RMFNuvio.lastHadTorrentWithoutServer();
+          toast(hadTorrent
+            ? 'Addon retornou torrent/infoHash. Configure o Servidor Stremio (ex: http://192.168.1.203:11470) em Ajustes → Integrações.'
+            : 'Nenhuma fonte de vídeo conectada. Adicione seu servidor (manifest.json) ou conta Stremio em Ajustes → Integrações para assistir aqui dentro.', 'warn');
         }
         return;
       }
@@ -2606,20 +2753,34 @@
               box.style.display = 'none';
             }
           }
-          openPlayer({
-            title: epLabel,
-            subtitle: streams[0].addonName || s.name,
-            url: streams[0].url,
-            poster: s.poster || '',
-            kind: 'episode',
-            id: s.id,
-          });
+          if (streams[0].youtubeId) {
+            openPlayer({
+              title: epLabel,
+              subtitle: streams[0].addonName || s.name,
+              youtubeId: streams[0].youtubeId,
+              poster: s.poster || '',
+              kind: 'trailer',
+              id: s.id,
+            });
+          } else {
+            openPlayer({
+              title: epLabel,
+              subtitle: streams[0].addonName || s.name,
+              url: streams[0].url,
+              poster: s.poster || '',
+              kind: 'episode',
+              id: s.id,
+            });
+          }
         } else {
           if (box) {
             box.innerHTML = '';
             box.style.display = 'none';
           }
-          toast('Nenhuma fonte de vídeo conectada. Adicione seu servidor (manifest.json) em Ajustes → Integrações para assistir aqui dentro.', 'warn');
+          const hadTorrent = window.RMFNuvio.lastHadTorrentWithoutServer && window.RMFNuvio.lastHadTorrentWithoutServer();
+          toast(hadTorrent
+            ? 'Addon retornou torrent/infoHash. Configure o Servidor Stremio (ex: http://192.168.1.203:11470) em Ajustes → Integrações.'
+            : 'Nenhuma fonte de vídeo conectada. Adicione seu servidor (manifest.json) ou conta Stremio em Ajustes → Integrações para assistir aqui dentro.', 'warn');
         }
         return;
       }

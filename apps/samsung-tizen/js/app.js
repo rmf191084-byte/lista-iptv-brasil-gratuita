@@ -47,7 +47,7 @@
   var NUVIO_DEFAULT_ADDONS = [
     {
       id: 'com.linvo.cinemeta',
-      name: 'Cinemeta (Catalogo Oficial Nuvio)',
+      name: 'Cinemeta (Catalogo Oficial Nuvio & Stremio)',
       url: 'https://v3-cinemeta.strem.io/manifest.json',
       enabled: true,
       builtin: true,
@@ -62,6 +62,24 @@
         { type: 'series', id: 'imdbRating', name: 'Featured' }
       ]
     }
+  ];
+
+  var STREMIO_GENRE_LIST = [
+    { eng: 'Action', pt: 'Acao' },
+    { eng: 'Adventure', pt: 'Aventura' },
+    { eng: 'Animation', pt: 'Animacao' },
+    { eng: 'Comedy', pt: 'Comedia' },
+    { eng: 'Drama', pt: 'Drama' },
+    { eng: 'Sci-Fi', pt: 'Ficcao Cientifica' },
+    { eng: 'Thriller', pt: 'Suspense' },
+    { eng: 'Horror', pt: 'Terror' },
+    { eng: 'Romance', pt: 'Romance' },
+    { eng: 'Fantasy', pt: 'Fantasia' },
+    { eng: 'Documentary', pt: 'Documentarios' },
+    { eng: 'Family', pt: 'Familia' },
+    { eng: 'Crime', pt: 'Suspense' },
+    { eng: 'Mystery', pt: 'Suspense' },
+    { eng: 'Western', pt: 'Classicos' }
   ];
 
   var NUVIO_GENRE_PT = {
@@ -244,6 +262,7 @@
     },
     useNuvio: true,
     nuvioAddons: JSON.parse(JSON.stringify(NUVIO_DEFAULT_ADDONS)),
+    stremioServerUrl: '',
     autoNextEp: true,
     rtlMode: false,
     useXmlEpg: true,
@@ -282,6 +301,11 @@
     nuvioSeries: [],
     nuvioMovieSkip: 0,
     nuvioSeriesSkip: 0,
+    nuvioGenreSkips: {},
+    railLastCard: {},
+    nuvioLastHadTorrent: false,
+    stremioImporting: false,
+    genresSynced: false,
     nuvioMetaCache: {},
     nuvioStreamCache: {},
     nuvioSyncStatus: 'Aguardando sincronizacao...',
@@ -423,6 +447,22 @@
       xhr.onerror = function () { if (onErr) onErr('Erro de rede'); };
       xhr.ontimeout = function () { if (onErr) onErr('Tempo esgotado'); };
       xhr.send();
+    } catch (e) { if (onErr) onErr(e.message || 'Erro XHR'); }
+  }
+
+  function httpPostJson(url, payloadObj, onOk, onErr) {
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', url, true);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.timeout = 24000;
+      xhr.onload = function () {
+        if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) onOk(xhr.responseText);
+        else if (onErr) onErr('HTTP ' + xhr.status);
+      };
+      xhr.onerror = function () { if (onErr) onErr('Erro de rede'); };
+      xhr.ontimeout = function () { if (onErr) onErr('Tempo esgotado'); };
+      xhr.send(JSON.stringify(payloadObj || {}));
     } catch (e) { if (onErr) onErr(e.message || 'Erro XHR'); }
   }
 
@@ -1290,6 +1330,26 @@
     return false;
   }
 
+  function addonMatchesId(addon, resName, typeName, itemId) {
+    if (!addonHasResource(addon, resName, typeName)) return false;
+    var resources = (addon && addon.resources) || [];
+    var prefixes = null;
+    for (var i = 0; i < resources.length; i++) {
+      var r = resources[i];
+      if (r && typeof r === 'object' && r.name === resName && (!typeName || !r.types || r.types.indexOf(typeName) >= 0)) {
+        if (Array.isArray(r.idPrefixes) && r.idPrefixes.length > 0) prefixes = r.idPrefixes;
+        break;
+      }
+    }
+    if (!prefixes && Array.isArray(addon.idPrefixes) && addon.idPrefixes.length > 0) prefixes = addon.idPrefixes;
+    if (!prefixes) return true;
+    var sid = String(itemId || '');
+    for (var p = 0; p < prefixes.length; p++) {
+      if (sid.indexOf(prefixes[p]) === 0) return true;
+    }
+    return false;
+  }
+
   function translateNuvioGenre(genresArr) {
     var arr = Array.isArray(genresArr) ? genresArr : (genresArr ? [genresArr] : []);
     for (var i = 0; i < arr.length; i++) {
@@ -1300,11 +1360,26 @@
     return 'Geral';
   }
 
-  function mapNuvioMetaToItem(meta, kind, addon) {
+  function translateNuvioGenresAll(genresArr) {
+    var arr = Array.isArray(genresArr) ? genresArr : (genresArr ? [genresArr] : []);
+    var seen = {}, out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var raw = String(arr[i] || '').trim();
+      if (!raw) continue;
+      var pt = NUVIO_GENRE_PT[raw] || raw;
+      if (!seen[pt]) { seen[pt] = true; out.push(pt); }
+    }
+    return out;
+  }
+
+  function mapNuvioMetaToItem(meta, kind, addon, bucketKey) {
     var mid = String((meta && meta.id) || '');
     var rawGenres = (meta && (meta.genres || meta.genre)) || [];
     var yr = String((meta && (meta.releaseInfo || meta.year)) || '');
     var ratingNum = (meta && meta.imdbRating) ? String(meta.imdbRating) : '';
+    var genresPt = translateNuvioGenresAll(rawGenres);
+    var adUrl = String((addon && addon.url) || '').toLowerCase();
+    var badge = (addon && (addon.id === 'com.linvo.cinemeta' || adUrl.indexOf('strem') >= 0)) ? 'STREMIO' : 'NUVIO';
     return {
       id: 'nuvio:' + kind + ':' + mid,
       isNuvio: true,
@@ -1317,30 +1392,107 @@
       synopsis: (meta && meta.description) || '',
       description: (meta && meta.description) || '',
       year: yr,
-      genre: translateNuvioGenre(rawGenres),
+      genre: genresPt.length ? genresPt[0] : translateNuvioGenre(rawGenres),
       genres: Array.isArray(rawGenres) ? rawGenres : (rawGenres ? [rawGenres] : []),
+      genresPt: genresPt,
+      catalogBuckets: bucketKey ? [bucketKey] : [],
+      sourceBadge: badge,
       rating: ratingNum ? ('IMDb ' + ratingNum) : '',
       imdbRating: ratingNum,
       runtime: (meta && meta.runtime) || '',
       addonBase: addonBaseUrl(addon.url),
-      addonName: addon.name || addon.id,
+      addonId: (addon && addon.id) || '',
+      addonName: (addon && (addon.name || addon.id)) || 'Addon',
       url: '',
       seasons: []
     };
   }
 
   function mergeUniqueNuvio(targetArr, incoming) {
-    var seen = {};
-    for (var i = 0; i < targetArr.length; i++) seen[targetArr[i].nuvioId] = true;
+    var byId = {};
+    for (var i = 0; i < targetArr.length; i++) byId[targetArr[i].nuvioId] = targetArr[i];
     var added = 0;
     for (var j = 0; j < incoming.length; j++) {
-      if (!seen[incoming[j].nuvioId]) {
-        seen[incoming[j].nuvioId] = true;
-        targetArr.push(incoming[j]);
+      var inc = incoming[j];
+      var ex = byId[inc.nuvioId];
+      if (!ex) {
+        byId[inc.nuvioId] = inc;
+        targetArr.push(inc);
         added++;
+      } else {
+        if (!Array.isArray(ex.catalogBuckets)) ex.catalogBuckets = [];
+        var ib = inc.catalogBuckets || [];
+        for (var b = 0; b < ib.length; b++) {
+          if (ex.catalogBuckets.indexOf(ib[b]) < 0) ex.catalogBuckets.push(ib[b]);
+        }
+        if (!Array.isArray(ex.genresPt)) ex.genresPt = [];
+        var ig = inc.genresPt || [];
+        for (var g = 0; g < ig.length; g++) {
+          if (ex.genresPt.indexOf(ig[g]) < 0) ex.genresPt.push(ig[g]);
+        }
+        if ((!ex.genre || ex.genre === 'Geral') && ig.length) ex.genre = ig[0];
+        if (!ex.poster || ex.poster === FALLBACK_POSTER) { if (inc.poster) ex.poster = inc.poster; }
+        if (!ex.imdbRating && inc.imdbRating) { ex.imdbRating = inc.imdbRating; ex.rating = inc.rating; }
       }
     }
     return added;
+  }
+
+  function rerenderCatalogPreservingFocus(kind) {
+    var viewName = kind === 'series' ? 'series' : 'movies';
+    if (state.activeView !== viewName) return;
+    var fEl = state.focusedEl;
+    var fId = fEl ? fEl.getAttribute('data-detail-id') : '';
+    var fRail = fEl ? fEl.getAttribute('data-rail-idx') : null;
+    var fCard = fEl ? fEl.getAttribute('data-card-idx') : null;
+    var fChip = (fEl && fEl.classList && fEl.classList.contains('chip-btn')) ? (fEl.getAttribute(kind === 'series' ? 'data-sgenre' : 'data-mgenre')) : null;
+    if (kind === 'series') renderSeriesView();
+    else renderMoviesView();
+    var container = $(kind === 'series' ? 'seriesRails' : 'moviesRails');
+    if (fId && container) {
+      var cards = container.querySelectorAll('[data-detail-id]');
+      for (var i = 0; i < cards.length; i++) {
+        if (cards[i].getAttribute('data-detail-id') === fId) { setFocus(cards[i]); return; }
+      }
+    }
+    if (fRail !== null && fCard !== null && container) {
+      var same = container.querySelector('[data-rail-idx="' + fRail + '"][data-card-idx="' + fCard + '"]');
+      if (same) { setFocus(same); return; }
+    }
+    if (fChip !== null) {
+      var bar = $(kind === 'series' ? 'seriesGenreBar' : 'movieGenreBar');
+      if (bar) {
+        var chips = bar.querySelectorAll('.chip-btn');
+        for (var c = 0; c < chips.length; c++) {
+          if (chips[c].getAttribute(kind === 'series' ? 'data-sgenre' : 'data-mgenre') === fChip) { setFocus(chips[c]); return; }
+        }
+      }
+    }
+  }
+
+  function mergeAddonIntoPrefs(manifest, url, builtinFlag) {
+    var newAddon = {
+      id: String(manifest.id),
+      name: String(manifest.name),
+      url: url,
+      enabled: true,
+      builtin: !!builtinFlag,
+      resources: Array.isArray(manifest.resources) ? manifest.resources : ['catalog', 'meta', 'stream'],
+      types: Array.isArray(manifest.types) ? manifest.types : ['movie', 'series'],
+      idPrefixes: Array.isArray(manifest.idPrefixes) ? manifest.idPrefixes : null,
+      catalogs: Array.isArray(manifest.catalogs) ? manifest.catalogs : []
+    };
+    var replaced = false;
+    for (var i = 0; i < state.prefs.nuvioAddons.length; i++) {
+      if (state.prefs.nuvioAddons[i].url === url || state.prefs.nuvioAddons[i].id === newAddon.id) {
+        if (state.prefs.nuvioAddons[i].builtin) newAddon.builtin = true;
+        state.prefs.nuvioAddons[i] = newAddon;
+        replaced = true;
+        break;
+      }
+    }
+    if (!replaced) state.prefs.nuvioAddons.push(newAddon);
+    return newAddon;
   }
 
   function installNuvioAddonFromUrl(rawUrl, cb) {
@@ -1353,26 +1505,7 @@
         if (cb) cb('Manifesto JSON invalido (sem id ou name).');
         return;
       }
-      var newAddon = {
-        id: String(manifest.id),
-        name: String(manifest.name),
-        url: url,
-        enabled: true,
-        builtin: false,
-        resources: Array.isArray(manifest.resources) ? manifest.resources : ['catalog', 'meta', 'stream'],
-        types: Array.isArray(manifest.types) ? manifest.types : ['movie', 'series'],
-        catalogs: Array.isArray(manifest.catalogs) ? manifest.catalogs : []
-      };
-      var replaced = false;
-      for (var i = 0; i < state.prefs.nuvioAddons.length; i++) {
-        if (state.prefs.nuvioAddons[i].url === url || state.prefs.nuvioAddons[i].id === newAddon.id) {
-          if (state.prefs.nuvioAddons[i].builtin) newAddon.builtin = true;
-          state.prefs.nuvioAddons[i] = newAddon;
-          replaced = true;
-          break;
-        }
-      }
-      if (!replaced) state.prefs.nuvioAddons.push(newAddon);
+      var newAddon = mergeAddonIntoPrefs(manifest, url, false);
       state.prefs.useNuvio = true;
       savePrefs();
       syncNuvioLibrary(true);
@@ -1382,13 +1515,130 @@
     });
   }
 
+  function importStremioAccountAddons(email, password, cb) {
+    if (!email || !password) { if (cb) cb('Informe e-mail e senha da conta Stremio.'); return; }
+    state.stremioImporting = true;
+    state.nuvioSyncStatus = 'Conectando na conta Stremio...';
+    if (state.activeView === 'settings') renderSettingsDetail();
+    httpPostJson('https://api.strem.io/api/login', { type: 'Auth', email: email, password: password }, function (loginTxt) {
+      var loginObj = null;
+      try { loginObj = JSON.parse(loginTxt); } catch (e) { loginObj = null; }
+      var authKey = loginObj && loginObj.result && loginObj.result.authKey;
+      if (!authKey) {
+        state.stremioImporting = false;
+        var lErr = (loginObj && loginObj.error && loginObj.error.message) || 'Login Stremio recusado.';
+        state.nuvioSyncStatus = 'Erro Stremio: ' + lErr;
+        if (cb) cb(lErr);
+        return;
+      }
+      httpPostJson('https://api.strem.io/api/addonCollectionGet', { type: 'AddonCollectionGet', authKey: authKey, update: true }, function (colTxt) {
+        state.stremioImporting = false;
+        var colObj = null;
+        try { colObj = JSON.parse(colTxt); } catch (e) { colObj = null; }
+        var list = colObj && colObj.result && Array.isArray(colObj.result.addons) ? colObj.result.addons : null;
+        if (!list) {
+          var cErr = (colObj && colObj.error && colObj.error.message) || 'Nao foi possivel ler addons da conta Stremio.';
+          state.nuvioSyncStatus = 'Erro Stremio: ' + cErr;
+          if (cb) cb(cErr);
+          return;
+        }
+        var imported = 0;
+        for (var i = 0; i < list.length; i++) {
+          var entry = list[i];
+          var m = entry && entry.manifest;
+          var tUrl = normalizeManifestUrl(entry && entry.transportUrl);
+          if (!m || !m.id || !tUrl) continue;
+          if (m.id === 'org.stremio.watchhub' || m.id === 'org.stremio.local') continue;
+          mergeAddonIntoPrefs(m, tUrl, m.id === 'com.linvo.cinemeta');
+          imported++;
+        }
+        state.prefs.useNuvio = true;
+        savePrefs();
+        syncNuvioLibrary(true);
+        if (cb) cb(null, imported);
+      }, function (err) {
+        state.stremioImporting = false;
+        state.nuvioSyncStatus = 'Erro ao buscar addons Stremio: ' + err;
+        if (cb) cb('Erro ao buscar addons Stremio: ' + err);
+      });
+    }, function (err) {
+      state.stremioImporting = false;
+      state.nuvioSyncStatus = 'Erro no login Stremio: ' + err;
+      if (cb) cb('Erro no login Stremio: ' + err);
+    });
+  }
+
+  function findEnglishGenreForPt(ptName) {
+    for (var i = 0; i < STREMIO_GENRE_LIST.length; i++) {
+      if (STREMIO_GENRE_LIST[i].pt === ptName) return STREMIO_GENRE_LIST[i].eng;
+    }
+    return '';
+  }
+
+  function syncNuvioGenreFeeds() {
+    if (!state.prefs.useNuvio || state.genresSynced) return;
+    state.genresSynced = true;
+    var cinemetaAddon = null;
+    var addons = state.prefs.nuvioAddons || [];
+    for (var i = 0; i < addons.length; i++) {
+      if (addons[i] && addons[i].id === 'com.linvo.cinemeta' && addons[i].enabled !== false) { cinemetaAddon = addons[i]; break; }
+    }
+    if (!cinemetaAddon) return;
+    var base = addonBaseUrl(cinemetaAddon.url);
+    var feedGenres = ['Action', 'Comedy', 'Drama', 'Animation', 'Horror', 'Sci-Fi', 'Thriller', 'Adventure'];
+    var kinds = ['movie', 'series'];
+    var jobs = [];
+    for (var ki = 0; ki < kinds.length; ki++) {
+      for (var gi = 0; gi < feedGenres.length; gi++) {
+        var eng = feedGenres[gi];
+        var pt = NUVIO_GENRE_PT[eng] || eng;
+        jobs.push({
+          addon: cinemetaAddon,
+          kind: kinds[ki],
+          pt: pt,
+          bucketKey: 'genre:' + pt,
+          url: base + '/catalog/' + kinds[ki] + '/top/genre=' + encodeURIComponent(eng) + '.json'
+        });
+      }
+    }
+    var done = 0, addedM = 0, addedS = 0;
+    function finishJob() {
+      done++;
+      if (done >= jobs.length && (addedM > 0 || addedS > 0)) {
+        updateHomeCounters();
+        if (state.activeView === 'movies') rerenderCatalogPreservingFocus('movie');
+        else if (state.activeView === 'series') rerenderCatalogPreservingFocus('series');
+      }
+    }
+    for (var j = 0; j < jobs.length; j++) {
+      (function (job) {
+        httpGetText(job.url, function (txt) {
+          try {
+            var data = JSON.parse(txt);
+            var metas = (data && Array.isArray(data.metas)) ? data.metas : [];
+            var mapped = [];
+            for (var m = 0; m < metas.length; m++) {
+              if (!metas[m] || !metas[m].id) continue;
+              var item = mapNuvioMetaToItem(metas[m], job.kind, job.addon, job.bucketKey);
+              if (item.genresPt.indexOf(job.pt) < 0) item.genresPt.push(job.pt);
+              mapped.push(item);
+            }
+            if (job.kind === 'movie') addedM += mergeUniqueNuvio(state.nuvioMovies, mapped);
+            else addedS += mergeUniqueNuvio(state.nuvioSeries, mapped);
+          } catch (e) {}
+          finishJob();
+        }, finishJob);
+      })(jobs[j]);
+    }
+  }
+
   function syncNuvioLibrary(forceReset) {
     if (!state.prefs.useNuvio) {
       state.nuvioMovies = [];
       state.nuvioSeries = [];
       state.nuvioSearchMovies = null;
       state.nuvioSearchSeries = null;
-      state.nuvioSyncStatus = 'Biblioteca Nuvio desativada.';
+      state.nuvioSyncStatus = 'Biblioteca Nuvio & Stremio desativada.';
       state.nuvioLoading = false;
       updateHomeCounters();
       if (state.activeView === 'movies') renderMoviesView();
@@ -1402,6 +1652,8 @@
       state.nuvioSeries = [];
       state.nuvioMovieSkip = 0;
       state.nuvioSeriesSkip = 0;
+      state.nuvioGenreSkips = {};
+      state.genresSynced = false;
       state.nuvioMetaCache = {};
       state.nuvioStreamCache = {};
     }
@@ -1417,25 +1669,26 @@
       for (var c = 0; c < a.catalogs.length; c++) {
         var cat = a.catalogs[c];
         if (!cat || !cat.id || !cat.type) continue;
-        if (cat.type === 'movie' && mCount < 3) {
+        var bKey = a.id === 'com.linvo.cinemeta' ? cat.id : ('addon:' + a.id + ':' + cat.id);
+        if (cat.type === 'movie' && mCount < 6) {
           mCount++;
-          jobs.push({ addon: a, kind: 'movie', url: base + '/catalog/movie/' + encodeURIComponent(cat.id) + '.json' });
-        } else if (cat.type === 'series' && sCount < 3) {
+          jobs.push({ addon: a, kind: 'movie', bucketKey: bKey, url: base + '/catalog/movie/' + encodeURIComponent(cat.id) + '.json' });
+        } else if (cat.type === 'series' && sCount < 6) {
           sCount++;
-          jobs.push({ addon: a, kind: 'series', url: base + '/catalog/series/' + encodeURIComponent(cat.id) + '.json' });
+          jobs.push({ addon: a, kind: 'series', bucketKey: bKey, url: base + '/catalog/series/' + encodeURIComponent(cat.id) + '.json' });
         }
       }
     }
 
     if (jobs.length === 0) {
-      state.nuvioSyncStatus = 'Nenhum catalogo Nuvio habilitado.';
+      state.nuvioSyncStatus = 'Nenhum catalogo Nuvio/Stremio habilitado.';
       state.nuvioLoading = false;
       if (state.activeView === 'settings') renderSettingsDetail();
       return;
     }
 
     state.nuvioLoading = true;
-    state.nuvioSyncStatus = 'Sincronizando ' + jobs.length + ' catalogos Nuvio...';
+    state.nuvioSyncStatus = 'Sincronizando ' + jobs.length + ' catalogos Nuvio & Stremio...';
     var done = 0;
     var okCount = 0;
 
@@ -1445,13 +1698,14 @@
       state.nuvioLoading = false;
       state.nuvioSyncStatus = okCount > 0
         ? ('Sincronizado: ' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series (' + okCount + '/' + jobs.length + ' catalogos)')
-        : 'Nao foi possivel carregar os catalogos Nuvio agora.';
+        : 'Nao foi possivel carregar os catalogos Nuvio/Stremio agora.';
       updateHomeCounters();
-      if (state.activeView === 'movies') renderMoviesView();
-      else if (state.activeView === 'series') renderSeriesView();
+      if (state.activeView === 'movies') rerenderCatalogPreservingFocus('movie');
+      else if (state.activeView === 'series') rerenderCatalogPreservingFocus('series');
       else if (state.activeView === 'settings' && (state.settingsSection === 'integrations' || state.settingsSection === 'info')) {
         renderSettingsDetail();
       }
+      syncNuvioGenreFeeds();
     }
 
     for (var j = 0; j < jobs.length; j++) {
@@ -1462,7 +1716,7 @@
             var metas = (data && Array.isArray(data.metas)) ? data.metas : [];
             var mapped = [];
             for (var m = 0; m < metas.length; m++) {
-              if (metas[m] && metas[m].id) mapped.push(mapNuvioMetaToItem(metas[m], job.kind, job.addon));
+              if (metas[m] && metas[m].id) mapped.push(mapNuvioMetaToItem(metas[m], job.kind, job.addon, job.bucketKey));
             }
             if (job.kind === 'movie') mergeUniqueNuvio(state.nuvioMovies, mapped);
             else mergeUniqueNuvio(state.nuvioSeries, mapped);
@@ -1474,26 +1728,77 @@
     }
   }
 
-  function loadMoreNuvio(kind) {
+  function loadMoreNuvio(kind, railKey) {
     if (!state.prefs.useNuvio) return;
-    if (kind === 'movie') state.nuvioMovieSkip += 50;
-    else state.nuvioSeriesSkip += 50;
-    var skip = kind === 'movie' ? state.nuvioMovieSkip : state.nuvioSeriesSkip;
     var addons = state.prefs.nuvioAddons || [];
     var jobs = [];
-    for (var i = 0; i < addons.length; i++) {
-      var a = addons[i];
-      if (!a || a.enabled === false || !a.catalogs) continue;
-      for (var c = 0; c < a.catalogs.length; c++) {
-        var cat = a.catalogs[c];
-        if (cat && cat.type === kind && cat.id) {
-          jobs.push({ addon: a, url: addonBaseUrl(a.url) + '/catalog/' + kind + '/' + encodeURIComponent(cat.id) + '/skip=' + skip + '.json' });
+    var rk = String(railKey || '');
+    var skipKey = kind + ':' + (rk || 'all');
+    var skip = (state.nuvioGenreSkips[skipKey] || 0) + 50;
+    state.nuvioGenreSkips[skipKey] = skip;
+
+    if (rk.indexOf('genre:') === 0) {
+      var ptName = rk.slice(6);
+      var engName = findEnglishGenreForPt(ptName);
+      var cinAddon = null;
+      for (var ca = 0; ca < addons.length; ca++) {
+        if (addons[ca] && addons[ca].id === 'com.linvo.cinemeta') { cinAddon = addons[ca]; break; }
+      }
+      if (engName && cinAddon) {
+        jobs.push({
+          addon: cinAddon,
+          pt: ptName,
+          bucketKey: rk,
+          url: addonBaseUrl(cinAddon.url) + '/catalog/' + kind + '/top/genre=' + encodeURIComponent(engName) + '/skip=' + skip + '.json'
+        });
+      }
+    } else if (rk === 'top' || rk === 'year' || rk === 'imdbRating') {
+      for (var ci = 0; ci < addons.length; ci++) {
+        if (addons[ci] && addons[ci].id === 'com.linvo.cinemeta' && addons[ci].enabled !== false) {
+          jobs.push({
+            addon: addons[ci],
+            bucketKey: rk,
+            url: addonBaseUrl(addons[ci].url) + '/catalog/' + kind + '/' + encodeURIComponent(rk) + '/skip=' + skip + '.json'
+          });
+          break;
+        }
+      }
+    } else if (rk.indexOf('addon:') === 0) {
+      var parts = rk.split(':');
+      var targetAdId = parts[1];
+      var targetCatId = parts.slice(2).join(':');
+      for (var ai = 0; ai < addons.length; ai++) {
+        if (addons[ai] && addons[ai].id === targetAdId && addons[ai].enabled !== false) {
+          jobs.push({
+            addon: addons[ai],
+            bucketKey: rk,
+            url: addonBaseUrl(addons[ai].url) + '/catalog/' + kind + '/' + encodeURIComponent(targetCatId) + '/skip=' + skip + '.json'
+          });
           break;
         }
       }
     }
-    if (!jobs.length) { showToast('Nenhum catalogo Nuvio ativo.'); return; }
-    showToast('Carregando mais ' + (kind === 'movie' ? 'filmes' : 'series') + ' Nuvio...');
+
+    if (jobs.length === 0) {
+      if (kind === 'movie') state.nuvioMovieSkip += 50;
+      else state.nuvioSeriesSkip += 50;
+      var genSkip = kind === 'movie' ? state.nuvioMovieSkip : state.nuvioSeriesSkip;
+      for (var i = 0; i < addons.length; i++) {
+        var a = addons[i];
+        if (!a || a.enabled === false || !a.catalogs) continue;
+        for (var c = 0; c < a.catalogs.length; c++) {
+          var cat = a.catalogs[c];
+          if (cat && cat.type === kind && cat.id) {
+            var bKey = a.id === 'com.linvo.cinemeta' ? cat.id : ('addon:' + a.id + ':' + cat.id);
+            jobs.push({ addon: a, bucketKey: bKey, url: addonBaseUrl(a.url) + '/catalog/' + kind + '/' + encodeURIComponent(cat.id) + '/skip=' + genSkip + '.json' });
+            break;
+          }
+        }
+      }
+    }
+
+    if (!jobs.length) { showToast('Nenhum catalogo Nuvio/Stremio ativo.'); return; }
+    showToast('Carregando mais ' + (kind === 'movie' ? 'filmes' : 'series') + '...');
     var done = 0, totalAdded = 0;
     for (var j = 0; j < jobs.length; j++) {
       (function (job) {
@@ -1503,7 +1808,10 @@
             var metas = (data && Array.isArray(data.metas)) ? data.metas : [];
             var mapped = [];
             for (var m = 0; m < metas.length; m++) {
-              if (metas[m] && metas[m].id) mapped.push(mapNuvioMetaToItem(metas[m], kind, job.addon));
+              if (!metas[m] || !metas[m].id) continue;
+              var item = mapNuvioMetaToItem(metas[m], kind, job.addon, job.bucketKey);
+              if (job.pt && item.genresPt.indexOf(job.pt) < 0) item.genresPt.push(job.pt);
+              mapped.push(item);
             }
             if (kind === 'movie') totalAdded += mergeUniqueNuvio(state.nuvioMovies, mapped);
             else totalAdded += mergeUniqueNuvio(state.nuvioSeries, mapped);
@@ -1511,8 +1819,7 @@
           done++;
           if (done >= jobs.length) {
             updateHomeCounters();
-            if (kind === 'movie') renderMoviesView();
-            else renderSeriesView();
+            rerenderCatalogPreservingFocus(kind);
             showToast(totalAdded > 0 ? ('+' + totalAdded + ' novos titulos carregados!') : 'Sem novos titulos nesta pagina.');
           }
         }, function () {
@@ -1553,7 +1860,7 @@
             var data = JSON.parse(txt);
             var metas = (data && Array.isArray(data.metas)) ? data.metas : [];
             for (var m = 0; m < metas.length; m++) {
-              if (metas[m] && metas[m].id) acc.push(mapNuvioMetaToItem(metas[m], kind, job.addon));
+              if (metas[m] && metas[m].id) acc.push(mapNuvioMetaToItem(metas[m], kind, job.addon, 'search'));
             }
           } catch (e) {}
           done++;
@@ -1621,8 +1928,17 @@
       return;
     }
     var kind = item.id.indexOf('nuvio:series:') === 0 ? 'series' : 'movie';
-    var url = item.addonBase + '/meta/' + kind + '/' + encodeURIComponent(item.nuvioId) + '.json';
-    httpGetText(url, function (txt) {
+    var cinUrl = 'https://v3-cinemeta.strem.io/meta/' + kind + '/' + encodeURIComponent(item.nuvioId) + '.json';
+    var srcAddon = null;
+    var addons = state.prefs.nuvioAddons || [];
+    for (var i = 0; i < addons.length; i++) {
+      if (addons[i] && addonBaseUrl(addons[i].url) === item.addonBase) { srcAddon = addons[i]; break; }
+    }
+    var primaryUrl = (srcAddon && addonHasResource(srcAddon, 'meta', kind))
+      ? (item.addonBase + '/meta/' + kind + '/' + encodeURIComponent(item.nuvioId) + '.json')
+      : cinUrl;
+
+    function handleTxt(txt, allowFallback) {
       try {
         var data = JSON.parse(txt);
         var meta = data && data.meta;
@@ -1639,8 +1955,22 @@
           return;
         }
       } catch (e) {}
-      onDone(null);
-    }, function () { onDone(null); });
+      if (allowFallback && primaryUrl !== cinUrl) {
+        httpGetText(cinUrl, function (t2) { handleTxt(t2, false); }, function () { onDone(null); });
+      } else {
+        onDone(null);
+      }
+    }
+
+    httpGetText(primaryUrl, function (txt) {
+      handleTxt(txt, true);
+    }, function () {
+      if (primaryUrl !== cinUrl) {
+        httpGetText(cinUrl, function (t2) { handleTxt(t2, false); }, function () { onDone(null); });
+      } else {
+        onDone(null);
+      }
+    });
   }
 
   function findLocalStreamMatches(kind, title, seasonNum, epNum) {
@@ -1696,6 +2026,7 @@
     var cKey = kind + ':' + streamId;
     var localMatches = findLocalStreamMatches(kind, title, seasonNum, epNum);
     if (state.nuvioStreamCache[cKey]) {
+      state.nuvioLastHadTorrent = false;
       onDone(localMatches.concat(state.nuvioStreamCache[cKey]));
       return;
     }
@@ -1705,7 +2036,7 @@
     for (var i = 0; i < addons.length; i++) {
       var a = addons[i];
       if (!a || a.enabled === false) continue;
-      if (!addonHasResource(a, 'stream', kind)) continue;
+      if (!addonMatchesId(a, 'stream', kind, streamId)) continue;
       jobs.push({
         addon: a,
         url: addonBaseUrl(a.url) + '/stream/' + kind + '/' + encodeURIComponent(streamId) + '.json'
@@ -1713,11 +2044,29 @@
     }
 
     if (jobs.length === 0) {
+      state.nuvioLastHadTorrent = false;
       onDone(localMatches);
       return;
     }
 
+    var serverBase = String(state.prefs.stremioServerUrl || '').replace(/^\s+|\s+$/g, '').replace(/\/+$/, '');
+    var hasServer = /^https?:\/\//i.test(serverBase);
+    var sawTorrentNoServer = false;
     var remote = [], done = 0;
+
+    function finishStreams() {
+      remote.sort(function (a, b) {
+        if (a.priority !== b.priority) return a.priority - b.priority;
+        if (a.notWebReady !== b.notWebReady) return a.notWebReady ? 1 : -1;
+        var aPref = /\.(m3u8|mp4)(\?|$)/i.test(a.url) ? 0 : 1;
+        var bPref = /\.(m3u8|mp4)(\?|$)/i.test(b.url) ? 0 : 1;
+        return aPref - bPref;
+      });
+      state.nuvioLastHadTorrent = sawTorrentNoServer && remote.length === 0;
+      state.nuvioStreamCache[cKey] = remote;
+      onDone(localMatches.concat(remote));
+    }
+
     for (var j = 0; j < jobs.length; j++) {
       (function (job) {
         httpGetText(job.url, function (txt) {
@@ -1727,41 +2076,39 @@
             for (var k = 0; k < list.length; k++) {
               var st = list[k];
               if (!st) continue;
-              var hasDirect = st.url && /^https?:\/\//i.test(st.url);
-              if (!hasDirect) continue;
-              remote.push({
-                addonName: job.addon.name || job.addon.id,
-                title: st.name || st.title || job.addon.name || 'Fonte',
-                meta: (st.title || st.description || 'Reproducao direta').replace(/\n+/g, ' · '),
-                url: st.url,
-                notWebReady: !!(st.behaviorHints && st.behaviorHints.notWebReady),
-                isDirect: true
-              });
+              if (st.url && /^https?:\/\//i.test(st.url)) {
+                remote.push({
+                  addonName: job.addon.name || job.addon.id,
+                  title: st.name || st.title || job.addon.name || 'Fonte',
+                  meta: (st.title || st.description || 'Reproducao direta').replace(/\n+/g, ' · '),
+                  url: st.url,
+                  priority: 0,
+                  notWebReady: !!(st.behaviorHints && st.behaviorHints.notWebReady),
+                  isDirect: true
+                });
+              } else if (st.infoHash) {
+                if (hasServer) {
+                  var fIdx = (typeof st.fileIdx === 'number') ? st.fileIdx : 0;
+                  remote.push({
+                    addonName: job.addon.name || job.addon.id,
+                    title: st.name || st.title || job.addon.name || 'Stremio Server',
+                    meta: (st.title || st.description || 'Via Servidor Stremio Local').replace(/\n+/g, ' · '),
+                    url: serverBase + '/' + encodeURIComponent(st.infoHash) + '/' + fIdx,
+                    priority: 1,
+                    notWebReady: false,
+                    isDirect: true
+                  });
+                } else {
+                  sawTorrentNoServer = true;
+                }
+              }
             }
           } catch (e) {}
           done++;
-          if (done >= jobs.length) {
-            remote.sort(function (a, b) {
-              if (a.notWebReady !== b.notWebReady) return a.notWebReady ? 1 : -1;
-              var aPref = /\.(m3u8|mp4)(\?|$)/i.test(a.url) ? 0 : 1;
-              var bPref = /\.(m3u8|mp4)(\?|$)/i.test(b.url) ? 0 : 1;
-              return aPref - bPref;
-            });
-            state.nuvioStreamCache[cKey] = remote;
-            onDone(localMatches.concat(remote));
-          }
+          if (done >= jobs.length) finishStreams();
         }, function () {
           done++;
-          if (done >= jobs.length) {
-            remote.sort(function (a, b) {
-              if (a.notWebReady !== b.notWebReady) return a.notWebReady ? 1 : -1;
-              var aPref = /\.(m3u8|mp4)(\?|$)/i.test(a.url) ? 0 : 1;
-              var bPref = /\.(m3u8|mp4)(\?|$)/i.test(b.url) ? 0 : 1;
-              return aPref - bPref;
-            });
-            state.nuvioStreamCache[cKey] = remote;
-            onDone(localMatches.concat(remote));
-          }
+          if (done >= jobs.length) finishStreams();
         });
       })(jobs[j]);
     }
@@ -1831,7 +2178,7 @@
   // =========================================================
   // MOVIES, SERIES, DETAIL, PLAYLISTS, VIDEOS
   // =========================================================
-  function posterCardHtml(item, kind) {
+  function posterCardHtml(item, kind, railIdx, cardIdx) {
     var title = kind === 'movie' ? item.title : item.name;
     var subParts = [];
     if (item.year) subParts.push(item.year);
@@ -1839,13 +2186,18 @@
     var sub = subParts.join(' · ');
     var badges = '';
     if (item.isNuvio) {
+      var bLabel = item.sourceBadge || 'NUVIO';
+      var bCls = (bLabel === 'STREMIO') ? 'poster-src-pill stremio' : 'poster-src-pill nuvio';
       badges = '<div class="poster-src-badge">' +
-        '<span class="poster-src-pill">NUVIO</span>' +
+        '<span class="' + bCls + '">' + esc(bLabel) + '</span>' +
         (item.imdbRating ? '<span class="poster-rate-pill">★ ' + esc(item.imdbRating) + '</span>' : '') +
       '</div>';
     }
+    var railAttrs = (typeof railIdx === 'number' && typeof cardIdx === 'number')
+      ? (' data-rail-idx="' + railIdx + '" data-card-idx="' + cardIdx + '"')
+      : '';
     return (
-      '<button class="poster-card focusable" data-zone="' + (kind === 'movie' ? 'movies' : 'series') + '" data-detail-kind="' + kind + '" data-detail-id="' + esc(item.id) + '">' +
+      '<button class="poster-card focusable" data-zone="' + (kind === 'movie' ? 'movies' : 'series') + '" data-detail-kind="' + kind + '" data-detail-id="' + esc(item.id) + '"' + railAttrs + '>' +
         '<div class="poster-img-box">' +
           '<img src="' + esc(item.poster || FALLBACK_POSTER) + '" alt="" onerror="this.src=\'' + FALLBACK_POSTER + '\'" />' +
           badges +
@@ -1856,35 +2208,164 @@
     );
   }
 
+  function uniqueItemsById(list) {
+    var seen = {}, out = [];
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (!it || !it.id || seen[it.id]) continue;
+      seen[it.id] = true;
+      out.push(it);
+    }
+    return out;
+  }
+
+  function filterItemsByBucket(items, bucketKey) {
+    var out = [];
+    for (var i = 0; i < items.length; i++) {
+      var bk = items[i].catalogBuckets;
+      if (Array.isArray(bk) && bk.indexOf(bucketKey) >= 0) out.push(items[i]);
+    }
+    return uniqueItemsById(out);
+  }
+
+  function filterItemsByGenrePt(items, ptName) {
+    var out = [];
+    for (var i = 0; i < items.length; i++) {
+      var gp = items[i].genresPt;
+      if ((Array.isArray(gp) && gp.indexOf(ptName) >= 0) || items[i].genre === ptName) {
+        out.push(items[i]);
+      }
+    }
+    return uniqueItemsById(out);
+  }
+
+  function buildCatalogRails(kind, allItems, activeGenre, query) {
+    var rails = [];
+    var q = String(query || '').trim().toLowerCase();
+    if (q.length >= 2) {
+      var found = [];
+      for (var i = 0; i < allItems.length; i++) {
+        var it = allItems[i];
+        var nm = String(kind === 'movie' ? it.title : it.name || '').toLowerCase();
+        var inSearch = Array.isArray(it.catalogBuckets) && it.catalogBuckets.indexOf('search') >= 0;
+        if (nm.indexOf(q) >= 0 || inSearch) found.push(it);
+      }
+      found = uniqueItemsById(found);
+      if (found.length) rails.push({ title: 'Resultados para "' + String(query || '').trim() + '"', items: found, moreKey: '' });
+      return rails;
+    }
+
+    if (activeGenre) {
+      var gItems = filterItemsByGenrePt(allItems, activeGenre);
+      if (gItems.length) rails.push({ title: activeGenre, items: gItems, moreKey: 'genre:' + activeGenre });
+      return rails;
+    }
+
+    var topList = filterItemsByBucket(allItems, 'top');
+    if (!topList.length && allItems.length) topList = uniqueItemsById(allItems.slice(0, 40));
+    if (topList.length) rails.push({ title: 'Em Alta · Nuvio & Stremio', items: topList, moreKey: 'top' });
+
+    var yearList = filterItemsByBucket(allItems, 'year');
+    if (yearList.length) rails.push({ title: 'Lancamentos', items: yearList, moreKey: 'year' });
+
+    var ratedList = filterItemsByBucket(allItems, 'imdbRating');
+    if (ratedList.length) rails.push({ title: 'Mais Bem Avaliados (IMDb)', items: ratedList, moreKey: 'imdbRating' });
+
+    var addons = state.prefs.nuvioAddons || [];
+    for (var ai = 0; ai < addons.length; ai++) {
+      var ad = addons[ai];
+      if (!ad || ad.enabled === false || ad.id === 'com.linvo.cinemeta' || !Array.isArray(ad.catalogs)) continue;
+      for (var ci = 0; ci < ad.catalogs.length; ci++) {
+        var cat = ad.catalogs[ci];
+        if (!cat || cat.type !== kind || !cat.id) continue;
+        var bKey = 'addon:' + ad.id + ':' + cat.id;
+        var adItems = filterItemsByBucket(allItems, bKey);
+        if (adItems.length) {
+          var rTitle = (ad.name || ad.id) + (cat.name ? (' · ' + cat.name) : '');
+          rails.push({ title: rTitle, items: adItems, moreKey: bKey });
+        }
+      }
+    }
+
+    var genreOrder = ['Acao', 'Aventura', 'Animacao', 'Comedia', 'Drama', 'Ficcao Cientifica', 'Suspense', 'Terror', 'Romance', 'Fantasia', 'Documentarios', 'Familia', 'Classicos'];
+    for (var gi = 0; gi < genreOrder.length; gi++) {
+      var gName = genreOrder[gi];
+      var gList = filterItemsByGenrePt(allItems, gName);
+      if (gList.length) rails.push({ title: gName, items: gList, moreKey: 'genre:' + gName });
+    }
+
+    if (!rails.length && allItems.length) {
+      rails.push({ title: 'Biblioteca Nuvio & Stremio', items: uniqueItemsById(allItems.slice(0, 40)), moreKey: 'top' });
+    }
+    return rails;
+  }
+
+  function collectGenreChipOrder(baseList) {
+    var seen = {}, order = [];
+    for (var si = 0; si < STREMIO_GENRE_LIST.length; si++) {
+      var spt = STREMIO_GENRE_LIST[si].pt;
+      if (!seen[spt]) { seen[spt] = true; order.push(spt); }
+    }
+    for (var i = 0; i < baseList.length; i++) {
+      var gp = baseList[i].genresPt;
+      if (Array.isArray(gp)) {
+        for (var j = 0; j < gp.length; j++) {
+          if (gp[j] && !seen[gp[j]]) { seen[gp[j]] = true; order.push(gp[j]); }
+        }
+      } else if (baseList[i].genre && !seen[baseList[i].genre]) {
+        seen[baseList[i].genre] = true;
+        order.push(baseList[i].genre);
+      }
+    }
+    return order;
+  }
+
+  function renderCatalogRailsHtml(kind, rails) {
+    var zone = kind === 'movie' ? 'movies' : 'series';
+    var html = '';
+    for (var r = 0; r < rails.length; r++) {
+      var rail = rails[r];
+      var cards = '';
+      for (var c = 0; c < rail.items.length; c++) {
+        cards += posterCardHtml(rail.items[c], kind, r, c);
+      }
+      if (rail.moreKey) {
+        cards +=
+          '<button class="rail-more-card focusable" data-zone="' + zone + '" data-rail-idx="' + r + '" data-card-idx="' + rail.items.length + '" data-rail-more-kind="' + kind + '" data-rail-more-key="' + esc(rail.moreKey) + '">' +
+            '<span class="rail-more-plus">+</span>' +
+            '<span class="rail-more-lbl">Carregar<br/>mais</span>' +
+          '</button>';
+      }
+      html +=
+        '<div class="cat-rail" data-rail-row="' + r + '">' +
+          '<div class="cat-rail-head">' +
+            '<div class="cat-rail-title">' + esc(rail.title) + '</div>' +
+            '<div class="cat-rail-count">' + fmtNum(rail.items.length) + ' itens · ◀ ▶</div>' +
+          '</div>' +
+          '<div class="cat-rail-track" data-rail-track="' + r + '">' + cards + '</div>' +
+        '</div>';
+    }
+    return html;
+  }
+
   function renderMoviesView() {
     var baseList = getCombinedMovies();
-    var genres = {}, order = [];
-    for (var i = 0; i < baseList.length; i++) {
-      var g = baseList[i].genre || 'Geral';
-      if (!genres[g]) { genres[g] = true; order.push(g); }
-    }
-    var gHtml = '<button class="chip-btn focusable' + (!state.movieGenre ? ' active' : '') + '" data-zone="movies" data-mgenre="">Todos</button>';
+    var order = collectGenreChipOrder(baseList);
+    var gHtml = '<button class="chip-btn focusable' + (!state.movieGenre ? ' active' : '') + '" data-zone="movies" data-mgenre="">Todos (Carrosseis)</button>';
     for (var k = 0; k < order.length; k++) {
       gHtml += '<button class="chip-btn focusable' + (state.movieGenre === order[k] ? ' active' : '') + '" data-zone="movies" data-mgenre="' + esc(order[k]) + '">' + esc(order[k]) + '</button>';
     }
     $('movieGenreBar').innerHTML = gHtml;
 
-    var q = (state.movieQuery || '').trim().toLowerCase();
-    var filtered = [];
-    for (var j = 0; j < baseList.length; j++) {
-      var m = baseList[j];
-      if (state.movieGenre && (m.genre || 'Geral') !== state.movieGenre) continue;
-      if (q && (m.title || '').toLowerCase().indexOf(q) < 0) continue;
-      filtered.push(m);
-    }
-    $('moviesTotalTop').textContent = fmtNum(filtered.length) + ' filmes';
-    var html = '';
-    for (var f = 0; f < filtered.length; f++) html += posterCardHtml(filtered[f], 'movie');
-    $('moviesGrid').innerHTML = html || '<div class="set-pane-sub">' + (state.nuvioLoading ? 'Carregando biblioteca Nuvio...' : 'Nenhum filme encontrado.') + '</div>';
+    var q = (state.movieQuery || '').trim();
+    var rails = buildCatalogRails('movie', baseList, state.movieGenre, q);
+    $('moviesTotalTop').textContent = fmtNum(baseList.length) + ' filmes';
+    var html = renderCatalogRailsHtml('movie', rails);
+    $('moviesRails').innerHTML = html || '<div class="set-pane-sub">' + (state.nuvioLoading ? 'Carregando biblioteca Nuvio & Stremio...' : 'Nenhum filme encontrado.') + '</div>';
 
     if ($('moviesLoadMoreWrap')) {
-      $('moviesLoadMoreWrap').innerHTML = state.prefs.useNuvio
-        ? '<button class="pill-action-btn secondary focusable" data-zone="movies" id="btnLoadMoreNuvioMovies">+ Carregar mais filmes (Nuvio +50)</button>'
+      $('moviesLoadMoreWrap').innerHTML = (!rails.length && state.prefs.useNuvio && !q)
+        ? '<button class="pill-action-btn secondary focusable" data-zone="movies" id="btnLoadMoreNuvioMovies">+ Carregar filmes (Nuvio & Stremio)</button>'
         : '';
     }
   }
@@ -1892,34 +2373,23 @@
   function renderSeriesView() {
     var baseList = getCombinedSeries();
     if ($('seriesGenreBar')) {
-      var genres = {}, order = [];
-      for (var gi = 0; gi < baseList.length; gi++) {
-        var sg = baseList[gi].genre || 'Geral';
-        if (!genres[sg]) { genres[sg] = true; order.push(sg); }
-      }
-      var sgHtml = '<button class="chip-btn focusable' + (!state.seriesGenre ? ' active' : '') + '" data-zone="series" data-sgenre="">Todos</button>';
+      var order = collectGenreChipOrder(baseList);
+      var sgHtml = '<button class="chip-btn focusable' + (!state.seriesGenre ? ' active' : '') + '" data-zone="series" data-sgenre="">Todos (Carrosseis)</button>';
       for (var gk = 0; gk < order.length; gk++) {
         sgHtml += '<button class="chip-btn focusable' + (state.seriesGenre === order[gk] ? ' active' : '') + '" data-zone="series" data-sgenre="' + esc(order[gk]) + '">' + esc(order[gk]) + '</button>';
       }
       $('seriesGenreBar').innerHTML = sgHtml;
     }
 
-    var q = (state.seriesQuery || '').trim().toLowerCase();
-    var filtered = [];
-    for (var i = 0; i < baseList.length; i++) {
-      var s = baseList[i];
-      if (state.seriesGenre && (s.genre || 'Geral') !== state.seriesGenre) continue;
-      if (q && (s.name || '').toLowerCase().indexOf(q) < 0) continue;
-      filtered.push(s);
-    }
-    $('seriesTotalTop').textContent = fmtNum(filtered.length) + ' series';
-    var html = '';
-    for (var f = 0; f < filtered.length; f++) html += posterCardHtml(filtered[f], 'series');
-    $('seriesGrid').innerHTML = html || '<div class="set-pane-sub">' + (state.nuvioLoading ? 'Carregando biblioteca Nuvio...' : 'Nenhuma serie encontrada.') + '</div>';
+    var q = (state.seriesQuery || '').trim();
+    var rails = buildCatalogRails('series', baseList, state.seriesGenre, q);
+    $('seriesTotalTop').textContent = fmtNum(baseList.length) + ' series';
+    var html = renderCatalogRailsHtml('series', rails);
+    $('seriesRails').innerHTML = html || '<div class="set-pane-sub">' + (state.nuvioLoading ? 'Carregando biblioteca Nuvio & Stremio...' : 'Nenhuma serie encontrada.') + '</div>';
 
     if ($('seriesLoadMoreWrap')) {
-      $('seriesLoadMoreWrap').innerHTML = state.prefs.useNuvio
-        ? '<button class="pill-action-btn secondary focusable" data-zone="series" id="btnLoadMoreNuvioSeries">+ Carregar mais series (Nuvio +50)</button>'
+      $('seriesLoadMoreWrap').innerHTML = (!rails.length && state.prefs.useNuvio && !q)
+        ? '<button class="pill-action-btn secondary focusable" data-zone="series" id="btnLoadMoreNuvioSeries">+ Carregar series (Nuvio & Stremio)</button>'
         : '';
     }
   }
@@ -2144,10 +2614,10 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.4.0 · Samsung Tizen</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.5.0 · Samsung Tizen</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
-            '<div class="info-kv-row"><span>Biblioteca Nuvio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +
+            '<div class="info-kv-row"><span>Biblioteca Nuvio &amp; Stremio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +
             '<div class="info-kv-row"><span>Motor de video</span><span>' + esc(window.TVPlayer.getEngineLabel(false)) + '</span></div>' +
           '</div>' +
         '</div>';
@@ -2325,19 +2795,29 @@
           '<div class="set-pane-heading">Integracoes</div>' +
           '<div class="integ-group-card">' +
             '<div class="integ-head">' +
-              '<div class="integ-ico integ-ico-nuvio">N</div>' +
+              '<div class="integ-ico integ-ico-nuvio">NS</div>' +
               '<div class="integ-head-text">' +
-                '<div class="integ-title">Biblioteca Nuvio (Addons manifest.json)</div>' +
-                '<div class="integ-sub">Filmes vao para Filmes e Series vao para Series</div>' +
+                '<div class="integ-title">Biblioteca Nuvio &amp; Stremio (Addons + Conta Stremio)</div>' +
+                '<div class="integ-sub">Filmes vao para Filmes e Series vao para Series · Carrosseis por categoria</div>' +
               '</div>' +
             '</div>' +
-            '<button class="set-option-bar focusable' + (nuvOn ? ' selected' : '') + '" data-zone="settings-right" data-toggle-pref="useNuvio"><span>Ativar Biblioteca Nuvio</span><span class="set-check">' + (nuvOn ? 'Ativo ✓' : 'Desativado') + '</span></button>' +
+            '<button class="set-option-bar focusable' + (nuvOn ? ' selected' : '') + '" data-zone="settings-right" data-toggle-pref="useNuvio"><span>Ativar Biblioteca Nuvio &amp; Stremio</span><span class="set-check">' + (nuvOn ? 'Ativo ✓' : 'Desativado') + '</span></button>' +
             '<div class="set-pane-sub">' + esc(state.nuvioSyncStatus) + '</div>' +
             '<input type="text" id="cfgNuvioAddonUrl" class="form-bar-input focusable" data-zone="settings-right" placeholder="http://SEU_IP:PORTA/manifest.json ou https://.../manifest.json" value="" />' +
             '<div class="pin-fields-row">' +
               '<button class="pill-action-btn primary focusable" data-zone="settings-right" id="btnInstallNuvioAddon">+ Instalar Addon</button>' +
               '<button class="pill-action-btn secondary focusable" data-zone="settings-right" id="btnSyncNuvioNow">Sincronizar Biblioteca</button>' +
             '</div>' +
+            '<button class="pill-action-btn secondary focusable" data-zone="settings-right" id="btnAddStremioPubDomain">+ Stremio Oficial: Public Domain Movies</button>' +
+            '<div class="set-pane-heading" style="margin-top:12px;">Importar Addons da Conta Stremio</div>' +
+            '<div class="pin-fields-row">' +
+              '<input type="text" id="cfgStremioEmail" class="form-bar-input focusable" data-zone="settings-right" placeholder="E-mail da conta Stremio" value="" />' +
+              '<input type="password" id="cfgStremioPass" class="form-bar-input focusable" data-zone="settings-right" placeholder="Senha (nao e salva)" value="" />' +
+            '</div>' +
+            '<button class="pill-action-btn primary focusable" data-zone="settings-right" id="btnImportStremioAccount">' + (state.stremioImporting ? 'Importando...' : 'Importar addons Stremio') + '</button>' +
+            '<div class="set-pane-heading" style="margin-top:12px;">Servidor Stremio Local (torrents / infoHash)</div>' +
+            '<input type="text" id="cfgStremioServerUrl" class="form-bar-input focusable" data-zone="settings-right" placeholder="http://192.168.1.203:11470 (opcional)" value="' + esc(state.prefs.stremioServerUrl || '') + '" />' +
+            '<button class="pill-action-btn secondary focusable" data-zone="settings-right" id="btnSaveStremioServer">Salvar Servidor Stremio</button>' +
             '<div class="nuvio-addon-list">' + nuvListHtml + '</div>' +
           '</div>' +
           '<div class="integ-group-card">' +
@@ -2442,8 +2922,8 @@
       else if (viewName === 'live') {
         var first = document.querySelector('#liveLeftList .focusable') || $('liveCatHeaderBtn');
         setFocus(first);
-      } else if (viewName === 'movies') setFocus(document.querySelector('#moviesGrid .focusable') || $('moviesBackBtn'));
-      else if (viewName === 'series') setFocus(document.querySelector('#seriesGrid .focusable') || $('seriesBackBtn'));
+      } else if (viewName === 'movies') setFocus(document.querySelector('#moviesRails .focusable') || $('moviesBackBtn'));
+      else if (viewName === 'series') setFocus(document.querySelector('#seriesRails .focusable') || $('seriesBackBtn'));
       else if (viewName === 'detail') setFocus(document.querySelector('#detailBody .focusable') || $('detailBackBtn'));
       else if (viewName === 'playlists') setFocus(document.querySelector('#playlistsList .focusable') || $('btnOpenAddPlaylistView'));
       else if (viewName === 'add-playlist') setFocus($('tabAddM3u'));
@@ -2453,6 +2933,60 @@
     }
   }
 
+  function findAncestorByClass(el, cls) {
+    var node = el ? el.parentNode : null;
+    while (node && node.nodeType === 1) {
+      if (node.classList && node.classList.contains(cls)) return node;
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  function scrollRailIntoView(el) {
+    if (!el) return;
+    if (el.hasAttribute && el.hasAttribute('data-rail-idx')) {
+      var track = findAncestorByClass(el, 'cat-rail-track');
+      if (track) {
+        var hMargin = 36;
+        var elLeft = el.offsetLeft;
+        var elRight = elLeft + el.offsetWidth;
+        if (elLeft - hMargin < track.scrollLeft) {
+          track.scrollLeft = Math.max(0, elLeft - hMargin);
+        } else if (elRight + hMargin > track.scrollLeft + track.clientWidth) {
+          track.scrollLeft = elRight + hMargin - track.clientWidth;
+        }
+      }
+      var rail = findAncestorByClass(el, 'cat-rail');
+      var scroller = $(state.activeView === 'series' ? 'seriesScroll' : 'moviesScroll');
+      if (rail && scroller) {
+        var vMargin = 14;
+        var rTop = rail.offsetTop;
+        var rBottom = rTop + rail.offsetHeight;
+        if (rTop - vMargin < scroller.scrollTop) {
+          scroller.scrollTop = Math.max(0, rTop - vMargin);
+        } else if (rBottom + vMargin > scroller.scrollTop + scroller.clientHeight) {
+          scroller.scrollTop = rBottom + vMargin - scroller.clientHeight;
+        }
+      }
+      return;
+    }
+    if (el.classList && el.classList.contains('chip-btn')) {
+      var strip = findAncestorByClass(el, 'chip-strip');
+      if (strip) {
+        var cMargin = 24;
+        var cLeft = el.offsetLeft;
+        var cRight = cLeft + el.offsetWidth;
+        if (cLeft - cMargin < strip.scrollLeft) {
+          strip.scrollLeft = Math.max(0, cLeft - cMargin);
+        } else if (cRight + cMargin > strip.scrollLeft + strip.clientWidth) {
+          strip.scrollLeft = cRight + cMargin - strip.clientWidth;
+        }
+      }
+      return;
+    }
+    try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+  }
+
   function setFocus(el) {
     if (!el) return;
     if (state.focusedEl && state.focusedEl !== el) {
@@ -2460,7 +2994,7 @@
     }
     state.focusedEl = el;
     el.classList.add('focused');
-    try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+    scrollRailIntoView(el);
 
     // Live TV focus side-effects: debounced 70ms for ultra-fluid D-pad scrolling
     if (state.activeView === 'live') {
@@ -2504,7 +3038,86 @@
     return v ? v.querySelectorAll('.focusable') : [];
   }
 
+  function pickClosestByX(nodes, targetX) {
+    if (!nodes || !nodes.length) return null;
+    var bestNode = nodes[0], bestDist = 1e12;
+    for (var i = 0; i < nodes.length; i++) {
+      var r = nodes[i].getBoundingClientRect();
+      if (!r || r.width === 0) continue;
+      var cx = r.left + r.width / 2;
+      var dist = Math.abs(cx - targetX);
+      if (dist < bestDist) { bestDist = dist; bestNode = nodes[i]; }
+    }
+    return bestNode;
+  }
+
   function moveFocus(dir) {
+    // Smart horizontal rail & vertical row-to-row navigation in Filmes / Series
+    if ((state.activeView === 'movies' || state.activeView === 'series') && state.playerMode !== 'fullscreen' && state.focusedEl) {
+      var isSeriesView = state.activeView === 'series';
+      var railsRoot = $(isSeriesView ? 'seriesRails' : 'moviesRails');
+      var chipBar = $(isSeriesView ? 'seriesGenreBar' : 'movieGenreBar');
+      var backBtn = $(isSeriesView ? 'seriesBackBtn' : 'moviesBackBtn');
+
+      if (state.focusedEl.hasAttribute('data-rail-idx') && railsRoot) {
+        var rIdx = parseInt(state.focusedEl.getAttribute('data-rail-idx'), 10);
+        var cIdx = parseInt(state.focusedEl.getAttribute('data-card-idx'), 10);
+        if (dir === 'left') {
+          if (cIdx > 0) {
+            var prevCard = railsRoot.querySelector('[data-rail-idx="' + rIdx + '"][data-card-idx="' + (cIdx - 1) + '"]');
+            if (prevCard) setFocus(prevCard);
+          }
+          return;
+        }
+        if (dir === 'right') {
+          var nextCard = railsRoot.querySelector('[data-rail-idx="' + rIdx + '"][data-card-idx="' + (cIdx + 1) + '"]');
+          if (nextCard) setFocus(nextCard);
+          return;
+        }
+        if (dir === 'down') {
+          var nextTrack = railsRoot.querySelector('.cat-rail-track[data-rail-track="' + (rIdx + 1) + '"]');
+          if (nextTrack) {
+            var curR = state.focusedEl.getBoundingClientRect();
+            var tX = curR.left + curR.width / 2;
+            var candDown = pickClosestByX(nextTrack.querySelectorAll('.focusable'), tX);
+            if (candDown) setFocus(candDown);
+          }
+          return;
+        }
+        if (dir === 'up') {
+          if (rIdx > 0) {
+            var prevTrack = railsRoot.querySelector('.cat-rail-track[data-rail-track="' + (rIdx - 1) + '"]');
+            if (prevTrack) {
+              var curRU = state.focusedEl.getBoundingClientRect();
+              var tXU = curRU.left + curRU.width / 2;
+              var candUp = pickClosestByX(prevTrack.querySelectorAll('.focusable'), tXU);
+              if (candUp) setFocus(candUp);
+            }
+            return;
+          }
+          var actChip = chipBar ? (chipBar.querySelector('.chip-btn.active') || chipBar.querySelector('.chip-btn')) : null;
+          setFocus(actChip || backBtn);
+          return;
+        }
+      }
+
+      if (chipBar && state.focusedEl.classList && state.focusedEl.classList.contains('chip-btn') && state.focusedEl.parentNode === chipBar) {
+        var chips = chipBar.querySelectorAll('.chip-btn');
+        var chPos = -1;
+        for (var cp = 0; cp < chips.length; cp++) if (chips[cp] === state.focusedEl) { chPos = cp; break; }
+        if (dir === 'left') { if (chPos > 0) setFocus(chips[chPos - 1]); return; }
+        if (dir === 'right') { if (chPos >= 0 && chPos < chips.length - 1) setFocus(chips[chPos + 1]); return; }
+        if (dir === 'down') {
+          var loadMoreWrap = $(isSeriesView ? 'seriesLoadMoreWrap' : 'moviesLoadMoreWrap');
+          var firstRailCard = railsRoot ? (railsRoot.querySelector('[data-rail-idx="0"][data-card-idx="0"]') || railsRoot.querySelector('.focusable')) : null;
+          if (!firstRailCard && loadMoreWrap) firstRailCard = loadMoreWrap.querySelector('.focusable');
+          if (firstRailCard) setFocus(firstRailCard);
+          return;
+        }
+        if (dir === 'up') { setFocus(backBtn); return; }
+      }
+    }
+
     // Smart Up/Down auto-pagination inside Live TV channel list
     if (state.activeView === 'live' && state.playerMode !== 'fullscreen' && !state.liveMenuOpen && state.focusedEl && state.focusedEl.parentNode === $('liveLeftList')) {
       var rows = $('liveLeftList').querySelectorAll('.focusable');
@@ -2647,10 +3260,18 @@
       return;
     }
 
+    var moreKind = el.getAttribute('data-rail-more-kind');
+    var moreKey = el.getAttribute('data-rail-more-key');
+    if (moreKind && moreKey !== null && moreKey !== undefined) {
+      loadMoreNuvio(moreKind, moreKey);
+      return;
+    }
+
     var sGenre = el.getAttribute('data-sgenre');
     if (sGenre !== null && sGenre !== undefined) {
       state.seriesGenre = sGenre;
       renderSeriesView();
+      setFocus(document.querySelector('#seriesGenreBar .chip-btn.active') || $('seriesBackBtn'));
       return;
     }
 
@@ -2658,6 +3279,7 @@
     if (mGenre !== null && mGenre !== undefined) {
       state.movieGenre = mGenre;
       renderMoviesView();
+      setFocus(document.querySelector('#movieGenreBar .chip-btn.active') || $('moviesBackBtn'));
       return;
     }
 
@@ -2715,7 +3337,9 @@
                   box.innerHTML = '';
                   box.style.display = 'none';
                 }
-                showToast('Nenhuma fonte de video conectada. Adicione seu servidor (manifest.json) em Ajustes -> Integracoes.');
+                showToast(state.nuvioLastHadTorrent
+                  ? 'Addon retornou torrent/infoHash. Configure o Servidor Stremio (ex: http://192.168.1.203:11470) em Ajustes -> Integracoes.'
+                  : 'Nenhuma fonte de video conectada. Adicione seu servidor (manifest.json) ou conta Stremio em Ajustes -> Integracoes.');
               }
             });
           } else {
@@ -3006,7 +3630,9 @@
               box.innerHTML = '';
               box.style.display = 'none';
             }
-            showToast('Nenhuma fonte de video conectada. Adicione seu servidor (manifest.json) em Ajustes -> Integracoes.');
+            showToast(state.nuvioLastHadTorrent
+              ? 'Addon retornou torrent/infoHash. Configure o Servidor Stremio (ex: http://192.168.1.203:11470) em Ajustes -> Integracoes.'
+              : 'Nenhuma fonte de video conectada. Adicione seu servidor (manifest.json) ou conta Stremio em Ajustes -> Integracoes.');
           }
         });
       }
@@ -3022,8 +3648,8 @@
       }
       return;
     }
-    if (id === 'btnLoadMoreNuvioMovies') { loadMoreNuvio('movie'); return; }
-    if (id === 'btnLoadMoreNuvioSeries') { loadMoreNuvio('series'); return; }
+    if (id === 'btnLoadMoreNuvioMovies') { loadMoreNuvio('movie', state.movieGenre ? ('genre:' + state.movieGenre) : ''); return; }
+    if (id === 'btnLoadMoreNuvioSeries') { loadMoreNuvio('series', state.seriesGenre ? ('genre:' + state.seriesGenre) : ''); return; }
 
     // Add Playlist
     if (id === 'btnOpenAddPlaylistView') { switchView('add-playlist'); return; }
@@ -3176,9 +3802,47 @@
     if (id === 'btnSyncNuvioNow') {
       state.prefs.useNuvio = true;
       savePrefs();
-      showToast('Sincronizando Biblioteca Nuvio...');
+      showToast('Sincronizando Biblioteca Nuvio & Stremio...');
       syncNuvioLibrary(true);
       renderSettingsDetail();
+      return;
+    }
+    if (id === 'btnAddStremioPubDomain') {
+      showToast('Instalando Public Domain Movies (Stremio)...');
+      installNuvioAddonFromUrl('https://caching.stremio.net/publicdomainmovies.now.sh/manifest.json', function (err, addon) {
+        if (err) { showToast(err); return; }
+        renderSettingsDetail();
+        setFocus($('btnAddStremioPubDomain'));
+        showToast('Addon Stremio instalado: ' + (addon.name || addon.id));
+      });
+      return;
+    }
+    if (id === 'btnImportStremioAccount') {
+      var stEmail = $('cfgStremioEmail') ? ($('cfgStremioEmail').value || '').trim() : '';
+      var stPass = $('cfgStremioPass') ? ($('cfgStremioPass').value || '') : '';
+      if ($('cfgStremioPass')) $('cfgStremioPass').value = '';
+      if (!stEmail || !stPass) { showToast('Informe e-mail e senha da conta Stremio.'); return; }
+      showToast('Importando addons da conta Stremio...');
+      importStremioAccountAddons(stEmail, stPass, function (err, count) {
+        renderSettingsDetail();
+        if (err) { showToast(err); return; }
+        showToast(count + ' addon(s) importado(s) da conta Stremio!');
+      });
+      return;
+    }
+    if (id === 'btnSaveStremioServer') {
+      var srvRaw = $('cfgStremioServerUrl') ? ($('cfgStremioServerUrl').value || '').trim().replace(/\/+$/, '') : '';
+      if (srvRaw && !/^https?:\/\//i.test(srvRaw)) {
+        showToast('Use http:// ou https:// (ex: http://192.168.1.203:11470)');
+        return;
+      }
+      state.prefs.stremioServerUrl = srvRaw;
+      state.nuvioStreamCache = {};
+      state.nuvioLastHadTorrent = false;
+      savePrefs();
+      renderSettingsDetail();
+      setFocus($('btnSaveStremioServer'));
+      showToast(srvRaw ? ('Servidor Stremio salvo: ' + srvRaw) : 'Servidor Stremio removido.');
       return;
     }
     if (id === 'btnCycleTmdbLang') {

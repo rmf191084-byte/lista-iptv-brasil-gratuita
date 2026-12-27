@@ -100,7 +100,7 @@
     } catch (_) {}
     return {
       enabled: true,
-      stremioServerUrl: '',
+      stremioServerUrl: 'http://192.168.1.19:11470',
       addons: JSON.parse(JSON.stringify(DEFAULT_ADDONS)),
     };
   }
@@ -983,6 +983,16 @@
         }
       });
     }
+    if ($('webStartRecvCodeBtn')) {
+      $('webStartRecvCodeBtn').addEventListener('click', () => {
+        startReceivePairingCode();
+      });
+    }
+    if ($('webStopRecvCodeBtn')) {
+      $('webStopRecvCodeBtn').addEventListener('click', () => {
+        stopReceivePairing(true);
+      });
+    }
     if ($('webImportNuvioBatchBtn')) {
       $('webImportNuvioBatchBtn').addEventListener('click', async () => {
         const area = $('webNuvioBatchUrls');
@@ -1038,29 +1048,242 @@
     return new Uint8Array([typeByte, ...tvEncodeVarLen(body.length), ...body]).buffer;
   }
 
+  function stripNonBmp(text) {
+    return String(text || '')
+      .replace(/[\uD800-\uDFFF]/g, '')
+      .replace(/[\x00-\x1F\x7F]/g, ' ')
+      .trim();
+  }
+
   function buildCompactAddonsForTv() {
     const out = [];
     for (const a of cfg.addons) {
       if (!a || a.enabled === false || !a.id || !a.url) continue;
       if (a.id === 'org.stremio.watchhub' || a.id === 'org.stremio.local') continue;
-      const catalogs = Array.isArray(a.catalogs)
-        ? a.catalogs.filter((c) => c && c.type && c.id).map((c) => ({
-            type: String(c.type),
-            id: String(c.id),
-            name: String(c.name || c.id),
-          }))
-        : [];
+      const resources = Array.isArray(a.resources) ? a.resources : ['catalog', 'meta', 'stream'];
+      const hasMediaRes = resources.some((r) => {
+        const name = typeof r === 'string' ? r.toLowerCase() : (r && r.name ? String(r.name).toLowerCase() : '');
+        return name === 'catalog' || name === 'meta' || name === 'stream';
+      });
+      if (!hasMediaRes) continue;
+      let mCount = 0;
+      let sCount = 0;
+      const catalogs = [];
+      if (Array.isArray(a.catalogs)) {
+        for (const c of a.catalogs) {
+          if (!c || !c.type || !c.id) continue;
+          const cType = String(c.type).toLowerCase();
+          if (cType === 'movie') {
+            if (mCount >= 6) continue;
+            mCount++;
+          } else if (cType === 'series') {
+            if (sCount >= 6) continue;
+            sCount++;
+          } else {
+            continue;
+          }
+          const cName = stripNonBmp(c.name || c.id) || String(c.id);
+          catalogs.push({ type: cType, id: String(c.id), name: cName });
+        }
+      }
+      const cleanName = stripNonBmp(a.name || a.id) || String(a.id);
       out.push({
         id: String(a.id),
-        name: String(a.name || a.id),
+        name: cleanName,
         url: String(a.url),
-        resources: Array.isArray(a.resources) ? a.resources : ['catalog', 'meta', 'stream'],
+        resources,
         types: Array.isArray(a.types) ? a.types : ['movie', 'series'],
         idPrefixes: Array.isArray(a.idPrefixes) ? a.idPrefixes : null,
         catalogs,
       });
     }
     return out;
+  }
+
+  let recvWs = null;
+  let recvPingTimer = null;
+  let recvRoomCode = '';
+  let recvSenderId = '';
+
+  function generatePairingCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = 'RMF-';
+    for (let i = 0; i < 6; i++) {
+      out += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return out;
+  }
+
+  function updateRecvUi(msg, isErr) {
+    if ($('webRecvCodeDisplay')) {
+      $('webRecvCodeDisplay').textContent = recvRoomCode || '—';
+      $('webRecvCodeDisplay').style.display = recvRoomCode ? 'inline-flex' : 'none';
+    }
+    if ($('webStopRecvCodeBtn')) {
+      $('webStopRecvCodeBtn').style.display = recvRoomCode ? 'inline-flex' : 'none';
+    }
+    if ($('webStartRecvCodeBtn')) {
+      $('webStartRecvCodeBtn').textContent = recvRoomCode ? '🔄 Gerar Novo Código' : '📡 Gerar Código para Receber';
+    }
+    if ($('webRecvStatus') && msg !== undefined) {
+      $('webRecvStatus').textContent = msg;
+      $('webRecvStatus').style.color = isErr ? '#f87171' : 'var(--text-secondary)';
+    }
+  }
+
+  function stopReceivePairing(showMsg) {
+    if (recvPingTimer) {
+      clearInterval(recvPingTimer);
+      recvPingTimer = null;
+    }
+    if (recvWs) {
+      try { recvWs.close(); } catch (_) {}
+      recvWs = null;
+    }
+    recvRoomCode = '';
+    updateRecvUi(showMsg ? 'Canal de recebimento encerrado.' : undefined, false);
+  }
+
+  function applyReceivedIntegrations(msg) {
+    if (!msg || msg.sender === recvSenderId || msg.action !== 'sync_integrations') return;
+    let addedCount = 0;
+    const incoming = Array.isArray(msg.addons) ? msg.addons : [];
+    for (const entry of incoming) {
+      if (!entry || !entry.id || !entry.url) continue;
+      const aId = String(entry.id);
+      if (aId === 'org.stremio.watchhub' || aId === 'org.stremio.local') continue;
+      const tUrl = normalizeManifestUrl(entry.url);
+      if (!tUrl || !/^https?:\/\//i.test(tUrl)) continue;
+      const addonObj = {
+        id: aId,
+        name: stripNonBmp(entry.name || aId) || aId,
+        url: tUrl,
+        enabled: true,
+        builtin: aId === 'com.linvo.cinemeta',
+        resources: Array.isArray(entry.resources) ? entry.resources : ['catalog', 'meta', 'stream'],
+        types: Array.isArray(entry.types) ? entry.types : ['movie', 'series'],
+        idPrefixes: Array.isArray(entry.idPrefixes) ? entry.idPrefixes : null,
+        catalogs: Array.isArray(entry.catalogs) ? entry.catalogs : [],
+      };
+      const idx = cfg.addons.findIndex((a) => a && (a.url === tUrl || a.id === aId));
+      if (idx >= 0) {
+        if (cfg.addons[idx].builtin) addonObj.builtin = true;
+        cfg.addons[idx] = addonObj;
+      } else {
+        cfg.addons.push(addonObj);
+      }
+      addedCount++;
+    }
+    if (typeof msg.stremioServerUrl === 'string') {
+      const srv = msg.stremioServerUrl.trim().replace(/\/+$/, '');
+      if (!srv || /^https?:\/\//i.test(srv)) cfg.stremioServerUrl = srv;
+    }
+    cfg.enabled = true;
+    store.streamCache = {};
+    saveCfg();
+    renderSettingsCard();
+    syncLibrary(true);
+    const okMsg = `✓ Recebido: ${addedCount} addon(s)${cfg.stremioServerUrl ? ' + Servidor Stremio!' : '!'}`;
+    updateRecvUi(okMsg, false);
+    setStatus(okMsg, false);
+  }
+
+  function startReceivePairingCode() {
+    stopReceivePairing(false);
+    const code = generatePairingCode();
+    recvRoomCode = code;
+    recvSenderId = 'web_recv_' + Math.random().toString(36).slice(2, 10);
+    const topic = 'rmfplay/sync/' + code;
+    updateRecvUi(`Conectando canal ${code}...`, false);
+
+    let ws = null;
+    try {
+      ws = new WebSocket('wss://broker.emqx.io:8084/mqtt', 'mqtt');
+      ws.binaryType = 'arraybuffer';
+    } catch (_) {
+      recvRoomCode = '';
+      updateRecvUi('Não foi possível abrir WebSocket neste navegador.', true);
+      return '';
+    }
+    recvWs = ws;
+
+    ws.onopen = () => {
+      const connectBody = [0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x3c, ...tvMqttStr(recvSenderId)];
+      ws.send(tvMqttPacket(0x10, connectBody));
+    };
+
+    ws.onmessage = (ev) => {
+      const data = new Uint8Array(ev.data);
+      if (data.length < 2) return;
+      const ptype = data[0] & 0xf0;
+      if (ptype === 0x20) {
+        if (data.length >= 4 && data[3] !== 0) {
+          stopReceivePairing(false);
+          updateRecvUi(`Canal recusou conexão (código ${data[3]}).`, true);
+          return;
+        }
+        const subBody = [0x00, 0x01, ...tvMqttStr(topic), 0x00];
+        ws.send(tvMqttPacket(0x82, subBody));
+        if (recvPingTimer) clearInterval(recvPingTimer);
+        recvPingTimer = setInterval(() => {
+          try { if (recvWs && recvWs.readyState === 1) recvWs.send(new Uint8Array([0xc0, 0x00]).buffer); } catch (_) {}
+        }, 25000);
+        updateRecvUi(`Conectado! Digite ${code} no PC (PowerShell) ou outro dispositivo.`, false);
+      } else if (ptype === 0x30) {
+        let pos = 1;
+        let mult = 1;
+        let rem = 0;
+        let byte;
+        do {
+          if (pos >= data.length) return;
+          byte = data[pos++];
+          rem += (byte & 127) * mult;
+          mult *= 128;
+        } while ((byte & 128) !== 0);
+        const headerEnd = pos;
+        if (pos + 2 > data.length) return;
+        const tLen = (data[pos] << 8) | data[pos + 1];
+        pos += 2 + tLen;
+        const endPos = Math.min(data.length, headerEnd + rem);
+        if (pos > endPos) return;
+        try {
+          const text = new TextDecoder().decode(data.subarray(pos, endPos));
+          const msg = JSON.parse(text);
+          applyReceivedIntegrations(msg);
+        } catch (_) {}
+      }
+    };
+
+    ws.onerror = () => {
+      updateRecvUi('Falha ao conectar no canal de pareamento.', true);
+    };
+    ws.onclose = () => {
+      if (recvPingTimer) {
+        clearInterval(recvPingTimer);
+        recvPingTimer = null;
+      }
+      if (recvWs === ws) {
+        recvWs = null;
+        recvRoomCode = '';
+        updateRecvUi(undefined, false);
+      }
+    };
+    return code;
+  }
+
+  function resetDefaults() {
+    cfg.enabled = true;
+    cfg.stremioServerUrl = 'http://192.168.1.19:11470';
+    cfg.addons = JSON.parse(JSON.stringify(DEFAULT_ADDONS));
+    store.streamCache = {};
+    store.metaCache = {};
+    store.railSkips = {};
+    store.movieSkip = 0;
+    store.seriesSkip = 0;
+    store.genresSynced = false;
+    saveCfg();
+    renderSettingsCard();
+    syncLibrary(true);
   }
 
   function sendIntegrationsToTv(roomCode) {
@@ -1165,6 +1388,9 @@
     installPublicDomainPreset,
     importStremioAccount,
     sendIntegrationsToTv,
+    startReceivePairingCode,
+    stopReceivePairing,
+    resetDefaults,
     syncLibrary,
     loadMore,
     searchRemote,

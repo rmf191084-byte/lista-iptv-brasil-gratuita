@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261227h" />
+  <link rel="stylesheet" href="styles.css?v=20261227i" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js" defer></script>
 </head>
 <body class="theme-midnight">
@@ -63,6 +63,13 @@
             <span>Séries</span>
           </span>
           <span class="nav-count" id="countSeries">0</span>
+        </button>
+        <button class="nav-btn" data-view="playlists" id="navPlaylists">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg>
+            <span>Listas · M3U / XC</span>
+          </span>
+          <span class="nav-count" id="countPlaylists">1</span>
         </button>
         <button class="nav-btn" data-view="media-manager" id="navMediaManager">
           <span class="nav-btn-left">
@@ -157,6 +164,7 @@
         </div>
 
         <div class="topbar-actions">
+          <div class="web-top-clock" id="webTopClock" aria-live="off"></div>
           <span class="dirty-badge" id="dirtyBadge">Alterações pendentes</span>
           <button class="btn btn-secondary btn-tv-toggle" id="tvModeToggleBtn" title="Ativar/Desativar Modo Smart TV" aria-pressed="false">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
@@ -175,6 +183,7 @@
         <section class="view-panel active" id="view-home">
           <div class="ott-greeting">Olá</div>
           <h1 class="ott-page-h1">Escolha desta noite</h1>
+          <div class="web-hub-grid" id="webHomeHubGrid"></div>
           <div id="heroContainer"></div>
           <div id="continueWatchingSection" class="carousel-section" style="display:none;"></div>
           <div id="favoritesSection" class="carousel-section" style="display:none;"></div>
@@ -228,6 +237,7 @@
               <button class="btn btn-secondary btn-sm" id="toggleViewBtn">Modo Tabela</button>
               <button class="btn btn-secondary btn-sm" id="reloadDataBtn">Recarregar</button>
             </div>
+            <div class="toolbar-group web-quick-cat-bar" id="webQuickCatBar"></div>
           </div>
 
           <div id="channelContainer"></div>
@@ -264,6 +274,48 @@
           </div>
           <div id="seriesGrid"></div>
           <div id="seriesLoadMoreWrap" style="margin-top:18px;text-align:center;"></div>
+        </section>
+
+        <!-- VIEW: LISTAS / PLAYLISTS (M3U / CONTA XC — PARIDADE SMART TV) -->
+        <section class="view-panel" id="view-playlists">
+          <div class="ott-view-head">
+            <h1 class="ott-page-h1" style="margin-bottom:0;">Listas &amp; Playlists</h1>
+            <span class="ott-top-count" id="playlistsCountTop">1 lista</span>
+          </div>
+          <p class="ott-muted-p" style="margin-bottom:14px;">Gerencie sua lista oficial RMF PLAY e adicione playlists M3U extras ou contas Xtream Codes (XC) — igual à Smart TV.</p>
+
+          <div class="ott-set-card">
+            <h2 style="font-size:15px;margin:0 0 12px;">Minhas Listas Salvas</h2>
+            <div id="webPlaylistsList" class="web-pl-list"></div>
+          </div>
+
+          <div class="ott-set-card">
+            <h2 style="font-size:15px;margin:0 0 12px;">Adicionar Nova Lista (M3U ou Conta XC)</h2>
+            <div class="web-pl-tabs">
+              <button type="button" class="web-pl-tab active" id="webTabPlM3u">URL M3U / M3U8</button>
+              <button type="button" class="web-pl-tab" id="webTabPlXc">Conta Xtream Codes (XC)</button>
+            </div>
+            <div id="webPanelPlM3u" class="web-pl-panel">
+              <div class="mm-form">
+                <input type="text" id="webPlName" class="form-input" placeholder="Nome da lista (ex.: Minha Lista Extra)" />
+                <input type="url" id="webPlM3uUrl" class="form-input" placeholder="https://exemplo.com/lista.m3u" />
+                <input type="url" id="webPlEpgUrl" class="form-input" placeholder="URL do guia EPG XML/GZ (opcional)" />
+              </div>
+            </div>
+            <div id="webPanelPlXc" class="web-pl-panel" style="display:none;">
+              <div class="mm-form">
+                <input type="text" id="webPlXcName" class="form-input" placeholder="Nome da conta (ex.: Servidor Família)" />
+                <input type="url" id="webPlXcHost" class="form-input" placeholder="Servidor (ex.: https://servidor.com:8080)" />
+                <div class="mm-row">
+                  <input type="text" id="webPlXcUser" class="form-input" placeholder="Usuário" autocomplete="off" />
+                  <input type="password" id="webPlXcPass" class="form-input" placeholder="Senha" autocomplete="off" />
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <button type="button" class="btn btn-primary" id="webSavePlaylistBtn">+ Salvar e Adicionar Lista</button>
+            </div>
+          </div>
         </section>
 
         <!-- VIEW: FAVORITOS (DOCK TAB 5) -->
@@ -391,7 +443,7 @@
                 </span>
                 <h2>Listas &amp; Links Oficiais</h2>
               </div>
-              <p class="ott-muted-p">RMF PLAY — TV ao Vivo, Rádios, Guia EPG e Biblioteca Nuvio (Filmes e Séries).</p>
+              <p class="ott-muted-p">RMF PLAY — TV ao Vivo, Rádios, Guia EPG e Biblioteca Nuvio &amp; Stremio (Filmes e Séries).</p>
               <div class="issue-list" style="margin-bottom:14px;">
                 <div class="issue-item">
                   <div><strong>Painel Web (RMF PLAY)</strong><code>https://rmf191084-byte.github.io/lista-iptv-brasil-gratuita/</code></div>
@@ -406,6 +458,7 @@
                   <button class="btn btn-secondary btn-sm" data-copy="https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/epg.xml.gz">Copiar</button>
                 </div>
               </div>
+              <button class="ott-full-blue" data-goto-view="playlists" style="margin-bottom:8px;">📋 Gerenciar Minhas Playlists (M3U / Conta XC)</button>
               <button class="ott-full-blue" data-goto-view="io">⊕ Importar / Exportar Lista M3U</button>
             </div>
 
@@ -415,15 +468,15 @@
                 <span class="ott-blue-sq">
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
                 </span>
-                <h2>Integrações (TMDB &amp; MDBList)</h2>
+                <h2>Integrações (Nuvio &amp; Stremio · TMDB · MDBList)</h2>
               </div>
-              <p class="ott-muted-p">Enriquecimento automático de metadados e notas externas de filmes e séries — igual ao Nuvio TV.</p>
+              <p class="ott-muted-p">Enriquecimento automático de metadados, notas externas e biblioteca Nuvio &amp; Stremio — igual à Smart TV.</p>
 
               <div class="integ-card-list">
                 <!-- Biblioteca Nuvio & Stremio (Addons manifest.json + Conta Stremio) -->
                 <div class="integ-box">
                   <div class="integ-row">
-                    <div class="integ-badge integ-badge-nuvio">N</div>
+                    <div class="integ-badge integ-badge-nuvio">NS</div>
                     <div class="integ-text">
                       <strong>Biblioteca Nuvio &amp; Stremio (Addons + Conta Stremio)</strong>
                       <span>Filmes vão para Filmes e Séries vão para Séries · Compatível com addons Nuvio e Stremio</span>
@@ -434,6 +487,16 @@
                     </label>
                   </div>
                   <div class="integ-controls">
+                    <div class="stremio-sub-box">
+                      <strong>Receber do PC / Celular por Código (igual à TV!)</strong>
+                      <span>Gere um código aqui, abra o mesmo Painel Web no celular/PC (ou use <code>conectar_stremio_tv.ps1</code>) e envie todos os seus addons e servidor para este dispositivo.</span>
+                      <div id="webRecvCodeDisplay" class="web-recv-code-badge" style="display:none;"></div>
+                      <div id="webRecvStatus" style="font-size:12px;color:var(--text-secondary);min-height:16px;"></div>
+                      <div class="mm-row">
+                        <button type="button" class="btn btn-primary btn-sm" id="webStartRecvCodeBtn">🔗 Gerar Código</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="webStopRecvCodeBtn" style="display:none;">Encerrar</button>
+                      </div>
+                    </div>
                     <div class="mm-row">
                       <input type="text" id="webNuvioAddonUrl" class="form-input" placeholder="https://seu-addon/manifest.json ou stremio://..." />
                       <button type="button" class="btn btn-primary btn-sm" id="webInstallNuvioBtn">+ Instalar Addon</button>
@@ -587,6 +650,82 @@
               </div>
             </div>
 
+            <!-- CARD: MINHAS CATEGORIAS (IGUAL À TV) -->
+            <div class="ott-set-card">
+              <div class="ott-card-head">
+                <span class="ott-blue-sq">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                </span>
+                <h2>Minhas Categorias (Fixar, Ocultar &amp; Personalizadas)</h2>
+              </div>
+              <details>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:8px;">📌 Fixar categorias rápidas no topo de TV ao Vivo</summary>
+                <div class="web-cat-pill-grid" id="webQuickCatsList"></div>
+              </details>
+              <details style="margin-top:8px;">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:8px;">👁 Ocultar ou exibir categorias</summary>
+                <div class="web-cat-pill-grid" id="webManageCatsList"></div>
+              </details>
+              <div class="mm-row" style="margin-top:12px;">
+                <input type="text" id="webNewCustomCatInput" class="form-input" placeholder="Nova categoria personalizada..." />
+                <button type="button" class="btn btn-primary btn-sm" id="webCreateCustomCatBtn">+ Criar categoria</button>
+              </div>
+              <div class="issue-list" id="webCustomCatsList" style="margin-top:10px;"></div>
+            </div>
+
+            <!-- CARD: TEMPO, EPG & PLAYER (IGUAL À TV) -->
+            <div class="ott-set-card">
+              <div class="ott-card-head">
+                <span class="ott-blue-sq">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
+                <h2>Tempo, EPG &amp; Player</h2>
+              </div>
+              <div class="web-epg-row">
+                <span>Fuso horário do Guia EPG</span>
+                <div class="web-epg-ctrl">
+                  <button type="button" class="btn btn-secondary btn-sm" id="webEpgMinusBtn">− 1h</button>
+                  <span class="web-epg-val" id="webEpgOffsetLbl">+0h</span>
+                  <button type="button" class="btn btn-secondary btn-sm" id="webEpgPlusBtn">+ 1h</button>
+                </div>
+              </div>
+              <div class="ott-toggle-row">
+                <span>Formato 12 horas (AM/PM)</span>
+                <button class="ios-sw" id="webTogClock12" aria-label="Formato 12 horas"><span></span></button>
+              </div>
+              <div class="ott-toggle-row">
+                <span>Mostrar data e relógio no topo</span>
+                <button class="ios-sw" id="webTogHomeClock" aria-label="Mostrar relógio no topo"><span></span></button>
+              </div>
+              <div class="ott-toggle-row">
+                <span>Mostrar faixa Continuar Assistindo</span>
+                <button class="ios-sw" id="webTogHighlights" aria-label="Mostrar Continuar Assistindo"><span></span></button>
+              </div>
+              <div class="ott-toggle-row">
+                <span>Avançar próximo episódio automaticamente</span>
+                <button class="ios-sw" id="webTogAutoNextEp" aria-label="Próximo episódio automático"><span></span></button>
+              </div>
+            </div>
+
+            <!-- CARD: BLOQUEIO PARENTAL (PIN 4 DÍGITOS) -->
+            <div class="ott-set-card">
+              <div class="ott-card-head">
+                <span class="ott-blue-sq">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <h2>Bloqueio Parental (PIN 4 dígitos)</h2>
+              </div>
+              <div class="ott-toggle-row">
+                <span>Ativar bloqueio dos Ajustes</span>
+                <button class="ios-sw" id="webTogPinEnabled" aria-label="Bloqueio por PIN"><span></span></button>
+              </div>
+              <div class="web-pin-row">
+                <input type="password" inputmode="numeric" maxlength="4" id="webPin1" class="form-input" placeholder="Novo PIN (4 dígitos)" style="max-width:190px;" autocomplete="off" />
+                <input type="password" inputmode="numeric" maxlength="4" id="webPin2" class="form-input" placeholder="Confirmar PIN" style="max-width:190px;" autocomplete="off" />
+                <button type="button" class="btn btn-primary btn-sm" id="webSavePinBtn">Salvar PIN</button>
+              </div>
+            </div>
+
             <!-- CARD 4: FERRAMENTAS & GESTÃO -->
             <div class="ott-set-card">
               <div class="ott-card-head">
@@ -603,18 +742,23 @@
               </div>
             </div>
 
-            <!-- CARD 5: SOBRE & DADOS -->
+            <!-- CARD 5: SOBRE & ARMAZENAMENTO -->
             <div class="ott-set-card">
               <div class="ott-card-head">
                 <span class="ott-blue-sq">
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="1" fill="#fff" stroke="none"/></svg>
                 </span>
-                <h2>Sobre</h2>
+                <h2>Sobre &amp; Armazenamento Local</h2>
               </div>
               <div style="font-size:17px;font-weight:800;">RMF PLAY</div>
-              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Criado por Robson Miranda · Versão 3.6.1 · Todos os dispositivos</div>
-              <p class="ott-muted-p" style="margin-bottom:14px;">Projeto 100% livre e gratuito, aberto a contribuições no GitHub. Suporta Biblioteca Nuvio &amp; Stremio (Addons e Conta Stremio), TMDB, MDBList, Media Manager, Live Sync e 9 temas visuais.</p>
-              <button class="ott-full-red" id="webClearLocalBtn">🗑 Limpar favoritos e histórico deste navegador</button>
+              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Criado por Robson Miranda · Versão 3.7.0 · Todos os dispositivos</div>
+              <p class="ott-muted-p" style="margin-bottom:14px;">Projeto 100% livre e gratuito, aberto a contribuições no GitHub. Paridade completa com a Smart TV Samsung: Hub inicial, Playlists M3U/XC, Biblioteca Nuvio &amp; Stremio (pareamento bidirecional), TMDB, MDBList, Categorias, EPG/Relógio, PIN Parental, Media Manager, Live Sync e 9 temas visuais.</p>
+              <div class="web-sec-btn-stack">
+                <button type="button" class="btn btn-secondary btn-sm" id="webClrFavsBtn">☆ Limpar Favoritos</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="webClrProgBtn">↺ Limpar Histórico (Continuar assistindo)</button>
+                <button type="button" class="btn btn-primary btn-sm" id="webRestoreDefaultsBtn">↻ Restaurar Padrões (mantém tema)</button>
+                <button type="button" class="ott-full-red" id="webClearLocalBtn">🗑 Limpar todos os dados locais</button>
+              </div>
             </div>
           </div>
         </section>
@@ -904,10 +1048,28 @@
     </div>
   </div>
 
+  <!-- MODAL: BLOQUEIO PARENTAL (PIN 4 DÍGITOS) -->
+  <div class="modal-backdrop" id="webPinModal" role="dialog" aria-modal="true" aria-labelledby="webPinModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="webPinModalTitle">🔒 Ajustes Protegidos por PIN</h3>
+        <button class="btn-icon" id="webPinCancelBtn" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="ott-muted-p" style="margin-bottom:10px;">Digite o PIN de 4 dígitos para acessar os Ajustes.</p>
+        <input type="password" inputmode="numeric" maxlength="4" id="webPinPromptInput" class="form-input" placeholder="••••" autocomplete="off" style="font-size:20px;letter-spacing:0.35em;text-align:center;" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="webPinModal">Cancelar</button>
+        <button class="btn btn-primary" id="webPinConfirmBtn">Desbloquear</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script src="nuvio-library.js?v=20261227h" defer></script>
-  <script src="app.js?v=20261227i" defer></script>
+  <script src="nuvio-library.js?v=20261227i" defer></script>
+  <script src="app.js?v=20261227j" defer></script>
   <script src="media-manager.js?v=20261227c" defer></script>
 </body>
 </html>

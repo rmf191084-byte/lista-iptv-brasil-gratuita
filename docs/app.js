@@ -367,9 +367,12 @@
   }
 
   function formatTimeBR(date) {
-    return date.toLocaleTimeString('pt-BR', {
+    const off = (typeof webUiPrefs !== 'undefined' && parseInt(webUiPrefs.epgOffsetHours, 10)) || 0;
+    const adj = new Date(date.getTime() + off * 3600000);
+    return adj.toLocaleTimeString('pt-BR', {
       hour: '2-digit',
       minute: '2-digit',
+      hour12: typeof webUiPrefs !== 'undefined' ? !!webUiPrefs.clock12h : false,
       timeZone: 'America/Sao_Paulo',
     });
   }
@@ -710,19 +713,64 @@
   function renderHomeView() {
     const nMoviesHome = getNuvioMoviesList('');
     const nSeriesHome = getNuvioSeriesList('');
+    const liveTvCount = state.channels.filter((c) => !c.isRadio && !c.isVod && c.active !== false).length;
+    const plCount = (typeof webPlaylists !== 'undefined' && Array.isArray(webPlaylists)) ? webPlaylists.length : 1;
 
-    // Hero Featured Banner (Biblioteca Nuvio)
+    // Hub de 5 blocos estilo Smart TV RMF PLAY
+    const hubGrid = $('webHomeHubGrid');
+    if (hubGrid) {
+      hubGrid.innerHTML = `
+        <button type="button" class="web-hub-tile" data-goto-view="channels">
+          <div class="web-hub-ico ico-canais">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M8 21h8M12 19v2"/><polygon points="10,9.5 15,12 10,14.5" fill="#fff" stroke="none"/></svg>
+          </div>
+          <span class="web-hub-label">Canais</span>
+          <span class="web-hub-count">${liveTvCount.toLocaleString('pt-BR')} ao vivo</span>
+        </button>
+        <button type="button" class="web-hub-tile" data-goto-view="movies">
+          <div class="web-hub-ico ico-filmes">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2.5"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+          </div>
+          <span class="web-hub-label">Filmes</span>
+          <span class="web-hub-count">${nMoviesHome.length} títulos</span>
+        </button>
+        <button type="button" class="web-hub-tile" data-goto-view="series">
+          <div class="web-hub-ico ico-series">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M7 20h10"/><polygon points="10.5,8 15,10 10.5,12" fill="#fff" stroke="none"/></svg>
+          </div>
+          <span class="web-hub-label">Séries</span>
+          <span class="web-hub-count">${nSeriesHome.length} séries</span>
+        </button>
+        <button type="button" class="web-hub-tile" data-goto-view="playlists">
+          <div class="web-hub-ico ico-listas">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.2" fill="#fff" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="#fff" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="#fff" stroke="none"/></svg>
+          </div>
+          <span class="web-hub-label">Listas</span>
+          <span class="web-hub-count">${plCount} ${plCount === 1 ? 'lista' : 'listas'}</span>
+        </button>
+        <button type="button" class="web-hub-tile" data-goto-view="media-manager">
+          <div class="web-hub-ico ico-videos">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><path d="M9 10l2 2 4-4"/></svg>
+          </div>
+          <span class="web-hub-label">Vídeos / Sync</span>
+          <span class="web-hub-count">Media Manager</span>
+        </button>
+      `;
+    }
+
+    // Hero Featured Banner (Nuvio & Stremio)
     const featured = nMoviesHome[0];
     if (featured) {
       const favKey = `movie:${featured.id}`;
       const isFav = state.favorites.has(favKey);
+      const featBadge = featured.sourceBadge || 'NUVIO & STREMIO';
       $('heroContainer').innerHTML = `
         <div class="ott-hero">
           <img class="ott-hero-bg" src="${esc(featured.background || featured.poster)}" alt="" onerror="this.style.display='none'" />
           <div class="ott-hero-vig"></div>
           <div class="ott-hero-fg">
             <div>
-              <span class="ott-feat-pill">BIBLIOTECA NUVIO</span>
+              <span class="ott-feat-pill">${esc(featBadge)}</span>
               <span class="ott-hero-cat">${esc(featured.genre || 'FILMES')}</span>
             </div>
             <h2 class="ott-hero-title">${esc(featured.title)}</h2>
@@ -738,17 +786,24 @@
       $('heroContainer').innerHTML = '';
     }
 
-    // Continue Watching Carousel
-    const cwItems = Object.entries(state.progress)
+    // Continue Watching Carousel (respeita preferência showHighlights)
+    const showHl = typeof webUiPrefs === 'undefined' || webUiPrefs.showHighlights !== false;
+    const cwItems = showHl ? Object.entries(state.progress)
       .map(([url, p]) => ({ url, ...p }))
       .filter((p) => p.time > 5 && (!p.duration || p.time < p.duration * 0.96))
       .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
-      .slice(0, 14);
+      .slice(0, 14) : [];
     const cwSec = $('continueWatchingSection');
     if (cwItems.length) {
       cwSec.style.display = 'block';
       cwSec.innerHTML = `
-        <div class="ott-sec-head"><div><div class="ott-sec-title">Continuar assistindo</div><div class="ott-sec-sub">Retome de onde parou</div></div></div>
+        <div class="ott-sec-head">
+          <div><div class="ott-sec-title">Continuar assistindo</div><div class="ott-sec-sub">Retome de onde parou</div></div>
+          <div class="web-rail-arrows">
+            <button type="button" class="web-rail-arrow-btn" data-scroll-rail="-1" title="Anterior">◀</button>
+            <button type="button" class="web-rail-arrow-btn" data-scroll-rail="1" title="Próximo">▶</button>
+          </div>
+        </div>
         <div class="carousel-track">
           ${cwItems.map((p) => {
             const pct = p.duration ? Math.min(100, Math.round((p.time / p.duration) * 100)) : 20;
@@ -811,7 +866,13 @@
         <div class="carousel-section">
           <div class="ott-sec-head">
             <div><div class="ott-sec-title">Ao vivo agora</div><div class="ott-sec-sub">Canais em tempo real</div></div>
-            <button class="ott-see-all" data-goto-view="channels">Ver tudo ›</button>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="web-rail-arrows">
+                <button type="button" class="web-rail-arrow-btn" data-scroll-rail="-1" title="Anterior">◀</button>
+                <button type="button" class="web-rail-arrow-btn" data-scroll-rail="1" title="Próximo">▶</button>
+              </div>
+              <button class="ott-see-all" data-goto-view="channels">Ver tudo ›</button>
+            </div>
           </div>
           <div class="carousel-track">
             ${paraAndBrTv.map((ch) => `
@@ -829,13 +890,19 @@
       `);
     }
 
-    // 2. Em alta na Biblioteca Nuvio (Filmes)
+    // 2. Em alta · Nuvio & Stremio (Filmes)
     if (nMoviesHome.length) {
       blocks.push(`
         <div class="carousel-section">
           <div class="ott-sec-head">
-            <div><div class="ott-sec-title">Em alta na Biblioteca Nuvio</div><div class="ott-sec-sub">Filmes integrados (${nMoviesHome.length} filmes)</div></div>
-            <button class="ott-see-all" data-goto-view="movies">Ver todos ›</button>
+            <div><div class="ott-sec-title">Em alta · Nuvio &amp; Stremio</div><div class="ott-sec-sub">Filmes integrados (${nMoviesHome.length} filmes)</div></div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="web-rail-arrows">
+                <button type="button" class="web-rail-arrow-btn" data-scroll-rail="-1" title="Anterior">◀</button>
+                <button type="button" class="web-rail-arrow-btn" data-scroll-rail="1" title="Próximo">▶</button>
+              </div>
+              <button class="ott-see-all" data-goto-view="movies">Ver todos ›</button>
+            </div>
           </div>
           <div class="carousel-track">${nMoviesHome.slice(0, 16).map((m) => renderPosterCard(m, 'movie')).join('')}</div>
         </div>
@@ -867,13 +934,19 @@
       `);
     }
 
-    // 4. Séries na Biblioteca Nuvio
+    // 4. Séries · Nuvio & Stremio
     if (nSeriesHome.length) {
       blocks.push(`
         <div class="carousel-section">
           <div class="ott-sec-head">
-            <div><div class="ott-sec-title">Séries na Biblioteca Nuvio</div><div class="ott-sec-sub">Séries integradas (${nSeriesHome.length} séries)</div></div>
-            <button class="ott-see-all" data-goto-view="series">Ver todas ›</button>
+            <div><div class="ott-sec-title">Séries · Nuvio &amp; Stremio</div><div class="ott-sec-sub">Séries integradas (${nSeriesHome.length} séries)</div></div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="web-rail-arrows">
+                <button type="button" class="web-rail-arrow-btn" data-scroll-rail="-1" title="Anterior">◀</button>
+                <button type="button" class="web-rail-arrow-btn" data-scroll-rail="1" title="Próximo">▶</button>
+              </div>
+              <button class="ott-see-all" data-goto-view="series">Ver todas ›</button>
+            </div>
           </div>
           <div class="carousel-track">${nSeriesHome.slice(0, 16).map((s) => renderPosterCard(s, 'series')).join('')}</div>
         </div>
@@ -890,6 +963,7 @@
   function getFilteredChannels() {
     const q = state.searchQuery.trim().toLowerCase();
     const audit = state.activeFilters.has('dup') ? computeAuditMetrics() : null;
+    const hidden = (typeof webUiPrefs !== 'undefined' && webUiPrefs.hiddenCats) || {};
     return state.channels.filter((ch) => {
       if (state.activeMainCategory && ch.mainCategory !== state.activeMainCategory) return false;
       if (state.activeBrandCategory) {
@@ -897,6 +971,7 @@
         if (ch.group.toLowerCase() !== b && !ch.name.toLowerCase().includes(b)) return false;
       }
       if (state.activeSubGroup && ch.group !== state.activeSubGroup) return false;
+      if (!q && !state.activeMainCategory && state.activeSubGroup !== ch.group && hidden[ch.group]) return false;
       if (state.activeFilters.has('para') && !/PARA/i.test(ch.group || '')) return false;
       if (state.activeFilters.has('epg') && !(ch.tvgId && state.epgMap.has(ch.tvgId))) return false;
       if (state.activeFilters.has('fav') && !state.favorites.has(`ch:${ch.id}`)) return false;
@@ -916,6 +991,17 @@
   }
 
   function renderChannels() {
+    const qBar = $('webQuickCatBar');
+    if (qBar && typeof webUiPrefs !== 'undefined') {
+      const pinned = [...new Set([...(webUiPrefs.quickCats || []), ...(webUiPrefs.customCats || [])].filter(Boolean))];
+      if (pinned.length) {
+        qBar.innerHTML = `<button type="button" class="chip ${!state.activeSubGroup ? 'active' : ''}" data-quick-cat="">Todas</button>` +
+          pinned.map((g) => `<button type="button" class="chip ${state.activeSubGroup === g ? 'active' : ''}" data-quick-cat="${esc(g)}">${esc(g)}</button>`).join('');
+      } else {
+        qBar.innerHTML = '';
+      }
+    }
+
     const filtered = getFilteredChannels();
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     if (state.page > totalPages) state.page = totalPages;
@@ -1990,7 +2076,7 @@
     }
   }
 
-  function openPlayer({ title, subtitle = '', url = '', poster = '', isRadio = false, tvgId = '', kind = 'channel', id = '', youtubeId = '' }) {
+  function openPlayer({ title, subtitle = '', url = '', poster = '', isRadio = false, tvgId = '', kind = 'channel', id = '', youtubeId = '', seasonNum = 0, epNum = 0 }) {
     stopPlayer();
 
     $('playerTitle').textContent = title;
@@ -2032,7 +2118,15 @@
       return;
     }
 
-    state.currentPlaying = { title, url, poster, kind, id };
+    state.currentPlaying = {
+      title,
+      url,
+      poster,
+      kind,
+      id,
+      seasonNum: parseInt(seasonNum, 10) || 0,
+      epNum: parseInt(epNum, 10) || 0,
+    };
     $('playerUrlCode').textContent = url;
 
     videoEl.removeAttribute('crossorigin');
@@ -2047,7 +2141,7 @@
     };
 
     if (location.protocol === 'https:' && url.startsWith('http://')) {
-      showPlaybackNotice('Este canal usa HTTP (sem HTTPS). Navegadores bloqueiam HTTP dentro de páginas HTTPS, mas o link funciona no Essencial Player da TV ou VLC.');
+      showPlaybackNotice('Este stream usa HTTP em página HTTPS. Navegadores bloqueiam conteúdo misto — para servidor local ZimaOS/Stremio use https:// na porta 12470, libere "Conteúdo inseguro" nas permissões do site, abra no RMF PLAY da Smart TV / VLC ou clique em "Abrir link direto ↗".');
     }
 
     const looksAudio = isRadio || /\.(mp3|aac|ogg)(\?|$)/i.test(url);
@@ -2097,7 +2191,7 @@
           }
         };
         videoEl.onerror = () => {
-          showPlaybackNotice('Este canal tem restrição de região/CORS neste navegador. Tente o botão "Próximo ▶" ou abra no Essencial Player / VLC.');
+          showPlaybackNotice('Este canal tem restrição de região/CORS neste navegador. Tente o botão "Próximo ▶" ou abra no RMF PLAY da Smart TV / VLC.');
         };
         videoEl.load();
         videoEl.play().catch(() => {});
@@ -2147,7 +2241,7 @@
               tryNativePlay(true);
               return;
             }
-            showPlaybackNotice('Este stream bloqueia reprodução via navegador Chrome/Firefox (política CORS do servidor de origem). Ele abre normalmente no Safari, Essencial Player da TV ou VLC.');
+            showPlaybackNotice('Este stream bloqueia reprodução via navegador Chrome/Firefox (política CORS do servidor de origem). Ele abre normalmente no Safari, RMF PLAY da Smart TV ou VLC.');
           }
         });
       } else {
@@ -2208,9 +2302,58 @@
       poster: cp.poster,
       kind: cp.kind,
       id: cp.id,
+      seasonNum: cp.seasonNum || 0,
+      epNum: cp.epNum || 0,
       updatedAt: Date.now(),
     };
     saveLocalPrefs();
+  });
+
+  // Auto-Next Episode (igual à Smart TV RMF PLAY)
+  $('videoEl').addEventListener('ended', async () => {
+    if (typeof webUiPrefs !== 'undefined' && webUiPrefs.autoNextEp === false) return;
+    const cp = state.currentPlaying;
+    if (!cp || cp.kind !== 'episode' || !cp.id || !cp.seasonNum || !cp.epNum || !window.RMFNuvio) return;
+    const s = findSeriesById(cp.id);
+    if (!s || !Array.isArray(s.seasons) || !s.seasons.length) return;
+    const sortedSeasons = [...s.seasons].sort((a, b) => a.number - b.number);
+    const curSeaIdx = sortedSeasons.findIndex((se) => se.number === cp.seasonNum);
+    if (curSeaIdx < 0) return;
+    let nextSea = sortedSeasons[curSeaIdx];
+    const sortedEps = [...(nextSea.episodes || [])].sort((a, b) => a.number - b.number);
+    let nextEp = sortedEps.find((e) => e.number > cp.epNum);
+    if (!nextEp && curSeaIdx + 1 < sortedSeasons.length) {
+      nextSea = sortedSeasons[curSeaIdx + 1];
+      const nextSeaEps = [...(nextSea.episodes || [])].sort((a, b) => a.number - b.number);
+      nextEp = nextSeaEps[0];
+    }
+    if (!nextEp) return;
+    const nextEpId = nextEp.id || `${s.nuvioId}:${nextSea.number}:${nextEp.number}`;
+    const nextLabel = `${s.name} S${String(nextSea.number).padStart(2, '0')} E${String(nextEp.number).padStart(2, '0')} · ${nextEp.title || `Episódio ${nextEp.number}`}`;
+    toast('Avançando para o próximo episódio...', 'ok');
+    const streams = await window.RMFNuvio.fetchStreams('series', nextEpId, []);
+    if (!streams || !streams.length) return;
+    if (streams[0].youtubeId) {
+      openPlayer({
+        title: nextLabel,
+        subtitle: streams[0].addonName || s.name,
+        youtubeId: streams[0].youtubeId,
+        poster: s.poster || '',
+        kind: 'trailer',
+        id: s.id,
+      });
+    } else {
+      openPlayer({
+        title: nextLabel,
+        subtitle: streams[0].addonName || s.name,
+        url: streams[0].url,
+        poster: s.poster || '',
+        kind: 'episode',
+        id: s.id,
+        seasonNum: nextSea.number,
+        epNum: nextEp.number,
+      });
+    }
   });
 
   // =========================================================
@@ -2392,11 +2535,36 @@
     { id: 'calm-minimal', name: 'Calm Minimal', desc: 'Soft light · easy on the eyes', bg: '#f8fafc', blk: 'rgba(148,163,184,0.18)', d1: '#2563eb', d2: '#f59e0b' }
   ];
 
-  let webUiPrefs = { theme: 'midnight', largeText: false, highContrast: false };
+  let webUiPrefs = {
+    theme: 'midnight',
+    largeText: false,
+    highContrast: false,
+    clock12h: false,
+    epgOffsetHours: 0,
+    autoNextEp: true,
+    showHighlights: true,
+    showHomeClock: true,
+    pinEnabled: false,
+    pinCode: '',
+    hiddenCats: {},
+    quickCats: [],
+    customCats: [],
+  };
+  let webPinUnlocked = false;
+  let webAddPlMode = 'm3u';
+  let webClockTimer = null;
+
   try {
     const savedUi = JSON.parse(localStorage.getItem('rmfplay_web_prefs') || '{}');
-    if (savedUi && typeof savedUi === 'object') webUiPrefs = { ...webUiPrefs, ...savedUi };
+    if (savedUi && typeof savedUi === 'object') {
+      webUiPrefs = { ...webUiPrefs, ...savedUi };
+    }
   } catch (_) {}
+  if (!webUiPrefs.hiddenCats || typeof webUiPrefs.hiddenCats !== 'object' || Array.isArray(webUiPrefs.hiddenCats)) webUiPrefs.hiddenCats = {};
+  if (!Array.isArray(webUiPrefs.quickCats)) webUiPrefs.quickCats = [];
+  if (!Array.isArray(webUiPrefs.customCats)) webUiPrefs.customCats = [];
+  webUiPrefs.epgOffsetHours = parseInt(webUiPrefs.epgOffsetHours, 10) || 0;
+  webUiPrefs.pinCode = String(webUiPrefs.pinCode || '');
 
   function saveWebUiPrefs() {
     try { localStorage.setItem('rmfplay_web_prefs', JSON.stringify(webUiPrefs)); } catch (_) {}
@@ -2407,6 +2575,137 @@
     document.body.classList.add(`theme-${webUiPrefs.theme || 'midnight'}`);
     document.body.classList.toggle('large-text', !!webUiPrefs.largeText);
     document.body.classList.toggle('high-contrast', !!webUiPrefs.highContrast);
+  }
+
+  // === Playlists Manager (M3U / Conta Xtream Codes — igual à Smart TV) ===
+  const DEFAULT_WEB_PLAYLIST = {
+    id: 'rmf-default',
+    name: 'RMF PLAY · Lista Oficial',
+    m3u: RAW_M3U_URL,
+    epg: '',
+    type: 'official',
+  };
+  let webPlaylists = [{ ...DEFAULT_WEB_PLAYLIST }];
+  let webActivePlaylistId = 'rmf-default';
+
+  function loadWebPlaylists() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('rmfplay_web_playlists') || '[]');
+      if (Array.isArray(saved) && saved.length) {
+        const hasDefault = saved.some((p) => p && p.id === 'rmf-default');
+        webPlaylists = hasDefault ? saved.filter((p) => p && p.id && p.m3u) : [{ ...DEFAULT_WEB_PLAYLIST }, ...saved.filter((p) => p && p.id && p.m3u)];
+      } else {
+        webPlaylists = [{ ...DEFAULT_WEB_PLAYLIST }];
+      }
+      const act = localStorage.getItem('rmfplay_web_active_pl') || 'rmf-default';
+      webActivePlaylistId = webPlaylists.some((p) => p.id === act) ? act : 'rmf-default';
+    } catch (_) {
+      webPlaylists = [{ ...DEFAULT_WEB_PLAYLIST }];
+      webActivePlaylistId = 'rmf-default';
+    }
+  }
+  loadWebPlaylists();
+
+  function saveWebPlaylists() {
+    safeStorageSet('rmfplay_web_playlists', JSON.stringify(webPlaylists));
+    safeStorageSet('rmfplay_web_active_pl', webActivePlaylistId);
+    if ($('countPlaylists')) $('countPlaylists').textContent = String(webPlaylists.length);
+  }
+
+  function updateWebClock() {
+    const el = $('webTopClock');
+    if (!el) return;
+    if (webUiPrefs.showHomeClock === false) {
+      el.style.display = 'none';
+      return;
+    }
+    el.style.display = '';
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
+    const timeStr = now.toLocaleTimeString('pt-BR', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: !!webUiPrefs.clock12h,
+      timeZone: 'America/Sao_Paulo',
+    });
+    el.textContent = `${dateStr} · ${timeStr}`;
+  }
+
+  function renderPlaylistsView() {
+    const listEl = $('webPlaylistsList');
+    if ($('playlistsCountTop')) $('playlistsCountTop').textContent = `${webPlaylists.length} ${webPlaylists.length === 1 ? 'lista' : 'listas'}`;
+    if ($('countPlaylists')) $('countPlaylists').textContent = String(webPlaylists.length);
+    if ($('webTabPlM3u')) $('webTabPlM3u').classList.toggle('active', webAddPlMode === 'm3u');
+    if ($('webTabPlXc')) $('webTabPlXc').classList.toggle('active', webAddPlMode === 'xc');
+    if ($('webPanelPlM3u')) $('webPanelPlM3u').style.display = webAddPlMode === 'm3u' ? '' : 'none';
+    if ($('webPanelPlXc')) $('webPanelPlXc').style.display = webAddPlMode === 'xc' ? '' : 'none';
+    if (!listEl) return;
+
+    listEl.innerHTML = webPlaylists.map((pl) => {
+      const isAct = pl.id === webActivePlaylistId;
+      const isDef = pl.type === 'official' || pl.id === 'rmf-default';
+      const typeLabel = isDef ? 'OFICIAL' : (pl.type === 'xc' ? 'XTREAM XC' : 'M3U');
+      const safePreview = pl.type === 'xc' ? `${pl.host || pl.m3u.split('?')[0]}` : pl.m3u;
+      return `
+        <div class="web-pl-card ${isAct ? 'active-pl' : ''}">
+          <div class="web-pl-meta">
+            <strong>
+              ${esc(pl.name)}
+              <span class="badge ${isAct ? 'badge-ok' : 'badge-info'}">${esc(typeLabel)}</span>
+              ${isAct ? '<span class="badge badge-ok">ATIVA</span>' : ''}
+            </strong>
+            <span>${esc(safePreview)}</span>
+          </div>
+          <div class="web-pl-actions">
+            <button type="button" class="btn ${isAct ? 'btn-secondary' : 'btn-primary'} btn-sm" data-web-pl-act="${esc(pl.id)}">${isAct ? '↻ Recarregar' : '✓ Ativar'}</button>
+            ${isDef ? '' : `<button type="button" class="btn btn-danger btn-sm" data-web-pl-del="${esc(pl.id)}">Excluir</button>`}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function activateWebPlaylist(plId, silentOnFail = false) {
+    const pl = webPlaylists.find((p) => p.id === plId);
+    if (!pl) return false;
+    try {
+      let txt = '';
+      if (pl.type === 'official' || pl.id === 'rmf-default') {
+        txt = await fetchRepoText('lista.m3u');
+      } else {
+        if (location.protocol === 'https:' && /^http:\/\//i.test(pl.m3u || '')) {
+          throw new Error('Navegadores HTTPS bloqueiam playlists http:// (conteúdo misto). Use uma URL https:// ou ative na Smart TV Samsung.');
+        }
+        const res = await fetch(pl.m3u, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        txt = await res.text();
+      }
+      const parsed = parseM3U(txt);
+      if (!parsed.channels || !parsed.channels.length) {
+        throw new Error('Nenhum canal válido encontrado nesta playlist.');
+      }
+      state.header = parsed.header;
+      state.channels = parsed.channels;
+      state.activeMainCategory = '';
+      state.activeBrandCategory = '';
+      state.activeSubGroup = '';
+      state.page = 1;
+      webActivePlaylistId = pl.id;
+      saveWebPlaylists();
+      populateCategoryNavs();
+      populateSubGroupSelect();
+      updateStats();
+      renderPlaylistsView();
+      if (state.activeView === 'home') renderHomeView();
+      else if (state.activeView === 'channels') renderChannels();
+      if (!silentOnFail) toast(`Lista "${pl.name}" carregada (${parsed.channels.length.toLocaleString('pt-BR')} canais).`);
+      return true;
+    } catch (err) {
+      if (!silentOnFail) {
+        toast(`Falha ao carregar "${pl.name}": ${err.message}`, 'err');
+      }
+      return false;
+    }
   }
 
   function renderFavoritesView() {
@@ -2480,12 +2779,76 @@
     if ($('webTogLargeText')) $('webTogLargeText').classList.toggle('on', !!webUiPrefs.largeText);
     if ($('webTogHighContrast')) $('webTogHighContrast').classList.toggle('on', !!webUiPrefs.highContrast);
     if ($('webTogTvMode')) $('webTogTvMode').classList.toggle('on', document.body.classList.contains('tv-mode'));
+    if ($('webTogClock12')) $('webTogClock12').classList.toggle('on', !!webUiPrefs.clock12h);
+    if ($('webTogHomeClock')) $('webTogHomeClock').classList.toggle('on', webUiPrefs.showHomeClock !== false);
+    if ($('webTogHighlights')) $('webTogHighlights').classList.toggle('on', webUiPrefs.showHighlights !== false);
+    if ($('webTogAutoNextEp')) $('webTogAutoNextEp').classList.toggle('on', webUiPrefs.autoNextEp !== false);
+    if ($('webTogPinEnabled')) $('webTogPinEnabled').classList.toggle('on', !!webUiPrefs.pinEnabled);
+    if ($('webEpgOffsetLbl')) {
+      const off = parseInt(webUiPrefs.epgOffsetHours, 10) || 0;
+      $('webEpgOffsetLbl').textContent = `${off >= 0 ? '+' : ''}${off}h`;
+    }
+    if ($('countPlaylists')) $('countPlaylists').textContent = String(webPlaylists.length);
+
+    // Categories management (Quick pinned, Hidden, Custom)
+    const grpCounts = new Map();
+    for (const ch of state.channels) {
+      if (ch.group) grpCounts.set(ch.group, (grpCounts.get(ch.group) || 0) + 1);
+    }
+    const sortedGroups = [...grpCounts.entries()].sort((a, b) => b[1] - a[1]).map(([g]) => g);
+
+    const quickListEl = $('webQuickCatsList');
+    if (quickListEl) {
+      const allForPin = [...new Set([...(webUiPrefs.quickCats || []), ...sortedGroups.slice(0, 60)])];
+      quickListEl.innerHTML = allForPin.length
+        ? allForPin.map((g) => {
+          const isPin = (webUiPrefs.quickCats || []).includes(g);
+          return `<button type="button" class="web-cat-pill ${isPin ? 'active' : ''}" data-web-pin-cat="${esc(g)}">${isPin ? '📌 ' : ''}${esc(g)}</button>`;
+        }).join('')
+        : '<span style="font-size:12px;color:var(--text-secondary);">Nenhuma categoria carregada.</span>';
+    }
+
+    const manageListEl = $('webManageCatsList');
+    if (manageListEl) {
+      const allForHide = [...new Set([...Object.keys(webUiPrefs.hiddenCats || {}), ...sortedGroups.slice(0, 80)])];
+      manageListEl.innerHTML = allForHide.length
+        ? allForHide.map((g) => {
+          const isHid = !!(webUiPrefs.hiddenCats && webUiPrefs.hiddenCats[g]);
+          return `<button type="button" class="web-cat-pill ${isHid ? 'hidden-cat' : ''}" data-web-hide-cat="${esc(g)}">${isHid ? '🚫 ' : ''}${esc(g)}</button>`;
+        }).join('')
+        : '<span style="font-size:12px;color:var(--text-secondary);">Nenhuma categoria carregada.</span>';
+    }
+
+    const customListEl = $('webCustomCatsList');
+    if (customListEl) {
+      const cList = webUiPrefs.customCats || [];
+      customListEl.innerHTML = cList.length
+        ? cList.map((g) => `
+          <div class="issue-item">
+            <div><strong>${esc(g)}</strong></div>
+            <button type="button" class="btn btn-danger btn-sm" data-web-del-custom-cat="${esc(g)}">Remover</button>
+          </div>
+        `).join('')
+        : '<div style="font-size:12px;color:var(--text-secondary);">Nenhuma categoria personalizada criada ainda.</div>';
+    }
   }
 
   // =========================================================
   // VIEW SWITCHING & EVENTS
   // =========================================================
   function switchView(view) {
+    if (view === 'settings' && webUiPrefs.pinEnabled && webUiPrefs.pinCode && !webPinUnlocked) {
+      const modal = $('webPinModal');
+      if (modal) {
+        modal.classList.add('open');
+        const inp = $('webPinPromptInput');
+        if (inp) {
+          inp.value = '';
+          setTimeout(() => inp.focus(), 50);
+        }
+        return;
+      }
+    }
     state.activeView = view;
     document.querySelectorAll('.view-panel').forEach((p) => p.classList.remove('active'));
     const target = $(`view-${view}`);
@@ -2504,6 +2867,7 @@
     else if (view === 'channels') renderChannels();
     else if (view === 'movies') renderMoviesView();
     else if (view === 'series') renderSeriesView();
+    else if (view === 'playlists') renderPlaylistsView();
     else if (view === 'favorites') renderFavoritesView();
     else if (view === 'settings') renderSettingsView();
     else if (view === 'epg') {
@@ -2559,20 +2923,318 @@
         renderSettingsView();
       });
     }
+    if ($('webTogClock12')) {
+      $('webTogClock12').addEventListener('click', () => {
+        webUiPrefs.clock12h = !webUiPrefs.clock12h;
+        saveWebUiPrefs();
+        updateWebClock();
+        renderSettingsView();
+      });
+    }
+    if ($('webTogHomeClock')) {
+      $('webTogHomeClock').addEventListener('click', () => {
+        webUiPrefs.showHomeClock = webUiPrefs.showHomeClock === false;
+        saveWebUiPrefs();
+        updateWebClock();
+        renderSettingsView();
+      });
+    }
+    if ($('webTogHighlights')) {
+      $('webTogHighlights').addEventListener('click', () => {
+        webUiPrefs.showHighlights = webUiPrefs.showHighlights === false;
+        saveWebUiPrefs();
+        renderSettingsView();
+        toast(webUiPrefs.showHighlights ? 'Continuar assistindo exibido no Início.' : 'Continuar assistindo ocultado.');
+      });
+    }
+    if ($('webTogAutoNextEp')) {
+      $('webTogAutoNextEp').addEventListener('click', () => {
+        webUiPrefs.autoNextEp = webUiPrefs.autoNextEp === false;
+        saveWebUiPrefs();
+        renderSettingsView();
+        toast(webUiPrefs.autoNextEp ? 'Avanço automático de episódio ativado.' : 'Avanço automático desativado.');
+      });
+    }
+    if ($('webEpgMinusBtn')) {
+      $('webEpgMinusBtn').addEventListener('click', () => {
+        webUiPrefs.epgOffsetHours = Math.max(-12, (parseInt(webUiPrefs.epgOffsetHours, 10) || 0) - 1);
+        saveWebUiPrefs();
+        renderSettingsView();
+        toast(`Fuso do EPG: ${webUiPrefs.epgOffsetHours >= 0 ? '+' : ''}${webUiPrefs.epgOffsetHours}h`);
+      });
+    }
+    if ($('webEpgPlusBtn')) {
+      $('webEpgPlusBtn').addEventListener('click', () => {
+        webUiPrefs.epgOffsetHours = Math.min(14, (parseInt(webUiPrefs.epgOffsetHours, 10) || 0) + 1);
+        saveWebUiPrefs();
+        renderSettingsView();
+        toast(`Fuso do EPG: ${webUiPrefs.epgOffsetHours >= 0 ? '+' : ''}${webUiPrefs.epgOffsetHours}h`);
+      });
+    }
+    if ($('webCreateCustomCatBtn')) {
+      $('webCreateCustomCatBtn').addEventListener('click', () => {
+        const inp = $('webNewCustomCatInput');
+        const name = (inp ? inp.value : '').trim();
+        if (!name) return toast('Digite o nome da nova categoria.', 'warn');
+        if (!Array.isArray(webUiPrefs.customCats)) webUiPrefs.customCats = [];
+        if (webUiPrefs.customCats.some((c) => c.toLowerCase() === name.toLowerCase())) {
+          return toast('Essa categoria já existe.', 'warn');
+        }
+        webUiPrefs.customCats.push(name);
+        saveWebUiPrefs();
+        if (inp) inp.value = '';
+        renderSettingsView();
+        toast(`Categoria "${name}" criada e fixada!`);
+      });
+    }
+    if ($('webTogPinEnabled')) {
+      $('webTogPinEnabled').addEventListener('click', () => {
+        if (!webUiPrefs.pinEnabled && !webUiPrefs.pinCode) {
+          toast('Defina e salve um PIN de 4 dígitos antes de ativar.', 'warn');
+          if ($('webPin1')) $('webPin1').focus();
+          return;
+        }
+        webUiPrefs.pinEnabled = !webUiPrefs.pinEnabled;
+        if (webUiPrefs.pinEnabled) webPinUnlocked = true;
+        saveWebUiPrefs();
+        renderSettingsView();
+        toast(webUiPrefs.pinEnabled ? 'Bloqueio por PIN ativado.' : 'Bloqueio por PIN desativado.');
+      });
+    }
+    if ($('webSavePinBtn')) {
+      $('webSavePinBtn').addEventListener('click', () => {
+        const p1 = (($('webPin1') && $('webPin1').value) || '').trim();
+        const p2 = (($('webPin2') && $('webPin2').value) || '').trim();
+        if (!/^\d{4}$/.test(p1)) return toast('O PIN deve ter exatamente 4 dígitos numéricos.', 'err');
+        if (p1 !== p2) return toast('Os dois PINs digitados não coincidem.', 'err');
+        webUiPrefs.pinCode = p1;
+        webUiPrefs.pinEnabled = true;
+        webPinUnlocked = true;
+        saveWebUiPrefs();
+        if ($('webPin1')) $('webPin1').value = '';
+        if ($('webPin2')) $('webPin2').value = '';
+        renderSettingsView();
+        toast('PIN salvo e bloqueio dos Ajustes ativado!');
+      });
+    }
+    const submitPinPrompt = () => {
+      const val = (($('webPinPromptInput') && $('webPinPromptInput').value) || '').trim();
+      if (val === webUiPrefs.pinCode) {
+        webPinUnlocked = true;
+        if ($('webPinModal')) $('webPinModal').classList.remove('open');
+        switchView('settings');
+      } else {
+        toast('PIN incorreto.', 'err');
+        if ($('webPinPromptInput')) {
+          $('webPinPromptInput').value = '';
+          $('webPinPromptInput').focus();
+        }
+      }
+    };
+    if ($('webPinConfirmBtn')) $('webPinConfirmBtn').addEventListener('click', submitPinPrompt);
+    if ($('webPinPromptInput')) {
+      $('webPinPromptInput').addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') submitPinPrompt();
+      });
+    }
+    if ($('webPinCancelBtn')) {
+      $('webPinCancelBtn').addEventListener('click', () => {
+        if ($('webPinModal')) $('webPinModal').classList.remove('open');
+      });
+    }
+    // Playlists M3U / XC tabs and save
+    if ($('webTabPlM3u')) {
+      $('webTabPlM3u').addEventListener('click', () => {
+        webAddPlMode = 'm3u';
+        renderPlaylistsView();
+      });
+    }
+    if ($('webTabPlXc')) {
+      $('webTabPlXc').addEventListener('click', () => {
+        webAddPlMode = 'xc';
+        renderPlaylistsView();
+      });
+    }
+    if ($('webSavePlaylistBtn')) {
+      $('webSavePlaylistBtn').addEventListener('click', async () => {
+        let newPl = null;
+        if (webAddPlMode === 'm3u') {
+          const name = (($('webPlName') && $('webPlName').value) || '').trim();
+          const url = (($('webPlM3uUrl') && $('webPlM3uUrl').value) || '').trim();
+          const epg = (($('webPlEpgUrl') && $('webPlEpgUrl').value) || '').trim();
+          if (!name || !/^https?:\/\//i.test(url)) {
+            return toast('Informe um nome e uma URL M3U/M3U8 válida (http:// ou https://).', 'err');
+          }
+          newPl = { id: `pl-${Date.now()}`, name, m3u: url, epg, type: 'm3u' };
+          if ($('webPlName')) $('webPlName').value = '';
+          if ($('webPlM3uUrl')) $('webPlM3uUrl').value = '';
+          if ($('webPlEpgUrl')) $('webPlEpgUrl').value = '';
+        } else {
+          const name = (($('webPlXcName') && $('webPlXcName').value) || '').trim();
+          let host = (($('webPlXcHost') && $('webPlXcHost').value) || '').trim().replace(/\/+$/, '');
+          const user = (($('webPlXcUser') && $('webPlXcUser').value) || '').trim();
+          const pass = (($('webPlXcPass') && $('webPlXcPass').value) || '').trim();
+          if (!name || !/^https?:\/\//i.test(host) || !user || !pass) {
+            return toast('Preencha nome, servidor (http/https), usuário e senha XC.', 'err');
+          }
+          const m3u = `${host}/get.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}&type=m3u_plus&output=ts`;
+          const epg = `${host}/xmltv.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}`;
+          newPl = { id: `xc-${Date.now()}`, name, host, m3u, epg, type: 'xc' };
+          if ($('webPlXcName')) $('webPlXcName').value = '';
+          if ($('webPlXcHost')) $('webPlXcHost').value = '';
+          if ($('webPlXcUser')) $('webPlXcUser').value = '';
+          if ($('webPlXcPass')) $('webPlXcPass').value = '';
+        }
+        webPlaylists.push(newPl);
+        saveWebPlaylists();
+        renderPlaylistsView();
+        toast(`Lista "${newPl.name}" salva! Clique em "Ativar" ou aguarde o carregamento...`);
+        await activateWebPlaylist(newPl.id);
+      });
+    }
+    if ($('webClrFavsBtn')) {
+      $('webClrFavsBtn').addEventListener('click', () => {
+        state.favorites.clear();
+        saveLocalPrefs();
+        if ($('countFavs')) $('countFavs').textContent = '0';
+        toast('Favoritos limpos deste navegador.');
+      });
+    }
+    if ($('webClrProgBtn')) {
+      $('webClrProgBtn').addEventListener('click', () => {
+        state.progress = {};
+        saveLocalPrefs();
+        toast('Histórico (Continuar assistindo) limpo.');
+      });
+    }
+    if ($('webRestoreDefaultsBtn')) {
+      $('webRestoreDefaultsBtn').addEventListener('click', async () => {
+        const keepTheme = webUiPrefs.theme || 'midnight';
+        webUiPrefs = {
+          theme: keepTheme,
+          largeText: false,
+          highContrast: false,
+          clock12h: false,
+          epgOffsetHours: 0,
+          autoNextEp: true,
+          showHighlights: true,
+          showHomeClock: true,
+          pinEnabled: false,
+          pinCode: '',
+          hiddenCats: {},
+          quickCats: [],
+          customCats: [],
+        };
+        webPinUnlocked = false;
+        saveWebUiPrefs();
+        applyWebThemeAndA11y();
+        updateWebClock();
+        if (window.RMFNuvio && window.RMFNuvio.resetDefaults) {
+          window.RMFNuvio.resetDefaults();
+        }
+        webActivePlaylistId = 'rmf-default';
+        saveWebPlaylists();
+        await activateWebPlaylist('rmf-default', true);
+        renderSettingsView();
+        toast('Padrões restaurados (seu tema foi mantido)!');
+      });
+    }
     if ($('webClearLocalBtn')) {
-      $('webClearLocalBtn').addEventListener('click', () => {
+      $('webClearLocalBtn').addEventListener('click', async () => {
+        const keepTheme = webUiPrefs.theme || 'midnight';
         state.favorites.clear();
         state.progress = {};
         saveLocalPrefs();
+        webPlaylists = [{ ...DEFAULT_WEB_PLAYLIST }];
+        webActivePlaylistId = 'rmf-default';
+        saveWebPlaylists();
+        webUiPrefs = {
+          theme: keepTheme,
+          largeText: false,
+          highContrast: false,
+          clock12h: false,
+          epgOffsetHours: 0,
+          autoNextEp: true,
+          showHighlights: true,
+          showHomeClock: true,
+          pinEnabled: false,
+          pinCode: '',
+          hiddenCats: {},
+          quickCats: [],
+          customCats: [],
+        };
+        webPinUnlocked = false;
+        saveWebUiPrefs();
+        applyWebThemeAndA11y();
+        updateWebClock();
         if ($('countFavs')) $('countFavs').textContent = '0';
-        toast('Favoritos e histórico limpos deste navegador.');
+        await activateWebPlaylist('rmf-default', true);
+        renderSettingsView();
+        toast('Todos os dados locais (favoritos, histórico, listas extras e ajustes) foram limpos.');
       });
     }
 
     // Global click delegation
     document.addEventListener('click', async (e) => {
-      const btn = e.target.closest('button, [data-open-detail], [data-play-ch], [data-play-url], [data-nuvio-play-movie], [data-nuvio-ep-play], [data-play-yt], [data-scroll-rail], [data-nuvio-more-rail]');
+      const btn = e.target.closest('button, [data-open-detail], [data-play-ch], [data-play-url], [data-nuvio-play-movie], [data-nuvio-ep-play], [data-play-yt], [data-scroll-rail], [data-nuvio-more-rail], [data-web-pl-act], [data-web-pl-del], [data-web-pin-cat], [data-web-hide-cat], [data-web-del-custom-cat], [data-quick-cat]');
       if (!btn) return;
+
+      // Playlists actions
+      if (btn.dataset.webPlAct) {
+        await activateWebPlaylist(btn.dataset.webPlAct);
+        return;
+      }
+      if (btn.dataset.webPlDel) {
+        const delId = btn.dataset.webPlDel;
+        webPlaylists = webPlaylists.filter((p) => p.id !== delId || p.type === 'official' || p.id === 'rmf-default');
+        const wasActive = webActivePlaylistId === delId;
+        if (wasActive) webActivePlaylistId = 'rmf-default';
+        saveWebPlaylists();
+        renderPlaylistsView();
+        if (wasActive) await activateWebPlaylist('rmf-default', true);
+        toast('Lista removida.', 'warn');
+        return;
+      }
+
+      // Quick category pill inside Channels
+      if (btn.dataset.quickCat !== undefined) {
+        state.activeMainCategory = '';
+        state.activeBrandCategory = '';
+        state.activeSubGroup = btn.dataset.quickCat;
+        state.page = 1;
+        if ($('subGroupSelect')) $('subGroupSelect').value = state.activeSubGroup;
+        renderChannels();
+        return;
+      }
+
+      // Settings: pin / hide / delete custom categories
+      if (btn.dataset.webPinCat) {
+        const g = btn.dataset.webPinCat;
+        if (!Array.isArray(webUiPrefs.quickCats)) webUiPrefs.quickCats = [];
+        const idx = webUiPrefs.quickCats.indexOf(g);
+        if (idx >= 0) webUiPrefs.quickCats.splice(idx, 1);
+        else webUiPrefs.quickCats.push(g);
+        saveWebUiPrefs();
+        renderSettingsView();
+        return;
+      }
+      if (btn.dataset.webHideCat) {
+        const g = btn.dataset.webHideCat;
+        if (!webUiPrefs.hiddenCats || typeof webUiPrefs.hiddenCats !== 'object') webUiPrefs.hiddenCats = {};
+        if (webUiPrefs.hiddenCats[g]) delete webUiPrefs.hiddenCats[g];
+        else webUiPrefs.hiddenCats[g] = true;
+        saveWebUiPrefs();
+        renderSettingsView();
+        return;
+      }
+      if (btn.dataset.webDelCustomCat) {
+        const g = btn.dataset.webDelCustomCat;
+        webUiPrefs.customCats = (webUiPrefs.customCats || []).filter((c) => c !== g);
+        saveWebUiPrefs();
+        renderSettingsView();
+        toast(`Categoria "${g}" removida.`, 'warn');
+        return;
+      }
 
       // RMF PLAY 9-theme live switcher
       if (btn.dataset.webTheme) {
@@ -2788,6 +3450,8 @@
               poster: s.poster || '',
               kind: 'episode',
               id: s.id,
+              seasonNum: parseInt(btn.dataset.epSea, 10) || 0,
+              epNum: parseInt(btn.dataset.epNum, 10) || 0,
             });
           }
         } else {
@@ -3482,6 +4146,10 @@
 
   // Boot
   applyWebThemeAndA11y();
+  updateWebClock();
+  if (webClockTimer) clearInterval(webClockTimer);
+  webClockTimer = setInterval(updateWebClock, 15000);
+  if ($('countPlaylists')) $('countPlaylists').textContent = String(webPlaylists.length);
   bindEvents();
   window.addEventListener('rmf-nuvio-updated', () => {
     updateStats();
@@ -3490,5 +4158,12 @@
     else if (state.activeView === 'series') renderSeriesView();
     else if (state.activeView === 'favorites') renderFavoritesView();
   });
-  loadAllData();
+  loadAllData().then(() => {
+    if (webActivePlaylistId && webActivePlaylistId !== 'rmf-default') {
+      const savedPl = webPlaylists.find((p) => p.id === webActivePlaylistId);
+      if (savedPl && !(location.protocol === 'https:' && /^http:\/\//i.test(savedPl.m3u || ''))) {
+        activateWebPlaylist(savedPl.id, true);
+      }
+    }
+  });
 })();

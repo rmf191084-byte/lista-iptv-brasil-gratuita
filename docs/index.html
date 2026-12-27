@@ -452,11 +452,12 @@
                       </div>
                     </div>
                     <div class="stremio-sub-box">
-                      <strong>Servidor Stremio Local (opcional — para addons com torrent)</strong>
-                      <span>Ex.: <code>http://192.168.1.203:11470</code> (rodando no PC). Converte streams <code>infoHash</code> para tocar dentro do player interno.</span>
+                      <strong>Servidor Stremio Local (ZimaOS 24h — para addons com torrent)</strong>
+                      <span>Ex.: <code>http://192.168.1.19:11470</code> (ZimaOS ligado 24h). Converte streams <code>infoHash</code> para tocar dentro do player interno.</span>
                       <div class="mm-row">
-                        <input type="text" id="webStremioServerUrl" class="form-input" placeholder="http://192.168.1.203:11470" />
+                        <input type="text" id="webStremioServerUrl" class="form-input" placeholder="http://192.168.1.19:11470" />
                         <button type="button" class="btn btn-secondary btn-sm" id="webSaveStremioServerBtn">Salvar Servidor</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="webUseZimaStremioBtn">Usar ZimaOS</button>
                       </div>
                     </div>
                     <div class="stremio-sub-box">
@@ -611,7 +612,7 @@
                 <h2>Sobre</h2>
               </div>
               <div style="font-size:17px;font-weight:800;">RMF PLAY</div>
-              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Criado por Robson Miranda · Versão 3.6.0 · Todos os dispositivos</div>
+              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Criado por Robson Miranda · Versão 3.6.1 · Todos os dispositivos</div>
               <p class="ott-muted-p" style="margin-bottom:14px;">Projeto 100% livre e gratuito, aberto a contribuições no GitHub. Suporta Biblioteca Nuvio &amp; Stremio (Addons e Conta Stremio), TMDB, MDBList, Media Manager, Live Sync e 9 temas visuais.</p>
               <button class="ott-full-red" id="webClearLocalBtn">🗑 Limpar favoritos e histórico deste navegador</button>
             </div>
@@ -905,8 +906,8 @@
 
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script src="nuvio-library.js?v=20261227g" defer></script>
-  <script src="app.js?v=20261227h" defer></script>
+  <script src="nuvio-library.js?v=20261227h" defer></script>
+  <script src="app.js?v=20261227i" defer></script>
   <script src="media-manager.js?v=20261227c" defer></script>
 </body>
 </html>

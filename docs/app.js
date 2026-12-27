@@ -2748,7 +2748,7 @@
         } else {
           const hadTorrent = window.RMFNuvio.lastHadTorrentWithoutServer && window.RMFNuvio.lastHadTorrentWithoutServer();
           toast(hadTorrent
-            ? 'Addon retornou torrent/infoHash. Configure o Servidor Stremio (ex: http://192.168.1.203:11470) em Ajustes → Integrações.'
+            ? 'Addon retornou torrent/infoHash. Configure o Servidor Stremio (ex: http://192.168.1.19:11470) em Ajustes → Integrações.'
             : 'Nenhuma fonte de vídeo conectada. Adicione seu servidor (manifest.json) ou conta Stremio em Ajustes → Integrações para assistir aqui dentro.', 'warn');
         }
         return;
@@ -2797,7 +2797,7 @@
           }
           const hadTorrent = window.RMFNuvio.lastHadTorrentWithoutServer && window.RMFNuvio.lastHadTorrentWithoutServer();
           toast(hadTorrent
-            ? 'Addon retornou torrent/infoHash. Configure o Servidor Stremio (ex: http://192.168.1.203:11470) em Ajustes → Integrações.'
+            ? 'Addon retornou torrent/infoHash. Configure o Servidor Stremio (ex: http://192.168.1.19:11470) em Ajustes → Integrações.'
             : 'Nenhuma fonte de vídeo conectada. Adicione seu servidor (manifest.json) ou conta Stremio em Ajustes → Integrações para assistir aqui dentro.', 'warn');
         }
         return;

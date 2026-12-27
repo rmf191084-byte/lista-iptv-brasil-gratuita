@@ -1,0 +1,14 @@
+name: stremio-server
+services:
+  stremio-server:
+    image: stremio/server:latest
+    container_name: stremio-server
+    restart: unless-stopped
+    ports:
+      - "11470:11470"
+      - "12470:12470"
+    environment:
+      - NO_CORS=1
+      - TZ=America/Sao_Paulo
+    volumes:
+      - /DATA/AppData/stremio-server:/root/.stremio-server

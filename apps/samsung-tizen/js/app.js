@@ -262,7 +262,7 @@
     },
     useNuvio: true,
     nuvioAddons: JSON.parse(JSON.stringify(NUVIO_DEFAULT_ADDONS)),
-    stremioServerUrl: '',
+    stremioServerUrl: 'http://192.168.1.19:11470',
     autoNextEp: true,
     rtlMode: false,
     useXmlEpg: true,
@@ -2157,7 +2157,7 @@
           box.style.display = 'none';
         }
         var msg = state.nuvioLastHadTorrent
-          ? 'Addon retornou torrent/infoHash. Configure o Servidor Stremio (ex: http://192.168.1.203:11470) em Ajustes -> Integracoes.'
+          ? 'Addon retornou torrent/infoHash. Configure o Servidor Stremio (ex: http://192.168.1.19:11470) em Ajustes -> Integracoes.'
           : 'Nenhuma fonte de video conectada. Adicione seu servidor (manifest.json) ou conta Stremio em Ajustes -> Integracoes.';
         if (hintEl) hintEl.textContent = msg;
         showToast(msg);
@@ -2674,7 +2674,7 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.6.0 · Samsung Tizen</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.6.1 · Samsung Tizen</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Biblioteca Nuvio &amp; Stremio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +
@@ -2880,10 +2880,10 @@
             '</div>' +
             '<button class="pill-action-btn primary focusable" data-zone="settings-right" id="btnImportStremioAccount">' + (state.stremioImporting ? 'Importando...' : 'Importar addons Stremio') + '</button>' +
             '<div class="set-pane-heading" style="margin-top:12px;">Servidor Stremio Local (torrents / infoHash)</div>' +
-            '<input type="text" id="cfgStremioServerUrl" class="form-bar-input focusable" data-zone="settings-right" placeholder="http://192.168.1.203:11470 (opcional)" value="' + esc(state.prefs.stremioServerUrl || '') + '" />' +
+            '<input type="text" id="cfgStremioServerUrl" class="form-bar-input focusable" data-zone="settings-right" placeholder="http://192.168.1.19:11470 (ZimaOS 24h)" value="' + esc(state.prefs.stremioServerUrl || '') + '" />' +
             '<div class="pin-fields-row">' +
               '<button class="pill-action-btn secondary focusable" data-zone="settings-right" id="btnSaveStremioServer">Salvar Servidor Stremio</button>' +
-              '<button class="pill-action-btn secondary focusable" data-zone="settings-right" id="btnUseDefaultPcStremio">Usar PC (192.168.1.203:11470)</button>' +
+              '<button class="pill-action-btn secondary focusable" data-zone="settings-right" id="btnUseDefaultPcStremio">Usar ZimaOS (192.168.1.19:11470)</button>' +
             '</div>' +
             '<div class="nuvio-addon-list">' + nuvListHtml + '</div>' +
           '</div>' +
@@ -3671,7 +3671,7 @@
               box.style.display = 'none';
             }
             showToast(state.nuvioLastHadTorrent
-              ? 'Addon retornou torrent/infoHash. Configure o Servidor Stremio (ex: http://192.168.1.203:11470) em Ajustes -> Integracoes.'
+              ? 'Addon retornou torrent/infoHash. Configure o Servidor Stremio (ex: http://192.168.1.19:11470) em Ajustes -> Integracoes.'
               : 'Nenhuma fonte de video conectada. Adicione seu servidor (manifest.json) ou conta Stremio em Ajustes -> Integracoes.');
           }
         });
@@ -3903,7 +3903,7 @@
     if (id === 'btnSaveStremioServer') {
       var srvRaw = $('cfgStremioServerUrl') ? ($('cfgStremioServerUrl').value || '').trim().replace(/\/+$/, '') : '';
       if (srvRaw && !/^https?:\/\//i.test(srvRaw)) {
-        showToast('Use http:// ou https:// (ex: http://192.168.1.203:11470)');
+        showToast('Use http:// ou https:// (ex: http://192.168.1.19:11470)');
         return;
       }
       state.prefs.stremioServerUrl = srvRaw;
@@ -3916,13 +3916,13 @@
       return;
     }
     if (id === 'btnUseDefaultPcStremio') {
-      state.prefs.stremioServerUrl = 'http://192.168.1.203:11470';
+      state.prefs.stremioServerUrl = 'http://192.168.1.19:11470';
       state.nuvioStreamCache = {};
       state.nuvioLastHadTorrent = false;
       savePrefs();
       renderSettingsDetail();
       setFocus($('btnUseDefaultPcStremio'));
-      showToast('Servidor Stremio definido: http://192.168.1.203:11470');
+      showToast('Servidor Stremio ZimaOS definido: http://192.168.1.19:11470');
       return;
     }
     if (id === 'btnStartIntegSync') {

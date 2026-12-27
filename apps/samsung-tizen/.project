@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projectDescription>
+    <name>CentralIPTV</name>
+    <comment>CENTRAL IPTV - RMF para Samsung Smart TV (Tizen)</comment>
+    <projects></projects>
+    <buildSpec>
+        <buildCommand>
+            <name>org.tizen.web.project.builder.WebBuilder</name>
+            <arguments></arguments>
+        </buildCommand>
+    </buildSpec>
+    <natures>
+        <nature>org.tizen.web.project.nature</nature>
+    </natures>
+</projectDescription>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tproject xmlns="http://www.tizen.org/tproject">
+    <platforms>
+        <platform>
+            <name>tv-samsung-6.0</name>
+        </platform>
+    </platforms>
+    <package>
+        <blacklist>
+            <path>dist</path>
+            <path>build_wgt.py</path>
+            <path>INSTALACAO_SAMSUNG_TV.md</path>
+        </blacklist>
+    </package>
+</tproject>

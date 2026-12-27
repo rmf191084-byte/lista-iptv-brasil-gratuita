@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="http://rmf191084.github.io/CentralIPTV" version="1.0.0" viewmodes="maximized">
+    <tizen:application id="rmfiptv001.CentralIPTV" package="rmfiptv001" required_version="2.4"/>
+    <author href="https://rmf191084-byte.github.io/lista-iptv-brasil-gratuita/">CENTRAL IPTV - RMF</author>
+    <content src="index.html"/>
+    <description>CENTRAL IPTV - RMF para Samsung Smart TV (TV ao Vivo, Filmes VOD, Séries, Rádios e Guia EPG).</description>
+    <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+    <icon src="icon.png"/>
+    <name>CENTRAL IPTV</name>
+    <access origin="*" subdomains="true"/>
+    <tizen:metadata key="http://samsung.com/tv/metadata/prelaunch.support" value="true"/>
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+    <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+    <tizen:profile name="tv-samsung"/>
+    <tizen:setting screen-orientation="landscape" context-menu="enable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>

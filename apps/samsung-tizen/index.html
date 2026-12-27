@@ -3,22 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1920, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CENTRAL IPTV — Samsung Smart TV</title>
+  <title>RMF PLAY — Samsung Smart TV</title>
   <link rel="stylesheet" href="css/styles.css" />
-  <!-- Samsung TV Native WebAPIs (automatically provided by Tizen OS on real Samsung TVs) -->
   <script type="text/javascript" src="$WEBAPIS/webapis/webapis.js"></script>
-  <!-- Optional HLS.js fallback when previewing in desktop browser / Tizen Simulator -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
 </head>
-<body>
+<body class="theme-midnight">
   <div id="app" class="tv-app">
-    <!-- LEFT NAVIGATION RAIL -->
+    <!-- LEFT GLASS NAVIGATION RAIL -->
     <aside class="nav-rail" id="navRail" aria-label="Menu Principal">
       <div class="brand-box">
         <div class="brand-logo">▶</div>
         <div class="brand-text">
-          <div class="brand-title">CENTRAL</div>
-          <div class="brand-sub">IPTV · TV</div>
+          <div class="brand-title">RMF</div>
+          <div class="brand-sub">PLAY · TV</div>
         </div>
       </div>
 
@@ -28,17 +26,17 @@
           <span class="nav-label">Início</span>
         </button>
         <button class="nav-item focusable" data-zone="nav" data-view="live" id="navLive">
-          <span class="nav-icon">📺</span>
+          <span class="nav-icon">📡</span>
           <span class="nav-label">TV ao Vivo</span>
           <span class="nav-count" id="cntLive">0</span>
         </button>
         <button class="nav-item focusable" data-zone="nav" data-view="movies" id="navMovies">
-          <span class="nav-icon">🎬</span>
+          <span class="nav-icon">🎞</span>
           <span class="nav-label">Filmes</span>
           <span class="nav-count" id="cntMovies">0</span>
         </button>
         <button class="nav-item focusable" data-zone="nav" data-view="series" id="navSeries">
-          <span class="nav-icon">🎞</span>
+          <span class="nav-icon">▶</span>
           <span class="nav-label">Séries</span>
           <span class="nav-count" id="cntSeries">0</span>
         </button>
@@ -46,6 +44,11 @@
           <span class="nav-icon">📻</span>
           <span class="nav-label">Rádios</span>
           <span class="nav-count" id="cntRadios">0</span>
+        </button>
+        <button class="nav-item focusable" data-zone="nav" data-view="favorites" id="navFavorites">
+          <span class="nav-icon">♥</span>
+          <span class="nav-label">Favoritos</span>
+          <span class="nav-count" id="cntFavs">0</span>
         </button>
         <button class="nav-item focusable" data-zone="nav" data-view="search" id="navSearch">
           <span class="nav-icon">🔍</span>
@@ -68,8 +71,9 @@
       <!-- TOP STATUS BAR -->
       <header class="topbar">
         <div class="topbar-left">
-          <h1 class="view-title" id="viewTitle">Início</h1>
-          <span class="sync-pill" id="syncStatus">Sincronizando lista...</span>
+          <span class="playlist-pill" id="activePlaylistBadge">RMF PLAY</span>
+          <h1 class="view-title" id="viewTitle">Escolha desta noite</h1>
+          <span class="sync-pill" id="syncStatus">Sincronizando...</span>
         </div>
         <div class="topbar-right">
           <span class="hint-chip"><b class="dot dot-red"></b> Favoritar</span>
@@ -82,54 +86,67 @@
       <!-- BOOT LOADING OVERLAY -->
       <div class="boot-loader" id="bootLoader">
         <div class="spinner"></div>
-        <div class="boot-title">Carregando CENTRAL IPTV...</div>
-        <div class="boot-sub" id="bootSub">Conectando à lista M3U, filmes, séries e guia EPG</div>
+        <div class="boot-title">Carregando RMF PLAY...</div>
+        <div class="boot-sub" id="bootSub">Sincronizando TV ao Vivo, Filmes VOD, Séries, Rádios e Guia EPG</div>
       </div>
 
-      <!-- VIEW: HOME -->
+      <!-- VIEW: HOME (ESTILO OTT+ / CINEMA) -->
       <section class="view active" id="view-home">
         <div class="home-scroll" id="homeScroll">
           <div id="heroSlot"></div>
-          <div class="stats-strip" id="statsStrip">
-            <div class="stat-box"><div class="stat-val" id="stLive">0</div><div class="stat-lbl">Canais de TV</div></div>
-            <div class="stat-box"><div class="stat-val" id="stMovies">0</div><div class="stat-lbl">Filmes VOD</div></div>
-            <div class="stat-box"><div class="stat-val" id="stSeries">0</div><div class="stat-lbl">Séries VOD</div></div>
-            <div class="stat-box"><div class="stat-val" id="stRadios">0</div><div class="stat-lbl">Rádios &amp; Podcasts</div></div>
-          </div>
+          <div id="homeLiveNow"></div>
           <div id="homeContinue"></div>
-          <div id="homeFavorites"></div>
+          <div id="homeCategories"></div>
           <div id="homeMoviesRow"></div>
           <div id="homeSeriesRow"></div>
         </div>
       </section>
 
-      <!-- VIEW: LIVE TV -->
+      <!-- VIEW: LIVE TV (LISTA NUMERADA COM CORAÇÃO DE FAVORITO) -->
       <section class="view" id="view-live">
-        <div class="split-layout">
-          <div class="cat-column" id="liveCatList"></div>
-          <div class="items-column">
-            <div class="subbar">
-              <span id="liveGroupTitle">Todos os Canais</span>
-              <div class="pager-bar">
-                <button class="btn-tv focusable" data-zone="content" id="livePrevPage">◀ Anterior</button>
-                <span class="page-info" id="livePageInfo">1 / 1</span>
-                <button class="btn-tv focusable" data-zone="content" id="liveNextPage">Próxima ▶</button>
-              </div>
-            </div>
-            <div class="channel-grid" id="liveGrid"></div>
+        <div class="live-top-controls">
+          <div class="chip-strip" id="liveCatChips"></div>
+          <div class="pager-bar">
+            <span class="live-total-pill" id="liveGroupTitle">0 canais</span>
+            <button class="btn-tv focusable" data-zone="content" id="livePrevPage">◀ Anterior</button>
+            <span class="page-info" id="livePageInfo">1 / 1</span>
+            <button class="btn-tv focusable" data-zone="content" id="liveNextPage">Próxima ▶</button>
           </div>
         </div>
+        <div class="numbered-list" id="liveList"></div>
       </section>
 
       <!-- VIEW: MOVIES VOD -->
       <section class="view" id="view-movies">
-        <div class="genre-bar" id="movieGenreBar"></div>
+        <div class="chip-strip" id="movieGenreBar"></div>
         <div class="poster-grid" id="moviesGrid"></div>
       </section>
 
       <!-- VIEW: SERIES VOD -->
       <section class="view" id="view-series">
         <div class="poster-grid" id="seriesGrid"></div>
+      </section>
+
+      <!-- VIEW: RADIOS & PODCASTS -->
+      <section class="view" id="view-radios">
+        <div class="live-top-controls">
+          <div class="chip-strip" id="radioCatChips"></div>
+          <div class="pager-bar">
+            <span class="live-total-pill" id="radioGroupTitle">0 rádios</span>
+            <button class="btn-tv focusable" data-zone="content" id="radioPrevPage">◀ Anterior</button>
+            <span class="page-info" id="radioPageInfo">1 / 1</span>
+            <button class="btn-tv focusable" data-zone="content" id="radioNextPage">Próxima ▶</button>
+          </div>
+        </div>
+        <div class="numbered-list" id="radioList"></div>
+      </section>
+
+      <!-- VIEW: FAVORITES -->
+      <section class="view" id="view-favorites">
+        <div class="subbar">
+          <span id="favsSummary">Seus Favoritos</span>
+        </div>
+        <div class="numbered-list" id="favsList"></div>
       </section>
 
       <!-- VIEW: DETAIL (MOVIE OR SERIES) -->
@@ -140,69 +157,132 @@
         <div class="detail-body" id="detailBody"></div>
       </section>
 
-      <!-- VIEW: RADIOS & PODCASTS -->
-      <section class="view" id="view-radios">
-        <div class="split-layout">
-          <div class="cat-column" id="radioCatList"></div>
-          <div class="items-column">
-            <div class="subbar">
-              <span id="radioGroupTitle">Rádios &amp; Podcasts</span>
-              <div class="pager-bar">
-                <button class="btn-tv focusable" data-zone="content" id="radioPrevPage">◀ Anterior</button>
-                <span class="page-info" id="radioPageInfo">1 / 1</span>
-                <button class="btn-tv focusable" data-zone="content" id="radioNextPage">Próxima ▶</button>
-              </div>
-            </div>
-            <div class="channel-grid" id="radioGrid"></div>
-          </div>
-        </div>
-      </section>
-
       <!-- VIEW: SEARCH -->
       <section class="view" id="view-search">
         <div class="search-bar-wrap">
-          <input type="text" id="searchInput" class="search-input focusable" data-zone="content" placeholder="Digite para buscar canais, filmes, séries ou rádios..." />
+          <input type="text" id="searchInput" class="search-input focusable" data-zone="content" placeholder="Pesquisar canais, filmes, séries ou rádios..." />
           <button class="btn-tv btn-primary focusable" data-zone="content" id="searchGoBtn">Buscar</button>
           <button class="btn-tv focusable" data-zone="content" id="searchClearBtn">Limpar</button>
         </div>
         <div class="search-summary" id="searchSummary">Digite pelo menos 2 letras para pesquisar em toda a plataforma.</div>
-        <div class="channel-grid" id="searchGrid"></div>
+        <div class="numbered-list" id="searchList"></div>
       </section>
 
-      <!-- VIEW: SETTINGS -->
+      <!-- VIEW: SETTINGS (ESTILO OTT+: LISTAS M3U/XTREAM, 9 TEMAS, REPRODUTOR, PIN, ACESSIBILIDADE) -->
       <section class="view" id="view-settings">
-        <div class="settings-panel">
+        <div class="settings-scroll">
+          <!-- CARD 1: LISTAS (M3U / XTREAM) -->
           <div class="settings-card">
-            <h2>Fontes Sincronizadas (GitHub RAW)</h2>
-            <label class="field-lbl" for="cfgM3u">URL da Lista M3U Principal</label>
-            <input type="text" id="cfgM3u" class="tv-input focusable" data-zone="content" />
+            <div class="card-head"><span class="card-icon">📋</span><h2>Listas (M3U / Xtream Codes)</h2></div>
+            <div class="seg-tabs">
+              <button class="seg-btn focusable active" data-zone="content" id="tabSrcM3u">M3U / M3U8</button>
+              <button class="seg-btn focusable" data-zone="content" id="tabSrcXtream">Xtream Codes</button>
+            </div>
 
-            <label class="field-lbl" for="cfgCat">URL do Catálogo de Filmes e Séries (JSON)</label>
-            <input type="text" id="cfgCat" class="tv-input focusable" data-zone="content" />
+            <div id="panelSrcM3u">
+              <label class="field-lbl" for="cfgName">Nome da Lista</label>
+              <input type="text" id="cfgName" class="tv-input focusable" data-zone="content" placeholder="RMF PLAY" />
 
-            <label class="field-lbl" for="cfgEpg">URL do Guia de Programação (EPG)</label>
-            <input type="text" id="cfgEpg" class="tv-input focusable" data-zone="content" />
+              <label class="field-lbl" for="cfgM3u">URL M3U / M3U8</label>
+              <input type="text" id="cfgM3u" class="tv-input focusable" data-zone="content" />
+
+              <label class="field-lbl" for="cfgCat">Catálogo Filmes/Séries (JSON opcional)</label>
+              <input type="text" id="cfgCat" class="tv-input focusable" data-zone="content" />
+
+              <label class="field-lbl" for="cfgEpg">URL do Guia EPG (opcional)</label>
+              <input type="text" id="cfgEpg" class="tv-input focusable" data-zone="content" />
+            </div>
+
+            <div id="panelSrcXtream" style="display:none;">
+              <label class="field-lbl" for="cfgXtHost">Servidor Xtream (ex: http://servidor:8080)</label>
+              <input type="text" id="cfgXtHost" class="tv-input focusable" data-zone="content" placeholder="http://servidor:8080" />
+              <label class="field-lbl" for="cfgXtUser">Usuário</label>
+              <input type="text" id="cfgXtUser" class="tv-input focusable" data-zone="content" placeholder="usuario" />
+              <label class="field-lbl" for="cfgXtPass">Senha</label>
+              <input type="password" id="cfgXtPass" class="tv-input focusable" data-zone="content" placeholder="senha" />
+            </div>
 
             <div class="settings-actions">
-              <button class="btn-tv btn-primary focusable" data-zone="content" id="btnSaveReload">Salvar e Recarregar Tudo</button>
-              <button class="btn-tv focusable" data-zone="content" id="btnResetUrls">Restaurar Links Oficiais</button>
-              <button class="btn-tv btn-danger focusable" data-zone="content" id="btnClearPrefs">Limpar Favoritos e Histórico</button>
+              <button class="btn-tv btn-primary focusable" data-zone="content" id="btnSaveReload">✓ Salvar e Recarregar Lista</button>
+              <button class="btn-tv focusable" data-zone="content" id="btnResetUrls">Restaurar Lista Oficial</button>
+              <button class="btn-tv btn-danger focusable" data-zone="content" id="btnClearPrefs">Limpar Favoritos/Histórico</button>
             </div>
           </div>
 
+          <!-- CARD 2: TEMA (9 TEMAS VISUAIS) -->
           <div class="settings-card">
-            <h2>Controle Remoto Samsung Smart TV</h2>
-            <ul class="remote-list">
-              <li><b>Setas (▲ ▼ ◀ ▶):</b> Navegar entre menus, categorias, canais e filmes</li>
-              <li><b>OK / Enter:</b> Abrir canal, filme, episódio ou mostrar barra do player</li>
-              <li><b>VOLTAR (Return):</b> Fechar player ou voltar para a tela anterior</li>
-              <li><b>CH+ / CH-:</b> Trocar canal ao vivo instantaneamente no player</li>
-              <li><b>Play / Pause / ◀◀ / ▶▶:</b> Controlar reprodução de filmes e séries</li>
-              <li><b>Botão Vermelho:</b> Adicionar ou remover dos Favoritos</li>
-              <li><b>Botão Verde:</b> Recarregar lista M3U e catálogo agora</li>
-              <li><b>Botão Azul (no player):</b> Alternar tela (Preencher / Original)</li>
-            </ul>
-            <div class="app-meta" id="settingsMeta">CENTRAL IPTV v1.0.0 · Tizen TV</div>
+            <div class="card-head"><span class="card-icon">🎨</span><h2>Tema</h2></div>
+            <div class="theme-grid" id="themeGrid"></div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-title">Pré-visualizar ao passar</div>
+                <div class="toggle-sub">Mostra destaque rápido ao focar itens no controle remoto</div>
+              </div>
+              <button class="toggle-pill focusable" data-zone="content" id="togHoverPreview">Ativado</button>
+            </div>
+          </div>
+
+          <!-- CARD 3: REPRODUTOR & BUFFER -->
+          <div class="settings-card">
+            <div class="card-head"><span class="card-icon">▶</span><h2>Reprodutor</h2></div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-title">Qualidade padrão</div>
+                <div class="toggle-sub">Selecione a resolução preferida para streams adaptativos</div>
+              </div>
+              <button class="btn-tv focusable" data-zone="content" id="btnQualityCycle">Auto ⇅</button>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-title">Tamanho do buffer: <b id="bufSecVal">6s</b></div>
+                <div class="toggle-sub">Aumente se sua internet oscilar (2s a 15s)</div>
+              </div>
+              <div class="inline-step">
+                <button class="btn-tv focusable" data-zone="content" id="btnBufMinus">− 2s</button>
+                <button class="btn-tv focusable" data-zone="content" id="btnBufPlus">+ 2s</button>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-title">Decodificação por hardware (AVPlay)</div>
+                <div class="toggle-sub">Usa aceleração nativa da Smart TV Samsung até 4K</div>
+              </div>
+              <button class="toggle-pill focusable" data-zone="content" id="togHwDecode">Ativado</button>
+            </div>
+          </div>
+
+          <!-- CARD 4: CONTROLE PARENTAL & ACESSIBILIDADE -->
+          <div class="settings-card">
+            <div class="card-head"><span class="card-icon">🛡</span><h2>Controle Parental &amp; Acessibilidade</h2></div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-title">Ativar bloqueio por PIN</div>
+                <div class="toggle-sub">Protege os Ajustes e listas com PIN de 4 dígitos</div>
+              </div>
+              <button class="toggle-pill focusable" data-zone="content" id="togPinLock">Desativado</button>
+            </div>
+            <div class="pin-row">
+              <input type="password" maxlength="4" id="cfgPin1" class="tv-input focusable" data-zone="content" placeholder="PIN (4 dígitos)" />
+              <input type="password" maxlength="4" id="cfgPin2" class="tv-input focusable" data-zone="content" placeholder="Confirmar PIN" />
+              <button class="btn-tv btn-primary focusable" data-zone="content" id="btnSavePin">Salvar PIN</button>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-title">Texto grande</div>
+                <div class="toggle-sub">Aumenta as fontes para melhor leitura à distância</div>
+              </div>
+              <button class="toggle-pill focusable" data-zone="content" id="togLargeText">Desativado</button>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-title">Alto contraste</div>
+                <div class="toggle-sub">Reforça bordas e foco do controle remoto</div>
+              </div>
+              <button class="toggle-pill focusable" data-zone="content" id="togHighContrast">Desativado</button>
+            </div>
+
+            <div class="app-meta" id="settingsMeta">RMF PLAY · Versão 2.0 · Samsung Tizen TV</div>
           </div>
         </div>
       </section>
@@ -211,12 +291,9 @@
 
   <!-- FULLSCREEN VIDEO / AVPLAY OVERLAY -->
   <div class="player-overlay" id="playerOverlay">
-    <!-- Samsung Tizen Native Hardware AVPlay Object -->
     <object id="av-player" type="application/avplayer" class="player-surface"></object>
-    <!-- HTML5 Video Fallback (Desktop Browser / Tizen Simulator) -->
     <video id="html5-video" class="player-surface" playsinline autoplay></video>
 
-    <!-- Radio Visual Backdrop (shown when playing audio-only radio stations) -->
     <div class="radio-stage" id="radioStage">
       <img id="radioStageLogo" class="radio-stage-logo" src="" alt="" />
       <div class="radio-stage-title" id="radioStageTitle">Rádio</div>
@@ -224,13 +301,11 @@
       <div class="radio-eq"><span></span><span></span><span></span><span></span><span></span></div>
     </div>
 
-    <!-- Player Buffering / Error Notice -->
     <div class="player-status" id="playerStatus">
       <div class="spinner small"></div>
       <span id="playerStatusText">Conectando ao stream...</span>
     </div>
 
-    <!-- Player Top & Bottom OSD HUD -->
     <div class="player-hud" id="playerHud">
       <div class="hud-top">
         <div class="hud-channel-info">
@@ -257,7 +332,7 @@
           <button class="btn-tv focusable" data-zone="player" id="pPrevBtn">⏮ Anterior</button>
           <button class="btn-tv btn-primary focusable" data-zone="player" id="pPlayPauseBtn">⏸ Pausar</button>
           <button class="btn-tv focusable" data-zone="player" id="pNextBtn">Próximo ⏭</button>
-          <button class="btn-tv focusable" data-zone="player" id="pFavBtn">☆ Favoritar</button>
+          <button class="btn-tv focusable" data-zone="player" id="pFavBtn">♡ Favoritar</button>
           <button class="btn-tv focusable" data-zone="player" id="pAspectBtn">⛶ Tela</button>
           <button class="btn-tv btn-danger focusable" data-zone="player" id="pCloseBtn">✕ Fechar</button>
         </div>
@@ -268,8 +343,8 @@
   <!-- EXIT CONFIRMATION MODAL -->
   <div class="modal-backdrop" id="exitModal">
     <div class="modal-box">
-      <h2>Sair do CENTRAL IPTV?</h2>
-      <p>Pressione OK em "Sair" para fechar o aplicativo na TV.</p>
+      <h2>Sair do RMF PLAY?</h2>
+      <p>Pressione OK em "Sair do App" para fechar o aplicativo na TV.</p>
       <div class="modal-actions">
         <button class="btn-tv focusable" data-zone="modal" id="exitCancelBtn">Continuar Assistindo</button>
         <button class="btn-tv btn-danger focusable" data-zone="modal" id="exitConfirmBtn">Sair do App</button>
@@ -277,7 +352,19 @@
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
+  <!-- PIN PROMPT MODAL -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-box">
+      <h2>🔒 Controle Parental</h2>
+      <p>Digite seu PIN de 4 dígitos para acessar os Ajustes.</p>
+      <input type="password" maxlength="4" id="pinPromptInput" class="tv-input focusable" data-zone="pinmodal" placeholder="••••" style="text-align:center;font-size:28px;letter-spacing:10px;margin-bottom:22px;" />
+      <div class="modal-actions">
+        <button class="btn-tv focusable" data-zone="pinmodal" id="pinCancelBtn">Cancelar</button>
+        <button class="btn-tv btn-primary focusable" data-zone="pinmodal" id="pinUnlockBtn">Desbloquear</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="tvToast"></div>
 
   <script type="text/javascript" src="js/player.js"></script>

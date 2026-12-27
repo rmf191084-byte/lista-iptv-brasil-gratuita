@@ -1,4 +1,4 @@
-# CENTRAL IPTV – RMF
+# RMF PLAY
 
 Plataforma completa de gerenciamento de listas IPTV, catálogo de filmes e séries, guia EPG e player integrado conectada ao repositório `rmf191084-byte/lista-iptv-brasil-gratuita`.
 

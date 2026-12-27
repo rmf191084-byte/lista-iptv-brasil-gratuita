@@ -1,6 +1,6 @@
-# CENTRAL IPTV — App Próprio para Samsung Smart TV (Tizen OS)
+# RMF PLAY — App Próprio para Samsung Smart TV (Tizen OS)
 
-Aplicativo oficial do projeto **CENTRAL IPTV – RMF** construído sob medida para **Samsung Smart TV (Tizen 2.4 até 9.0 · modelos 2016 a 2026)**.
+Aplicativo oficial do projeto **RMF PLAY** construído sob medida para **Samsung Smart TV (Tizen 2.4 até 9.0 · modelos 2016 a 2026)**.
 
 ## O que já vem pronto neste aplicativo
 - **Motor Nativo Samsung AVPlay (`webapis.avplay`):** reproduz HLS (`.m3u8`), MPEG-TS, links **HTTP e HTTPS** (sem bloqueio de CORS ou Mixed Content do navegador) e **MP4** sob demanda em aceleração por hardware até 4K.
@@ -40,9 +40,9 @@ Aplicativo oficial do projeto **CENTRAL IPTV – RMF** construído sob medida pa
 5. Importe e instale o app:
    - Baixe este repositório no PC (ou clique em **Code → Download ZIP** no GitHub).
    - No Tizen Studio: **File → Import → Tizen → Tizen Project → Root Directory** → selecione a pasta `apps/samsung-tizen`.
-   - Clique com o botão direito no projeto **CentralIPTV** → **Build Signed Package** (gera o `.wgt` assinado).
-   - Clique com o botão direito em **CentralIPTV** → **Run As → Tizen Web Application**.
-6. Pronto! O ícone **CENTRAL IPTV** vai aparecer na barra de aplicativos da sua Samsung Smart TV!
+   - Clique com o botão direito no projeto **RMFPlay** → **Build Signed Package** (gera o `.wgt` assinado).
+   - Clique com o botão direito em **RMFPlay** → **Run As → Tizen Web Application**.
+6. Pronto! O ícone **RMF PLAY** vai aparecer na barra de aplicativos da sua Samsung Smart TV!
 
 ---
 

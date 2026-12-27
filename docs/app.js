@@ -1,4 +1,4 @@
-/* CENTRAL IPTV - RMF | Complete Streaming Platform & GitHub M3U Management Engine */
+/* RMF PLAY | Complete Streaming Platform & GitHub M3U Management Engine */
 (() => {
   'use strict';
 
@@ -670,7 +670,7 @@
       $('heroContainer').innerHTML = `
         <div class="hero-banner">
           <div>
-            <div class="hero-eyebrow">Destaque da Plataforma · CENTRAL IPTV RMF</div>
+            <div class="hero-eyebrow">Destaque da Plataforma · RMF PLAY</div>
             <h2 class="hero-title">${esc(featured.title)}</h2>
             <div class="hero-meta-row">
               <span class="badge badge-warn">${esc(featured.rating || 'L')}</span>
@@ -1632,9 +1632,9 @@
           ? [{ src: poster, sizes: '512x512', type: 'image/png' }]
           : [];
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: title || 'CENTRAL IPTV – RMF',
-          artist: subtitle || 'CENTRAL IPTV – RMF',
-          album: 'CENTRAL IPTV – RMF',
+          title: title || 'RMF PLAY',
+          artist: subtitle || 'RMF PLAY',
+          album: 'RMF PLAY',
           artwork,
         });
       }
@@ -1845,7 +1845,7 @@
     }
 
     // Register Bluetooth steering wheel & lock screen controls (Media Session API)
-    updateMediaSession({ title, subtitle: subtitle || (isRadio ? 'Rádio / Áudio' : 'CENTRAL IPTV – RMF'), poster });
+    updateMediaSession({ title, subtitle: subtitle || (isRadio ? 'Rádio / Áudio' : 'RMF PLAY'), poster });
 
     const zapGroup = $('playerZapGroup');
     if (zapGroup) {
@@ -1944,7 +1944,7 @@
 
   async function publishToGithub() {
     const token = $('ghTokenInput').value.trim();
-    const commitMsg = $('ghCommitMsg').value.trim() || 'Atualiza lista.m3u via CENTRAL IPTV - RMF';
+    const commitMsg = $('ghCommitMsg').value.trim() || 'Atualiza lista.m3u via RMF PLAY';
     if (!token) return toast('Informe seu GitHub Fine-grained PAT para publicar.', 'err');
     localStorage.setItem('rmf_iptv_gh_pat', token);
 

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261227e" />
+  <link rel="stylesheet" href="styles.css?v=20261227f" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js" defer></script>
 </head>
 <body class="theme-midnight">
@@ -248,10 +248,12 @@
             <h1 class="ott-page-h1" style="margin-bottom:0;">Filmes</h1>
             <button class="btn btn-primary btn-sm" id="addMovieQuickBtn">+ Novo Filme</button>
           </div>
-          <div class="toolbar ott-toolbar">
+          <div class="toolbar ott-toolbar" style="flex-direction:column;align-items:stretch;gap:8px;">
+            <div class="toolbar-group" id="movieSourceChips"></div>
             <div class="toolbar-group" id="movieGenreChips"></div>
           </div>
           <div class="poster-grid" id="moviesGrid"></div>
+          <div id="moviesLoadMoreWrap" style="margin-top:18px;text-align:center;"></div>
         </section>
 
         <!-- VIEW 3: SERIES CATALOG -->
@@ -263,7 +265,12 @@
               <button class="btn btn-secondary btn-sm" id="addEpisodeQuickBtn">+ Episódio</button>
             </div>
           </div>
+          <div class="toolbar ott-toolbar" style="flex-direction:column;align-items:stretch;gap:8px;">
+            <div class="toolbar-group" id="seriesSourceChips"></div>
+            <div class="toolbar-group" id="seriesGenreChips"></div>
+          </div>
           <div class="poster-grid" id="seriesGrid"></div>
+          <div id="seriesLoadMoreWrap" style="margin-top:18px;text-align:center;"></div>
         </section>
 
         <!-- VIEW: FAVORITOS (DOCK TAB 5) -->
@@ -420,6 +427,42 @@
               <p class="ott-muted-p">Enriquecimento automático de metadados e notas externas de filmes e séries — igual ao Nuvio TV.</p>
 
               <div class="integ-card-list">
+                <!-- Biblioteca Nuvio (Addons manifest.json) -->
+                <div class="integ-box">
+                  <div class="integ-row">
+                    <div class="integ-badge integ-badge-nuvio">N</div>
+                    <div class="integ-text">
+                      <strong>Biblioteca Nuvio (Addons manifest.json)</strong>
+                      <span>Filmes vão para Filmes e Séries vão para Séries (Cinemeta + WatchHub ativos)</span>
+                    </div>
+                    <label class="integ-switch">
+                      <input type="checkbox" id="webNuvioEnabled" checked />
+                      <span></span>
+                    </label>
+                  </div>
+                  <div class="integ-controls">
+                    <div class="mm-row">
+                      <input type="text" id="webNuvioAddonUrl" class="form-input" placeholder="https://seu-addon/manifest.json ou stremio://..." />
+                      <button type="button" class="btn btn-primary btn-sm" id="webInstallNuvioBtn">+ Instalar Addon</button>
+                      <button type="button" class="btn btn-secondary btn-sm" id="webSyncNuvioBtn">Sincronizar</button>
+                    </div>
+                    <div id="webNuvioStatus" class="integ-status">Aguardando sincronização...</div>
+                    <div id="webNuvioAddonsList" class="nuvio-addon-list"></div>
+                    <details style="margin-top:4px;">
+                      <summary style="font-size:12px;color:var(--text-secondary);cursor:pointer;">Importar vários manifestos de uma vez</summary>
+                      <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+                        <textarea id="webNuvioBatchUrls" class="form-textarea" style="min-height:64px;" placeholder="Cole uma URL de manifest.json por linha..."></textarea>
+                        <button type="button" class="btn btn-secondary btn-sm" id="webImportNuvioBatchBtn" style="align-self:flex-start;">Instalar lista de addons</button>
+                      </div>
+                    </details>
+                    <div class="nuvio-hint-box">
+                      <strong>Servidor auto-hospedado (ex.: Nuvio Streams Addon em <code>http://SEU_IP:PORTA/manifest.json</code>):</strong>
+                      na <strong>Samsung Smart TV</strong> funciona direto pela rede local (<code>http://</code>).
+                      No <strong>Painel Web (HTTPS / GitHub Pages)</strong>, o navegador exige <code>https://</code> (use um túnel/proxy HTTPS caso acesse remotamente).
+                    </div>
+                  </div>
+                </div>
+
                 <!-- TMDB -->
                 <div class="integ-box">
                   <div class="integ-row">
@@ -547,8 +590,8 @@
                 <h2>Sobre</h2>
               </div>
               <div style="font-size:17px;font-weight:800;">RMF PLAY</div>
-              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Criado por Robson Miranda · Versão 3.2 · Todos os dispositivos</div>
-              <p class="ott-muted-p" style="margin-bottom:14px;">Projeto 100% livre e gratuito, aberto a contribuições no GitHub. Suporta TMDB, MDBList, Media Manager, Live Sync e 9 temas visuais.</p>
+              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Criado por Robson Miranda · Versão 3.3 · Todos os dispositivos</div>
+              <p class="ott-muted-p" style="margin-bottom:14px;">Projeto 100% livre e gratuito, aberto a contribuições no GitHub. Suporta Biblioteca Nuvio (Addons), TMDB, MDBList, Media Manager, Live Sync e 9 temas visuais.</p>
               <button class="ott-full-red" id="webClearLocalBtn">🗑 Limpar favoritos e histórico deste navegador</button>
             </div>
           </div>
@@ -840,7 +883,8 @@
 
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script src="app.js?v=20261227d" defer></script>
-  <script src="media-manager.js?v=20261227b" defer></script>
+  <script src="nuvio-library.js?v=20261227c" defer></script>
+  <script src="app.js?v=20261227e" defer></script>
+  <script src="media-manager.js?v=20261227c" defer></script>
 </body>
 </html>

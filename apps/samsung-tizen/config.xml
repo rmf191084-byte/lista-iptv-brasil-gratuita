@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="http://rmf191084.github.io/RMFPlay" version="3.2.0" viewmodes="maximized">
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="http://rmf191084.github.io/RMFPlay" version="3.3.0" viewmodes="maximized">
     <tizen:application id="rmfplay001.RMFPlay" package="rmfplay001" required_version="2.4"/>
     <author href="https://rmf191084-byte.github.io/lista-iptv-brasil-gratuita/">Robson Miranda (RMF PLAY)</author>
     <content src="index.html"/>

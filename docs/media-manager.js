@@ -603,13 +603,20 @@
     return html;
   }
 
-  async function fetchRatingsFor(title, kind, tmdbId) {
+  async function fetchRatingsFor(title, kind, tmdbId, imdbId) {
     if (!cfg.useMdblist || !cfg.mdblistKey) return null;
     const mType = kind === 'series' ? 'show' : 'movie';
-    const cKey = `${mType}:${tmdbId || title.toLowerCase()}`;
+    const cKey = `${mType}:${imdbId || tmdbId || title.toLowerCase()}`;
     if (cache.mdb[cKey]) return cache.mdb[cKey];
 
     try {
+      if (imdbId && /^tt\d+/i.test(imdbId)) {
+        const ri = await fetch(`https://api.mdblist.com/imdb/${mType}/${encodeURIComponent(imdbId)}?apikey=${encodeURIComponent(cfg.mdblistKey)}`);
+        if (ri.ok) {
+          const di = await ri.json();
+          if (di && di.ratings) { cache.mdb[cKey] = di; return di; }
+        }
+      }
       if (tmdbId) {
         const resp = await fetch(`https://api.mdblist.com/tmdb/${mType}/${encodeURIComponent(tmdbId)}?apikey=${encodeURIComponent(cfg.mdblistKey)}`);
         if (!resp.ok) return null;
@@ -649,6 +656,8 @@
     const clean = title.replace(/\([^)]*\)/g, '').replace(/\s+\d{4}$/, '').trim();
     const isSeries = /temporada|epis[oó]dio|s[eé]rie/i.test(container.textContent || '');
     const kind = isSeries ? 'series' : 'movie';
+    const imdbHolder = container.querySelector('[data-imdb-id]');
+    const imdbId = imdbHolder ? (imdbHolder.getAttribute('data-imdb-id') || '') : '';
     let tmdbId = null;
 
     if (cfg.useTmdb && cfg.tmdbKey) {
@@ -678,7 +687,7 @@
       } catch {}
     }
 
-    const mdbData = await fetchRatingsFor(title, kind, tmdbId);
+    const mdbData = await fetchRatingsFor(title, kind, tmdbId, imdbId);
     if (mdbData) bar.innerHTML = buildRatingsHtml(mdbData);
   }
 

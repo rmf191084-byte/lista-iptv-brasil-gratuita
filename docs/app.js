@@ -79,6 +79,9 @@
     activeBrandCategory: '',
     activeSubGroup: '',
     activeMovieGenre: '',
+    activeMovieSource: 'all',
+    activeSeriesSource: 'all',
+    activeSeriesGenre: '',
     activeFilters: new Set(),
     searchQuery: '',
     viewMode: 'grid',
@@ -92,6 +95,50 @@
     hlsInstance: null,
     currentPlaying: null,
   };
+
+  function normMatchTitle(s) {
+    return String(s || '')
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ')
+      .replace(/[^a-z0-9]+/g, '');
+  }
+
+  function getNuvioMoviesList(q) {
+    return window.RMFNuvio ? window.RMFNuvio.getMovies(q) : [];
+  }
+
+  function getNuvioSeriesList(q) {
+    return window.RMFNuvio ? window.RMFNuvio.getSeries(q) : [];
+  }
+
+  function getAllMovies(srcOverride, q) {
+    const src = srcOverride || state.activeMovieSource || 'all';
+    const local = state.catalog.movies || [];
+    const nuvio = getNuvioMoviesList(q);
+    if (src === 'local') return local;
+    if (src === 'nuvio') return nuvio;
+    return local.concat(nuvio);
+  }
+
+  function getAllSeries(srcOverride, q) {
+    const src = srcOverride || state.activeSeriesSource || 'all';
+    const local = state.catalog.series || [];
+    const nuvio = getNuvioSeriesList(q);
+    if (src === 'local') return local;
+    if (src === 'nuvio') return nuvio;
+    return local.concat(nuvio);
+  }
+
+  function findMovieById(id) {
+    return (state.catalog.movies || []).find((x) => x.id === id) ||
+      (window.RMFNuvio ? window.RMFNuvio.findById(id) : null);
+  }
+
+  function findSeriesById(id) {
+    return (state.catalog.series || []).find((x) => x.id === id) ||
+      (window.RMFNuvio ? window.RMFNuvio.findById(id) : null);
+  }
 
   const $ = (id) => document.getElementById(id);
 
@@ -599,8 +646,10 @@
     const total = state.channels.length;
     const liveTv = state.channels.filter((c) => !c.isRadio && !c.isVod).length;
     const radios = state.channels.filter((c) => c.isRadio).length;
-    const mCount = state.catalog.movies.length;
-    const sCount = state.catalog.series.length;
+    const nMovies = window.RMFNuvio ? window.RMFNuvio.getBaseMovies().length : 0;
+    const nSeries = window.RMFNuvio ? window.RMFNuvio.getBaseSeries().length : 0;
+    const mCount = state.catalog.movies.length + nMovies;
+    const sCount = state.catalog.series.length + nSeries;
     const epCount = state.catalog.series.reduce((acc, s) => acc + s.seasons.reduce((a, se) => a + se.episodes.length, 0), 0);
     const audit = computeAuditMetrics();
 
@@ -625,7 +674,7 @@
     }
 
     $('statVod').textContent = `${mCount}F · ${sCount}S`;
-    $('statAlertsSub').textContent = `${epCount} episódios · ${audit.missingLogo} sem logo`;
+    $('statAlertsSub').textContent = `${epCount} episódios locais · ${nMovies + nSeries} Nuvio · ${audit.missingLogo} sem logo`;
     $('countIssues').textContent = audit.dupUrls.length + audit.dupNames.length + state.offlineUrls.size;
   }
 
@@ -635,16 +684,19 @@
   function renderPosterCard(item, kind) {
     const favKey = `${kind}:${item.id}`;
     const isFav = state.favorites.has(favKey);
-    const prog = state.progress[item.url];
+    const prog = item.url ? state.progress[item.url] : null;
     const pct = prog && prog.duration > 0 ? Math.min(100, Math.round((prog.time / prog.duration) * 100)) : 0;
     const sub = kind === 'movie'
-      ? `${item.year || ''} · ${item.genre || ''}`
-      : `${(item.seasons && item.seasons.length) || 1} temp. · ${(item.seasons || []).reduce((a, s) => a + s.episodes.length, 0)} eps.`;
+      ? `${item.year || ''} · ${item.genre || ''}`.replace(/^\s*·\s*/, '')
+      : (item.isNuvio && (!item.seasons || !item.seasons.length)
+        ? `${item.year || 'Série'} · ${item.genre || 'Nuvio'}`
+        : `${(item.seasons && item.seasons.length) || 1} temp. · ${(item.seasons || []).reduce((a, s) => a + s.episodes.length, 0)} eps.`);
     const title = kind === 'movie' ? item.title : item.name;
 
     return `
       <article class="poster-card ${item.active === false ? 'inactive-item' : ''}" data-open-detail="${kind}" data-id="${esc(item.id)}">
         <div class="poster-img-wrap">
+          ${item.isNuvio ? '<span class="poster-nuvio-tag">NUVIO</span>' : ''}
           <img src="${esc(item.poster)}" alt="${esc(title)}" loading="lazy" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Film_reel_icon.svg/512px-Film_reel_icon.svg.png'" />
           <span class="poster-rating">${esc(item.rating || 'L')}</span>
           <button class="poster-fav-btn ${isFav ? 'fav-active' : ''}" data-toggle-fav="${esc(favKey)}" title="Favoritar">${isFav ? '★' : '☆'}</button>
@@ -731,12 +783,14 @@
     const favSec = $('favoritesSection');
     const favCards = [];
     for (const key of state.favorites) {
-      const [k, id] = key.split(':');
+      const ci = key.indexOf(':');
+      const k = ci >= 0 ? key.slice(0, ci) : key;
+      const id = ci >= 0 ? key.slice(ci + 1) : '';
       if (k === 'movie') {
-        const m = state.catalog.movies.find((x) => x.id === id);
+        const m = findMovieById(id);
         if (m) favCards.push(renderPosterCard(m, 'movie'));
       } else if (k === 'series') {
-        const s = state.catalog.series.find((x) => x.id === id);
+        const s = findSeriesById(id);
         if (s) favCards.push(renderPosterCard(s, 'series'));
       }
     }
@@ -842,6 +896,32 @@
             <button class="ott-see-all" data-goto-view="series">Ver tudo ›</button>
           </div>
           <div class="carousel-track">${activeSeries.map((s) => renderPosterCard(s, 'series')).join('')}</div>
+        </div>
+      `);
+    }
+
+    // 6. Biblioteca Nuvio (Filmes & Séries via addons manifest.json)
+    const nMoviesHome = getNuvioMoviesList('');
+    if (nMoviesHome.length) {
+      blocks.push(`
+        <div class="carousel-section">
+          <div class="ott-sec-head">
+            <div><div class="ott-sec-title">Biblioteca Nuvio · Filmes</div><div class="ott-sec-sub">Integrada via Addons manifest.json (${nMoviesHome.length} filmes)</div></div>
+            <button class="ott-see-all" data-goto-view="movies">Ver todos ›</button>
+          </div>
+          <div class="carousel-track">${nMoviesHome.slice(0, 16).map((m) => renderPosterCard(m, 'movie')).join('')}</div>
+        </div>
+      `);
+    }
+    const nSeriesHome = getNuvioSeriesList('');
+    if (nSeriesHome.length) {
+      blocks.push(`
+        <div class="carousel-section">
+          <div class="ott-sec-head">
+            <div><div class="ott-sec-title">Biblioteca Nuvio · Séries</div><div class="ott-sec-sub">Integrada via Addons manifest.json (${nSeriesHome.length} séries)</div></div>
+            <button class="ott-see-all" data-goto-view="series">Ver todas ›</button>
+          </div>
+          <div class="carousel-track">${nSeriesHome.slice(0, 16).map((s) => renderPosterCard(s, 'series')).join('')}</div>
         </div>
       `);
     }
@@ -968,34 +1048,129 @@
   // =========================================================
   // VIEW 2 & 3: MOVIES & SERIES LIBRARIES
   // =========================================================
+  function findLocalWebStreams(kind, title, seasonNum, epNum) {
+    const target = normMatchTitle(title);
+    if (!target) return [];
+    const out = [];
+    if (kind === 'movie') {
+      for (const m of state.catalog.movies || []) {
+        if (m.url && normMatchTitle(m.title) === target) {
+          out.push({ addonName: 'RMF PLAY Local', title: m.title, meta: 'Catálogo local gratuito', url: m.url, externalUrl: '', isDirect: true });
+        }
+      }
+    } else {
+      for (const s of state.catalog.series || []) {
+        if (normMatchTitle(s.name) !== target) continue;
+        const sea = (s.seasons || []).find((x) => x.number === seasonNum);
+        const ep = sea && (sea.episodes || []).find((e) => e.number === epNum);
+        if (ep && ep.url) {
+          out.push({ addonName: 'RMF PLAY Local', title: `${s.name} S${String(seasonNum).padStart(2, '0')}E${String(epNum).padStart(2, '0')}`, meta: ep.title || 'Episódio local gratuito', url: ep.url, externalUrl: '', isDirect: true });
+        }
+      }
+    }
+    return out;
+  }
+
+  function renderWebNuvioStreamsHtml(streams, title, poster, kind, id) {
+    if (!streams || !streams.length) {
+      return `
+        <div style="font-weight:700;font-size:14px;">Fontes Nuvio</div>
+        <div style="font-size:12.5px;color:var(--text-secondary);">Nenhum link direto encontrado ainda. Instale seu addon de streaming (<code>manifest.json</code>) em <strong>Ajustes → Integrações → Biblioteca Nuvio</strong>.</div>
+        <div><button class="btn btn-secondary btn-sm" data-goto-view="settings">Configurar Addons Nuvio</button></div>
+      `;
+    }
+    return `
+      <div style="font-weight:700;font-size:14px;">Fontes disponíveis (${streams.length})</div>
+      ${streams.slice(0, 20).map((st) => `
+        <div class="nuvio-stream-row ${st.isDirect ? 'direct' : ''}">
+          <div class="nuvio-stream-text">
+            <strong>${esc(st.addonName)} · ${esc(st.title)}</strong>
+            <span>${esc(st.meta)}</span>
+          </div>
+          ${st.isDirect
+            ? `<button class="btn btn-primary btn-sm" data-play-url="${esc(st.url)}" data-play-title="${esc(title)}" data-play-poster="${esc(poster || '')}" data-play-kind="${esc(kind)}" data-play-id="${esc(id)}">▶ Reproduzir</button>`
+            : `<a class="btn btn-secondary btn-sm" href="${esc(st.externalUrl)}" target="_blank" rel="noopener">Abrir ↗</a>`}
+        </div>
+      `).join('')}
+    `;
+  }
+
   function renderMoviesView() {
-    const chips = ['Todos', ...MOVIE_GENRES].map((g) => {
+    const src = state.activeMovieSource || 'all';
+    const localCount = (state.catalog.movies || []).length;
+    const nuvioCount = window.RMFNuvio ? window.RMFNuvio.getBaseMovies().length : 0;
+    if ($('movieSourceChips')) {
+      $('movieSourceChips').innerHTML = [
+        ['all', `Todos (${localCount + nuvioCount})`],
+        ['nuvio', `Biblioteca Nuvio (${nuvioCount})`],
+        ['local', `Catálogo Local (${localCount})`],
+      ].map(([v, lbl]) => `<button class="chip ${src === v ? 'active' : ''}" data-msrc="${v}">${esc(lbl)}</button>`).join('');
+    }
+
+    const q = state.searchQuery.trim().toLowerCase();
+    const baseList = getAllMovies(src, q);
+    const dynamicGenres = [...new Set([...MOVIE_GENRES, ...baseList.map((m) => m.genre).filter(Boolean)])];
+    const chips = ['Todos', ...dynamicGenres].map((g) => {
       const val = g === 'Todos' ? '' : g;
       return `<button class="chip ${state.activeMovieGenre === val ? 'active' : ''}" data-mgenre="${esc(val)}">${esc(g)}</button>`;
     });
     $('movieGenreChips').innerHTML = chips.join('');
 
-    const q = state.searchQuery.trim().toLowerCase();
-    const list = state.catalog.movies.filter((m) => {
+    const list = baseList.filter((m) => {
       if (state.activeMovieGenre && (m.genre || '').toLowerCase() !== state.activeMovieGenre.toLowerCase()) return false;
-      if (q && !`${m.title} ${m.genre} ${m.synopsis} ${m.year}`.toLowerCase().includes(q)) return false;
+      if (q && !`${m.title} ${m.genre} ${m.synopsis || ''} ${m.year || ''}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
+    const isLoading = window.RMFNuvio && window.RMFNuvio.isLoading();
     $('moviesGrid').innerHTML = list.length
       ? list.map((m) => renderPosterCard(m, 'movie')).join('')
-      : '<div class="empty-state" style="grid-column:1/-1;">Nenhum filme nesta categoria. Clique em "+ Novo Filme" para cadastrar.</div>';
+      : `<div class="empty-state" style="grid-column:1/-1;">${isLoading ? 'Carregando filmes da Biblioteca Nuvio...' : 'Nenhum filme nesta categoria.'}</div>`;
+
+    if ($('moviesLoadMoreWrap')) {
+      $('moviesLoadMoreWrap').innerHTML = (window.RMFNuvio && window.RMFNuvio.isEnabled() && src !== 'local')
+        ? '<button class="btn btn-secondary" data-nuvio-more="movie">+ Carregar mais filmes (Nuvio +50)</button>'
+        : '';
+    }
   }
 
   function renderSeriesView() {
+    const src = state.activeSeriesSource || 'all';
+    const localCount = (state.catalog.series || []).length;
+    const nuvioCount = window.RMFNuvio ? window.RMFNuvio.getBaseSeries().length : 0;
+    if ($('seriesSourceChips')) {
+      $('seriesSourceChips').innerHTML = [
+        ['all', `Todas (${localCount + nuvioCount})`],
+        ['nuvio', `Biblioteca Nuvio (${nuvioCount})`],
+        ['local', `Catálogo Local (${localCount})`],
+      ].map(([v, lbl]) => `<button class="chip ${src === v ? 'active' : ''}" data-ssrc="${v}">${esc(lbl)}</button>`).join('');
+    }
+
     const q = state.searchQuery.trim().toLowerCase();
-    const list = state.catalog.series.filter((s) => {
-      if (q && !`${s.name} ${s.description} ${s.genre} ${s.year}`.toLowerCase().includes(q)) return false;
+    const baseList = getAllSeries(src, q);
+    if ($('seriesGenreChips')) {
+      const sGenres = ['Todos', ...new Set(baseList.map((s) => s.genre).filter(Boolean))];
+      $('seriesGenreChips').innerHTML = sGenres.map((g) => {
+        const val = g === 'Todos' ? '' : g;
+        return `<button class="chip ${state.activeSeriesGenre === val ? 'active' : ''}" data-sgenre="${esc(val)}">${esc(g)}</button>`;
+      }).join('');
+    }
+
+    const list = baseList.filter((s) => {
+      if (state.activeSeriesGenre && (s.genre || '').toLowerCase() !== state.activeSeriesGenre.toLowerCase()) return false;
+      if (q && !`${s.name} ${s.description || ''} ${s.genre || ''} ${s.year || ''}`.toLowerCase().includes(q)) return false;
       return true;
     });
+    const isLoading = window.RMFNuvio && window.RMFNuvio.isLoading();
     $('seriesGrid').innerHTML = list.length
       ? list.map((s) => renderPosterCard(s, 'series')).join('')
-      : '<div class="empty-state" style="grid-column:1/-1;">Nenhuma série encontrada. Clique em "+ Nova Série" para cadastrar.</div>';
+      : `<div class="empty-state" style="grid-column:1/-1;">${isLoading ? 'Carregando séries da Biblioteca Nuvio...' : 'Nenhuma série encontrada.'}</div>`;
+
+    if ($('seriesLoadMoreWrap')) {
+      $('seriesLoadMoreWrap').innerHTML = (window.RMFNuvio && window.RMFNuvio.isEnabled() && src !== 'local')
+        ? '<button class="btn btn-secondary" data-nuvio-more="series">+ Carregar mais séries (Nuvio +50)</button>'
+        : '';
+    }
   }
 
   // =========================================================
@@ -1014,45 +1189,73 @@
     const container = $('detailContent');
 
     if (ctx.kind === 'movie') {
-      const m = state.catalog.movies.find((x) => x.id === ctx.id);
+      const m = findMovieById(ctx.id);
       if (!m) { switchView('movies'); return; }
       const favKey = `movie:${m.id}`;
       const isFav = state.favorites.has(favKey);
-      const prog = state.progress[m.url];
+      const prog = m.url ? state.progress[m.url] : null;
       const resumeLabel = prog && prog.time > 10 ? `▶ Continuar (${Math.floor(prog.time / 60)} min)` : '▶ Assistir Filme';
 
       container.innerHTML = `
-        <div class="detail-layout">
+        <div class="detail-layout" ${m.imdbId ? `data-imdb-id="${esc(m.imdbId)}"` : ''}>
           <img class="detail-poster" src="${esc(m.poster)}" alt="${esc(m.title)}" />
           <div class="detail-info">
             <div class="badge-row" style="margin-bottom:10px;">
-              <span class="badge badge-warn">Classificação: ${esc(m.rating || 'L')}</span>
+              ${m.isNuvio ? '<span class="badge badge-info">Biblioteca Nuvio</span>' : ''}
+              <span class="badge badge-warn">${m.isNuvio ? esc(m.rating || 'NUVIO') : `Classificação: ${esc(m.rating || 'L')}`}</span>
               <span class="badge badge-info">${esc(m.genre || 'Filmes')}</span>
               <span class="badge">${esc(m.year || '—')}</span>
-              <span class="badge">${esc(m.duration || '—')}</span>
-              <span class="badge">${m.active === false ? 'Desativado' : 'Ativo na Lista'}</span>
+              <span class="badge" id="detailRuntimeBadge">${esc(m.runtime || m.duration || '—')}</span>
+              ${!m.isNuvio ? `<span class="badge">${m.active === false ? 'Desativado' : 'Ativo na Lista'}</span>` : ''}
             </div>
             <h2>${esc(m.title)}</h2>
-            <p class="detail-desc">${esc(m.synopsis || 'Sem sinopse cadastrada.')}</p>
-            <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:18px;">
-              <strong>Idioma:</strong> ${esc(m.language || '—')} &nbsp;·&nbsp; <strong>Legendas:</strong> ${esc(m.subtitles || '—')}
+            <p class="detail-desc" id="detailDescText">${esc(m.synopsis || (m.isNuvio ? 'Carregando sinopse na Biblioteca Nuvio...' : 'Sem sinopse cadastrada.'))}</p>
+            <div id="detailExtraInfo" style="font-size:12.5px;color:var(--text-secondary);margin-bottom:16px;">
+              ${m.isNuvio
+                ? `<strong>Origem:</strong> ${esc(m.addonName || 'Addon Nuvio')}`
+                : `<strong>Idioma:</strong> ${esc(m.language || '—')} &nbsp;·&nbsp; <strong>Legendas:</strong> ${esc(m.subtitles || '—')}`}
             </div>
             <div class="toolbar-group">
-              <button class="btn btn-primary" data-play-url="${esc(m.url)}" data-play-title="${esc(m.title)}" data-play-poster="${esc(m.poster)}" data-play-kind="movie" data-play-id="${esc(m.id)}">${resumeLabel}</button>
+              ${!m.isNuvio ? `<button class="btn btn-primary" data-play-url="${esc(m.url)}" data-play-title="${esc(m.title)}" data-play-poster="${esc(m.poster)}" data-play-kind="movie" data-play-id="${esc(m.id)}">${resumeLabel}</button>` : ''}
               ${m.trailer ? `<button class="btn btn-secondary" data-play-url="${esc(m.trailer)}" data-play-title="Trailer · ${esc(m.title)}" data-play-poster="${esc(m.poster)}">Ver Trailer</button>` : ''}
               <button class="btn btn-secondary" data-toggle-fav="${esc(favKey)}">${isFav ? '★ Favorito' : '☆ Favoritar'}</button>
-              <button class="btn btn-secondary" data-edit-movie="${esc(m.id)}">Editar Filme</button>
-              <button class="btn btn-secondary" data-toggle-movie-active="${esc(m.id)}">${m.active === false ? 'Ativar' : 'Desativar'}</button>
-              <button class="btn btn-danger" data-del-movie="${esc(m.id)}">Excluir</button>
+              ${!m.isNuvio ? `
+                <button class="btn btn-secondary" data-edit-movie="${esc(m.id)}">Editar Filme</button>
+                <button class="btn btn-secondary" data-toggle-movie-active="${esc(m.id)}">${m.active === false ? 'Ativar' : 'Desativar'}</button>
+                <button class="btn btn-danger" data-del-movie="${esc(m.id)}">Excluir</button>
+              ` : ''}
             </div>
+            ${m.isNuvio ? '<div class="nuvio-streams-panel" id="webNuvioStreamsBox"><div style="font-size:12.5px;color:var(--text-secondary);">Buscando fontes nos addons Nuvio...</div></div>' : ''}
           </div>
         </div>
       `;
+
+      if (m.isNuvio && window.RMFNuvio) {
+        const reqId = m.id;
+        window.RMFNuvio.fetchMeta(m).then((meta) => {
+          if (!state.currentDetail || state.currentDetail.id !== reqId || !meta) return;
+          if ($('detailDescText') && meta.description) $('detailDescText').textContent = meta.description;
+          if ($('detailRuntimeBadge') && meta.runtime) $('detailRuntimeBadge').textContent = meta.runtime;
+          if ($('detailExtraInfo')) {
+            const bits = [`<strong>Origem:</strong> ${esc(m.addonName || 'Addon Nuvio')}`];
+            if (Array.isArray(meta.director) && meta.director.length) bits.push(`<strong>Direção:</strong> ${esc(meta.director.slice(0, 2).join(', '))}`);
+            if (Array.isArray(meta.cast) && meta.cast.length) bits.push(`<strong>Elenco:</strong> ${esc(meta.cast.slice(0, 4).join(', '))}`);
+            if (Array.isArray(meta.trailers) && meta.trailers[0] && meta.trailers[0].source) {
+              bits.push(`<a href="https://www.youtube.com/watch?v=${esc(meta.trailers[0].source)}" target="_blank" rel="noopener" style="color:var(--accent);">Trailer YouTube ↗</a>`);
+            }
+            $('detailExtraInfo').innerHTML = bits.join(' &nbsp;·&nbsp; ');
+          }
+        });
+        window.RMFNuvio.fetchStreams('movie', m.nuvioId, findLocalWebStreams('movie', m.title, 0, 0)).then((streams) => {
+          if (!state.currentDetail || state.currentDetail.id !== reqId) return;
+          if ($('webNuvioStreamsBox')) $('webNuvioStreamsBox').innerHTML = renderWebNuvioStreamsHtml(streams, m.title, m.poster, 'movie', m.id);
+        });
+      }
       return;
     }
 
     // Series detail page with Seasons & Episodes!
-    const s = state.catalog.series.find((x) => x.id === ctx.id);
+    const s = findSeriesById(ctx.id);
     if (!s) { switchView('series'); return; }
     const favKey = `series:${s.id}`;
     const isFav = state.favorites.has(favKey);
@@ -1060,63 +1263,87 @@
     const activeSeason = seasons.find((se) => se.number === ctx.seasonNum) || seasons[0];
 
     container.innerHTML = `
-      <div class="detail-layout">
+      <div class="detail-layout" ${s.imdbId ? `data-imdb-id="${esc(s.imdbId)}"` : ''}>
         <img class="detail-poster" src="${esc(s.poster)}" alt="${esc(s.name)}" />
         <div class="detail-info">
           <div class="badge-row" style="margin-bottom:10px;">
-            <span class="badge badge-warn">Classificação: ${esc(s.rating || 'L')}</span>
+            ${s.isNuvio ? '<span class="badge badge-info">Biblioteca Nuvio</span>' : ''}
+            <span class="badge badge-warn">${s.isNuvio ? esc(s.rating || 'NUVIO') : `Classificação: ${esc(s.rating || 'L')}`}</span>
             <span class="badge badge-info">${esc(s.genre || 'Série')}</span>
             <span class="badge">${esc(s.year || '—')}</span>
             <span class="badge">${seasons.length} Temporada(s)</span>
-            <span class="badge">${s.active === false ? 'Desativada' : 'Ativa na Lista'}</span>
+            ${!s.isNuvio ? `<span class="badge">${s.active === false ? 'Desativada' : 'Ativa na Lista'}</span>` : ''}
           </div>
           <h2>${esc(s.name)}</h2>
-          <p class="detail-desc">${esc(s.description || 'Sem descrição cadastrada.')}</p>
-          <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:18px;">
-            <strong>Idioma:</strong> ${esc(s.language || '—')} &nbsp;·&nbsp; <strong>Legendas:</strong> ${esc(s.subtitles || '—')}
+          <p class="detail-desc" id="detailDescText">${esc(s.description || (s.isNuvio ? 'Carregando temporadas e episódios na Biblioteca Nuvio...' : 'Sem descrição cadastrada.'))}</p>
+          <div id="detailExtraInfo" style="font-size:12.5px;color:var(--text-secondary);margin-bottom:18px;">
+            ${s.isNuvio
+              ? `<strong>Origem:</strong> ${esc(s.addonName || 'Addon Nuvio')}`
+              : `<strong>Idioma:</strong> ${esc(s.language || '—')} &nbsp;·&nbsp; <strong>Legendas:</strong> ${esc(s.subtitles || '—')}`}
           </div>
           <div class="toolbar-group">
-            <button class="btn btn-primary" data-add-season-for="${esc(s.id)}">+ Nova Temporada</button>
-            <button class="btn btn-secondary" data-add-episode-for="${esc(s.id)}" data-season="${activeSeason ? activeSeason.number : 1}">+ Novo Episódio</button>
+            ${!s.isNuvio ? `
+              <button class="btn btn-primary" data-add-season-for="${esc(s.id)}">+ Nova Temporada</button>
+              <button class="btn btn-secondary" data-add-episode-for="${esc(s.id)}" data-season="${activeSeason ? activeSeason.number : 1}">+ Novo Episódio</button>
+            ` : ''}
             <button class="btn btn-secondary" data-toggle-fav="${esc(favKey)}">${isFav ? '★ Favorita' : '☆ Favoritar'}</button>
-            <button class="btn btn-secondary" data-edit-series="${esc(s.id)}">Editar Série</button>
-            <button class="btn btn-secondary" data-toggle-series-active="${esc(s.id)}">${s.active === false ? 'Ativar' : 'Desativar'}</button>
-            <button class="btn btn-danger" data-del-series="${esc(s.id)}">Excluir Série</button>
+            ${!s.isNuvio ? `
+              <button class="btn btn-secondary" data-edit-series="${esc(s.id)}">Editar Série</button>
+              <button class="btn btn-secondary" data-toggle-series-active="${esc(s.id)}">${s.active === false ? 'Ativar' : 'Desativar'}</button>
+              <button class="btn btn-danger" data-del-series="${esc(s.id)}">Excluir Série</button>
+            ` : ''}
           </div>
         </div>
       </div>
+
+      ${s.isNuvio ? '<div class="nuvio-streams-panel" id="webNuvioStreamsBox" style="display:none;margin-bottom:16px;"></div>' : ''}
 
       <div class="toolbar">
         <div class="toolbar-group">
           ${seasons.map((se) => `
             <button class="chip ${activeSeason && se.number === activeSeason.number ? 'active' : ''}" data-select-season="${se.number}">${esc(se.title || 'Temporada ' + se.number)} (${se.episodes.length})</button>
-          `).join('') || '<span style="color:var(--text-muted)">Nenhuma temporada cadastrada ainda.</span>'}
+          `).join('') || `<span style="color:var(--text-muted)">${s.isNuvio ? 'Carregando temporadas...' : 'Nenhuma temporada cadastrada ainda.'}</span>`}
         </div>
       </div>
 
       <div class="episode-list">
         ${activeSeason && activeSeason.episodes.length ? activeSeason.episodes.map((ep) => {
           const epTitle = `${s.name} S${String(activeSeason.number).padStart(2, '0')} E${String(ep.number).padStart(2, '0')} · ${ep.title}`;
-          const prog = state.progress[ep.url];
+          const prog = ep.url ? state.progress[ep.url] : null;
           const pct = prog && prog.duration ? Math.round((prog.time / prog.duration) * 100) : 0;
           return `
             <div class="episode-row" style="${ep.active === false ? 'opacity:0.48' : ''}">
               <div>
                 <strong>E${String(ep.number).padStart(2, '0')} — ${esc(ep.title)}</strong>
                 <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
-                  Duração: ${esc(ep.duration || '—')} ${pct > 2 ? `· Assistido ${pct}%` : ''} ${ep.active === false ? '· Desativado' : ''}
+                  ${s.isNuvio ? esc(ep.released || ep.overview || 'Episódio Nuvio') : `Duração: ${esc(ep.duration || '—')} ${pct > 2 ? `· Assistido ${pct}%` : ''} ${ep.active === false ? '· Desativado' : ''}`}
                 </div>
               </div>
               <div class="toolbar-group">
-                <button class="btn btn-primary btn-sm" data-play-url="${esc(ep.url)}" data-play-title="${esc(epTitle)}" data-play-poster="${esc(s.poster)}" data-play-kind="episode" data-play-id="${esc(s.id)}">▶ Assistir</button>
-                <button class="btn btn-secondary btn-sm" data-edit-ep="${esc(s.id)}|${activeSeason.number}|${ep.number}">Editar</button>
-                <button class="btn btn-danger btn-sm" data-del-ep="${esc(s.id)}|${activeSeason.number}|${ep.number}">Excluir</button>
+                ${s.isNuvio
+                  ? `<button class="btn btn-primary btn-sm" data-nuvio-ep-streams="${esc(ep.id || `${s.nuvioId}:${activeSeason.number}:${ep.number}`)}" data-ep-label="${esc(epTitle)}" data-ep-sea="${activeSeason.number}" data-ep-num="${ep.number}">▶ Fontes / Assistir</button>`
+                  : `
+                    <button class="btn btn-primary btn-sm" data-play-url="${esc(ep.url)}" data-play-title="${esc(epTitle)}" data-play-poster="${esc(s.poster)}" data-play-kind="episode" data-play-id="${esc(s.id)}">▶ Assistir</button>
+                    <button class="btn btn-secondary btn-sm" data-edit-ep="${esc(s.id)}|${activeSeason.number}|${ep.number}">Editar</button>
+                    <button class="btn btn-danger btn-sm" data-del-ep="${esc(s.id)}|${activeSeason.number}|${ep.number}">Excluir</button>
+                  `}
               </div>
             </div>
           `;
-        }).join('') : '<div class="empty-state">Nenhum episódio nesta temporada. Clique em "+ Novo Episódio".</div>'}
+        }).join('') : `<div class="empty-state">${s.isNuvio ? 'Carregando episódios na Biblioteca Nuvio...' : 'Nenhum episódio nesta temporada. Clique em "+ Novo Episódio".'}</div>`}
       </div>
     `;
+
+    if (s.isNuvio && window.RMFNuvio && seasons.length === 0) {
+      const reqId = s.id;
+      window.RMFNuvio.fetchMeta(s).then((meta) => {
+        if (!state.currentDetail || state.currentDetail.id !== reqId) return;
+        if (meta && s.seasons && s.seasons.length > 0) {
+          state.currentDetail.seasonNum = s.seasons[0].number;
+          renderDetailPage();
+        }
+      });
+    }
   }
 
   // =========================================================
@@ -2132,7 +2359,9 @@
     const chRows = [];
     const vodCards = [];
     for (const key of state.favorites) {
-      const [kind, id] = key.split(':');
+      const ci = key.indexOf(':');
+      const kind = ci >= 0 ? key.slice(0, ci) : key;
+      const id = ci >= 0 ? key.slice(ci + 1) : '';
       if (kind === 'ch') {
         const ch = state.channels.find((x) => x.id === id);
         if (ch) {
@@ -2150,10 +2379,10 @@
           `);
         }
       } else if (kind === 'movie') {
-        const m = state.catalog.movies.find((x) => x.id === id);
+        const m = findMovieById(id);
         if (m) vodCards.push(renderPosterCard(m, 'movie'));
       } else if (kind === 'series') {
-        const s = state.catalog.series.find((x) => x.id === id);
+        const s = findSeriesById(id);
         if (s) vodCards.push(renderPosterCard(s, 'series'));
       }
     }
@@ -2376,6 +2605,57 @@
         state.page = 1;
         populateCategoryNavs();
         switchView('channels');
+        return;
+      }
+
+      // Nuvio / Local source filters & series genre chip
+      if (btn.dataset.msrc) {
+        state.activeMovieSource = btn.dataset.msrc;
+        state.activeMovieGenre = '';
+        renderMoviesView();
+        return;
+      }
+      if (btn.dataset.ssrc) {
+        state.activeSeriesSource = btn.dataset.ssrc;
+        state.activeSeriesGenre = '';
+        renderSeriesView();
+        return;
+      }
+      if (btn.dataset.sgenre !== undefined) {
+        state.activeSeriesGenre = btn.dataset.sgenre;
+        renderSeriesView();
+        return;
+      }
+      if (btn.dataset.nuvioMore && window.RMFNuvio) {
+        const kind = btn.dataset.nuvioMore;
+        btn.disabled = true;
+        btn.textContent = 'Carregando...';
+        window.RMFNuvio.loadMore(kind).then((added) => {
+          toast(added > 0 ? `+${added} novos títulos carregados!` : 'Sem novos títulos nesta página.');
+        });
+        return;
+      }
+      if (btn.dataset.nuvioEpStreams && window.RMFNuvio) {
+        const s = state.currentDetail && findSeriesById(state.currentDetail.id);
+        if (!s) return;
+        const box = $('webNuvioStreamsBox');
+        if (box) {
+          box.style.display = 'flex';
+          box.innerHTML = '<div style="font-size:12.5px;color:var(--text-secondary);">Buscando fontes para este episódio nos addons Nuvio...</div>';
+          box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        const seaNum = parseInt(btn.dataset.epSea || '1', 10);
+        const epNum = parseInt(btn.dataset.epNum || '1', 10);
+        const epLabel = btn.dataset.epLabel || s.name;
+        const reqId = s.id;
+        window.RMFNuvio.fetchStreams('series', btn.dataset.nuvioEpStreams, findLocalWebStreams('series', s.name, seaNum, epNum)).then((streams) => {
+          if (!state.currentDetail || state.currentDetail.id !== reqId) return;
+          const b = $('webNuvioStreamsBox');
+          if (b) {
+            b.style.display = 'flex';
+            b.innerHTML = renderWebNuvioStreamsHtml(streams, epLabel, s.poster, 'episode', s.id);
+          }
+        });
         return;
       }
 
@@ -2611,16 +2891,31 @@
 
     // Search input (debounced smart search across current view)
     let searchTimer = null;
+    let nuvioSearchTimer = null;
     $('searchInput').addEventListener('input', (e) => {
       clearTimeout(searchTimer);
+      clearTimeout(nuvioSearchTimer);
       searchTimer = setTimeout(() => {
         state.searchQuery = e.target.value;
         state.page = 1;
         if (state.activeView === 'home' && state.searchQuery.trim()) {
           switchView('channels');
         } else if (state.activeView === 'channels') renderChannels();
-        else if (state.activeView === 'movies') renderMoviesView();
-        else if (state.activeView === 'series') renderSeriesView();
+        else if (state.activeView === 'movies') {
+          renderMoviesView();
+          if (window.RMFNuvio) {
+            const q = state.searchQuery.trim();
+            if (q.length < 3) window.RMFNuvio.searchRemote('movie', '');
+            else nuvioSearchTimer = setTimeout(() => window.RMFNuvio.searchRemote('movie', q), 350);
+          }
+        } else if (state.activeView === 'series') {
+          renderSeriesView();
+          if (window.RMFNuvio) {
+            const q = state.searchQuery.trim();
+            if (q.length < 3) window.RMFNuvio.searchRemote('series', '');
+            else nuvioSearchTimer = setTimeout(() => window.RMFNuvio.searchRemote('series', q), 350);
+          }
+        }
       }, 180);
     });
 
@@ -3044,5 +3339,12 @@
   // Boot
   applyWebThemeAndA11y();
   bindEvents();
+  window.addEventListener('rmf-nuvio-updated', () => {
+    updateStats();
+    if (state.activeView === 'home') renderHomeView();
+    else if (state.activeView === 'movies') renderMoviesView();
+    else if (state.activeView === 'series') renderSeriesView();
+    else if (state.activeView === 'favorites') renderFavoritesView();
+  });
   loadAllData();
 })();

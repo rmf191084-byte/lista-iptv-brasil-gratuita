@@ -453,6 +453,7 @@
     const jobs = [];
     for (const addon of cfg.addons) {
       if (!addon || addon.enabled === false || !Array.isArray(addon.catalogs)) continue;
+      if (isMixedContentBlocked(addon.url)) continue;
       const base = addonBaseUrl(addon.url);
       let mCount = 0;
       let sCount = 0;
@@ -541,7 +542,7 @@
       const targetAdId = parts[1];
       const targetCatId = parts.slice(2).join(':');
       const ad = cfg.addons.find((a) => a && a.id === targetAdId && a.enabled !== false);
-      if (ad) {
+      if (ad && !isMixedContentBlocked(ad.url)) {
         jobs.push({
           addon: ad,
           bucketKey: rk,
@@ -556,6 +557,7 @@
       const gSkip = kind === 'movie' ? store.movieSkip : store.seriesSkip;
       for (const addon of cfg.addons) {
         if (!addon || addon.enabled === false || !Array.isArray(addon.catalogs)) continue;
+        if (isMixedContentBlocked(addon.url)) continue;
         const cat = addon.catalogs.find((c) => c && c.type === kind && c.id);
         if (cat) {
           const bKey = addon.id === 'com.linvo.cinemeta' ? cat.id : `addon:${addon.id}:${cat.id}`;
@@ -606,6 +608,7 @@
     const jobs = [];
     for (const addon of cfg.addons) {
       if (!addon || addon.enabled === false || !Array.isArray(addon.catalogs)) continue;
+      if (isMixedContentBlocked(addon.url)) continue;
       const cat = addon.catalogs.find((c) => c && c.type === kind && c.id);
       if (cat) {
         jobs.push({
@@ -674,7 +677,7 @@
     const kind = item.id.startsWith('nuvio:series:') ? 'series' : 'movie';
     const cinUrl = `https://v3-cinemeta.strem.io/meta/${kind}/${encodeURIComponent(item.nuvioId)}.json`;
     const srcAddon = cfg.addons.find((a) => a && addonBaseUrl(a.url) === item.addonBase);
-    const urls = (srcAddon && addonHasResource(srcAddon, 'meta', kind))
+    const urls = (srcAddon && !isMixedContentBlocked(srcAddon.url) && addonHasResource(srcAddon, 'meta', kind))
       ? [`${item.addonBase}/meta/${kind}/${encodeURIComponent(item.nuvioId)}.json`, cinUrl]
       : [cinUrl];
 
@@ -717,6 +720,7 @@
     const jobs = [];
     for (const addon of cfg.addons) {
       if (!addon || addon.enabled === false) continue;
+      if (isMixedContentBlocked(addon.url)) continue;
       if (!addonMatchesId(addon, 'stream', kind, streamId)) continue;
       jobs.push({
         addon,
@@ -803,7 +807,7 @@
     setStatus('Conectando na conta Stremio...', false);
     const loginResp = await fetch('https://api.strem.io/api/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       body: JSON.stringify({ type: 'Auth', email: em, password: pw }),
     });
     const loginData = await loginResp.json();
@@ -814,7 +818,7 @@
     }
     const colResp = await fetch('https://api.strem.io/api/addonCollectionGet', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       body: JSON.stringify({ type: 'AddonCollectionGet', authKey, update: true }),
     });
     const colData = await colResp.json();
@@ -829,7 +833,6 @@
       const tUrl = normalizeManifestUrl(entry && entry.transportUrl);
       if (!m || !m.id || !tUrl) continue;
       if (m.id === 'org.stremio.watchhub' || m.id === 'org.stremio.local') continue;
-      if (isMixedContentBlocked(tUrl)) continue;
       const addon = {
         id: String(m.id),
         name: String(m.name || m.id),
@@ -953,6 +956,23 @@
         setStatus(val ? `Servidor Stremio salvo: ${val}` : 'Servidor Stremio removido.', false);
       });
     }
+    if ($('webSendIntegToTvBtn')) {
+      $('webSendIntegToTvBtn').addEventListener('click', async () => {
+        const input = $('webSendTvRoomCode');
+        const code = (input && input.value) || '';
+        const btn = $('webSendIntegToTvBtn');
+        btn.disabled = true;
+        setStatus('Enviando addons e servidor para a Smart TV...', false);
+        try {
+          const res = await sendIntegrationsToTv(code);
+          setStatus(`✓ Enviado para a TV (${res.code}): ${res.count} addon(s)${res.serverUrl ? ' + Servidor Stremio!' : '!'}`, false);
+        } catch (err) {
+          setStatus(err.message || 'Falha ao enviar configuracoes para a TV', true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
     if ($('webImportNuvioBatchBtn')) {
       $('webImportNuvioBatchBtn').addEventListener('click', async () => {
         const area = $('webNuvioBatchUrls');
@@ -983,6 +1003,131 @@
     }
   }
 
+  function tvUtf8Bytes(str) {
+    return Array.from(new TextEncoder().encode(String(str || '')));
+  }
+
+  function tvEncodeVarLen(len) {
+    const out = [];
+    let x = len;
+    do {
+      let d = x % 128;
+      x = Math.floor(x / 128);
+      if (x > 0) d |= 128;
+      out.push(d);
+    } while (x > 0);
+    return out;
+  }
+
+  function tvMqttStr(str) {
+    const b = tvUtf8Bytes(str);
+    return [(b.length >> 8) & 0xff, b.length & 0xff, ...b];
+  }
+
+  function tvMqttPacket(typeByte, body) {
+    return new Uint8Array([typeByte, ...tvEncodeVarLen(body.length), ...body]).buffer;
+  }
+
+  function buildCompactAddonsForTv() {
+    const out = [];
+    for (const a of cfg.addons) {
+      if (!a || a.enabled === false || !a.id || !a.url) continue;
+      if (a.id === 'org.stremio.watchhub' || a.id === 'org.stremio.local') continue;
+      const catalogs = Array.isArray(a.catalogs)
+        ? a.catalogs.filter((c) => c && c.type && c.id).map((c) => ({
+            type: String(c.type),
+            id: String(c.id),
+            name: String(c.name || c.id),
+          }))
+        : [];
+      out.push({
+        id: String(a.id),
+        name: String(a.name || a.id),
+        url: String(a.url),
+        resources: Array.isArray(a.resources) ? a.resources : ['catalog', 'meta', 'stream'],
+        types: Array.isArray(a.types) ? a.types : ['movie', 'series'],
+        idPrefixes: Array.isArray(a.idPrefixes) ? a.idPrefixes : null,
+        catalogs,
+      });
+    }
+    return out;
+  }
+
+  function sendIntegrationsToTv(roomCode) {
+    const cleanCode = String(roomCode || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    if (cleanCode.length < 4) {
+      return Promise.reject(new Error('Digite o codigo exibido na TV (ex.: RMF-K7M4P9).'));
+    }
+    const addons = buildCompactAddonsForTv();
+    const serverUrl = String(cfg.stremioServerUrl || '').trim().replace(/\/+$/, '');
+    const sender = 'web_integ_' + Math.random().toString(36).slice(2, 10);
+    const topic = 'rmfplay/sync/' + cleanCode;
+    const payloadJson = JSON.stringify({
+      sender,
+      action: 'sync_integrations',
+      addons,
+      stremioServerUrl: serverUrl,
+    });
+
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      let ws = null;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        try { if (ws) ws.close(); } catch (_) {}
+        reject(new Error('Tempo esgotado ao conectar com a TV. Confirme se o codigo esta ativo na tela.'));
+      }, 10000);
+
+      function fail(err) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        try { if (ws) ws.close(); } catch (_) {}
+        reject(err instanceof Error ? err : new Error(String(err || 'Erro ao enviar para a TV.')));
+      }
+
+      try {
+        ws = new WebSocket('wss://broker.emqx.io:8084/mqtt', 'mqtt');
+        ws.binaryType = 'arraybuffer';
+      } catch (err) {
+        fail(new Error('Nao foi possivel abrir conexao WebSocket com a TV.'));
+        return;
+      }
+
+      ws.onopen = () => {
+        const connectBody = [0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x3c, ...tvMqttStr(sender)];
+        ws.send(tvMqttPacket(0x10, connectBody));
+      };
+
+      ws.onmessage = (ev) => {
+        const data = new Uint8Array(ev.data);
+        if (data.length < 4) return;
+        const ptype = data[0] & 0xf0;
+        if (ptype === 0x20) {
+          if (data[3] !== 0) {
+            fail(new Error('Canal de pareamento recusou a conexao (codigo ' + data[3] + ').'));
+            return;
+          }
+          const pubBody = [...tvMqttStr(topic), ...tvUtf8Bytes(payloadJson)];
+          ws.send(tvMqttPacket(0x30, pubBody));
+          try { ws.send(new Uint8Array([0xe0, 0x00]).buffer); } catch (_) {}
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            setTimeout(() => { try { ws.close(); } catch (_) {} }, 150);
+            resolve({ code: cleanCode, count: addons.length, serverUrl });
+          }
+        }
+      };
+
+      ws.onerror = () => fail(new Error('Erro de rede ao enviar configuracoes para a TV.'));
+      ws.onclose = () => {
+        if (!settled) fail(new Error('Conexao encerrada antes do envio para a TV.'));
+      };
+    });
+  }
+
   window.RMFNuvio = {
     isEnabled: () => cfg.enabled,
     isLoading: () => store.loading,
@@ -1009,6 +1154,7 @@
     installAddon,
     installPublicDomainPreset,
     importStremioAccount,
+    sendIntegrationsToTv,
     syncLibrary,
     loadMore,
     searchRemote,

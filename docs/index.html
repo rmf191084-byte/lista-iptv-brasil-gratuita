@@ -459,6 +459,14 @@
                         <button type="button" class="btn btn-secondary btn-sm" id="webSaveStremioServerBtn">Salvar Servidor</button>
                       </div>
                     </div>
+                    <div class="stremio-sub-box">
+                      <strong>Enviar Addons e Servidor para a Smart TV (1 clique)</strong>
+                      <span>Na TV, abra <strong>Ajustes → Integrações → Gerar Código</strong>, digite o código abaixo e envie tudo sem usar o controle.</span>
+                      <div class="mm-row">
+                        <input type="text" id="webSendTvRoomCode" class="form-input" placeholder="Ex.: RMF-K7M4P9" autocomplete="off" />
+                        <button type="button" class="btn btn-primary btn-sm" id="webSendIntegToTvBtn">📺 Enviar para a TV</button>
+                      </div>
+                    </div>
                     <div id="webNuvioStatus" class="integ-status">Aguardando sincronização...</div>
                     <div id="webNuvioAddonsList" class="nuvio-addon-list"></div>
                     <details style="margin-top:4px;">
@@ -603,7 +611,7 @@
                 <h2>Sobre</h2>
               </div>
               <div style="font-size:17px;font-weight:800;">RMF PLAY</div>
-              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Criado por Robson Miranda · Versão 3.5.1 · Todos os dispositivos</div>
+              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Criado por Robson Miranda · Versão 3.6.0 · Todos os dispositivos</div>
               <p class="ott-muted-p" style="margin-bottom:14px;">Projeto 100% livre e gratuito, aberto a contribuições no GitHub. Suporta Biblioteca Nuvio &amp; Stremio (Addons e Conta Stremio), TMDB, MDBList, Media Manager, Live Sync e 9 temas visuais.</p>
               <button class="ott-full-red" id="webClearLocalBtn">🗑 Limpar favoritos e histórico deste navegador</button>
             </div>
@@ -897,7 +905,7 @@
 
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script src="nuvio-library.js?v=20261227f" defer></script>
+  <script src="nuvio-library.js?v=20261227g" defer></script>
   <script src="app.js?v=20261227h" defer></script>
   <script src="media-manager.js?v=20261227c" defer></script>
 </body>

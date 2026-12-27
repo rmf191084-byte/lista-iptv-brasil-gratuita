@@ -454,7 +454,8 @@
     try {
       var xhr = new XMLHttpRequest();
       xhr.open('POST', url, true);
-      xhr.setRequestHeader('Content-Type', 'application/json');
+      var cType = (String(url || '').indexOf('api.strem.io') >= 0) ? 'text/plain;charset=UTF-8' : 'application/json';
+      xhr.setRequestHeader('Content-Type', cType);
       xhr.timeout = 24000;
       xhr.onload = function () {
         if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) onOk(xhr.responseText);
@@ -2673,7 +2674,7 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.5.1 · Samsung Tizen</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.6.0 · Samsung Tizen</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Biblioteca Nuvio &amp; Stremio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +
@@ -2860,7 +2861,11 @@
                 '<div class="integ-sub">Filmes vao para Filmes e Series vao para Series · Carrosseis por categoria</div>' +
               '</div>' +
             '</div>' +
-            '<button class="set-option-bar focusable' + (nuvOn ? ' selected' : '') + '" data-zone="settings-right" data-toggle-pref="useNuvio"><span>Ativar Biblioteca Nuvio &amp; Stremio</span><span class="set-check">' + (nuvOn ? 'Ativo ✓' : 'Desativado') + '</span></button>' +
+            '<div class="set-pane-heading" style="margin-top:4px;">Configuracao Rapida pelo PC ou Celular (sem digitar no controle!)</div>' +
+            '<div class="set-pane-sub" id="tvIntegSyncStatus">' + esc(state.syncRoom ? ((state.syncConnected ? 'Conectado! Digite o codigo ' + state.syncRoom + ' no PC ou Celular.' : 'Conectando sala ' + state.syncRoom + '...')) : 'Gere um codigo e envie seus addons e servidor pelo Painel Web ou PowerShell.') + '</div>' +
+            (state.syncRoom ? '<div class="set-option-bar selected"><span>Codigo da TV</span><span class="set-check" style="font-size:22px;letter-spacing:0.08em;">' + esc(state.syncRoom) + '</span></div>' : '') +
+            '<button class="pill-action-btn primary focusable" data-zone="settings-right" id="btnStartIntegSync">' + (state.syncRoom ? '🔄 Gerar Novo Codigo' : '📡 Gerar Codigo para Receber do PC/Celular') + '</button>' +
+            '<button class="set-option-bar focusable' + (nuvOn ? ' selected' : '') + '" data-zone="settings-right" data-toggle-pref="useNuvio" style="margin-top:10px;"><span>Ativar Biblioteca Nuvio &amp; Stremio</span><span class="set-check">' + (nuvOn ? 'Ativo ✓' : 'Desativado') + '</span></button>' +
             '<div class="set-pane-sub">' + esc(state.nuvioSyncStatus) + '</div>' +
             '<input type="text" id="cfgNuvioAddonUrl" class="form-bar-input focusable" data-zone="settings-right" placeholder="http://SEU_IP:PORTA/manifest.json ou https://.../manifest.json" value="" />' +
             '<div class="pin-fields-row">' +
@@ -2876,7 +2881,10 @@
             '<button class="pill-action-btn primary focusable" data-zone="settings-right" id="btnImportStremioAccount">' + (state.stremioImporting ? 'Importando...' : 'Importar addons Stremio') + '</button>' +
             '<div class="set-pane-heading" style="margin-top:12px;">Servidor Stremio Local (torrents / infoHash)</div>' +
             '<input type="text" id="cfgStremioServerUrl" class="form-bar-input focusable" data-zone="settings-right" placeholder="http://192.168.1.203:11470 (opcional)" value="' + esc(state.prefs.stremioServerUrl || '') + '" />' +
-            '<button class="pill-action-btn secondary focusable" data-zone="settings-right" id="btnSaveStremioServer">Salvar Servidor Stremio</button>' +
+            '<div class="pin-fields-row">' +
+              '<button class="pill-action-btn secondary focusable" data-zone="settings-right" id="btnSaveStremioServer">Salvar Servidor Stremio</button>' +
+              '<button class="pill-action-btn secondary focusable" data-zone="settings-right" id="btnUseDefaultPcStremio">Usar PC (192.168.1.203:11470)</button>' +
+            '</div>' +
             '<div class="nuvio-addon-list">' + nuvListHtml + '</div>' +
           '</div>' +
           '<div class="integ-group-card">' +
@@ -3907,6 +3915,24 @@
       showToast(srvRaw ? ('Servidor Stremio salvo: ' + srvRaw) : 'Servidor Stremio removido.');
       return;
     }
+    if (id === 'btnUseDefaultPcStremio') {
+      state.prefs.stremioServerUrl = 'http://192.168.1.203:11470';
+      state.nuvioStreamCache = {};
+      state.nuvioLastHadTorrent = false;
+      savePrefs();
+      renderSettingsDetail();
+      setFocus($('btnUseDefaultPcStremio'));
+      showToast('Servidor Stremio definido: http://192.168.1.203:11470');
+      return;
+    }
+    if (id === 'btnStartIntegSync') {
+      var pairCode = generatePairingCode();
+      connectTvSync(pairCode);
+      renderSettingsDetail();
+      setFocus($('btnStartIntegSync'));
+      showToast('Codigo gerado: ' + pairCode + ' — digite no PC ou Celular!');
+      return;
+    }
     if (id === 'btnCycleTmdbLang') {
       var langs = ['pt-BR', 'en-US', 'es-ES'];
       var li = langs.indexOf(state.prefs.tmdbLang || 'pt-BR');
@@ -4293,6 +4319,15 @@
     showToast('Live Sync desconectado.');
   }
 
+  function generatePairingCode() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var out = 'RMF-';
+    for (var i = 0; i < 6; i++) {
+      out += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return out;
+  }
+
   function connectTvSync(roomCode) {
     disconnectTvSync();
     if (typeof window.WebSocket === 'undefined' || typeof window.Uint8Array === 'undefined') {
@@ -4330,6 +4365,9 @@
         syncPingTimer = setInterval(function () {
           try { if (state.syncWs && state.syncWs.readyState === 1) state.syncWs.send(new Uint8Array([0xc0, 0x00]).buffer); } catch (e) {}
         }, 25000);
+        if ($('tvIntegSyncStatus')) {
+          $('tvIntegSyncStatus').textContent = 'Conectado! Digite o codigo ' + roomCode + ' no PC ou Celular.';
+        }
         showToast('Live Sync conectado na sala ' + roomCode + '!');
       } else if (ptype === 0x30) {
         // PUBLISH
@@ -4340,10 +4378,13 @@
           rem += (byte & 127) * mult;
           mult *= 128;
         } while ((byte & 128) !== 0);
+        var headerEnd = pos;
         if (pos + 2 > data.length) return;
         var tLen = (data[pos] << 8) | data[pos + 1];
         pos += 2 + tLen;
-        var payload = bytesToStr(data, pos, data.length);
+        var endPos = Math.min(data.length, headerEnd + rem);
+        if (pos > endPos) return;
+        var payload = bytesToStr(data, pos, endPos);
         try {
           var msg = JSON.parse(payload);
           handleRemoteSync(msg);
@@ -4354,6 +4395,9 @@
     ws.onerror = function () {
       state.syncConnected = false;
       updateSyncBadges();
+      if ($('tvIntegSyncStatus')) {
+        $('tvIntegSyncStatus').textContent = 'Falha ao conectar no canal de pareamento.';
+      }
     };
     ws.onclose = function () {
       if (syncPingTimer) { clearInterval(syncPingTimer); syncPingTimer = null; }
@@ -4384,6 +4428,43 @@
 
   function handleRemoteSync(msg) {
     if (!msg || msg.sender === syncSenderId) return;
+    if (msg.action === 'sync_integrations') {
+      var addedCount = 0;
+      var incomingAddons = Array.isArray(msg.addons) ? msg.addons : [];
+      for (var ai = 0; ai < incomingAddons.length; ai++) {
+        var entry = incomingAddons[ai];
+        if (!entry || !entry.id || !entry.url) continue;
+        var aId = String(entry.id);
+        if (aId === 'org.stremio.watchhub' || aId === 'org.stremio.local') continue;
+        var tUrl = normalizeManifestUrl(entry.url);
+        if (!tUrl || !/^https?:\/\//i.test(tUrl)) continue;
+        mergeAddonIntoPrefs({
+          id: aId,
+          name: String(entry.name || aId),
+          resources: Array.isArray(entry.resources) ? entry.resources : ['catalog', 'meta', 'stream'],
+          types: Array.isArray(entry.types) ? entry.types : ['movie', 'series'],
+          idPrefixes: Array.isArray(entry.idPrefixes) ? entry.idPrefixes : null,
+          catalogs: Array.isArray(entry.catalogs) ? entry.catalogs : []
+        }, tUrl, aId === 'com.linvo.cinemeta');
+        addedCount++;
+      }
+      if (typeof msg.stremioServerUrl === 'string') {
+        var srv = msg.stremioServerUrl.replace(/^\s+|\s+$/g, '').replace(/\/+$/, '');
+        if (!srv || /^https?:\/\//i.test(srv)) {
+          state.prefs.stremioServerUrl = srv;
+        }
+      }
+      state.prefs.useNuvio = true;
+      state.nuvioStreamCache = {};
+      state.nuvioLastHadTorrent = false;
+      savePrefs();
+      syncNuvioLibrary(true);
+      if (state.activeView === 'settings') renderSettingsDetail();
+      var okMsg = '✓ Recebido do PC/Celular: ' + addedCount + ' addon(s)' + (state.prefs.stremioServerUrl ? ' + Servidor Stremio!' : '!');
+      if ($('tvIntegSyncStatus')) $('tvIntegSyncStatus').textContent = okMsg;
+      showToast(okMsg);
+      return;
+    }
     state.applyingRemoteSync = true;
     try {
       if (msg.url && (!state.currentPlay || state.currentPlay.url !== msg.url)) {

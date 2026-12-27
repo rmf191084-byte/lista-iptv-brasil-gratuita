@@ -3,290 +3,465 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1920, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RMF PLAY — Samsung Smart TV</title>
+  <title>RMF PLAY</title>
   <link rel="stylesheet" href="css/styles.css" />
   <script type="text/javascript" src="$WEBAPIS/webapis/webapis.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
 </head>
 <body class="theme-midnight">
-  <div id="app" class="tv-app">
-    <!-- LEFT GLASS NAVIGATION RAIL -->
-    <aside class="nav-rail" id="navRail" aria-label="Menu Principal">
-      <div class="brand-box">
-        <div class="brand-logo">▶</div>
-        <div class="brand-text">
-          <div class="brand-title">RMF</div>
-          <div class="brand-sub">PLAY · TV</div>
-        </div>
-      </div>
-
-      <nav class="nav-list" id="navList">
-        <button class="nav-item focusable active" data-zone="nav" data-view="home" id="navHome">
-          <span class="nav-icon">⌂</span>
-          <span class="nav-label">Início</span>
-        </button>
-        <button class="nav-item focusable" data-zone="nav" data-view="live" id="navLive">
-          <span class="nav-icon">📡</span>
-          <span class="nav-label">TV ao Vivo</span>
-          <span class="nav-count" id="cntLive">0</span>
-        </button>
-        <button class="nav-item focusable" data-zone="nav" data-view="movies" id="navMovies">
-          <span class="nav-icon">🎞</span>
-          <span class="nav-label">Filmes</span>
-          <span class="nav-count" id="cntMovies">0</span>
-        </button>
-        <button class="nav-item focusable" data-zone="nav" data-view="series" id="navSeries">
-          <span class="nav-icon">▶</span>
-          <span class="nav-label">Séries</span>
-          <span class="nav-count" id="cntSeries">0</span>
-        </button>
-        <button class="nav-item focusable" data-zone="nav" data-view="radios" id="navRadios">
-          <span class="nav-icon">📻</span>
-          <span class="nav-label">Rádios</span>
-          <span class="nav-count" id="cntRadios">0</span>
-        </button>
-        <button class="nav-item focusable" data-zone="nav" data-view="favorites" id="navFavorites">
-          <span class="nav-icon">♥</span>
-          <span class="nav-label">Favoritos</span>
-          <span class="nav-count" id="cntFavs">0</span>
-        </button>
-        <button class="nav-item focusable" data-zone="nav" data-view="search" id="navSearch">
-          <span class="nav-icon">🔍</span>
-          <span class="nav-label">Buscar</span>
-        </button>
-        <button class="nav-item focusable" data-zone="nav" data-view="settings" id="navSettings">
-          <span class="nav-icon">⚙</span>
-          <span class="nav-label">Ajustes</span>
-        </button>
-      </nav>
-
-      <div class="nav-footer">
-        <div class="engine-pill" id="engineBadge">Motor: ...</div>
-        <div class="clock-display" id="tvClock">--:--</div>
-      </div>
-    </aside>
-
-    <!-- MAIN CONTENT STAGE -->
-    <main class="stage" id="stage">
-      <!-- TOP STATUS BAR -->
-      <header class="topbar">
-        <div class="topbar-left">
-          <span class="playlist-pill" id="activePlaylistBadge">RMF PLAY</span>
-          <h1 class="view-title" id="viewTitle">Escolha desta noite</h1>
-          <span class="sync-pill" id="syncStatus">Sincronizando...</span>
-        </div>
-        <div class="topbar-right">
-          <span class="hint-chip"><b class="dot dot-red"></b> Favoritar</span>
-          <span class="hint-chip"><b class="dot dot-green"></b> Atualizar</span>
-          <span class="hint-chip"><b class="dot dot-yellow"></b> Buscar</span>
-          <span class="hint-chip"><b>OK</b> Abrir · <b>VOLTAR</b> Retornar</span>
-        </div>
-      </header>
-
+  <div id="app" class="ott-app">
+    <!-- MAIN FULL-BLEED SCROLL STAGE -->
+    <main class="ott-stage" id="stage">
       <!-- BOOT LOADING OVERLAY -->
       <div class="boot-loader" id="bootLoader">
+        <div class="boot-icon-box">
+          <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="3" fill="#fff" stroke="none"/><polygon points="10,8 16,11 10,14" fill="#4b82ff" stroke="none"/><line x1="8" y1="21" x2="16" y2="21" stroke="#fff" stroke-width="2.2"/></svg>
+        </div>
+        <div class="boot-title">RMF PLAY</div>
+        <div class="boot-sub" id="bootSub">Sincronizando canais, filmes, séries e guia EPG...</div>
         <div class="spinner"></div>
-        <div class="boot-title">Carregando RMF PLAY...</div>
-        <div class="boot-sub" id="bootSub">Sincronizando TV ao Vivo, Filmes VOD, Séries, Rádios e Guia EPG</div>
       </div>
 
-      <!-- VIEW: HOME (ESTILO OTT+ / CINEMA) -->
+      <!-- VIEW: INÍCIO (PRINTS 1, 8, 9, 10) -->
       <section class="view active" id="view-home">
-        <div class="home-scroll" id="homeScroll">
-          <div id="heroSlot"></div>
-          <div id="homeLiveNow"></div>
-          <div id="homeContinue"></div>
-          <div id="homeCategories"></div>
-          <div id="homeMoviesRow"></div>
-          <div id="homeSeriesRow"></div>
+        <div class="view-scroll" id="homeScroll">
+          <div class="page-wrap">
+            <!-- Top Pill Bar -->
+            <header class="ott-topbar">
+              <button class="playlist-pill focusable" data-zone="content" id="homePlaylistBtn">
+                <span class="pill-circle-icon" id="homePlaylistIcon">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                </span>
+                <span id="homePlaylistName">RMF PLAY</span>
+                <svg class="pill-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"/><polyline points="7 9 12 4 17 9"/></svg>
+              </button>
+              <div class="topbar-right-group">
+                <span class="top-clock" id="tvClock">--:--</span>
+                <button class="crown-btn focusable" data-zone="content" id="btnCrownInfo" title="RMF PLAY">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18l-2-11-4.5 4.5L12 5l-2.5 6.5L5 7 3 18z"/><line x1="3" y1="21" x2="21" y2="21"/></svg>
+                </button>
+              </div>
+            </header>
+
+            <div class="greeting-sub">Olá</div>
+            <h1 class="page-h1">Escolha desta noite</h1>
+
+            <!-- Onboarding Card (Print 1 - shown when empty) -->
+            <div id="homeEmptySlot" style="display:none;"></div>
+
+            <!-- Rich Content (Prints 8-10) -->
+            <div id="homeContentSlot">
+              <div id="heroSlot"></div>
+              <div id="homeLiveNow"></div>
+              <div id="homeContinue"></div>
+              <div id="homeTrending"></div>
+              <div id="homeCategories"></div>
+              <div id="homeRecent"></div>
+              <div id="homeSeriesRow"></div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- VIEW: LIVE TV (LISTA NUMERADA COM CORAÇÃO DE FAVORITO) -->
+      <!-- VIEW: TV AO VIVO (PRINT 11) -->
       <section class="view" id="view-live">
-        <div class="live-top-controls">
-          <div class="chip-strip" id="liveCatChips"></div>
-          <div class="pager-bar">
-            <span class="live-total-pill" id="liveGroupTitle">0 canais</span>
-            <button class="btn-tv focusable" data-zone="content" id="livePrevPage">◀ Anterior</button>
-            <span class="page-info" id="livePageInfo">1 / 1</span>
-            <button class="btn-tv focusable" data-zone="content" id="liveNextPage">Próxima ▶</button>
+        <div class="view-scroll" id="liveScroll">
+          <div class="page-wrap">
+            <header class="ott-topbar">
+              <button class="playlist-pill focusable" data-zone="content" id="livePlaylistBtn">
+                <span class="pill-circle-icon">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </span>
+                <span id="livePlaylistName">RMF PLAY</span>
+                <svg class="pill-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"/><polyline points="7 9 12 4 17 9"/></svg>
+              </button>
+              <span class="top-count" id="liveTotalTop">0 canais</span>
+            </header>
+
+            <h1 class="page-h1">TV ao vivo</h1>
+
+            <div class="search-filter-row">
+              <div class="search-pill-box">
+                <svg class="search-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="liveSearchInput" class="pill-search-input focusable" data-zone="content" placeholder="Pesquisar canais" />
+              </div>
+              <button class="filter-pill-btn focusable" data-zone="content" id="btnRegionFilter">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <span id="regionFilterLbl">Mundo</span>
+              </button>
+            </div>
+
+            <div class="chips-bar-wrap">
+              <div class="chip-strip" id="liveCatChips"></div>
+              <button class="filter-pill-btn chip-all-pin focusable" data-zone="content" id="btnLiveAllChip">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="17" x2="14" y2="17"/></svg>
+                <span>Tudo</span>
+              </button>
+            </div>
+
+            <div class="channel-list" id="liveList"></div>
+
+            <div class="pager-bar" id="livePagerBar">
+              <button class="glass-btn focusable" data-zone="content" id="livePrevPage">◀ Anterior</button>
+              <span class="page-info" id="livePageInfo">1 / 1</span>
+              <button class="glass-btn focusable" data-zone="content" id="liveNextPage">Próxima ▶</button>
+            </div>
           </div>
         </div>
-        <div class="numbered-list" id="liveList"></div>
       </section>
 
-      <!-- VIEW: MOVIES VOD -->
+      <!-- VIEW: FILMES -->
       <section class="view" id="view-movies">
-        <div class="chip-strip" id="movieGenreBar"></div>
-        <div class="poster-grid" id="moviesGrid"></div>
+        <div class="view-scroll" id="moviesScroll">
+          <div class="page-wrap">
+            <header class="ott-topbar">
+              <button class="playlist-pill focusable" data-zone="content" id="moviesPlaylistBtn">
+                <span class="pill-circle-icon">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </span>
+                <span id="moviesPlaylistName">RMF PLAY</span>
+              </button>
+              <span class="top-count" id="moviesTotalTop">0 filmes</span>
+            </header>
+            <h1 class="page-h1">Filmes</h1>
+            <div class="search-filter-row">
+              <div class="search-pill-box">
+                <svg class="search-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="movieSearchInput" class="pill-search-input focusable" data-zone="content" placeholder="Pesquisar filmes" />
+              </div>
+            </div>
+            <div class="chip-strip standalone-chips" id="movieGenreBar"></div>
+            <div class="poster-grid" id="moviesGrid"></div>
+          </div>
+        </div>
       </section>
 
-      <!-- VIEW: SERIES VOD -->
+      <!-- VIEW: SÉRIES -->
       <section class="view" id="view-series">
-        <div class="poster-grid" id="seriesGrid"></div>
-      </section>
-
-      <!-- VIEW: RADIOS & PODCASTS -->
-      <section class="view" id="view-radios">
-        <div class="live-top-controls">
-          <div class="chip-strip" id="radioCatChips"></div>
-          <div class="pager-bar">
-            <span class="live-total-pill" id="radioGroupTitle">0 rádios</span>
-            <button class="btn-tv focusable" data-zone="content" id="radioPrevPage">◀ Anterior</button>
-            <span class="page-info" id="radioPageInfo">1 / 1</span>
-            <button class="btn-tv focusable" data-zone="content" id="radioNextPage">Próxima ▶</button>
+        <div class="view-scroll" id="seriesScroll">
+          <div class="page-wrap">
+            <header class="ott-topbar">
+              <button class="playlist-pill focusable" data-zone="content" id="seriesPlaylistBtn">
+                <span class="pill-circle-icon">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </span>
+                <span id="seriesPlaylistName">RMF PLAY</span>
+              </button>
+              <span class="top-count" id="seriesTotalTop">0 séries</span>
+            </header>
+            <h1 class="page-h1">Séries</h1>
+            <div class="search-filter-row">
+              <div class="search-pill-box">
+                <svg class="search-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="seriesSearchInput" class="pill-search-input focusable" data-zone="content" placeholder="Pesquisar séries" />
+              </div>
+            </div>
+            <div class="poster-grid" id="seriesGrid"></div>
           </div>
         </div>
-        <div class="numbered-list" id="radioList"></div>
       </section>
 
-      <!-- VIEW: FAVORITES -->
+      <!-- VIEW: FAVORITOS -->
       <section class="view" id="view-favorites">
-        <div class="subbar">
-          <span id="favsSummary">Seus Favoritos</span>
+        <div class="view-scroll" id="favsScroll">
+          <div class="page-wrap">
+            <header class="ott-topbar">
+              <button class="playlist-pill focusable" data-zone="content" id="favsPlaylistBtn">
+                <span class="pill-circle-icon">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </span>
+                <span id="favsPlaylistName">RMF PLAY</span>
+              </button>
+              <span class="top-count" id="favsSummary">0 favoritos</span>
+            </header>
+            <h1 class="page-h1">Favoritos</h1>
+            <div class="channel-list" id="favsList"></div>
+          </div>
         </div>
-        <div class="numbered-list" id="favsList"></div>
       </section>
 
-      <!-- VIEW: DETAIL (MOVIE OR SERIES) -->
+      <!-- VIEW: DETALHES (FILME OU SÉRIE) -->
       <section class="view" id="view-detail">
-        <div class="detail-top">
-          <button class="btn-tv focusable" data-zone="content" id="detailBackBtn">← Voltar ao Catálogo</button>
+        <div class="view-scroll">
+          <div class="page-wrap">
+            <div class="detail-top">
+              <button class="glass-btn focusable" data-zone="content" id="detailBackBtn">← Voltar</button>
+            </div>
+            <div id="detailBody"></div>
+          </div>
         </div>
-        <div class="detail-body" id="detailBody"></div>
       </section>
 
-      <!-- VIEW: SEARCH -->
-      <section class="view" id="view-search">
-        <div class="search-bar-wrap">
-          <input type="text" id="searchInput" class="search-input focusable" data-zone="content" placeholder="Pesquisar canais, filmes, séries ou rádios..." />
-          <button class="btn-tv btn-primary focusable" data-zone="content" id="searchGoBtn">Buscar</button>
-          <button class="btn-tv focusable" data-zone="content" id="searchClearBtn">Limpar</button>
-        </div>
-        <div class="search-summary" id="searchSummary">Digite pelo menos 2 letras para pesquisar em toda a plataforma.</div>
-        <div class="numbered-list" id="searchList"></div>
-      </section>
-
-      <!-- VIEW: SETTINGS (ESTILO OTT+: LISTAS M3U/XTREAM, 9 TEMAS, REPRODUTOR, PIN, ACESSIBILIDADE) -->
+      <!-- VIEW: AJUSTES (PRINTS 3, 4, 5, 6, 7 - FIEL PRINT A PRINT) -->
       <section class="view" id="view-settings">
-        <div class="settings-scroll">
-          <!-- CARD 1: LISTAS (M3U / XTREAM) -->
-          <div class="settings-card">
-            <div class="card-head"><span class="card-icon">📋</span><h2>Listas (M3U / Xtream Codes)</h2></div>
-            <div class="seg-tabs">
-              <button class="seg-btn focusable active" data-zone="content" id="tabSrcM3u">M3U / M3U8</button>
-              <button class="seg-btn focusable" data-zone="content" id="tabSrcXtream">Xtream Codes</button>
-            </div>
+        <div class="view-scroll" id="settingsScroll">
+          <div class="page-wrap settings-wrap">
+            <h1 class="page-h1 settings-h1">Ajustes</h1>
 
-            <div id="panelSrcM3u">
-              <label class="field-lbl" for="cfgName">Nome da Lista</label>
-              <input type="text" id="cfgName" class="tv-input focusable" data-zone="content" placeholder="RMF PLAY" />
-
-              <label class="field-lbl" for="cfgM3u">URL M3U / M3U8</label>
-              <input type="text" id="cfgM3u" class="tv-input focusable" data-zone="content" />
-
-              <label class="field-lbl" for="cfgCat">Catálogo Filmes/Séries (JSON opcional)</label>
-              <input type="text" id="cfgCat" class="tv-input focusable" data-zone="content" />
-
-              <label class="field-lbl" for="cfgEpg">URL do Guia EPG (opcional)</label>
-              <input type="text" id="cfgEpg" class="tv-input focusable" data-zone="content" />
-            </div>
-
-            <div id="panelSrcXtream" style="display:none;">
-              <label class="field-lbl" for="cfgXtHost">Servidor Xtream (ex: http://servidor:8080)</label>
-              <input type="text" id="cfgXtHost" class="tv-input focusable" data-zone="content" placeholder="http://servidor:8080" />
-              <label class="field-lbl" for="cfgXtUser">Usuário</label>
-              <input type="text" id="cfgXtUser" class="tv-input focusable" data-zone="content" placeholder="usuario" />
-              <label class="field-lbl" for="cfgXtPass">Senha</label>
-              <input type="password" id="cfgXtPass" class="tv-input focusable" data-zone="content" placeholder="senha" />
-            </div>
-
-            <div class="settings-actions">
-              <button class="btn-tv btn-primary focusable" data-zone="content" id="btnSaveReload">✓ Salvar e Recarregar Lista</button>
-              <button class="btn-tv focusable" data-zone="content" id="btnResetUrls">Restaurar Lista Oficial</button>
-              <button class="btn-tv btn-danger focusable" data-zone="content" id="btnClearPrefs">Limpar Favoritos/Histórico</button>
-            </div>
-          </div>
-
-          <!-- CARD 2: TEMA (9 TEMAS VISUAIS) -->
-          <div class="settings-card">
-            <div class="card-head"><span class="card-icon">🎨</span><h2>Tema</h2></div>
-            <div class="theme-grid" id="themeGrid"></div>
-            <div class="toggle-row">
-              <div>
-                <div class="toggle-title">Pré-visualizar ao passar</div>
-                <div class="toggle-sub">Mostra destaque rápido ao focar itens no controle remoto</div>
+            <!-- CARD 1: LISTAS (IMG_2858) -->
+            <div class="ott-card">
+              <div class="card-header-row">
+                <span class="blue-sq-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="7" y1="15" x2="13" y2="15"/></svg>
+                </span>
+                <h2 class="card-h2">Listas</h2>
               </div>
-              <button class="toggle-pill focusable" data-zone="content" id="togHoverPreview">Ativado</button>
-            </div>
-          </div>
-
-          <!-- CARD 3: REPRODUTOR & BUFFER -->
-          <div class="settings-card">
-            <div class="card-head"><span class="card-icon">▶</span><h2>Reprodutor</h2></div>
-            <div class="toggle-row">
-              <div>
-                <div class="toggle-title">Qualidade padrão</div>
-                <div class="toggle-sub">Selecione a resolução preferida para streams adaptativos</div>
-              </div>
-              <button class="btn-tv focusable" data-zone="content" id="btnQualityCycle">Auto ⇅</button>
-            </div>
-            <div class="toggle-row">
-              <div>
-                <div class="toggle-title">Tamanho do buffer: <b id="bufSecVal">6s</b></div>
-                <div class="toggle-sub">Aumente se sua internet oscilar (2s a 15s)</div>
-              </div>
-              <div class="inline-step">
-                <button class="btn-tv focusable" data-zone="content" id="btnBufMinus">− 2s</button>
-                <button class="btn-tv focusable" data-zone="content" id="btnBufPlus">+ 2s</button>
+              <p class="card-muted-line" id="settingsPlaylistStatus">RMF PLAY — Lista unificada ativa</p>
+              <button class="btn-full-blue focusable" data-zone="content" id="btnOpenAddList">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                <span>Adicionar lista</span>
+              </button>
+              <div class="card-mini-actions">
+                <button class="glass-btn focusable" data-zone="content" id="btnRefreshNow">Atualizar lista agora</button>
+                <button class="glass-btn focusable" data-zone="content" id="btnResetUrls">Restaurar lista RMF PLAY</button>
               </div>
             </div>
-            <div class="toggle-row">
-              <div>
-                <div class="toggle-title">Decodificação por hardware (AVPlay)</div>
-                <div class="toggle-sub">Usa aceleração nativa da Smart TV Samsung até 4K</div>
-              </div>
-              <button class="toggle-pill focusable" data-zone="content" id="togHwDecode">Ativado</button>
-            </div>
-          </div>
 
-          <!-- CARD 4: CONTROLE PARENTAL & ACESSIBILIDADE -->
-          <div class="settings-card">
-            <div class="card-head"><span class="card-icon">🛡</span><h2>Controle Parental &amp; Acessibilidade</h2></div>
-            <div class="toggle-row">
-              <div>
-                <div class="toggle-title">Ativar bloqueio por PIN</div>
-                <div class="toggle-sub">Protege os Ajustes e listas com PIN de 4 dígitos</div>
+            <!-- CARD 2: TEMA (IMG_2858 & IMG_2859) -->
+            <div class="ott-card">
+              <div class="card-header-row">
+                <span class="blue-sq-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="#fff"/><circle cx="17.5" cy="10.5" r=".5" fill="#fff"/><circle cx="8.5" cy="7.5" r=".5" fill="#fff"/><circle cx="6.5" cy="12.5" r=".5" fill="#fff"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.43-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C22 6.01 17.5 2 12 2z"/></svg>
+                </span>
+                <h2 class="card-h2">Tema</h2>
               </div>
-              <button class="toggle-pill focusable" data-zone="content" id="togPinLock">Desativado</button>
-            </div>
-            <div class="pin-row">
-              <input type="password" maxlength="4" id="cfgPin1" class="tv-input focusable" data-zone="content" placeholder="PIN (4 dígitos)" />
-              <input type="password" maxlength="4" id="cfgPin2" class="tv-input focusable" data-zone="content" placeholder="Confirmar PIN" />
-              <button class="btn-tv btn-primary focusable" data-zone="content" id="btnSavePin">Salvar PIN</button>
+              <div class="theme-grid" id="themeGrid"></div>
+              <div class="setting-row border-top-subtle">
+                <span class="setting-label-lg">Pré-visualizar ao passar</span>
+                <button class="ios-switch focusable" data-zone="content" id="togHoverPreview" aria-label="Pré-visualizar ao passar"><span class="ios-knob"></span></button>
+              </div>
             </div>
 
-            <div class="toggle-row">
-              <div>
-                <div class="toggle-title">Texto grande</div>
-                <div class="toggle-sub">Aumenta as fontes para melhor leitura à distância</div>
+            <!-- CARD 3: IDIOMA (IMG_2859 & IMG_2860) -->
+            <div class="ott-card">
+              <div class="card-header-row">
+                <span class="blue-sq-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </span>
+                <h2 class="card-h2">Idioma</h2>
               </div>
-              <button class="toggle-pill focusable" data-zone="content" id="togLargeText">Desativado</button>
-            </div>
-            <div class="toggle-row">
-              <div>
-                <div class="toggle-title">Alto contraste</div>
-                <div class="toggle-sub">Reforça bordas e foco do controle remoto</div>
+              <div class="info-banner-box">
+                <span class="info-i-circle">i</span>
+                <span>A maioria dos textos muda na hora. Alguns widgets do sistema podem precisar reiniciar.</span>
               </div>
-              <button class="toggle-pill focusable" data-zone="content" id="togHighContrast">Desativado</button>
+              <div class="lang-grid" id="langGrid"></div>
             </div>
 
-            <div class="app-meta" id="settingsMeta">RMF PLAY · Versão 2.0 · Samsung Tizen TV</div>
+            <!-- CARD 4: REPRODUTOR (IMG_2860 & IMG_2861) -->
+            <div class="ott-card">
+              <div class="card-header-row">
+                <span class="blue-sq-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><polygon points="10,9 15,12 10,15" fill="#fff" stroke="none"/></svg>
+                </span>
+                <h2 class="card-h2">Reprodutor</h2>
+              </div>
+              <div class="setting-row">
+                <span class="setting-label-lg">Qualidade padrão</span>
+                <button class="blue-cycle-btn focusable" data-zone="content" id="btnQualityCycle">Auto ⇅</button>
+              </div>
+              <div class="slider-section">
+                <div class="setting-row compact">
+                  <span class="setting-label-lg">Tamanho do buffer</span>
+                  <span class="buffer-val-lbl" id="bufSecVal">6s</span>
+                </div>
+                <div class="buffer-slider-row">
+                  <button class="buf-step-btn focusable" data-zone="content" id="btnBufMinus">−</button>
+                  <div class="ios-slider-track" id="bufSliderTrack">
+                    <div class="ios-slider-fill" id="bufSliderFill" style="width:31%;"></div>
+                    <div class="ios-slider-thumb" id="bufSliderThumb" style="left:31%;"></div>
+                  </div>
+                  <button class="buf-step-btn focusable" data-zone="content" id="btnBufPlus">+</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <span class="setting-label-lg">Decodificação por hardware</span>
+                <button class="ios-switch focusable" data-zone="content" id="togHwDecode" aria-label="Decodificação por hardware"><span class="ios-knob"></span></button>
+              </div>
+            </div>
+
+            <!-- CARD 5: CONTROLE PARENTAL (IMG_2860 & IMG_2861) -->
+            <div class="ott-card">
+              <div class="card-header-row">
+                <span class="blue-sq-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><rect x="9" y="10" width="6" height="5" rx="1"/><path d="M10 10V8a2 2 0 1 1 4 0v2"/></svg>
+                </span>
+                <h2 class="card-h2">Controle parental</h2>
+              </div>
+              <div class="setting-row">
+                <span class="setting-label-lg">Ativar bloqueio por PIN</span>
+                <button class="ios-switch focusable" data-zone="content" id="togPinLock" aria-label="Ativar bloqueio por PIN"><span class="ios-knob"></span></button>
+              </div>
+              <div class="pin-sublabel">Novo PIN de 4 dígitos</div>
+              <div class="pin-row">
+                <input type="password" maxlength="4" id="cfgPin1" class="ott-input focusable" data-zone="content" placeholder="••••" />
+                <input type="password" maxlength="4" id="cfgPin2" class="ott-input focusable" data-zone="content" placeholder="Confirm..." />
+                <button class="btn-pill-blue focusable" data-zone="content" id="btnSavePin">Salvar PIN</button>
+              </div>
+            </div>
+
+            <!-- CARD 6: ACESSIBILIDADE (IMG_2861 & IMG_2862) -->
+            <div class="ott-card">
+              <div class="card-header-row">
+                <span class="blue-sq-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="7.5" r="1.2" fill="#fff" stroke="none"/><path d="M8 10.5h8"/><path d="M12 10.5v4.5"/><path d="M10 18l2-3 2 3"/></svg>
+                </span>
+                <h2 class="card-h2">Acessibilidade</h2>
+              </div>
+              <div class="setting-row">
+                <span class="setting-label-lg">Texto grande</span>
+                <button class="ios-switch focusable" data-zone="content" id="togLargeText" aria-label="Texto grande"><span class="ios-knob"></span></button>
+              </div>
+              <div class="setting-row">
+                <span class="setting-label-lg">Alto contraste</span>
+                <button class="ios-switch focusable" data-zone="content" id="togHighContrast" aria-label="Alto contraste"><span class="ios-knob"></span></button>
+              </div>
+            </div>
+
+            <!-- CARD 7: SOBRE (IMG_2861 & IMG_2862) -->
+            <div class="ott-card">
+              <div class="card-header-row">
+                <span class="blue-sq-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="1" fill="#fff" stroke="none"/></svg>
+                </span>
+                <h2 class="card-h2">Sobre</h2>
+              </div>
+              <div class="about-name">RMF PLAY</div>
+              <div class="about-ver" id="settingsMeta">Versão 2.0 · Samsung Smart TV</div>
+              <div class="about-desc">Projetado para IPTV premium em Smart TVs Samsung.</div>
+            </div>
+
+            <!-- CARD 8: LEGAL & SUPPORT (IMG_2862) -->
+            <div class="ott-card">
+              <div class="card-header-row">
+                <span class="blue-sq-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                </span>
+                <h2 class="card-h2">Legal &amp; Support</h2>
+              </div>
+              <div class="legal-list">
+                <button class="legal-row focusable" data-zone="content" data-legal="Contato: RMF PLAY GitHub">
+                  <span class="legal-left"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg> Contact Us</span>
+                  <span class="legal-arrow">↗</span>
+                </button>
+                <button class="legal-row focusable" data-zone="content" data-legal="Privacidade: dados salvos apenas localmente na sua TV.">
+                  <span class="legal-left"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg> Privacy Policy</span>
+                  <span class="legal-arrow">↗</span>
+                </button>
+                <button class="legal-row focusable" data-zone="content" data-legal="Uso gratuito sem assinatura paga.">
+                  <span class="legal-left"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 8 8 12 12 16"/><line x1="16" y1="12" x2="8" y2="12"/></svg> Refund Policy</span>
+                  <span class="legal-arrow">↗</span>
+                </button>
+                <button class="legal-row focusable" data-zone="content" data-legal="RMF PLAY reproduz listas fornecidas pelo usuário.">
+                  <span class="legal-left"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Terms of Service</span>
+                  <span class="legal-arrow">↗</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- CARD 9: ACCOUNT / DADOS LOCAIS (IMG_2862) -->
+            <div class="ott-card">
+              <div class="card-header-row">
+                <span class="blue-sq-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg>
+                </span>
+                <h2 class="card-h2">Conta</h2>
+              </div>
+              <p class="card-muted-line">Limpe permanentemente seus favoritos, histórico e listas personalizadas deste dispositivo.</p>
+              <button class="btn-full-red focusable" data-zone="content" id="btnClearPrefs">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                <span>Limpar dados do dispositivo</span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
     </main>
+
+    <!-- FLOATING GLASS BOTTOM PILL TAB BAR (IDENTICAL TO ALL 11 PRINTS!) -->
+    <nav class="floating-dock" id="bottomDock" aria-label="Navegação Principal">
+      <button class="dock-item focusable active" data-zone="nav" data-view="home" id="navHome">
+        <svg class="dock-svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 3l9 7.5v9.5a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H4.5A1.5 1.5 0 0 1 3 20v-9.5L12 3z"/></svg>
+        <span class="dock-label">Início</span>
+      </button>
+      <button class="dock-item focusable" data-zone="nav" data-view="live" id="navLive">
+        <svg class="dock-svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+        <span class="dock-label">TV ao vivo</span>
+      </button>
+      <button class="dock-item focusable" data-zone="nav" data-view="movies" id="navMovies">
+        <svg class="dock-svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="8" x2="7" y2="8"/><line x1="2" y1="16" x2="7" y2="16"/><line x1="17" y1="8" x2="22" y2="8"/><line x1="17" y1="16" x2="22" y2="16"/></svg>
+        <span class="dock-label">Filmes</span>
+      </button>
+      <button class="dock-item focusable" data-zone="nav" data-view="series" id="navSeries">
+        <svg class="dock-svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="2.5" y="4.5" width="19" height="15" rx="3.2"/><polygon points="10,8.8 16,12 10,15.2" fill="#0d111c"/></svg>
+        <span class="dock-label">Séries</span>
+      </button>
+      <button class="dock-item focusable" data-zone="nav" data-view="favorites" id="navFavorites">
+        <svg class="dock-svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span class="dock-label">Favoritos</span>
+      </button>
+      <button class="dock-item focusable" data-zone="nav" data-view="settings" id="navSettings">
+        <svg class="dock-svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54a.49.49 0 0 0-.49-.42h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.58.23-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .61.22l2.39-.96c.5.39 1.05.71 1.63.94l.36 2.54c.05.24.25.42.49.42h3.84c.24 0 .44-.18.49-.42l.36-2.54c.58-.23 1.13-.55 1.63-.94l2.39.96c.23.09.49 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+        <span class="dock-label">Ajustes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: ADICIONAR LISTA (PRINT 2 - IMG_2857) -->
+  <div class="modal-backdrop" id="addListModal">
+    <div class="sheet-modal">
+      <div class="sheet-header">
+        <h2>Adicionar lista</h2>
+        <button class="sheet-close-btn focusable" data-zone="addmodal" id="btnCloseAddList">Fechar</button>
+      </div>
+
+      <button class="qr-banner-card focusable" data-zone="addmodal" id="btnQrInfo">
+        <span class="blue-sq-icon lg">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zM19 15h2v6h-6v-2h4v-4z"/></svg>
+        </span>
+        <span class="qr-banner-text">
+          <span class="qr-title">Escanear QR de outro dispositivo</span>
+          <span class="qr-sub">Abra Ajustes → Listas → QR no dispositivo de origem</span>
+        </span>
+        <span class="qr-chev">›</span>
+      </button>
+
+      <div class="seg-control">
+        <button class="seg-btn focusable active" data-zone="addmodal" id="tabSrcM3u">M3U / M3U8</button>
+        <button class="seg-btn focusable" data-zone="addmodal" id="tabSrcXtream">Xtream Codes</button>
+      </div>
+
+      <div id="panelSrcM3u">
+        <label class="upper-lbl" for="cfgName">NAME</label>
+        <input type="text" id="cfgName" class="ott-input focusable" data-zone="addmodal" placeholder="My Provider" />
+
+        <label class="upper-lbl" for="cfgM3u">M3U URL</label>
+        <input type="text" id="cfgM3u" class="ott-input focusable" data-zone="addmodal" placeholder="https://provider/playlist.m3u" />
+
+        <label class="upper-lbl" for="cfgEpg">EPG URL (OPTIONAL)</label>
+        <input type="text" id="cfgEpg" class="ott-input focusable" data-zone="addmodal" placeholder="https://provider/epg.xml" />
+      </div>
+
+      <div id="panelSrcXtream" style="display:none;">
+        <label class="upper-lbl" for="cfgXtName">NAME</label>
+        <input type="text" id="cfgXtName" class="ott-input focusable" data-zone="addmodal" placeholder="Meu Provedor Xtream" />
+
+        <label class="upper-lbl" for="cfgXtHost">SERVER URL</label>
+        <input type="text" id="cfgXtHost" class="ott-input focusable" data-zone="addmodal" placeholder="http://servidor:8080" />
+
+        <label class="upper-lbl" for="cfgXtUser">USERNAME</label>
+        <input type="text" id="cfgXtUser" class="ott-input focusable" data-zone="addmodal" placeholder="usuario" />
+
+        <label class="upper-lbl" for="cfgXtPass">PASSWORD</label>
+        <input type="password" id="cfgXtPass" class="ott-input focusable" data-zone="addmodal" placeholder="senha" />
+      </div>
+
+      <div class="tip-box">
+        <div class="tip-title">Dica</div>
+        <div class="tip-body">Cole seu link .m3u ou a URL get.php do provedor. Usuário e senha nos parâmetros são preservados.</div>
+      </div>
+
+      <button class="btn-full-blue save-list-btn focusable" data-zone="addmodal" id="btnSaveReload">✓ Salvar lista</button>
+    </div>
   </div>
 
   <!-- FULLSCREEN VIDEO / AVPLAY OVERLAY -->
@@ -329,12 +504,12 @@
           <span id="hudTimeDur">00:00</span>
         </div>
         <div class="hud-controls">
-          <button class="btn-tv focusable" data-zone="player" id="pPrevBtn">⏮ Anterior</button>
-          <button class="btn-tv btn-primary focusable" data-zone="player" id="pPlayPauseBtn">⏸ Pausar</button>
-          <button class="btn-tv focusable" data-zone="player" id="pNextBtn">Próximo ⏭</button>
-          <button class="btn-tv focusable" data-zone="player" id="pFavBtn">♡ Favoritar</button>
-          <button class="btn-tv focusable" data-zone="player" id="pAspectBtn">⛶ Tela</button>
-          <button class="btn-tv btn-danger focusable" data-zone="player" id="pCloseBtn">✕ Fechar</button>
+          <button class="glass-btn focusable" data-zone="player" id="pPrevBtn">⏮ Anterior</button>
+          <button class="btn-pill-blue focusable" data-zone="player" id="pPlayPauseBtn">⏸ Pausar</button>
+          <button class="glass-btn focusable" data-zone="player" id="pNextBtn">Próximo ⏭</button>
+          <button class="glass-btn focusable" data-zone="player" id="pFavBtn">♡ Favoritar</button>
+          <button class="glass-btn focusable" data-zone="player" id="pAspectBtn">⛶ Tela</button>
+          <button class="btn-pill-red focusable" data-zone="player" id="pCloseBtn">✕ Fechar</button>
         </div>
       </div>
     </div>
@@ -346,8 +521,8 @@
       <h2>Sair do RMF PLAY?</h2>
       <p>Pressione OK em "Sair do App" para fechar o aplicativo na TV.</p>
       <div class="modal-actions">
-        <button class="btn-tv focusable" data-zone="modal" id="exitCancelBtn">Continuar Assistindo</button>
-        <button class="btn-tv btn-danger focusable" data-zone="modal" id="exitConfirmBtn">Sair do App</button>
+        <button class="glass-btn focusable" data-zone="modal" id="exitCancelBtn">Continuar Assistindo</button>
+        <button class="btn-pill-red focusable" data-zone="modal" id="exitConfirmBtn">Sair do App</button>
       </div>
     </div>
   </div>
@@ -355,12 +530,12 @@
   <!-- PIN PROMPT MODAL -->
   <div class="modal-backdrop" id="pinModal">
     <div class="modal-box">
-      <h2>🔒 Controle Parental</h2>
+      <h2>Controle Parental</h2>
       <p>Digite seu PIN de 4 dígitos para acessar os Ajustes.</p>
-      <input type="password" maxlength="4" id="pinPromptInput" class="tv-input focusable" data-zone="pinmodal" placeholder="••••" style="text-align:center;font-size:28px;letter-spacing:10px;margin-bottom:22px;" />
+      <input type="password" maxlength="4" id="pinPromptInput" class="ott-input focusable" data-zone="pinmodal" placeholder="••••" style="text-align:center;font-size:28px;letter-spacing:12px;margin-bottom:22px;" />
       <div class="modal-actions">
-        <button class="btn-tv focusable" data-zone="pinmodal" id="pinCancelBtn">Cancelar</button>
-        <button class="btn-tv btn-primary focusable" data-zone="pinmodal" id="pinUnlockBtn">Desbloquear</button>
+        <button class="glass-btn focusable" data-zone="pinmodal" id="pinCancelBtn">Cancelar</button>
+        <button class="btn-pill-blue focusable" data-zone="pinmodal" id="pinUnlockBtn">Desbloquear</button>
       </div>
     </div>
   </div>

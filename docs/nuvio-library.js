@@ -792,7 +792,7 @@
       return aPref - bPref;
     });
     store.lastHadTorrentNoServer = sawTorrentNoServer && remote.length === 0;
-    store.streamCache[cKey] = remote;
+    if (remote.length > 0) store.streamCache[cKey] = remote;
     return locals.concat(remote);
   }
 

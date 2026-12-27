@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261227f" />
+  <link rel="stylesheet" href="styles.css?v=20261227h" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js" defer></script>
 </head>
 <body class="theme-midnight">
@@ -246,13 +246,11 @@
         <section class="view-panel" id="view-movies">
           <div class="ott-view-head">
             <h1 class="ott-page-h1" style="margin-bottom:0;">Filmes</h1>
-            <button class="btn btn-primary btn-sm" id="addMovieQuickBtn">+ Novo Filme</button>
           </div>
           <div class="toolbar ott-toolbar" style="flex-direction:column;align-items:stretch;gap:8px;">
-            <div class="toolbar-group" id="movieSourceChips"></div>
             <div class="toolbar-group" id="movieGenreChips"></div>
           </div>
-          <div class="poster-grid" id="moviesGrid"></div>
+          <div id="moviesGrid"></div>
           <div id="moviesLoadMoreWrap" style="margin-top:18px;text-align:center;"></div>
         </section>
 
@@ -260,16 +258,11 @@
         <section class="view-panel" id="view-series">
           <div class="ott-view-head">
             <h1 class="ott-page-h1" style="margin-bottom:0;">Séries</h1>
-            <div class="toolbar-group">
-              <button class="btn btn-primary btn-sm" id="addSeriesQuickBtn">+ Nova Série</button>
-              <button class="btn btn-secondary btn-sm" id="addEpisodeQuickBtn">+ Episódio</button>
-            </div>
           </div>
           <div class="toolbar ott-toolbar" style="flex-direction:column;align-items:stretch;gap:8px;">
-            <div class="toolbar-group" id="seriesSourceChips"></div>
             <div class="toolbar-group" id="seriesGenreChips"></div>
           </div>
-          <div class="poster-grid" id="seriesGrid"></div>
+          <div id="seriesGrid"></div>
           <div id="seriesLoadMoreWrap" style="margin-top:18px;text-align:center;"></div>
         </section>
 
@@ -398,14 +391,14 @@
                 </span>
                 <h2>Listas &amp; Links Oficiais</h2>
               </div>
-              <p class="ott-muted-p">RMF PLAY — Lista unificada ativa com TV ao Vivo, Filmes VOD, Séries VOD, Rádios e Guia EPG.</p>
+              <p class="ott-muted-p">RMF PLAY — TV ao Vivo, Rádios, Guia EPG e Biblioteca Nuvio (Filmes e Séries).</p>
               <div class="issue-list" style="margin-bottom:14px;">
                 <div class="issue-item">
                   <div><strong>Painel Web (RMF PLAY)</strong><code>https://rmf191084-byte.github.io/lista-iptv-brasil-gratuita/</code></div>
                   <button class="btn btn-secondary btn-sm" data-copy="https://rmf191084-byte.github.io/lista-iptv-brasil-gratuita/">Copiar</button>
                 </div>
                 <div class="issue-item">
-                  <div><strong>Lista M3U Unificada (10.092 itens)</strong><code>https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u</code></div>
+                  <div><strong>Lista M3U Unificada (9.822 canais e rádios)</strong><code>https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u</code></div>
                   <button class="btn btn-secondary btn-sm" data-copy="https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u">Copiar</button>
                 </div>
                 <div class="issue-item">
@@ -427,13 +420,13 @@
               <p class="ott-muted-p">Enriquecimento automático de metadados e notas externas de filmes e séries — igual ao Nuvio TV.</p>
 
               <div class="integ-card-list">
-                <!-- Biblioteca Nuvio (Addons manifest.json) -->
+                <!-- Biblioteca Nuvio & Stremio (Addons manifest.json + Conta Stremio) -->
                 <div class="integ-box">
                   <div class="integ-row">
                     <div class="integ-badge integ-badge-nuvio">N</div>
                     <div class="integ-text">
-                      <strong>Biblioteca Nuvio (Addons manifest.json)</strong>
-                      <span>Filmes vão para Filmes e Séries vão para Séries (Cinemeta + WatchHub ativos)</span>
+                      <strong>Biblioteca Nuvio &amp; Stremio (Addons + Conta Stremio)</strong>
+                      <span>Filmes vão para Filmes e Séries vão para Séries · Compatível com addons Nuvio e Stremio</span>
                     </div>
                     <label class="integ-switch">
                       <input type="checkbox" id="webNuvioEnabled" checked />
@@ -446,6 +439,26 @@
                       <button type="button" class="btn btn-primary btn-sm" id="webInstallNuvioBtn">+ Instalar Addon</button>
                       <button type="button" class="btn btn-secondary btn-sm" id="webSyncNuvioBtn">Sincronizar</button>
                     </div>
+                    <div class="mm-row">
+                      <button type="button" class="btn btn-secondary btn-sm" id="webAddStremioPubDomainBtn">+ Addon Oficial Stremio: Public Domain Movies</button>
+                    </div>
+                    <div class="stremio-sub-box">
+                      <strong>Conectar Conta Stremio (Importar seus Addons)</strong>
+                      <span>Importa os addons da sua conta via API oficial do Stremio (a senha não é salva).</span>
+                      <div class="mm-row">
+                        <input type="email" id="webStremioEmail" class="form-input" placeholder="E-mail da conta Stremio" autocomplete="off" />
+                        <input type="password" id="webStremioPass" class="form-input" placeholder="Senha da conta Stremio" autocomplete="off" />
+                        <button type="button" class="btn btn-primary btn-sm" id="webImportStremioBtn">Importar da Conta</button>
+                      </div>
+                    </div>
+                    <div class="stremio-sub-box">
+                      <strong>Servidor Stremio Local (opcional — para addons com torrent)</strong>
+                      <span>Ex.: <code>http://192.168.1.203:11470</code> (rodando no PC). Converte streams <code>infoHash</code> para tocar dentro do player interno.</span>
+                      <div class="mm-row">
+                        <input type="text" id="webStremioServerUrl" class="form-input" placeholder="http://192.168.1.203:11470" />
+                        <button type="button" class="btn btn-secondary btn-sm" id="webSaveStremioServerBtn">Salvar Servidor</button>
+                      </div>
+                    </div>
                     <div id="webNuvioStatus" class="integ-status">Aguardando sincronização...</div>
                     <div id="webNuvioAddonsList" class="nuvio-addon-list"></div>
                     <details style="margin-top:4px;">
@@ -456,9 +469,9 @@
                       </div>
                     </details>
                     <div class="nuvio-hint-box">
-                      <strong>Servidor auto-hospedado (ex.: Nuvio Streams Addon em <code>http://SEU_IP:PORTA/manifest.json</code>):</strong>
+                      <strong>Servidor auto-hospedado (ex.: Nuvio Streams Addon em <code>http://SEU_IP:PORTA/manifest.json</code> ou Stremio em <code>:11470</code>):</strong>
                       na <strong>Samsung Smart TV</strong> funciona direto pela rede local (<code>http://</code>).
-                      No <strong>Painel Web (HTTPS / GitHub Pages)</strong>, o navegador exige <code>https://</code> (use um túnel/proxy HTTPS caso acesse remotamente).
+                      No <strong>Painel Web (HTTPS / GitHub Pages)</strong>, o navegador exige <code>https://</code> (use túnel/proxy HTTPS se acessar remotamente).
                     </div>
                   </div>
                 </div>
@@ -590,8 +603,8 @@
                 <h2>Sobre</h2>
               </div>
               <div style="font-size:17px;font-weight:800;">RMF PLAY</div>
-              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Criado por Robson Miranda · Versão 3.3 · Todos os dispositivos</div>
-              <p class="ott-muted-p" style="margin-bottom:14px;">Projeto 100% livre e gratuito, aberto a contribuições no GitHub. Suporta Biblioteca Nuvio (Addons), TMDB, MDBList, Media Manager, Live Sync e 9 temas visuais.</p>
+              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Criado por Robson Miranda · Versão 3.5 · Todos os dispositivos</div>
+              <p class="ott-muted-p" style="margin-bottom:14px;">Projeto 100% livre e gratuito, aberto a contribuições no GitHub. Suporta Biblioteca Nuvio &amp; Stremio (Addons e Conta Stremio), TMDB, MDBList, Media Manager, Live Sync e 9 temas visuais.</p>
               <button class="ott-full-red" id="webClearLocalBtn">🗑 Limpar favoritos e histórico deste navegador</button>
             </div>
           </div>
@@ -709,7 +722,7 @@
                   <button class="btn btn-secondary btn-sm" data-copy="https://rmf191084-byte.github.io/lista-iptv-brasil-gratuita/">Copiar</button>
                 </div>
                 <div class="issue-item">
-                  <div><strong>Lista M3U Unificada (10.092 itens · 2,02 MB)</strong><code>https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u</code></div>
+                  <div><strong>Lista M3U Unificada (9.822 canais e rádios)</strong><code>https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u</code></div>
                   <button class="btn btn-secondary btn-sm" data-copy="https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u">Copiar</button>
                 </div>
                 <div class="issue-item">
@@ -818,6 +831,7 @@
             <strong id="radioTitle" style="font-size:16px;"></strong>
             <audio id="audioEl" controls></audio>
           </div>
+          <div id="ytTrailerWrap" style="display:none;width:100%;aspect-ratio:16/9;"></div>
         </div>
         <div class="player-controls-bar" id="playerControlsBar">
           <div class="toolbar-group player-zap-group" id="playerZapGroup">
@@ -883,8 +897,8 @@
 
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script src="nuvio-library.js?v=20261227c" defer></script>
-  <script src="app.js?v=20261227e" defer></script>
+  <script src="nuvio-library.js?v=20261227e" defer></script>
+  <script src="app.js?v=20261227g" defer></script>
   <script src="media-manager.js?v=20261227c" defer></script>
 </body>
 </html>

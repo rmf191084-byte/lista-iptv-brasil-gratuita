@@ -1,4 +1,4 @@
-/* RMF PLAY v3.3 | Biblioteca Nuvio (Protocolo Addons Nuvio / Stremio manifest.json) */
+/* RMF PLAY v3.5 | Biblioteca Nuvio & Stremio (Protocolo Addons manifest.json + Conta Stremio) */
 (() => {
   'use strict';
 
@@ -8,7 +8,7 @@
   const DEFAULT_ADDONS = [
     {
       id: 'com.linvo.cinemeta',
-      name: 'Cinemeta (Catálogo Oficial Nuvio)',
+      name: 'Cinemeta (Catálogo Oficial Nuvio & Stremio)',
       url: 'https://v3-cinemeta.strem.io/manifest.json',
       enabled: true,
       builtin: true,
@@ -23,17 +23,9 @@
         { type: 'series', id: 'imdbRating', name: 'Featured' },
       ],
     },
-    {
-      id: 'org.stremio.watchhub',
-      name: 'WatchHub (Onde Assistir Oficial)',
-      url: 'https://watchhub.strem.io/manifest.json',
-      enabled: true,
-      builtin: true,
-      resources: ['stream'],
-      types: ['movie', 'series'],
-      catalogs: [],
-    },
   ];
+
+  const PUBLIC_DOMAIN_PRESET_URL = 'https://caching.stremio.net/publicdomainmovies.now.sh/manifest.json';
 
   const GENRE_PT = {
     Action: 'Ação',
@@ -44,8 +36,8 @@
     Crime: 'Suspense',
     Documentary: 'Documentários',
     Drama: 'Drama',
-    Family: 'Animação',
-    Fantasy: 'Aventura',
+    Family: 'Família',
+    Fantasy: 'Fantasia',
     History: 'Documentários',
     Horror: 'Terror',
     Mystery: 'Suspense',
@@ -56,6 +48,24 @@
     War: 'Ação',
     Western: 'Clássicos',
   };
+
+  const GENRE_PT_TO_EN = {
+    'Ação': 'Action',
+    Aventura: 'Adventure',
+    'Animação': 'Animation',
+    'Comédia': 'Comedy',
+    Drama: 'Drama',
+    'Ficção científica': 'Sci-Fi',
+    Suspense: 'Thriller',
+    Terror: 'Horror',
+    Romance: 'Romance',
+    Fantasia: 'Fantasy',
+    'Documentários': 'Documentary',
+    'Família': 'Family',
+    'Clássicos': 'Western',
+  };
+
+  const GENRE_FEED_EN = ['Action', 'Comedy', 'Drama', 'Animation', 'Horror', 'Sci-Fi', 'Thriller', 'Adventure'];
 
   const $ = (id) => document.getElementById(id);
 
@@ -73,14 +83,26 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
-          const addons = Array.isArray(parsed.addons) && parsed.addons.length
+          const rawAddons = Array.isArray(parsed.addons) && parsed.addons.length
             ? parsed.addons
             : JSON.parse(JSON.stringify(DEFAULT_ADDONS));
-          return { enabled: parsed.enabled !== false, addons };
+          const addons = rawAddons.filter((a) => a && a.id !== 'org.stremio.watchhub');
+          if (!addons.some((a) => a && a.id === 'com.linvo.cinemeta')) {
+            addons.unshift(JSON.parse(JSON.stringify(DEFAULT_ADDONS[0])));
+          }
+          return {
+            enabled: parsed.enabled !== false,
+            stremioServerUrl: String(parsed.stremioServerUrl || '').trim().replace(/\/+$/, ''),
+            addons,
+          };
         }
       }
     } catch (_) {}
-    return { enabled: true, addons: JSON.parse(JSON.stringify(DEFAULT_ADDONS)) };
+    return {
+      enabled: true,
+      stremioServerUrl: '',
+      addons: JSON.parse(JSON.stringify(DEFAULT_ADDONS)),
+    };
   }
 
   const cfg = loadCfg();
@@ -98,6 +120,9 @@
     searchSeries: null,
     movieSkip: 0,
     seriesSkip: 0,
+    railSkips: {},
+    lastHadTorrentNoServer: false,
+    genresSynced: false,
     metaCache: {},
     streamCache: {},
     loading: false,
@@ -148,6 +173,22 @@
     return false;
   }
 
+  function addonMatchesId(addon, resName, typeName, itemId) {
+    if (!addonHasResource(addon, resName, typeName)) return false;
+    const resources = (addon && addon.resources) || [];
+    let prefixes = null;
+    for (const r of resources) {
+      if (r && typeof r === 'object' && r.name === resName && (!typeName || !r.types || r.types.includes(typeName))) {
+        if (Array.isArray(r.idPrefixes) && r.idPrefixes.length) prefixes = r.idPrefixes;
+        break;
+      }
+    }
+    if (!prefixes && Array.isArray(addon.idPrefixes) && addon.idPrefixes.length) prefixes = addon.idPrefixes;
+    if (!prefixes) return true;
+    const sid = String(itemId || '');
+    return prefixes.some((p) => sid.startsWith(p));
+  }
+
   function translateGenre(genresArr) {
     const arr = Array.isArray(genresArr) ? genresArr : (genresArr ? [genresArr] : []);
     for (const raw of arr) {
@@ -158,11 +199,30 @@
     return 'Clássicos';
   }
 
-  function mapMeta(meta, kind, addon) {
+  function translateGenresAll(genresArr) {
+    const arr = Array.isArray(genresArr) ? genresArr : (genresArr ? [genresArr] : []);
+    const seen = new Set();
+    const out = [];
+    for (const raw of arr) {
+      const key = String(raw || '').trim();
+      if (!key) continue;
+      const pt = GENRE_PT[key] || key;
+      if (!seen.has(pt)) {
+        seen.add(pt);
+        out.push(pt);
+      }
+    }
+    return out;
+  }
+
+  function mapMeta(meta, kind, addon, bucketKey) {
     const mid = String((meta && meta.id) || '');
     const rawGenres = (meta && (meta.genres || meta.genre)) || [];
+    const genresPt = translateGenresAll(rawGenres);
     const yr = String((meta && (meta.releaseInfo || meta.year)) || '');
     const imdbRating = (meta && meta.imdbRating) ? String(meta.imdbRating) : '';
+    const adUrl = String((addon && addon.url) || '').toLowerCase();
+    const sourceBadge = (addon && (addon.id === 'com.linvo.cinemeta' || adUrl.includes('strem'))) ? 'STREMIO' : 'NUVIO';
     return {
       id: `nuvio:${kind}:${mid}`,
       isNuvio: true,
@@ -175,12 +235,16 @@
       synopsis: (meta && meta.description) || '',
       description: (meta && meta.description) || '',
       year: yr,
-      genre: translateGenre(rawGenres),
+      genre: genresPt[0] || translateGenre(rawGenres),
       genres: Array.isArray(rawGenres) ? rawGenres : (rawGenres ? [rawGenres] : []),
-      rating: imdbRating ? `★ ${imdbRating}` : 'NUVIO',
+      genresPt,
+      catalogBuckets: bucketKey ? [bucketKey] : [],
+      sourceBadge,
+      rating: imdbRating ? `★ ${imdbRating}` : sourceBadge,
       imdbRating,
       runtime: (meta && meta.runtime) || '',
       addonBase: addonBaseUrl(addon.url),
+      addonId: (addon && addon.id) || '',
       addonName: addon.name || addon.id,
       url: '',
       seasons: [],
@@ -189,13 +253,29 @@
   }
 
   function mergeUnique(target, incoming) {
-    const seen = new Set(target.map((x) => x.nuvioId));
+    const byId = new Map(target.map((x) => [x.nuvioId, x]));
     let added = 0;
     for (const item of incoming) {
-      if (!seen.has(item.nuvioId)) {
-        seen.add(item.nuvioId);
+      const ex = byId.get(item.nuvioId);
+      if (!ex) {
+        byId.set(item.nuvioId, item);
         target.push(item);
         added++;
+      } else {
+        if (!Array.isArray(ex.catalogBuckets)) ex.catalogBuckets = [];
+        for (const b of (item.catalogBuckets || [])) {
+          if (!ex.catalogBuckets.includes(b)) ex.catalogBuckets.push(b);
+        }
+        if (!Array.isArray(ex.genresPt)) ex.genresPt = [];
+        for (const g of (item.genresPt || [])) {
+          if (!ex.genresPt.includes(g)) ex.genresPt.push(g);
+        }
+        if ((!ex.genre || ex.genre === 'Clássicos') && item.genresPt && item.genresPt.length) ex.genre = item.genresPt[0];
+        if ((!ex.poster || ex.poster === FALLBACK_POSTER) && item.poster) ex.poster = item.poster;
+        if (!ex.imdbRating && item.imdbRating) {
+          ex.imdbRating = item.imdbRating;
+          ex.rating = item.rating;
+        }
       }
     }
     return added;
@@ -303,6 +383,51 @@
     syncLibrary(true);
   }
 
+  async function syncGenreFeeds() {
+    if (!cfg.enabled || store.genresSynced) return;
+    store.genresSynced = true;
+    const cinAddon = cfg.addons.find((a) => a && a.id === 'com.linvo.cinemeta' && a.enabled !== false);
+    if (!cinAddon) return;
+    const base = addonBaseUrl(cinAddon.url);
+    const jobs = [];
+    for (const kind of ['movie', 'series']) {
+      for (const eng of GENRE_FEED_EN) {
+        const pt = GENRE_PT[eng] || eng;
+        jobs.push({
+          addon: cinAddon,
+          kind,
+          pt,
+          bucketKey: `genre:${pt}`,
+          url: `${base}/catalog/${kind}/top/genre=${encodeURIComponent(eng)}.json`,
+        });
+      }
+    }
+    let added = 0;
+    await Promise.all(
+      jobs.map(async (job) => {
+        try {
+          const resp = await fetch(job.url);
+          if (!resp.ok) return;
+          const data = await resp.json();
+          const metas = Array.isArray(data && data.metas) ? data.metas : [];
+          const mapped = metas
+            .filter((m) => m && m.id)
+            .map((m) => {
+              const item = mapMeta(m, job.kind, job.addon, job.bucketKey);
+              if (!item.genresPt.includes(job.pt)) item.genresPt.push(job.pt);
+              return item;
+            });
+          if (job.kind === 'movie') added += mergeUnique(store.movies, mapped);
+          else added += mergeUnique(store.series, mapped);
+        } catch (_) {}
+      })
+    );
+    if (added > 0) {
+      setStatus(`Sincronizado: ${store.movies.length} filmes · ${store.series.length} séries (Nuvio & Stremio)`, false);
+      notify();
+    }
+  }
+
   async function syncLibrary(forceReset) {
     if (!cfg.enabled) {
       store.movies = [];
@@ -310,7 +435,7 @@
       store.searchMovies = null;
       store.searchSeries = null;
       store.loading = false;
-      setStatus('Biblioteca Nuvio desativada.', false);
+      setStatus('Biblioteca Nuvio & Stremio desativada.', false);
       notify();
       return;
     }
@@ -319,6 +444,8 @@
       store.series = [];
       store.movieSkip = 0;
       store.seriesSkip = 0;
+      store.railSkips = {};
+      store.genresSynced = false;
       store.metaCache = {};
       store.streamCache = {};
     }
@@ -331,25 +458,26 @@
       let sCount = 0;
       for (const cat of addon.catalogs) {
         if (!cat || !cat.id || !cat.type) continue;
-        if (cat.type === 'movie' && mCount < 3) {
+        const bucketKey = addon.id === 'com.linvo.cinemeta' ? cat.id : `addon:${addon.id}:${cat.id}`;
+        if (cat.type === 'movie' && mCount < 6) {
           mCount++;
-          jobs.push({ addon, kind: 'movie', url: `${base}/catalog/movie/${encodeURIComponent(cat.id)}.json` });
-        } else if (cat.type === 'series' && sCount < 3) {
+          jobs.push({ addon, kind: 'movie', bucketKey, url: `${base}/catalog/movie/${encodeURIComponent(cat.id)}.json` });
+        } else if (cat.type === 'series' && sCount < 6) {
           sCount++;
-          jobs.push({ addon, kind: 'series', url: `${base}/catalog/series/${encodeURIComponent(cat.id)}.json` });
+          jobs.push({ addon, kind: 'series', bucketKey, url: `${base}/catalog/series/${encodeURIComponent(cat.id)}.json` });
         }
       }
     }
 
     if (!jobs.length) {
       store.loading = false;
-      setStatus('Nenhum catálogo Nuvio habilitado.', true);
+      setStatus('Nenhum catálogo Nuvio/Stremio habilitado.', true);
       notify();
       return;
     }
 
     store.loading = true;
-    setStatus(`Sincronizando ${jobs.length} catálogos Nuvio...`, false);
+    setStatus(`Sincronizando ${jobs.length} catálogos Nuvio & Stremio...`, false);
     notify();
 
     let okCount = 0;
@@ -360,7 +488,7 @@
           if (!resp.ok) return;
           const data = await resp.json();
           const metas = Array.isArray(data && data.metas) ? data.metas : [];
-          const mapped = metas.filter((m) => m && m.id).map((m) => mapMeta(m, job.kind, job.addon));
+          const mapped = metas.filter((m) => m && m.id).map((m) => mapMeta(m, job.kind, job.addon, job.bucketKey));
           if (job.kind === 'movie') mergeUnique(store.movies, mapped);
           else mergeUnique(store.series, mapped);
           okCount++;
@@ -372,28 +500,74 @@
     setStatus(
       okCount > 0
         ? `Sincronizado: ${store.movies.length} filmes · ${store.series.length} séries (${okCount}/${jobs.length} catálogos)`
-        : 'Não foi possível carregar os catálogos Nuvio agora.',
+        : 'Não foi possível carregar os catálogos Nuvio/Stremio agora.',
       okCount === 0
     );
     notify();
+    syncGenreFeeds();
   }
 
-  async function loadMore(kind) {
+  async function loadMore(kind, railKey) {
     if (!cfg.enabled) return 0;
-    if (kind === 'movie') store.movieSkip += 50;
-    else store.seriesSkip += 50;
-    const skip = kind === 'movie' ? store.movieSkip : store.seriesSkip;
+    const rk = String(railKey || '');
+    const skipKey = `${kind}:${rk || 'all'}`;
+    const skip = (store.railSkips[skipKey] || 0) + 50;
+    store.railSkips[skipKey] = skip;
     const jobs = [];
-    for (const addon of cfg.addons) {
-      if (!addon || addon.enabled === false || !Array.isArray(addon.catalogs)) continue;
-      const cat = addon.catalogs.find((c) => c && c.type === kind && c.id);
-      if (cat) {
+
+    if (rk.startsWith('genre:')) {
+      const pt = rk.slice(6);
+      const eng = GENRE_PT_TO_EN[pt];
+      const cinAddon = cfg.addons.find((a) => a && a.id === 'com.linvo.cinemeta' && a.enabled !== false);
+      if (eng && cinAddon) {
         jobs.push({
-          addon,
-          url: `${addonBaseUrl(addon.url)}/catalog/${kind}/${encodeURIComponent(cat.id)}/skip=${skip}.json`,
+          addon: cinAddon,
+          pt,
+          bucketKey: rk,
+          url: `${addonBaseUrl(cinAddon.url)}/catalog/${kind}/top/genre=${encodeURIComponent(eng)}/skip=${skip}.json`,
+        });
+      }
+    } else if (rk === 'top' || rk === 'year' || rk === 'imdbRating') {
+      const cinAddon = cfg.addons.find((a) => a && a.id === 'com.linvo.cinemeta' && a.enabled !== false);
+      if (cinAddon) {
+        jobs.push({
+          addon: cinAddon,
+          bucketKey: rk,
+          url: `${addonBaseUrl(cinAddon.url)}/catalog/${kind}/${encodeURIComponent(rk)}/skip=${skip}.json`,
+        });
+      }
+    } else if (rk.startsWith('addon:')) {
+      const parts = rk.split(':');
+      const targetAdId = parts[1];
+      const targetCatId = parts.slice(2).join(':');
+      const ad = cfg.addons.find((a) => a && a.id === targetAdId && a.enabled !== false);
+      if (ad) {
+        jobs.push({
+          addon: ad,
+          bucketKey: rk,
+          url: `${addonBaseUrl(ad.url)}/catalog/${kind}/${encodeURIComponent(targetCatId)}/skip=${skip}.json`,
         });
       }
     }
+
+    if (!jobs.length) {
+      if (kind === 'movie') store.movieSkip += 50;
+      else store.seriesSkip += 50;
+      const gSkip = kind === 'movie' ? store.movieSkip : store.seriesSkip;
+      for (const addon of cfg.addons) {
+        if (!addon || addon.enabled === false || !Array.isArray(addon.catalogs)) continue;
+        const cat = addon.catalogs.find((c) => c && c.type === kind && c.id);
+        if (cat) {
+          const bKey = addon.id === 'com.linvo.cinemeta' ? cat.id : `addon:${addon.id}:${cat.id}`;
+          jobs.push({
+            addon,
+            bucketKey: bKey,
+            url: `${addonBaseUrl(addon.url)}/catalog/${kind}/${encodeURIComponent(cat.id)}/skip=${gSkip}.json`,
+          });
+        }
+      }
+    }
+
     if (!jobs.length) return 0;
     let added = 0;
     await Promise.all(
@@ -403,13 +577,19 @@
           if (!resp.ok) return;
           const data = await resp.json();
           const metas = Array.isArray(data && data.metas) ? data.metas : [];
-          const mapped = metas.filter((m) => m && m.id).map((m) => mapMeta(m, kind, job.addon));
+          const mapped = metas
+            .filter((m) => m && m.id)
+            .map((m) => {
+              const item = mapMeta(m, kind, job.addon, job.bucketKey);
+              if (job.pt && !item.genresPt.includes(job.pt)) item.genresPt.push(job.pt);
+              return item;
+            });
           if (kind === 'movie') added += mergeUnique(store.movies, mapped);
           else added += mergeUnique(store.series, mapped);
         } catch (_) {}
       })
     );
-    setStatus(`Biblioteca Nuvio: ${store.movies.length} filmes · ${store.series.length} séries`, false);
+    setStatus(`Biblioteca Nuvio & Stremio: ${store.movies.length} filmes · ${store.series.length} séries`, false);
     notify();
     return added;
   }
@@ -444,7 +624,7 @@
           const data = await resp.json();
           const metas = Array.isArray(data && data.metas) ? data.metas : [];
           for (const m of metas) {
-            if (m && m.id) acc.push(mapMeta(m, kind, job.addon));
+            if (m && m.id) acc.push(mapMeta(m, kind, job.addon, 'search'));
           }
         } catch (_) {}
       })
@@ -492,49 +672,65 @@
     if (!item || !item.isNuvio) return null;
     if (store.metaCache[item.id]) return store.metaCache[item.id];
     const kind = item.id.startsWith('nuvio:series:') ? 'series' : 'movie';
-    try {
-      const resp = await fetch(`${item.addonBase}/meta/${kind}/${encodeURIComponent(item.nuvioId)}.json`);
-      if (!resp.ok) return null;
-      const data = await resp.json();
-      const meta = data && data.meta;
-      if (!meta) return null;
-      if (meta.description) {
-        item.synopsis = meta.description;
-        item.description = meta.description;
-      }
-      if (meta.poster) item.poster = meta.poster;
-      if (meta.runtime) item.runtime = meta.runtime;
-      if (meta.imdbRating) {
-        item.imdbRating = String(meta.imdbRating);
-        item.rating = `★ ${meta.imdbRating}`;
-      }
-      if (kind === 'series' && Array.isArray(meta.videos) && meta.videos.length > 0) {
-        item.seasons = buildSeasonsFromVideos(meta.videos);
-      }
-      store.metaCache[item.id] = meta;
-      return meta;
-    } catch (_) {
-      return null;
+    const cinUrl = `https://v3-cinemeta.strem.io/meta/${kind}/${encodeURIComponent(item.nuvioId)}.json`;
+    const srcAddon = cfg.addons.find((a) => a && addonBaseUrl(a.url) === item.addonBase);
+    const urls = (srcAddon && addonHasResource(srcAddon, 'meta', kind))
+      ? [`${item.addonBase}/meta/${kind}/${encodeURIComponent(item.nuvioId)}.json`, cinUrl]
+      : [cinUrl];
+
+    for (const u of urls) {
+      try {
+        const resp = await fetch(u);
+        if (!resp.ok) continue;
+        const data = await resp.json();
+        const meta = data && data.meta;
+        if (!meta) continue;
+        if (meta.description) {
+          item.synopsis = meta.description;
+          item.description = meta.description;
+        }
+        if (meta.poster) item.poster = meta.poster;
+        if (meta.runtime) item.runtime = meta.runtime;
+        if (meta.imdbRating) {
+          item.imdbRating = String(meta.imdbRating);
+          item.rating = `★ ${meta.imdbRating}`;
+        }
+        if (kind === 'series' && Array.isArray(meta.videos) && meta.videos.length > 0) {
+          item.seasons = buildSeasonsFromVideos(meta.videos);
+        }
+        store.metaCache[item.id] = meta;
+        return meta;
+      } catch (_) {}
     }
+    return null;
   }
 
   async function fetchStreams(kind, streamIdRaw, localMatches) {
     const streamId = String(streamIdRaw || '');
     const cKey = `${kind}:${streamId}`;
     const locals = Array.isArray(localMatches) ? localMatches : [];
-    if (store.streamCache[cKey]) return locals.concat(store.streamCache[cKey]);
+    if (store.streamCache[cKey]) {
+      store.lastHadTorrentNoServer = false;
+      return locals.concat(store.streamCache[cKey]);
+    }
 
     const jobs = [];
     for (const addon of cfg.addons) {
       if (!addon || addon.enabled === false) continue;
-      if (!addonHasResource(addon, 'stream', kind)) continue;
+      if (!addonMatchesId(addon, 'stream', kind, streamId)) continue;
       jobs.push({
         addon,
         url: `${addonBaseUrl(addon.url)}/stream/${kind}/${encodeURIComponent(streamId)}.json`,
       });
     }
-    if (!jobs.length) return locals;
+    if (!jobs.length) {
+      store.lastHadTorrentNoServer = false;
+      return locals;
+    }
 
+    const serverBase = String(cfg.stremioServerUrl || '').trim().replace(/\/+$/, '');
+    const hasServer = /^https?:\/\//i.test(serverBase);
+    let sawTorrentNoServer = false;
     const remote = [];
     await Promise.all(
       jobs.map(async (job) => {
@@ -545,27 +741,129 @@
           const list = Array.isArray(data && data.streams) ? data.streams : [];
           for (const st of list) {
             if (!st) continue;
-            const hasDirect = st.url && /^https?:\/\//i.test(st.url);
-            const hasExt = st.externalUrl && /^https?:\/\//i.test(st.externalUrl);
-            if (!hasDirect && !hasExt) continue;
-            remote.push({
-              addonName: job.addon.name || job.addon.id,
-              title: st.name || st.title || job.addon.name || 'Fonte',
-              meta: (st.title || st.description || (hasDirect ? 'Reprodução direta' : 'Disponível em plataforma externa')).replace(/\n+/g, ' · '),
-              url: hasDirect ? st.url : '',
-              externalUrl: hasExt ? st.externalUrl : '',
-              isDirect: Boolean(hasDirect),
-            });
+            if (st.url && /^https?:\/\//i.test(st.url)) {
+              remote.push({
+                addonName: job.addon.name || job.addon.id,
+                title: st.name || st.title || job.addon.name || 'Fonte',
+                meta: (st.title || st.description || 'Reprodução direta').replace(/\n+/g, ' · '),
+                url: st.url,
+                youtubeId: '',
+                priority: 0,
+                notWebReady: Boolean(st.behaviorHints && st.behaviorHints.notWebReady),
+                isDirect: true,
+              });
+            } else if (st.infoHash) {
+              if (hasServer) {
+                const fIdx = typeof st.fileIdx === 'number' ? st.fileIdx : 0;
+                remote.push({
+                  addonName: job.addon.name || job.addon.id,
+                  title: st.name || st.title || job.addon.name || 'Stremio Server',
+                  meta: (st.title || st.description || 'Via Servidor Stremio Local').replace(/\n+/g, ' · '),
+                  url: `${serverBase}/${encodeURIComponent(st.infoHash)}/${fIdx}`,
+                  youtubeId: '',
+                  priority: 1,
+                  notWebReady: false,
+                  isDirect: true,
+                });
+              } else {
+                sawTorrentNoServer = true;
+              }
+            } else if (st.ytId && /^[A-Za-z0-9_-]{6,20}$/.test(String(st.ytId))) {
+              remote.push({
+                addonName: job.addon.name || job.addon.id,
+                title: st.name || st.title || 'YouTube Stream',
+                meta: (st.title || st.description || 'Player embutido').replace(/\n+/g, ' · '),
+                url: `https://www.youtube.com/watch?v=${st.ytId}`,
+                youtubeId: String(st.ytId),
+                priority: 2,
+                notWebReady: false,
+                isDirect: true,
+              });
+            }
           }
         } catch (_) {}
       })
     );
+    remote.sort((a, b) => {
+      if (a.priority !== b.priority) return a.priority - b.priority;
+      if (a.notWebReady !== b.notWebReady) return a.notWebReady ? 1 : -1;
+      const aPref = /\.(m3u8|mp4)(\?|$)/i.test(a.url) ? 0 : 1;
+      const bPref = /\.(m3u8|mp4)(\?|$)/i.test(b.url) ? 0 : 1;
+      return aPref - bPref;
+    });
+    store.lastHadTorrentNoServer = sawTorrentNoServer && remote.length === 0;
     store.streamCache[cKey] = remote;
     return locals.concat(remote);
   }
 
+  async function importStremioAccount(email, password) {
+    const em = String(email || '').trim();
+    const pw = String(password || '');
+    if (!em || !pw) throw new Error('Informe o e-mail e a senha da conta Stremio.');
+    setStatus('Conectando na conta Stremio...', false);
+    const loginResp = await fetch('https://api.strem.io/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'Auth', email: em, password: pw }),
+    });
+    const loginData = await loginResp.json();
+    const authKey = loginData && loginData.result && loginData.result.authKey;
+    if (!authKey) {
+      const msg = (loginData && loginData.error && loginData.error.message) || 'Login Stremio recusado.';
+      throw new Error(msg);
+    }
+    const colResp = await fetch('https://api.strem.io/api/addonCollectionGet', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'AddonCollectionGet', authKey, update: true }),
+    });
+    const colData = await colResp.json();
+    const list = colData && colData.result && Array.isArray(colData.result.addons) ? colData.result.addons : null;
+    if (!list) {
+      const msg = (colData && colData.error && colData.error.message) || 'Falha ao obter addons da conta Stremio.';
+      throw new Error(msg);
+    }
+    let imported = 0;
+    for (const entry of list) {
+      const m = entry && entry.manifest;
+      const tUrl = normalizeManifestUrl(entry && entry.transportUrl);
+      if (!m || !m.id || !tUrl) continue;
+      if (m.id === 'org.stremio.watchhub' || m.id === 'org.stremio.local') continue;
+      if (isMixedContentBlocked(tUrl)) continue;
+      const addon = {
+        id: String(m.id),
+        name: String(m.name || m.id),
+        url: tUrl,
+        enabled: true,
+        builtin: m.id === 'com.linvo.cinemeta',
+        resources: Array.isArray(m.resources) ? m.resources : ['catalog', 'meta', 'stream'],
+        types: Array.isArray(m.types) ? m.types : ['movie', 'series'],
+        idPrefixes: Array.isArray(m.idPrefixes) ? m.idPrefixes : null,
+        catalogs: Array.isArray(m.catalogs) ? m.catalogs : [],
+      };
+      const idx = cfg.addons.findIndex((a) => a.url === tUrl || a.id === addon.id);
+      if (idx >= 0) {
+        if (cfg.addons[idx].builtin) addon.builtin = true;
+        cfg.addons[idx] = addon;
+      } else {
+        cfg.addons.push(addon);
+      }
+      imported++;
+    }
+    cfg.enabled = true;
+    saveCfg();
+    renderSettingsCard();
+    await syncLibrary(true);
+    return imported;
+  }
+
+  async function installPublicDomainPreset() {
+    return installAddon(PUBLIC_DOMAIN_PRESET_URL);
+  }
+
   function renderSettingsCard() {
     if ($('webNuvioEnabled')) $('webNuvioEnabled').checked = !!cfg.enabled;
+    if ($('webStremioServerUrl')) $('webStremioServerUrl').value = cfg.stremioServerUrl || '';
     const listEl = $('webNuvioAddonsList');
     if (listEl) {
       listEl.innerHTML = cfg.addons
@@ -615,6 +913,46 @@
         }
       });
     }
+    if ($('webAddStremioPubDomainBtn')) {
+      $('webAddStremioPubDomainBtn').addEventListener('click', async () => {
+        setStatus('Instalando Public Domain Movies (Stremio Oficial)...', false);
+        try {
+          const addon = await installPublicDomainPreset();
+          setStatus(`Addon oficial instalado: ${addon.name}`, false);
+        } catch (err) {
+          setStatus(err.message || 'Falha ao instalar Public Domain Movies', true);
+        }
+      });
+    }
+    if ($('webImportStremioBtn')) {
+      $('webImportStremioBtn').addEventListener('click', async () => {
+        const emailEl = $('webStremioEmail');
+        const passEl = $('webStremioPass');
+        const email = emailEl ? emailEl.value : '';
+        const pass = passEl ? passEl.value : '';
+        try {
+          const count = await importStremioAccount(email, pass);
+          if (passEl) passEl.value = '';
+          setStatus(`${count} addon(s) importado(s) da conta Stremio!`, false);
+        } catch (err) {
+          setStatus(err.message || 'Falha ao conectar conta Stremio', true);
+        }
+      });
+    }
+    if ($('webSaveStremioServerBtn')) {
+      $('webSaveStremioServerBtn').addEventListener('click', () => {
+        const input = $('webStremioServerUrl');
+        const val = (input && input.value) ? input.value.trim().replace(/\/+$/, '') : '';
+        if (val && !/^https?:\/\//i.test(val)) {
+          setStatus('Informe a URL com http:// ou https:// (ex.: http://192.168.1.203:11470).', true);
+          return;
+        }
+        cfg.stremioServerUrl = val;
+        store.streamCache = {};
+        saveCfg();
+        setStatus(val ? `Servidor Stremio salvo: ${val}` : 'Servidor Stremio removido.', false);
+      });
+    }
     if ($('webImportNuvioBatchBtn')) {
       $('webImportNuvioBatchBtn').addEventListener('click', async () => {
         const area = $('webNuvioBatchUrls');
@@ -648,6 +986,14 @@
   window.RMFNuvio = {
     isEnabled: () => cfg.enabled,
     isLoading: () => store.loading,
+    getAddons: () => cfg.addons.slice(),
+    getStremioServerUrl: () => cfg.stremioServerUrl || '',
+    setStremioServerUrl: (url) => {
+      cfg.stremioServerUrl = String(url || '').trim().replace(/\/+$/, '');
+      store.streamCache = {};
+      saveCfg();
+    },
+    lastHadTorrentWithoutServer: () => !!store.lastHadTorrentNoServer,
     getMovies: (q) => (q && q.trim().length >= 3 && Array.isArray(store.searchMovies) ? store.searchMovies : store.movies),
     getSeries: (q) => (q && q.trim().length >= 3 && Array.isArray(store.searchSeries) ? store.searchSeries : store.series),
     getBaseMovies: () => store.movies,
@@ -661,6 +1007,8 @@
       return null;
     },
     installAddon,
+    installPublicDomainPreset,
+    importStremioAccount,
     syncLibrary,
     loadMore,
     searchRemote,

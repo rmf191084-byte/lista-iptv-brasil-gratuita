@@ -31,7 +31,7 @@
         </div>
         <div class="brand-text">
           <h1>RMF PLAY</h1>
-          <span>Web · Mobile · Smart TV</span>
+          <span>Criado por Robson Miranda · Livre</span>
         </div>
       </div>
 
@@ -63,6 +63,12 @@
             <span>Séries</span>
           </span>
           <span class="nav-count" id="countSeries">0</span>
+        </button>
+        <button class="nav-btn" data-view="media-manager" id="navMediaManager">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>Media Manager · Sync</span>
+          </span>
         </button>
         <button class="nav-btn" data-view="favorites" id="navFavorites">
           <span class="nav-btn-left">
@@ -261,6 +267,108 @@
         </section>
 
         <!-- VIEW: FAVORITOS (DOCK TAB 5) -->
+        <!-- VIEW: MEDIA MANAGER (STREAMA + TMDB + LIVE SYNC + NETFLIX PLAYER) -->
+        <section class="view-panel" id="view-media-manager">
+          <div class="ott-view-head">
+            <h1 class="ott-page-h1">Media Manager · Live Sync</h1>
+            <span class="mm-sync-badge" id="mmSyncBadge">Sync Desconectado</span>
+          </div>
+          <p id="mmStatusBar" class="mm-status-bar">Arraste vídeos (.mp4/.webm/.mkv) ou legendas (.vtt/.srt), busque no TMDB ou sincronize com 2+ dispositivos (PC, celular e TV Samsung).</p>
+
+          <!-- Netflix-style Streama HTML5 Player -->
+          <div class="mm-player-wrap" id="mmPlayerWrap">
+            <video id="mmVideo" class="mm-video" playsinline></video>
+            <div class="mm-player-overlay">
+              <div class="mm-player-top">
+                <div>
+                  <strong id="mmNowPlayingTitle">Streama Player (HTML5)</strong>
+                  <span id="mmNowPlayingMeta">Volume, legendas, qualidade e Live Sync</span>
+                </div>
+              </div>
+              <div class="mm-player-controls">
+                <input type="range" id="mmSeekBar" class="mm-seek" min="0" max="1000" value="0" />
+                <div class="mm-ctrl-row">
+                  <div class="mm-ctrl-left">
+                    <button type="button" class="mm-btn" id="mmPlayBtn" title="Play / Pausa">▶</button>
+                    <button type="button" class="mm-btn" id="mmRewBtn" title="-10s">↺ 10</button>
+                    <button type="button" class="mm-btn" id="mmFwdBtn" title="+10s">10 ↻</button>
+                    <button type="button" class="mm-btn" id="mmMuteBtn" title="Mudo">🔊</button>
+                    <input type="range" id="mmVolSlider" class="mm-vol" min="0" max="1" step="0.05" value="1" />
+                    <span id="mmTimeLbl" class="mm-time">00:00 / 00:00</span>
+                  </div>
+                  <div class="mm-ctrl-right">
+                    <select id="mmQualitySelect" class="mm-select" title="Qualidade / Arquivo">
+                      <option value="0">Auto</option>
+                    </select>
+                    <input type="file" id="mmSubInput" accept=".vtt,.srt" style="display:none;" />
+                    <button type="button" class="mm-btn" id="mmCcBtn" title="Legendas .VTT / .SRT">CC</button>
+                    <button type="button" class="mm-btn" id="mmFsBtn" title="Tela Cheia">⛶</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Sync Watching (2+ dispositivos) -->
+          <div class="mm-card">
+            <h3>Live Sync Watching (Assistir ao mesmo tempo em 2+ dispositivos)</h3>
+            <div class="mm-row">
+              <button type="button" class="btn btn-primary btn-sm" id="mmSyncCreateBtn">Criar Sala</button>
+              <input type="text" id="mmSyncRoomInput" class="form-input" placeholder="Código da sala (ex: RMF-1234)" style="max-width:220px;" />
+              <button type="button" class="btn btn-secondary btn-sm" id="mmSyncJoinBtn">Entrar</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="mmSyncLeaveBtn">Sair</button>
+              <input type="text" id="mmSyncShareUrl" class="form-input" readonly placeholder="Link para compartilhar com outros dispositivos..." />
+              <button type="button" class="btn btn-secondary btn-sm" id="mmSyncCopyBtn">Copiar Link</button>
+            </div>
+          </div>
+
+          <div class="mm-grid-2">
+            <!-- Drag & Drop Zone + Add Remote Video -->
+            <div class="mm-card">
+              <h3>Adicionar Vídeo (Arrastar &amp; Soltar ou URL)</h3>
+              <div class="mm-dropzone" id="mmDropZone">
+                <input type="file" id="mmFileInput" accept="video/*,.mkv,.mp4,.webm,.vtt,.srt" multiple style="display:none;" />
+                <strong>Arraste e solte vídeos ou legendas (.vtt / .srt) aqui</strong>
+                <span>ou clique para selecionar do computador</span>
+              </div>
+              <div class="mm-form">
+                <input type="text" id="mmTitle" class="form-input" placeholder="Título do filme ou série" />
+                <div class="mm-row">
+                  <select id="mmKind" class="form-input" style="max-width:140px;">
+                    <option value="movie">Filme</option>
+                    <option value="series">Série</option>
+                  </select>
+                  <input type="text" id="mmYear" class="form-input" placeholder="Ano" style="max-width:100px;" />
+                  <input type="text" id="mmRating" class="form-input" placeholder="Nota" style="max-width:100px;" />
+                </div>
+                <input type="text" id="mmPoster" class="form-input" placeholder="URL da capa / pôster" />
+                <input type="text" id="mmUrl" class="form-input" placeholder="URL do vídeo principal (MP4 / M3U8)" />
+                <input type="text" id="mmUrl720" class="form-input" placeholder="URL alternativa de qualidade 720p/SD (opcional)" />
+                <textarea id="mmSynopsis" class="form-input" rows="2" placeholder="Sinopse (preenchida automaticamente pelo TMDB)"></textarea>
+                <button type="button" class="btn btn-primary" id="mmAddItemBtn">Adicionar e Reproduzir</button>
+              </div>
+            </div>
+
+            <!-- TMDB API Search -->
+            <div class="mm-card">
+              <h3>Integração TheMovieDatabase.org (TMDB API)</h3>
+              <div class="mm-row">
+                <input type="password" id="mmTmdbKey" class="form-input" placeholder="Sua TMDB API Key (v3 gratuita)" />
+              </div>
+              <div class="mm-row" style="margin-top:8px;">
+                <input type="text" id="mmTmdbQuery" class="form-input" placeholder="Buscar filme ou série no TMDB..." />
+                <button type="button" class="btn btn-primary btn-sm" id="mmTmdbSearchBtn">Buscar</button>
+              </div>
+              <div class="mm-tmdb-results" id="mmTmdbResults"></div>
+            </div>
+          </div>
+
+          <div class="mm-card">
+            <h3>Biblioteca do Media Manager</h3>
+            <div id="mmLibraryList" class="mm-lib-list"></div>
+          </div>
+        </section>
+
         <section class="view-panel" id="view-favorites">
           <div class="ott-view-head">
             <h1 class="ott-page-h1" style="margin-bottom:0;">Favoritos</h1>
@@ -652,5 +760,6 @@
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
   <script src="app.js?v=20261227d" defer></script>
+  <script src="media-manager.js?v=20261227" defer></script>
 </body>
 </html>

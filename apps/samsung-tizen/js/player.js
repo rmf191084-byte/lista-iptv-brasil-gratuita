@@ -1,4 +1,4 @@
-/* RMF PLAY v3.0 - Samsung Tizen Native AVPlay + HTML5/HLS Dual Player Engine (100% ES5 safe) */
+/* RMF PLAY v3.1 - Samsung Tizen Native AVPlay + HTML5/HLS Dual Player Engine (100% ES5 safe) */
 (function (global) {
   'use strict';
 
@@ -23,7 +23,10 @@
   var currentUrl = '';
   var currentDurationMs = 0;
   var currentTimeMs = 0;
+  var currentVolume = 100;
+  var isMuted = false;
   var currentRect = { x: 0, y: 0, w: 1920, h: 1080 };
+  var lastLogicalRect = null;
   var callbacks = {};
   var wasSuspendedByVisibility = false;
 
@@ -45,11 +48,17 @@
     }
     var sx = 1920 / vw;
     var sy = 1080 / vh;
+    var x = Math.max(0, Math.round(rect.x * sx));
+    var y = Math.max(0, Math.round(rect.y * sy));
+    var w = Math.max(16, Math.round(rect.w * sx));
+    var h = Math.max(16, Math.round(rect.h * sy));
+    if (x + w > 1920) w = Math.max(16, 1920 - x);
+    if (y + h > 1080) h = Math.max(16, 1080 - y);
     return {
-      x: Math.max(0, Math.round(rect.x * sx)),
-      y: Math.max(0, Math.round(rect.y * sy)),
-      w: Math.max(16, Math.round(rect.w * sx)),
-      h: Math.max(16, Math.round(rect.h * sy)),
+      x: x,
+      y: y,
+      w: w,
+      h: h,
       cssX: Math.round(rect.x),
       cssY: Math.round(rect.y),
       cssW: Math.round(rect.w),
@@ -57,47 +66,66 @@
     };
   }
 
+  function setAvDisplayMethod(av) {
+    try {
+      av.setDisplayMethod(aspectZoom ? 'PLAYER_DISPLAY_MODE_FULL_SCREEN' : 'PLAYER_DISPLAY_MODE_AUTO_ASPECT_RATIO');
+    } catch (e) {
+      try {
+        av.setDisplayMethod(aspectZoom ? 'PLAYER_DISPLAY_MODE_FULL_SCREEN' : 'PLAYER_DISPLAY_MODE_LETTER_BOX');
+      } catch (e2) {}
+    }
+  }
+
   function applySurfaceBounds(mode, rect) {
     activeMode = mode || 'fullscreen';
+    if (activeMode === 'preview' && rect) {
+      lastLogicalRect = { x: rect.x, y: rect.y, w: rect.w, h: rect.h };
+    }
     var avObj = getAvObj();
     var vid = getVideoEl();
     var stage = getStageEl();
-    var r = (activeMode === 'preview') ? normRect(rect) : { x: 0, y: 0, w: 1920, h: 1080, cssX: 0, cssY: 0, cssW: 0, cssH: 0 };
+    var r = (activeMode === 'preview')
+      ? normRect(rect || lastLogicalRect)
+      : { x: 0, y: 0, w: 1920, h: 1080, cssX: 0, cssY: 0, cssW: 0, cssH: 0 };
     currentRect = { x: r.x, y: r.y, w: r.w, h: r.h };
 
     if (stage) {
-      if (activeMode === 'preview') {
-        stage.className = 'player-stage mode-preview';
-      } else if (activeMode === 'fullscreen') {
-        stage.className = 'player-stage mode-fullscreen';
-      } else {
-        stage.className = 'player-stage';
-      }
+      if (activeMode === 'preview') stage.className = 'player-stage mode-preview';
+      else if (activeMode === 'fullscreen') stage.className = 'player-stage mode-fullscreen';
+      else stage.className = 'player-stage';
     }
 
-    var targetStyle = function (el) {
-      if (!el) return;
-      if (activeMode === 'preview') {
-        el.style.left = r.cssX + 'px';
-        el.style.top = r.cssY + 'px';
-        el.style.width = r.cssW + 'px';
-        el.style.height = r.cssH + 'px';
-      } else {
-        el.style.left = '0px';
-        el.style.top = '0px';
-        el.style.width = '100%';
-        el.style.height = '100%';
-      }
-    };
+    // CRITICAL FIX (Samsung Tizen AVPlay):
+    // Always keep <object id="av-player"> anchored at 0,0,100%,100%.
+    // Shifting its CSS left/top DOUBLE-OFFSETS the hardware plane and crops the video into a corner!
+    if (avObj) {
+      avObj.style.left = '0px';
+      avObj.style.top = '0px';
+      avObj.style.width = '100%';
+      avObj.style.height = '100%';
+    }
 
-    targetStyle(avObj);
-    targetStyle(vid);
+    // HTML5 <video> DOES use CSS left/top/width/height to align inside #livePreviewBox.
+    if (vid) {
+      if (activeMode === 'preview') {
+        vid.style.left = r.cssX + 'px';
+        vid.style.top = r.cssY + 'px';
+        vid.style.width = r.cssW + 'px';
+        vid.style.height = r.cssH + 'px';
+      } else {
+        vid.style.left = '0px';
+        vid.style.top = '0px';
+        vid.style.width = '100%';
+        vid.style.height = '100%';
+      }
+    }
 
     if (activeEngine === 'native' && hasAVPlay) {
       try {
         var st = global.webapis.avplay.getState();
         if (st !== 'NONE') {
           global.webapis.avplay.setDisplayRect(r.x, r.y, r.w, r.h);
+          setAvDisplayMethod(global.webapis.avplay);
         }
       } catch (e) {}
     }
@@ -142,6 +170,25 @@
     return out;
   }
 
+  function applyTvVolume(vol) {
+    currentVolume = Math.max(0, Math.min(100, Math.round(vol)));
+    var vid = getVideoEl();
+    if (vid) {
+      vid.volume = isMuted ? 0 : (currentVolume / 100);
+      vid.muted = isMuted;
+    }
+    try {
+      if (global.tizen && global.tizen.tvaudiocontrol) {
+        if (typeof global.tizen.tvaudiocontrol.setVolume === 'function') {
+          global.tizen.tvaudiocontrol.setVolume(currentVolume);
+        }
+        if (typeof global.tizen.tvaudiocontrol.setMute === 'function') {
+          global.tizen.tvaudiocontrol.setMute(isMuted);
+        }
+      }
+    } catch (e) {}
+  }
+
   function playWithAVPlay(url, startSec, mode, rect) {
     activeEngine = 'native';
     var avObj = getAvObj();
@@ -165,9 +212,7 @@
       } catch (e) {
         try { av.setDisplayRect(0, 0, 1920, 1080); } catch (e2) {}
       }
-      try {
-        av.setDisplayMethod(aspectZoom ? 'PLAYER_DISPLAY_MODE_FULL_SCREEN' : 'PLAYER_DISPLAY_MODE_LETTER_BOX');
-      } catch (e) {}
+      setAvDisplayMethod(av);
       try {
         av.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', bufferSec);
       } catch (e) {}
@@ -180,7 +225,10 @@
         onbufferingprogress: function (pct) { notify('onStatus', 'Carregando ' + pct + '%...', true); },
         onbufferingcomplete: function () {
           notify('onStatus', '', false);
-          try { currentDurationMs = av.getDuration() || 0; } catch (e) {}
+          try {
+            currentDurationMs = av.getDuration() || 0;
+            av.setDisplayRect(currentRect.x, currentRect.y, currentRect.w, currentRect.h);
+          } catch (e) {}
         },
         oncurrentplaytime: function (ms) {
           currentTimeMs = ms || 0;
@@ -199,9 +247,12 @@
           if (startSec && startSec > 5 && currentDurationMs > 0) {
             try { av.seekTo(startSec * 1000); } catch (e) {}
           }
+          // Re-apply display rect and aspect after prepareAsync completes
           av.setDisplayRect(currentRect.x, currentRect.y, currentRect.w, currentRect.h);
+          setAvDisplayMethod(av);
           av.play();
           notify('onStatus', '', false);
+          notify('onReady');
         } catch (e) {
           notify('onError', 'Falha ao iniciar reproducao AVPlay.');
         }
@@ -227,12 +278,16 @@
     applySurfaceBounds(mode, rect);
 
     if (!vid) { notify('onError', 'Elemento de video indisponivel.'); return; }
+    vid.volume = isMuted ? 0 : (currentVolume / 100);
+    vid.muted = isMuted;
 
     vid.onwaiting = function () { notify('onStatus', 'Carregando...', true); };
-    vid.onplaying = function () { notify('onStatus', '', false); };
+    vid.onplaying = function () { notify('onStatus', '', false); notify('onReady'); };
     vid.ontimeupdate = function () {
       var cur = Math.floor(vid.currentTime || 0);
       var dur = isFinite(vid.duration) ? Math.floor(vid.duration) : 0;
+      currentTimeMs = cur * 1000;
+      currentDurationMs = dur * 1000;
       notify('onTime', cur, dur);
     };
     vid.onended = function () { notify('onEnded'); };
@@ -254,6 +309,7 @@
         if (startSec && startSec > 5) { try { vid.currentTime = startSec; } catch (e) {} }
         var p = vid.play();
         if (p && p.catch) p.catch(function () {});
+        notify('onReady');
       });
       hlsInstance.on(global.Hls.Events.ERROR, function (_ev, data) {
         if (data && data.fatal && currentUrl === url) {
@@ -275,7 +331,13 @@
     isNativeTizen: function () { return hasAVPlay; },
     getCurrentUrl: function () { return currentUrl; },
     isPlaying: function () { return !!currentUrl; },
+    isPaused: function () { return isPaused; },
+    getCurrentTimeSec: function () { return Math.floor(currentTimeMs / 1000); },
     getDisplayMode: function () { return activeMode; },
+    getVolume: function () { return currentVolume; },
+    isMuted: function () { return isMuted; },
+    setVolume: function (v) { isMuted = false; applyTvVolume(v); return currentVolume; },
+    toggleMute: function () { isMuted = !isMuted; applyTvVolume(currentVolume); return isMuted; },
     getEngineLabel: function (isVod) {
       var pref = isVod ? vodEngine : liveEngine;
       if (hasAVPlay && pref === 'native') return 'Player nativo (AVPlay)';
@@ -328,6 +390,10 @@
       var stage = getStageEl();
       if (stage) stage.className = 'player-stage';
     },
+    setPaused: function (wantPaused) {
+      if (wantPaused === isPaused) return isPaused;
+      return global.TVPlayer.togglePause();
+    },
     togglePause: function () {
       if (activeEngine === 'native' && hasAVPlay) {
         try {
@@ -350,6 +416,17 @@
       }
       return isPaused;
     },
+    seekTo: function (sec) {
+      sec = Math.max(0, Math.floor(sec || 0));
+      if (activeEngine === 'native' && hasAVPlay) {
+        try { global.webapis.avplay.seekTo(sec * 1000); } catch (e) {}
+      } else {
+        var vid = getVideoEl();
+        if (vid && isFinite(vid.duration)) {
+          vid.currentTime = Math.max(0, Math.min(vid.duration, sec));
+        }
+      }
+    },
     seekBy: function (deltaSec) {
       if (activeEngine === 'native' && hasAVPlay) {
         try {
@@ -363,12 +440,58 @@
         }
       }
     },
+    getSubtitles: function () {
+      var list = [];
+      if (activeEngine === 'native' && hasAVPlay) {
+        try {
+          var info = global.webapis.avplay.getTotalTrackInfo() || [];
+          for (var i = 0; i < info.length; i++) {
+            if (info[i].type === 'TEXT') {
+              var lang = '';
+              try { lang = JSON.parse(info[i].extra_info || '{}').track_lang || ''; } catch (e) {}
+              list.push({ index: info[i].index, label: 'Legenda ' + (list.length + 1) + (lang ? ' (' + lang + ')' : '') });
+            }
+          }
+        } catch (e) {}
+      } else if (hlsInstance && hlsInstance.subtitleTracks) {
+        for (var j = 0; j < hlsInstance.subtitleTracks.length; j++) {
+          list.push({ index: j, label: hlsInstance.subtitleTracks[j].name || ('Legenda ' + (j + 1)) });
+        }
+      }
+      return list;
+    },
+    setSubtitleTrack: function (idx) {
+      if (activeEngine === 'native' && hasAVPlay) {
+        try {
+          if (idx < 0) global.webapis.avplay.setSilentSubtitle(true);
+          else {
+            global.webapis.avplay.setSilentSubtitle(false);
+            global.webapis.avplay.setSelectTrack('TEXT', idx);
+          }
+        } catch (e) {}
+      } else if (hlsInstance) {
+        try { hlsInstance.subtitleTrack = idx; } catch (e) {}
+      }
+    },
+    getQualities: function () {
+      var list = [{ index: -1, label: 'Auto' }];
+      if (hlsInstance && hlsInstance.levels) {
+        for (var i = 0; i < hlsInstance.levels.length; i++) {
+          var lv = hlsInstance.levels[i];
+          list.push({ index: i, label: lv.height ? (lv.height + 'p') : ('Nivel ' + (i + 1)) });
+        }
+      }
+      return list;
+    },
+    setQuality: function (idx) {
+      if (hlsInstance) {
+        try { hlsInstance.currentLevel = idx; } catch (e) {}
+      }
+    },
     toggleAspect: function () {
       aspectZoom = !aspectZoom;
       if (activeEngine === 'native' && hasAVPlay) {
-        try {
-          global.webapis.avplay.setDisplayMethod(aspectZoom ? 'PLAYER_DISPLAY_MODE_FULL_SCREEN' : 'PLAYER_DISPLAY_MODE_LETTER_BOX');
-        } catch (e) {}
+        setAvDisplayMethod(global.webapis.avplay);
       } else {
         var vid = getVideoEl();
         if (vid) vid.className = aspectZoom ? 'player-surface zoom-fill' : 'player-surface';
@@ -376,6 +499,14 @@
       return aspectZoom;
     }
   };
+
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('resize', function () {
+      if (activeMode === 'preview' && lastLogicalRect) {
+        applySurfaceBounds('preview', lastLogicalRect);
+      }
+    });
+  }
 
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('visibilitychange', function () {

@@ -179,9 +179,9 @@
         </div>
 
         <footer class="home-footer" id="homeFooter">
-          <div class="hf-left" id="homeFooterLeft">RMF PLAY · Gratuito e Vitalício</div>
+          <div class="hf-left" id="homeFooterLeft">Criado por Robson Miranda · Livre e Gratuito</div>
           <div class="hf-center">Painel Web: rmf191084-byte.github.io/lista-iptv-brasil-gratuita</div>
-          <div class="hf-right" id="homeFooterRight">Versão 3.0 · Samsung Smart TV</div>
+          <div class="hf-right" id="homeFooterRight">Versão 3.1 · Todos os dispositivos</div>
         </footer>
       </div>
     </section>
@@ -407,6 +407,16 @@
           </div>
         </header>
         <div class="subpage-scroll">
+          <div class="sync-room-card">
+            <div class="set-pane-heading" style="font-size:26px;">Live Sync Watching (Assistir Junto)</div>
+            <div class="set-pane-sub">Sincronize play, pausa e tempo de um filme com o PC ou celular usando o mesmo codigo de sala.</div>
+            <div class="sync-room-row">
+              <input type="text" id="tvSyncRoomInput" class="form-bar-input focusable" data-zone="videos" placeholder="Codigo da sala (ex: RMF-1234)" />
+              <button class="pill-action-btn primary focusable" data-zone="videos" id="btnTvSyncJoin">Conectar sala</button>
+              <button class="pill-action-btn secondary focusable" data-zone="videos" id="btnTvSyncLeave">Desconectar</button>
+              <span class="hud-sync-pill off" id="tvSyncBadge">Offline</span>
+            </div>
+          </div>
           <div class="videos-stack" id="videosList"></div>
         </div>
       </div>
@@ -473,6 +483,7 @@
           </div>
         </div>
         <div class="hud-right">
+          <span class="hud-sync-pill off" id="hudSyncBadge">Sync Off</span>
           <span class="hud-engine" id="hudEngineLbl">Player nativo</span>
           <span class="hud-badge" id="hudLiveBadge">AO VIVO</span>
           <span class="hud-clock" id="hudClock">--:--</span>
@@ -488,8 +499,15 @@
         </div>
         <div class="hud-controls">
           <button class="pill-btn-sm focusable" data-zone="player" id="pPrevBtn">⏮ Anterior</button>
+          <button class="pill-btn-sm focusable" data-zone="player" id="pRewBtn">↺ -10s</button>
           <button class="pill-btn-sm primary focusable" data-zone="player" id="pPlayPauseBtn">⏸ Pausar</button>
+          <button class="pill-btn-sm focusable" data-zone="player" id="pFfBtn">+10s ↻</button>
           <button class="pill-btn-sm focusable" data-zone="player" id="pNextBtn">Próximo ⏭</button>
+          <button class="pill-btn-sm focusable" data-zone="player" id="pVolDownBtn">🔉 -</button>
+          <span class="hud-vol-group" id="hudVolLbl">100%</span>
+          <button class="pill-btn-sm focusable" data-zone="player" id="pVolUpBtn">🔊 +</button>
+          <button class="pill-btn-sm focusable" data-zone="player" id="pSubBtn">CC Legendas</button>
+          <button class="pill-btn-sm focusable" data-zone="player" id="pQualBtn">HD Auto</button>
           <button class="pill-btn-sm focusable" data-zone="player" id="pFavBtn">★ Favoritar</button>
           <button class="pill-btn-sm focusable" data-zone="player" id="pAspectBtn">⛶ Tela</button>
           <button class="pill-btn-sm focusable" data-zone="player" id="pShrinkBtn">⤡ Prévia</button>

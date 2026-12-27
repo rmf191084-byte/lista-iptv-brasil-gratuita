@@ -6,8 +6,19 @@
   var DEFAULT_M3U = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u';
   var DEFAULT_CAT = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/catalog/catalog.json';
   var DEFAULT_EPG = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/epg.xml.gz';
+  var DEFAULT_EPG_JSON = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/docs/data/epg_live.json';
   var FALLBACK_POSTER = 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Film_reel_icon.svg/512px-Film_reel_icon.svg.png';
-  var PAGE_SIZE = 50;
+  var PAGE_SIZE = 40;
+
+  function normName(s) {
+    var str = String(s || '').toLowerCase();
+    try {
+      if (str.normalize) str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    } catch (e) {}
+    str = str.replace(/\[[^\]]*\]|\([^)]*\)/g, ' ');
+    str = str.replace(/\b(fhd|uhd|hd|sd|4k|1080p|720p|hevc|h265|br|brasil|brazil|tv|ao vivo|live|plus)\b/gi, ' ');
+    return str.replace(/[^a-z0-9]+/g, '');
+  }
 
   var THEMES = [
     { id: 'midnight', name: 'Midnight', desc: 'Escuro cinematografico (padrao)', bg: 'radial-gradient(circle at 20% 20%, #1d3266 0%, #0b0e18 65%, #24132a 100%)', light: false },
@@ -174,6 +185,7 @@
     epgFocused: true,
     epgServerTime: false,
     useTmdb: false,
+    tmdbApiKey: '',
     autoNextEp: true,
     rtlMode: false,
     useXmlEpg: true,
@@ -209,6 +221,16 @@
     movies: [],
     series: [],
     epgMap: {},
+    epgByName: {},
+    tmdbCache: {},
+    focusUpdateTimer: null,
+    syncRoom: '',
+    syncWs: null,
+    syncConnected: false,
+    syncSubIdx: -1,
+    syncQualIdx: -1,
+    lastSyncEmitAt: 0,
+    applyingRemoteSync: false,
     activeView: 'home',
     prevView: 'home',
     addSrcMode: 'm3u',
@@ -434,11 +456,73 @@
     } catch (e) {}
   }
 
+  function loadEpgJsonFast(url, onDone) {
+    httpGetText(url, function (txt) {
+      try {
+        var data = JSON.parse(txt);
+        var byId = data && data.byId ? data.byId : {};
+        var byName = data && data.byName ? data.byName : {};
+        var map = {}, nMap = {}, k, arr, i;
+        for (k in byId) {
+          if (byId.hasOwnProperty(k)) {
+            arr = byId[k];
+            map[k.toLowerCase()] = [];
+            for (i = 0; i < arr.length; i++) {
+              map[k.toLowerCase()].push({ start: arr[i][0] * 1000, stop: arr[i][1] * 1000, title: arr[i][2] });
+            }
+          }
+        }
+        for (k in byName) {
+          if (byName.hasOwnProperty(k)) {
+            arr = byName[k];
+            nMap[k] = [];
+            for (i = 0; i < arr.length; i++) {
+              nMap[k].push({ start: arr[i][0] * 1000, stop: arr[i][1] * 1000, title: arr[i][2] });
+            }
+          }
+        }
+        state.epgMap = map;
+        state.epgByName = nMap;
+        if (state.activeView === 'live') {
+          renderLiveEpg(state.liveFocusedCh || (state.currentPlay && !state.currentPlay.isVod ? state.currentPlay : null));
+        }
+        if (onDone) onDone(true);
+      } catch (e) {
+        if (onDone) onDone(false);
+      }
+    }, function () {
+      if (onDone) onDone(false);
+    });
+  }
+
   function loadEPGOptional(epgUrl) {
-    if (!state.prefs.useXmlEpg || !epgUrl) {
+    if (!state.prefs.useXmlEpg) {
       state.epgMap = {};
+      state.epgByName = {};
       return;
     }
+    var isDefaultEpg = !epgUrl || epgUrl === DEFAULT_EPG;
+    if (isDefaultEpg) {
+      loadEpgJsonFast(DEFAULT_EPG_JSON, function (ok) {
+        if (!ok && epgUrl) {
+          // Fallback to XMLTV gzip only if fast JSON fails
+          if (typeof window.DecompressionStream !== 'undefined' && typeof window.fetch === 'function') {
+            var sep0 = epgUrl.indexOf('?') >= 0 ? '&' : '?';
+            fetch(epgUrl + sep0 + 't=' + Date.now())
+              .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function (buf) {
+                if (!buf) return null;
+                var ds = new DecompressionStream('gzip');
+                return new Response(new Blob([buf]).stream().pipeThrough(ds)).text();
+              })
+              .then(parseEpgXmlText)
+              .catch(function () {});
+          }
+        }
+      });
+      return;
+    }
+
     var isGz = /\.gz(\?|$)/i.test(epgUrl);
     var sep = epgUrl.indexOf('?') >= 0 ? '&' : '?';
     var url = epgUrl + sep + 't=' + Date.now();
@@ -462,8 +546,17 @@
   }
 
   function getChannelPrograms(ch, limit) {
-    if (!ch || !ch.tvgId || !state.epgMap[ch.tvgId]) return [];
-    var list = state.epgMap[ch.tvgId];
+    if (!ch) return [];
+    var list = null;
+    if (ch.tvgId) {
+      var lowId = String(ch.tvgId).toLowerCase();
+      list = state.epgMap[ch.tvgId] || state.epgMap[lowId] || null;
+    }
+    if (!list && ch.name) {
+      var nk = normName(ch.name);
+      if (nk && state.epgByName[nk]) list = state.epgByName[nk];
+    }
+    if (!list) return [];
     var now = Date.now();
     var out = [];
     for (var i = 0; i < list.length; i++) {
@@ -708,21 +801,47 @@
     var progs = state.prefs.epgFocused !== false ? getChannelPrograms(ch, 4) : [];
     var offsetH = state.prefs.epgServerTime ? 0 : (parseInt(state.prefs.epgOffsetHours, 10) || 0);
     var html = '';
-    for (var i = 0; i < 4; i++) {
-      var p = progs[i];
-      if (p) {
+    if (progs.length > 0) {
+      for (var i = 0; i < 4; i++) {
+        var p = progs[i];
+        if (p) {
+          html +=
+            '<div class="epg-row' + (i === 0 ? ' now' : '') + '">' +
+              '<span class="epg-dot"></span>' +
+              '<span class="epg-title">' + esc(p.title || 'Programa ao vivo') + '</span>' +
+              '<span class="epg-time">' + fmtTimeMs(p.start, offsetH) + ' - ' + fmtTimeMs(p.stop, offsetH) + '</span>' +
+            '</div>';
+        } else {
+          html +=
+            '<div class="epg-row">' +
+              '<span class="epg-dot"></span>' +
+              '<span class="epg-title">Sem mais horarios na grade</span>' +
+              '<span class="epg-time">--:--</span>' +
+            '</div>';
+        }
+      }
+    } else if (ch) {
+      var rows = [
+        { cls: ' now', t: 'Transmissao ao vivo · ' + ch.name, tm: ch.isRadio ? 'RADIO' : 'AO VIVO' },
+        { cls: '', t: 'Categoria: ' + (ch.group || 'TV ao Vivo'), tm: ch.num ? ('Canal #' + ch.num) : '--' },
+        { cls: '', t: 'Motor: ' + window.TVPlayer.getEngineLabel(false), tm: 'Buffer ' + (state.prefs.bufferSec || 6) + 's' },
+        { cls: '', t: 'Sem grade EPG publicada por esta emissora', tm: '--:--' }
+      ];
+      for (var r = 0; r < rows.length; r++) {
         html +=
-          '<div class="epg-row' + (i === 0 ? ' now' : '') + '">' +
+          '<div class="epg-row' + rows[r].cls + '">' +
             '<span class="epg-dot"></span>' +
-            '<span class="epg-title">' + esc(p.title || 'Programa ao vivo') + '</span>' +
-            '<span class="epg-time">' + fmtTimeMs(p.start, offsetH) + ' - ' + fmtTimeMs(p.stop, offsetH) + '</span>' +
+            '<span class="epg-title">' + esc(rows[r].t) + '</span>' +
+            '<span class="epg-time">' + esc(rows[r].tm) + '</span>' +
           '</div>';
-      } else {
+      }
+    } else {
+      for (var e = 0; e < 4; e++) {
         html +=
           '<div class="epg-row">' +
             '<span class="epg-dot"></span>' +
-            '<span class="epg-title">Programa nao encontrado</span>' +
-            '<span class="epg-time">--:-- - --:--</span>' +
+            '<span class="epg-title">Selecione um canal para ver a programacao</span>' +
+            '<span class="epg-time">--:--</span>' +
           '</div>';
       }
     }
@@ -935,6 +1054,18 @@
     $('hudClock').textContent = fmtClock(!!state.prefs.clock12h);
     $('hudProgressWrap').style.display = cp.isVod ? 'flex' : 'none';
     $('pShrinkBtn').style.display = cp.isVod ? 'none' : 'inline-block';
+    if ($('hudVolLbl')) $('hudVolLbl').textContent = window.TVPlayer.isMuted() ? 'Mudo' : (window.TVPlayer.getVolume() + '%');
+    if ($('hudSyncBadge')) {
+      $('hudSyncBadge').textContent = state.syncConnected && state.syncRoom ? ('Sync: ' + state.syncRoom) : 'Sync Off';
+      $('hudSyncBadge').className = state.syncConnected && state.syncRoom ? 'hud-sync-pill' : 'hud-sync-pill off';
+    }
+    if ($('pSubBtn')) $('pSubBtn').textContent = state.syncSubIdx >= 0 ? ('CC #' + (state.syncSubIdx + 1)) : 'CC Legendas';
+    if ($('pQualBtn')) {
+      var qList = window.TVPlayer.getQualities ? window.TVPlayer.getQualities() : [];
+      var qLbl = 'HD Auto';
+      for (var qi = 0; qi < qList.length; qi++) if (qList[qi].index === state.syncQualIdx) { qLbl = 'HD ' + qList[qi].label; break; }
+      $('pQualBtn').textContent = qLbl;
+    }
 
     var isFav = !!(state.favorites[(cp.isVod ? 'vod:' : 'ch:') + cp.url]);
     $('pFavBtn').textContent = isFav ? '★ Favoritado' : '☆ Favoritar';
@@ -977,15 +1108,38 @@
   function toggleFavForChannel(ch) {
     if (!ch || !ch.url) return;
     var key = 'ch:' + ch.url;
+    var added = false;
     if (state.favorites[key]) {
       delete state.favorites[key];
       showToast('Removido dos Favoritos: ' + ch.name);
     } else {
       state.favorites[key] = { title: ch.name, url: ch.url, logo: ch.logo, group: ch.group, isRadio: !!ch.isRadio };
+      added = true;
       showToast('Adicionado aos Favoritos: ' + ch.name);
     }
     saveFavs();
-    if (state.activeView === 'live') renderLiveView();
+    if (state.activeView === 'live') {
+      if (state.liveGroup === 'FAV') {
+        renderLiveView();
+      } else {
+        // Update favorite star in-place for zero-lag TV UI
+        var rows = $('liveLeftList').querySelectorAll('.ch-row');
+        for (var i = 0; i < rows.length; i++) {
+          var idx = parseInt(rows[i].getAttribute('data-ch-idx'), 10);
+          if (state.liveFiltered[idx] && state.liveFiltered[idx].url === ch.url) {
+            var oldStar = rows[i].querySelector('.ch-row-fav');
+            if (added && !oldStar) {
+              var sp = document.createElement('span');
+              sp.className = 'ch-row-fav';
+              sp.textContent = '★';
+              rows[i].appendChild(sp);
+            } else if (!added && oldStar) {
+              oldStar.parentNode.removeChild(oldStar);
+            }
+          }
+        }
+      }
+    }
     if (state.playerMode === 'fullscreen') updateHudChrome();
   }
 
@@ -1066,6 +1220,7 @@
             '</div>' +
           '</div>' +
         '</div>';
+      maybeEnrichWithTmdb('movie', m.title, m.id);
     } else {
       var s = null;
       for (var j = 0; j < state.series.length; j++) if (state.series[j].id === ctx.id) { s = state.series[j]; break; }
@@ -1207,14 +1362,14 @@
         '<div class="set-pane-section">' +
           '<div class="set-pane-heading">Informacoes do RMF PLAY</div>' +
           '<div class="info-kv-table">' +
-            '<div class="info-kv-row"><span>Status</span><span>Ativo e Gratuito</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.0.0 · Samsung Tizen</span></div>' +
+            '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
+            '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
+            '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.1.0 · Samsung Tizen</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
-            '<div class="info-kv-row"><span>Filmes VOD</span><span>' + fmtNum(state.movies.length) + '</span></div>' +
-            '<div class="info-kv-row"><span>Series VOD</span><span>' + fmtNum(state.series.length) + '</span></div>' +
+            '<div class="info-kv-row"><span>Filmes / Series VOD</span><span>' + fmtNum(state.movies.length) + ' / ' + fmtNum(state.series.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Motor de video</span><span>' + esc(window.TVPlayer.getEngineLabel(false)) + '</span></div>' +
-            '<div class="info-kv-row"><span>Painel Web</span><span>rmf191084-byte.github.io</span></div>' +
           '</div>' +
         '</div>';
     } else if (id === 'theme') {
@@ -1348,6 +1503,19 @@
           '<div class="set-pane-sub">Restaura a lista oficial RMF PLAY e as configuracoes padrao (tema Midnight mantido).</div>' +
           '<button class="pill-action-btn primary focusable" data-zone="settings-right" id="btnRestoreDefaults">Restaurar e atualizar agora</button>' +
         '</div>';
+    } else if (id === 'useTmdb') {
+      var tmOn = !!state.prefs.useTmdb;
+      html =
+        '<div class="set-pane-section">' +
+          '<div class="set-pane-heading">Integracao API TheMovieDatabase (TMDB)</div>' +
+          '<div class="set-pane-sub">Cole sua chave gratuita de themoviedb.org para buscar capas, sinopses e notas em portugues automaticamente.</div>' +
+          '<button class="set-option-bar focusable' + (tmOn ? ' selected' : '') + '" data-zone="settings-right" data-toggle-pref="useTmdb">' +
+            '<span>Status atual: ' + (tmOn ? 'ATIVADO' : 'DESATIVADO') + '</span>' +
+            '<span class="set-check">' + (tmOn ? '✓' : '') + '</span>' +
+          '</button>' +
+          '<input type="text" id="cfgTmdbKey" class="form-bar-input focusable" data-zone="settings-right" placeholder="Cole sua TMDB API Key (v3)..." value="' + esc(state.prefs.tmdbApiKey || '') + '" />' +
+          '<button class="pill-action-btn primary focusable" data-zone="settings-right" id="btnSaveTmdbKey">Salvar chave TMDB</button>' +
+        '</div>';
     } else {
       var found = null;
       for (var s = 0; s < SETTINGS_ITEMS.length; s++) if (SETTINGS_ITEMS[s].id === id) { found = SETTINGS_ITEMS[s]; break; }
@@ -1432,15 +1600,18 @@
     el.classList.add('focused');
     try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
 
-    // Live TV focus side-effects: update EPG & Preview bar instantly
+    // Live TV focus side-effects: debounced 70ms for ultra-fluid D-pad scrolling
     if (state.activeView === 'live') {
       var chIdxAttr = el.getAttribute('data-ch-idx');
       if (chIdxAttr !== null && chIdxAttr !== undefined && chIdxAttr !== '') {
         var ch = state.liveFiltered[parseInt(chIdxAttr, 10)];
         if (ch) {
           state.liveFocusedCh = ch;
-          renderLiveEpg(ch);
-          updateLivePreviewChrome(ch);
+          if (state.focusUpdateTimer) clearTimeout(state.focusUpdateTimer);
+          state.focusUpdateTimer = setTimeout(function () {
+            renderLiveEpg(ch);
+            updateLivePreviewChrome(ch);
+          }, 70);
         }
       }
     }
@@ -1991,13 +2162,84 @@
       showToast('Padroes restaurados! Atualizando...');
       syncAllData(false); return;
     }
+    if (id === 'btnSaveTmdbKey') {
+      state.prefs.tmdbApiKey = ($('cfgTmdbKey').value || '').trim();
+      state.prefs.useTmdb = !!state.prefs.tmdbApiKey;
+      savePrefs();
+      renderSettingsMenu('setMenu_useTmdb');
+      showToast(state.prefs.tmdbApiKey ? 'Chave TMDB salva e ativada!' : 'Chave TMDB removida.');
+      return;
+    }
+    if (id === 'btnTvSyncJoin') {
+      var codeIn = ($('tvSyncRoomInput').value || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      if (!codeIn) {
+        codeIn = 'RMF-' + Math.floor(1000 + Math.random() * 9000);
+        $('tvSyncRoomInput').value = codeIn;
+      }
+      connectTvSync(codeIn);
+      return;
+    }
+    if (id === 'btnTvSyncLeave') {
+      disconnectTvSync();
+      return;
+    }
 
-    // Player HUD buttons
+    // Player HUD buttons (Streama/Netflix style)
     if (id === 'pPrevBtn') { stepPlayer(-1); return; }
     if (id === 'pNextBtn') { stepPlayer(1); return; }
+    if (id === 'pRewBtn') {
+      window.TVPlayer.seekBy(-10);
+      emitTvSync('seek');
+      showHud(true); return;
+    }
+    if (id === 'pFfBtn') {
+      window.TVPlayer.seekBy(10);
+      emitTvSync('seek');
+      showHud(true); return;
+    }
+    if (id === 'pVolDownBtn') {
+      var vDown = window.TVPlayer.setVolume(window.TVPlayer.getVolume() - 10);
+      if ($('hudVolLbl')) $('hudVolLbl').textContent = vDown + '%';
+      showHud(true); return;
+    }
+    if (id === 'pVolUpBtn') {
+      var vUp = window.TVPlayer.setVolume(window.TVPlayer.getVolume() + 10);
+      if ($('hudVolLbl')) $('hudVolLbl').textContent = vUp + '%';
+      showHud(true); return;
+    }
+    if (id === 'pSubBtn') {
+      var subs = window.TVPlayer.getSubtitles ? window.TVPlayer.getSubtitles() : [];
+      if (subs.length === 0) {
+        showToast('Nenhuma legenda embutida neste stream.');
+      } else {
+        var nextSub = state.syncSubIdx + 1;
+        if (nextSub >= subs.length) nextSub = -1;
+        state.syncSubIdx = nextSub;
+        window.TVPlayer.setSubtitleTrack(nextSub >= 0 ? subs[nextSub].index : -1);
+        showToast(nextSub >= 0 ? ('Legenda: ' + subs[nextSub].label) : 'Legendas desativadas');
+      }
+      updateHudChrome();
+      showHud(true); return;
+    }
+    if (id === 'pQualBtn') {
+      var qs = window.TVPlayer.getQualities ? window.TVPlayer.getQualities() : [];
+      if (qs.length <= 1) {
+        showToast('Qualidade automatica ativa.');
+      } else {
+        var curQ = -1;
+        for (var qi = 0; qi < qs.length; qi++) if (qs[qi].index === state.syncQualIdx) { curQ = qi; break; }
+        var nextQ = qs[(curQ + 1) % qs.length];
+        state.syncQualIdx = nextQ.index;
+        window.TVPlayer.setQuality(nextQ.index);
+        showToast('Qualidade: ' + nextQ.label);
+      }
+      updateHudChrome();
+      showHud(true); return;
+    }
     if (id === 'pPlayPauseBtn') {
       var paused = window.TVPlayer.togglePause();
       $('pPlayPauseBtn').textContent = paused ? '▶ Continuar' : '⏸ Pausar';
+      emitTvSync(paused ? 'pause' : 'play');
       showHud(false); return;
     }
     if (id === 'pFavBtn' && state.currentPlay) {
@@ -2217,12 +2459,225 @@
     });
   }
 
+  // =========================================================
+  // LIVE SYNC WATCHING (MQTT v3.1.1 over WebSocket - pure ES5)
+  // Compatible with docs/media-manager.js room topic rmfplay/sync/<ROOM>
+  // =========================================================
+  var syncSenderId = 'tv-' + Math.floor(100000 + Math.random() * 899999);
+  var syncPingTimer = null;
+
+  function utf8Bytes(str) {
+    var out = [], i, c;
+    for (i = 0; i < str.length; i++) {
+      c = str.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+    }
+    return out;
+  }
+
+  function bytesToStr(bytes, start, end) {
+    var out = '', i = start;
+    while (i < end) {
+      var b = bytes[i++];
+      if (b < 0x80) out += String.fromCharCode(b);
+      else if ((b & 0xe0) === 0xc0 && i < end) out += String.fromCharCode(((b & 0x1f) << 6) | (bytes[i++] & 0x3f));
+      else if ((b & 0xf0) === 0xe0 && i + 1 < end) {
+        var b2 = bytes[i++], b3 = bytes[i++];
+        out += String.fromCharCode(((b & 0x0f) << 12) | ((b2 & 0x3f) << 6) | (b3 & 0x3f));
+      }
+    }
+    return out;
+  }
+
+  function encodeVarLen(len) {
+    var out = [];
+    do {
+      var d = len % 128;
+      len = Math.floor(len / 128);
+      if (len > 0) d = d | 128;
+      out.push(d);
+    } while (len > 0);
+    return out;
+  }
+
+  function mqttStr(s) {
+    var b = utf8Bytes(s);
+    return [(b.length >> 8) & 0xff, b.length & 0xff].concat(b);
+  }
+
+  function mqttPacket(typeByte, body) {
+    var pkt = [typeByte].concat(encodeVarLen(body.length), body);
+    return new Uint8Array(pkt).buffer;
+  }
+
+  function updateSyncBadges() {
+    var label = state.syncConnected && state.syncRoom ? ('Sync: ' + state.syncRoom) : 'Offline';
+    var cls = state.syncConnected && state.syncRoom ? 'hud-sync-pill' : 'hud-sync-pill off';
+    if ($('tvSyncBadge')) { $('tvSyncBadge').textContent = label; $('tvSyncBadge').className = cls; }
+    if ($('hudSyncBadge')) { $('hudSyncBadge').textContent = state.syncConnected && state.syncRoom ? label : 'Sync Off'; $('hudSyncBadge').className = cls; }
+  }
+
+  function disconnectTvSync() {
+    if (syncPingTimer) { clearInterval(syncPingTimer); syncPingTimer = null; }
+    if (state.syncWs) {
+      try { state.syncWs.close(); } catch (e) {}
+      state.syncWs = null;
+    }
+    state.syncConnected = false;
+    state.syncRoom = '';
+    updateSyncBadges();
+    showToast('Live Sync desconectado.');
+  }
+
+  function connectTvSync(roomCode) {
+    disconnectTvSync();
+    if (typeof window.WebSocket === 'undefined' || typeof window.Uint8Array === 'undefined') {
+      showToast('Live Sync indisponivel neste navegador.');
+      return;
+    }
+    state.syncRoom = roomCode;
+    var topic = 'rmfplay/sync/' + roomCode;
+    var ws;
+    try {
+      ws = new WebSocket('wss://broker.emqx.io:8084/mqtt', 'mqtt');
+      ws.binaryType = 'arraybuffer';
+    } catch (e) {
+      showToast('Erro ao abrir sala Live Sync.');
+      return;
+    }
+    state.syncWs = ws;
+
+    ws.onopen = function () {
+      var connectBody = [0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x3c].concat(mqttStr('rmf_' + syncSenderId));
+      ws.send(mqttPacket(0x10, connectBody));
+    };
+
+    ws.onmessage = function (ev) {
+      var data = new Uint8Array(ev.data);
+      if (data.length < 2) return;
+      var ptype = data[0] & 0xf0;
+      if (ptype === 0x20) {
+        // CONNACK -> SUBSCRIBE to room topic
+        state.syncConnected = true;
+        updateSyncBadges();
+        var subBody = [0x00, 0x01].concat(mqttStr(topic), [0x00]);
+        ws.send(mqttPacket(0x82, subBody));
+        if (syncPingTimer) clearInterval(syncPingTimer);
+        syncPingTimer = setInterval(function () {
+          try { if (state.syncWs && state.syncWs.readyState === 1) state.syncWs.send(new Uint8Array([0xc0, 0x00]).buffer); } catch (e) {}
+        }, 25000);
+        showToast('Live Sync conectado na sala ' + roomCode + '!');
+      } else if (ptype === 0x30) {
+        // PUBLISH
+        var pos = 1, mult = 1, rem = 0, byte;
+        do {
+          if (pos >= data.length) return;
+          byte = data[pos++];
+          rem += (byte & 127) * mult;
+          mult *= 128;
+        } while ((byte & 128) !== 0);
+        if (pos + 2 > data.length) return;
+        var tLen = (data[pos] << 8) | data[pos + 1];
+        pos += 2 + tLen;
+        var payload = bytesToStr(data, pos, data.length);
+        try {
+          var msg = JSON.parse(payload);
+          handleRemoteSync(msg);
+        } catch (e) {}
+      }
+    };
+
+    ws.onerror = function () {
+      state.syncConnected = false;
+      updateSyncBadges();
+    };
+    ws.onclose = function () {
+      if (syncPingTimer) { clearInterval(syncPingTimer); syncPingTimer = null; }
+      state.syncConnected = false;
+      updateSyncBadges();
+    };
+  }
+
+  function emitTvSync(action) {
+    if (!state.syncConnected || !state.syncWs || state.syncWs.readyState !== 1 || state.applyingRemoteSync) return;
+    if (!state.currentPlay || !state.currentPlay.url) return;
+    var now = Date.now();
+    if (action === 'seek' && now - state.lastSyncEmitAt < 300) return;
+    state.lastSyncEmitAt = now;
+    var msg = JSON.stringify({
+      sender: syncSenderId,
+      action: action,
+      url: state.currentPlay.url,
+      title: state.currentPlay.title || state.currentPlay.name || 'Video',
+      sec: window.TVPlayer.getCurrentTimeSec ? window.TVPlayer.getCurrentTimeSec() : 0,
+      paused: window.TVPlayer.isPaused ? window.TVPlayer.isPaused() : false,
+      ts: now
+    });
+    var topic = 'rmfplay/sync/' + state.syncRoom;
+    var body = mqttStr(topic).concat(utf8Bytes(msg));
+    try { state.syncWs.send(mqttPacket(0x30, body)); } catch (e) {}
+  }
+
+  function handleRemoteSync(msg) {
+    if (!msg || msg.sender === syncSenderId) return;
+    state.applyingRemoteSync = true;
+    try {
+      if (msg.url && (!state.currentPlay || state.currentPlay.url !== msg.url)) {
+        openVodPlayer({ title: msg.title || 'Live Sync', url: msg.url, group: 'Live Sync · ' + state.syncRoom }, null, 0, msg.sec || 0);
+        showToast('Live Sync: abrindo ' + (msg.title || 'video'));
+      } else if (state.currentPlay) {
+        if (typeof msg.sec === 'number' && window.TVPlayer.getCurrentTimeSec) {
+          var cur = window.TVPlayer.getCurrentTimeSec();
+          if (Math.abs(cur - msg.sec) > 2 && window.TVPlayer.seekTo) {
+            window.TVPlayer.seekTo(msg.sec);
+          }
+        }
+        if (typeof msg.paused === 'boolean' && window.TVPlayer.setPaused) {
+          window.TVPlayer.setPaused(msg.paused);
+          if ($('pPlayPauseBtn')) $('pPlayPauseBtn').textContent = msg.paused ? '▶ Continuar' : '⏸ Pausar';
+        }
+      }
+    } catch (e) {}
+    setTimeout(function () { state.applyingRemoteSync = false; }, 250);
+  }
+
+  // Optional TMDB API enrichment for Movie/Series detail view
+  function maybeEnrichWithTmdb(kind, title, idKey) {
+    if (!state.prefs.useTmdb || !state.prefs.tmdbApiKey || !title) return;
+    var cleanTitle = String(title).replace(/\([^)]*\)/g, '').replace(/\s+\d{4}$/, '').trim();
+    if (!cleanTitle || state.tmdbCache[idKey]) return;
+    var endpoint = kind === 'series' ? 'tv' : 'movie';
+    var url = 'https://api.themoviedb.org/3/search/' + endpoint +
+      '?api_key=' + encodeURIComponent(state.prefs.tmdbApiKey) +
+      '&language=pt-BR&query=' + encodeURIComponent(cleanTitle);
+    httpGetText(url, function (txt) {
+      try {
+        var res = JSON.parse(txt);
+        if (res && res.results && res.results[0]) {
+          var item = res.results[0];
+          state.tmdbCache[idKey] = item;
+          if (state.activeView === 'detail' && state.detailCtx && state.detailCtx.id === idKey) {
+            var descEl = document.querySelector('#detailBody .detail-desc');
+            var metaEl = document.querySelector('#detailBody .detail-meta');
+            var postEl = document.querySelector('#detailBody .detail-poster');
+            if (descEl && item.overview) descEl.textContent = item.overview;
+            if (postEl && item.poster_path) postEl.src = 'https://image.tmdb.org/t/p/w500' + item.poster_path;
+            if (metaEl && item.vote_average) metaEl.textContent += ' · TMDB ★ ' + Number(item.vote_average).toFixed(1);
+          }
+        }
+      } catch (e) {}
+    }, function () {});
+  }
+
   function init() {
     registerSamsungKeys();
     applyThemeAndPrefs();
     initPlayerCallbacks();
     bindEvents();
     updateClockUI();
+    updateSyncBadges();
     setInterval(updateClockUI, 15000);
     syncAllData(false);
   }

@@ -78,6 +78,14 @@ function Normalize-ManifestUrl {
     return ($pathPart + $tailPart)
 }
 
+function Remove-NonBmpChars {
+    param([string]$Text)
+    if ([string]::IsNullOrEmpty($Text)) { return "" }
+    $clean = [regex]::Replace($Text, '[\uD800-\uDFFF]', '')
+    $clean = [regex]::Replace($clean, '[\x00-\x1F\x7F]', ' ')
+    return $clean.Trim()
+}
+
 function ConvertTo-CompactAddon {
     param(
         $Manifest,
@@ -90,13 +98,33 @@ function ConvertTo-CompactAddon {
     if ($idStr -eq 'org.stremio.watchhub' -or $idStr -eq 'org.stremio.local') {
         return $null
     }
-    $nameStr = if (-not [string]::IsNullOrWhiteSpace($Manifest.name)) { [string]$Manifest.name } else { $idStr }
+    $rawName = if (-not [string]::IsNullOrWhiteSpace($Manifest.name)) { [string]$Manifest.name } else { $idStr }
+    $nameStr = Remove-NonBmpChars -Text $rawName
+    if ([string]::IsNullOrWhiteSpace($nameStr)) { $nameStr = $idStr }
 
     $resArr = @()
     if ($null -ne $Manifest.resources) {
         $resArr = @($Manifest.resources)
     } else {
         $resArr = @('catalog', 'meta', 'stream')
+    }
+
+    # Skip subtitle-only addons that do not provide catalog, meta, or stream
+    $hasMediaRes = $false
+    foreach ($r in $resArr) {
+        $rName = ''
+        if ($r -is [string]) {
+            $rName = $r.ToLower()
+        } elseif ($null -ne $r -and $null -ne $r.name) {
+            $rName = ([string]$r.name).ToLower()
+        }
+        if ($rName -eq 'catalog' -or $rName -eq 'meta' -or $rName -eq 'stream') {
+            $hasMediaRes = $true
+            break
+        }
+    }
+    if (-not $hasMediaRes) {
+        return $null
     }
 
     $typesArr = @()
@@ -112,12 +140,26 @@ function ConvertTo-CompactAddon {
     }
 
     $catsArr = @()
+    $mCatCount = 0
+    $sCatCount = 0
     if ($null -ne $Manifest.catalogs) {
         foreach ($c in @($Manifest.catalogs)) {
             if ($null -ne $c -and -not [string]::IsNullOrWhiteSpace($c.type) -and -not [string]::IsNullOrWhiteSpace($c.id)) {
-                $cName = if (-not [string]::IsNullOrWhiteSpace($c.name)) { [string]$c.name } else { [string]$c.id }
+                $cType = ([string]$c.type).ToLower()
+                if ($cType -eq 'movie') {
+                    if ($mCatCount -ge 6) { continue }
+                    $mCatCount++
+                } elseif ($cType -eq 'series') {
+                    if ($sCatCount -ge 6) { continue }
+                    $sCatCount++
+                } else {
+                    continue
+                }
+                $rawCName = if (-not [string]::IsNullOrWhiteSpace($c.name)) { [string]$c.name } else { [string]$c.id }
+                $cName = Remove-NonBmpChars -Text $rawCName
+                if ([string]::IsNullOrWhiteSpace($cName)) { $cName = [string]$c.id }
                 $catsArr += @{
-                    type = [string]$c.type
+                    type = $cType
                     id   = [string]$c.id
                     name = $cName
                 }
@@ -138,25 +180,35 @@ function ConvertTo-CompactAddon {
 
 function Encode-MqttVarLen {
     param([int]$Length)
-    $list = New-Object System.Collections.Generic.List[byte]
-    $x = $Length
-    do {
-        $d = [byte]($x % 128)
-        $x = [int][Math]::Floor($x / 128)
-        if ($x -gt 0) { $d = [byte]($d -bor 128) }
-        $list.Add($d)
-    } while ($x -gt 0)
-    return $list.ToArray()
+    $ms = New-Object System.IO.MemoryStream
+    try {
+        $x = $Length
+        do {
+            $d = [byte]($x % 128)
+            $x = [int][Math]::Floor($x / 128)
+            if ($x -gt 0) { $d = [byte]($d -bor 128) }
+            $ms.WriteByte($d)
+        } while ($x -gt 0)
+        [byte[]]$bytes = $ms.ToArray()
+        return ,$bytes
+    } finally {
+        $ms.Dispose()
+    }
 }
 
 function Get-MqttStringBytes {
     param([string]$Text)
-    $utf8 = [System.Text.Encoding]::UTF8.GetBytes($Text)
-    $list = New-Object System.Collections.Generic.List[byte]
-    $list.Add([byte](($utf8.Length -shr 8) -band 0xFF))
-    $list.Add([byte]($utf8.Length -band 0xFF))
-    if ($utf8.Length -gt 0) { $list.AddRange($utf8) }
-    return $list.ToArray()
+    [byte[]]$utf8 = [System.Text.Encoding]::UTF8.GetBytes($Text)
+    $ms = New-Object System.IO.MemoryStream
+    try {
+        $ms.WriteByte([byte](($utf8.Length -shr 8) -band 0xFF))
+        $ms.WriteByte([byte]($utf8.Length -band 0xFF))
+        if ($utf8.Length -gt 0) { $ms.Write($utf8, 0, $utf8.Length) }
+        [byte[]]$bytes = $ms.ToArray()
+        return ,$bytes
+    } finally {
+        $ms.Dispose()
+    }
 }
 
 function New-MqttPacketBytes {
@@ -164,12 +216,17 @@ function New-MqttPacketBytes {
         [byte]$TypeByte,
         [byte[]]$Body
     )
-    $varLen = Encode-MqttVarLen -Length $Body.Length
-    $pkt = New-Object System.Collections.Generic.List[byte]
-    $pkt.Add($TypeByte)
-    $pkt.AddRange($varLen)
-    if ($Body.Length -gt 0) { $pkt.AddRange($Body) }
-    return $pkt.ToArray()
+    [byte[]]$varLen = Encode-MqttVarLen -Length $Body.Length
+    $ms = New-Object System.IO.MemoryStream
+    try {
+        $ms.WriteByte($TypeByte)
+        if ($varLen.Length -gt 0) { $ms.Write($varLen, 0, $varLen.Length) }
+        if ($Body.Length -gt 0) { $ms.Write($Body, 0, $Body.Length) }
+        [byte[]]$bytes = $ms.ToArray()
+        return ,$bytes
+    } finally {
+        $ms.Dispose()
+    }
 }
 
 function Send-MqttIntegrationPayload {
@@ -190,17 +247,22 @@ function Send-MqttIntegrationPayload {
         $null = $ws.ConnectAsync($uri, $cts.Token).GetAwaiter().GetResult()
 
         # CONNECT (MQTT v3.1.1, clean session, keepalive 60s)
-        $connBody = New-Object System.Collections.Generic.List[byte]
-        $connHeader = [byte[]]@(0x00, 0x04, 0x4D, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x3C)
-        $connBody.AddRange($connHeader)
-        $connBody.AddRange((Get-MqttStringBytes -Text $SenderId))
-        $connPkt = New-MqttPacketBytes -TypeByte 0x10 -Body $connBody.ToArray()
-        $segConn = New-Object 'System.ArraySegment[byte]' -ArgumentList @(,$connPkt)
+        [byte[]]$connHeader = @(0x00, 0x04, 0x4D, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x3C)
+        [byte[]]$senderBytes = Get-MqttStringBytes -Text $SenderId
+        $connMs = New-Object System.IO.MemoryStream
+        try {
+            $connMs.Write($connHeader, 0, $connHeader.Length)
+            $connMs.Write($senderBytes, 0, $senderBytes.Length)
+            [byte[]]$connPkt = New-MqttPacketBytes -TypeByte 0x10 -Body $connMs.ToArray()
+        } finally {
+            $connMs.Dispose()
+        }
+        $segConn = New-Object 'System.ArraySegment[byte]' -ArgumentList $connPkt, 0, $connPkt.Length
         $null = $ws.SendAsync($segConn, [System.Net.WebSockets.WebSocketMessageType]::Binary, $true, $cts.Token).GetAwaiter().GetResult()
 
         # Wait for CONNACK (0x20)
-        $recvBuf = New-Object byte[] 128
-        $segRecv = New-Object 'System.ArraySegment[byte]' -ArgumentList @(,$recvBuf)
+        [byte[]]$recvBuf = New-Object byte[] 128
+        $segRecv = New-Object 'System.ArraySegment[byte]' -ArgumentList $recvBuf, 0, $recvBuf.Length
         $recvRes = $ws.ReceiveAsync($segRecv, $cts.Token).GetAwaiter().GetResult()
         if ($recvRes.Count -lt 4 -or (($recvBuf[0] -band 0xF0) -ne 0x20) -or $recvBuf[3] -ne 0) {
             throw "Falha no CONNACK do broker MQTT (verifique sua internet)."
@@ -208,17 +270,24 @@ function Send-MqttIntegrationPayload {
 
         # PUBLISH (QoS 0, retain=false)
         $topic = "rmfplay/sync/$RoomCode"
-        $pubBody = New-Object System.Collections.Generic.List[byte]
-        $pubBody.AddRange((Get-MqttStringBytes -Text $topic))
-        $jsonBytes = [System.Text.Encoding]::UTF8.GetBytes($PayloadJson)
-        $pubBody.AddRange($jsonBytes)
-        $pubPkt = New-MqttPacketBytes -TypeByte 0x30 -Body $pubBody.ToArray()
-        $segPub = New-Object 'System.ArraySegment[byte]' -ArgumentList @(,$pubPkt)
+        [byte[]]$topicBytes = Get-MqttStringBytes -Text $topic
+        [byte[]]$jsonBytes = [System.Text.Encoding]::UTF8.GetBytes($PayloadJson)
+        $pubMs = New-Object System.IO.MemoryStream
+        try {
+            $pubMs.Write($topicBytes, 0, $topicBytes.Length)
+            $pubMs.Write($jsonBytes, 0, $jsonBytes.Length)
+            [byte[]]$pubPkt = New-MqttPacketBytes -TypeByte 0x30 -Body $pubMs.ToArray()
+        } finally {
+            $pubMs.Dispose()
+        }
+        $segPub = New-Object 'System.ArraySegment[byte]' -ArgumentList $pubPkt, 0, $pubPkt.Length
         $null = $ws.SendAsync($segPub, [System.Net.WebSockets.WebSocketMessageType]::Binary, $true, $cts.Token).GetAwaiter().GetResult()
 
+        Start-Sleep -Milliseconds 400
+
         # DISCONNECT
-        $discPkt = [byte[]]@(0xE0, 0x00)
-        $segDisc = New-Object 'System.ArraySegment[byte]' -ArgumentList @(,$discPkt)
+        [byte[]]$discPkt = @(0xE0, 0x00)
+        $segDisc = New-Object 'System.ArraySegment[byte]' -ArgumentList $discPkt, 0, $discPkt.Length
         $null = $ws.SendAsync($segDisc, [System.Net.WebSockets.WebSocketMessageType]::Binary, $true, $cts.Token).GetAwaiter().GetResult()
 
         Start-Sleep -Milliseconds 300
@@ -409,7 +478,7 @@ function Invoke-RMFStremioConnect {
     $payloadObj = @{
         sender           = $senderId
         action           = "sync_integrations"
-        addons           = @($compactAddons)
+        addons           = [object[]]@($compactAddons)
         stremioServerUrl = $stremioServerUrl
     }
     $payloadJson = $payloadObj | ConvertTo-Json -Depth 10 -Compress

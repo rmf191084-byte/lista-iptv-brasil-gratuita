@@ -1,26 +1,27 @@
 {
-  "generated_at": "2026-12-26T16:11:12.067293+00:00",
+  "generated_at": "2026-12-27T01:37:17.464121+00:00",
   "file": "lista.m3u",
-  "file_size_bytes": 1402470,
+  "file_size_bytes": 2546663,
   "valid_syntax": true,
   "syntax_errors": [],
   "summary": {
-    "total_entries": 5795,
+    "total_entries": 10092,
     "live_tv": 5525,
-    "radios_podcasts": 0,
+    "radios_podcasts": 4297,
     "vod_movies_series": 270,
     "duplicate_urls": 0,
-    "duplicate_names": 142,
+    "duplicate_names": 200,
     "missing_logos": 0,
-    "http_logos": 2,
-    "http_streams": 296,
+    "http_logos": 139,
+    "http_streams": 1036,
     "epg_matched_entries": 342,
     "epg_channels": 398,
     "epg_programmes": 8551,
-    "categories_main": 8,
-    "categories_sub": 26
+    "categories_main": 9,
+    "categories_sub": 32
   },
   "main_categories": {
+    "RÁDIOS": 4297,
     "TV ABERTA": 2716,
     "FILMES": 864,
     "NOTÍCIAS": 651,
@@ -31,7 +32,10 @@
     "ESPORTES": 175
   },
   "sub_categories": {
+    "16 RADIOS MUSICA": 1648,
     "05 OUTROS": 1413,
+    "19 RADIOS MUNDO": 1350,
+    "15 RADIOS BRASIL": 1047,
     "06 FILMES": 724,
     "11 NOTICIAS": 651,
     "03 ESPANHOL": 639,
@@ -41,8 +45,11 @@
     "08 INFANTIL": 246,
     "07 SERIES": 231,
     "09 ESPORTES": 175,
+    "18 PODCASTS": 130,
     "02 PORTUGUES": 78,
     "13 RELIGIOSOS": 66,
+    "17 RADIOS NOTICIAS": 64,
+    "14 RADIOS PARA": 58,
     "SERIES VOD - CLASSICOS": 42,
     "FILMES VOD - ACAO": 35,
     "FILMES VOD - FAROESTE": 30,
@@ -277,34 +284,6 @@
       "count": 2
     },
     {
-      "name": "cindie tv",
-      "count": 2
-    },
-    {
-      "name": "classic movie westerns",
-      "count": 2
-    },
-    {
-      "name": "pluto tv drama",
-      "count": 2
-    },
-    {
-      "name": "pluto tv terror",
-      "count": 2
-    },
-    {
-      "name": "cine romantico",
-      "count": 2
-    },
-    {
-      "name": "cosmos tv",
-      "count": 2
-    },
-    {
-      "name": "popcorn central",
-      "count": 2
-    },
-    {
       "name": "50 cent action",
       "count": 2
     },
@@ -321,6 +300,26 @@
       "count": 2
     },
     {
+      "name": "blue bloods",
+      "count": 2
+    },
+    {
+      "name": "cindie tv",
+      "count": 2
+    },
+    {
+      "name": "cine romantico",
+      "count": 2
+    },
+    {
+      "name": "classic movie westerns",
+      "count": 2
+    },
+    {
+      "name": "cosmos tv",
+      "count": 2
+    },
+    {
       "name": "dark matter tv",
       "count": 2
     },
@@ -334,6 +333,10 @@
     },
     {
       "name": "ghost hunters",
+      "count": 2
+    },
+    {
+      "name": "goldmines",
       "count": 2
     },
     {
@@ -361,15 +364,31 @@
       "count": 2
     },
     {
+      "name": "mytime movie network",
+      "count": 2
+    },
+    {
       "name": "new k-movies",
       "count": 2
+    },
+    {
+      "name": "paramount movie channel",
+      "count": 3
     },
     {
       "name": "pluto tv crime movies",
       "count": 2
     },
     {
+      "name": "pluto tv drama",
+      "count": 2
+    },
+    {
       "name": "pluto tv horror",
+      "count": 2
+    },
+    {
+      "name": "pluto tv terror",
       "count": 2
     },
     {
@@ -381,31 +400,19 @@
       "count": 2
     },
     {
+      "name": "popcorn central",
+      "count": 2
+    },
+    {
       "name": "sci-fi - rakuten tv",
       "count": 2
     },
     {
-      "name": "thrillers - rakuten tv",
-      "count": 2
-    },
-    {
-      "name": "blue bloods",
-      "count": 2
-    },
-    {
-      "name": "goldmines",
-      "count": 2
-    },
-    {
-      "name": "mytime movie network",
-      "count": 2
-    },
-    {
-      "name": "paramount movie channel",
-      "count": 3
-    },
-    {
       "name": "shemaroo josh",
+      "count": 2
+    },
+    {
+      "name": "thrillers - rakuten tv",
       "count": 2
     },
     {
@@ -433,7 +440,7 @@
       "count": 3
     },
     {
-      "name": "pluto tv kids",
+      "name": "ducktv",
       "count": 2
     },
     {
@@ -441,16 +448,24 @@
       "count": 2
     },
     {
+      "name": "pluto tv kids",
+      "count": 2
+    },
+    {
       "name": "teletubbies",
       "count": 3
     },
     {
-      "name": "ducktv",
+      "name": "cbs sports hq",
       "count": 2
     },
     {
       "name": "fifa+",
       "count": 4
+    },
+    {
+      "name": "fifa+ women",
+      "count": 2
     },
     {
       "name": "nfl channel",
@@ -461,14 +476,6 @@
       "count": 3
     },
     {
-      "name": "cbs sports hq",
-      "count": 2
-    },
-    {
-      "name": "fifa+ women",
-      "count": 2
-    },
-    {
       "name": "tna wrestling channel",
       "count": 3
     },
@@ -477,11 +484,11 @@
       "count": 2
     },
     {
-      "name": "tv cultura",
+      "name": "stingray naturescape",
       "count": 2
     },
     {
-      "name": "stingray naturescape",
+      "name": "tv cultura",
       "count": 2
     },
     {
@@ -493,6 +500,10 @@
       "count": 2
     },
     {
+      "name": "jovem pan news",
+      "count": 2
+    },
+    {
       "name": "newsmax tv",
       "count": 2
     },
@@ -501,27 +512,19 @@
       "count": 2
     },
     {
-      "name": "weathernation",
-      "count": 3
-    },
-    {
       "name": "sky news arabia",
       "count": 2
     },
     {
-      "name": "stingray cityscapes",
+      "name": "weathernation",
+      "count": 3
+    },
+    {
+      "name": "cj enm k-pop",
       "count": 2
     },
     {
-      "name": "stingray classic rock",
-      "count": 2
-    },
-    {
-      "name": "stingray romance latino",
-      "count": 2
-    },
-    {
-      "name": "vevo latino",
+      "name": "mtv ava",
       "count": 2
     },
     {
@@ -538,6 +541,18 @@
     },
     {
       "name": "mtv reality",
+      "count": 2
+    },
+    {
+      "name": "mtv sub",
+      "count": 2
+    },
+    {
+      "name": "stingray cityscapes",
+      "count": 2
+    },
+    {
+      "name": "stingray classic rock",
       "count": 2
     },
     {
@@ -577,6 +592,10 @@
       "count": 2
     },
     {
+      "name": "stingray romance latino",
+      "count": 2
+    },
+    {
       "name": "stingray smooth jazz",
       "count": 2
     },
@@ -593,23 +612,7 @@
       "count": 2
     },
     {
-      "name": "vevo r&b",
-      "count": 2
-    },
-    {
-      "name": "yo! mtv",
-      "count": 2
-    },
-    {
-      "name": "cj enm k-pop",
-      "count": 2
-    },
-    {
-      "name": "mtv ava",
-      "count": 2
-    },
-    {
-      "name": "mtv sub",
+      "name": "tiktok radio brasil",
       "count": 2
     },
     {
@@ -621,11 +624,247 @@
       "count": 2
     },
     {
+      "name": "vevo latino",
+      "count": 2
+    },
+    {
       "name": "vevo pop",
       "count": 2
     },
     {
-      "name": "the battle of midway (1942)",
+      "name": "vevo r&b",
+      "count": 2
+    },
+    {
+      "name": "yo! mtv",
+      "count": 2
+    },
+    {
+      "name": "rede gospel",
+      "count": 2
+    },
+    {
+      "name": "arara azul fm",
+      "count": 2
+    },
+    {
+      "name": "1",
+      "count": 8
+    },
+    {
+      "name": "1 fm",
+      "count": 3
+    },
+    {
+      "name": "3",
+      "count": 3
+    },
+    {
+      "name": "3 fm",
+      "count": 3
+    },
+    {
+      "name": "5",
+      "count": 9
+    },
+    {
+      "name": "7",
+      "count": 5
+    },
+    {
+      "name": "7 fm",
+      "count": 2
+    },
+    {
+      "name": "7 maceió",
+      "count": 2
+    },
+    {
+      "name": "87 fm",
+      "count": 2
+    },
+    {
+      "name": "9",
+      "count": 11
+    },
+    {
+      "name": "9 fm",
+      "count": 4
+    },
+    {
+      "name": "96 fm bauru",
+      "count": 2
+    },
+    {
+      "name": "beats gospel brasil",
+      "count": 2
+    },
+    {
+      "name": "jovem pan bh",
+      "count": 2
+    },
+    {
+      "name": "nativa",
+      "count": 2
+    },
+    {
+      "name": "nova brasil fm salvador",
+      "count": 2
+    },
+    {
+      "name": "rádio 93 fm",
+      "count": 2
+    },
+    {
+      "name": "rádio boa fm",
+      "count": 2
+    },
+    {
+      "name": "rádio bom sucesso 95.5 fm",
+      "count": 2
+    },
+    {
+      "name": "rádio bíblia nvt",
+      "count": 2
+    },
+    {
+      "name": "rádio forró gospel",
+      "count": 2
+    },
+    {
+      "name": "rádio gospel hits",
+      "count": 2
+    },
+    {
+      "name": "rádio joli mpb",
+      "count": 2
+    },
+    {
+      "name": "rádio jornal 91.3 fm",
+      "count": 2
+    },
+    {
+      "name": "rádio lance oficial",
+      "count": 2
+    },
+    {
+      "name": "rádio local sivb",
+      "count": 2
+    },
+    {
+      "name": "rádio mega fm sananduva",
+      "count": 2
+    },
+    {
+      "name": "rádio pregação pentecostal",
+      "count": 5
+    },
+    {
+      "name": "rádio som do céu",
+      "count": 2
+    },
+    {
+      "name": "rádio t fm (andirá - pr)",
+      "count": 2
+    },
+    {
+      "name": "rádio t fm (brasilândia do sul - pr)",
+      "count": 2
+    },
+    {
+      "name": "rádio t fm (campo mourão - pr)",
+      "count": 2
+    },
+    {
+      "name": "rádio t fm (cascavel - pr)",
+      "count": 2
+    },
+    {
+      "name": "rádio t fm (curitiba - pr)",
+      "count": 2
+    },
+    {
+      "name": "rádio tatuapé fm",
+      "count": 2
+    },
+    {
+      "name": "rádio trianon 740 am",
+      "count": 2
+    },
+    {
+      "name": "rádio verdinha 92.5 fm",
+      "count": 2
+    },
+    {
+      "name": "sol e lua web rádio",
+      "count": 2
+    },
+    {
+      "name": "super mix gospel",
+      "count": 2
+    },
+    {
+      "name": "tmc belo horizonte",
+      "count": 2
+    },
+    {
+      "name": "única - gospel music",
+      "count": 2
+    },
+    {
+      "name": "atos fm",
+      "count": 2
+    },
+    {
+      "name": "black soul marques",
+      "count": 2
+    },
+    {
+      "name": "dance fm",
+      "count": 2
+    },
+    {
+      "name": "estação pop",
+      "count": 2
+    },
+    {
+      "name": "flash hits",
+      "count": 2
+    },
+    {
+      "name": "melody fm",
+      "count": 2
+    },
+    {
+      "name": "rádio café viola",
+      "count": 2
+    },
+    {
+      "name": "rádio pombal fm",
+      "count": 2
+    },
+    {
+      "name": "rádio record 77 -1 fm",
+      "count": 2
+    },
+    {
+      "name": "cbn são paulo",
+      "count": 2
+    },
+    {
+      "name": "absolut relax [de]",
+      "count": 2
+    },
+    {
+      "name": "bbc radio 4 [gb]",
+      "count": 2
+    },
+    {
+      "name": "cnr-1 中国之声 [cn]",
+      "count": 2
+    },
+    {
+      "name": "esradio madrid [es]",
       "count": 2
     }
   ],

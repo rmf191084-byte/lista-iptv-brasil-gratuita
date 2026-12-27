@@ -13,7 +13,8 @@
   const MAIN_CATEGORIES = [
     'PARÁ TV', 'PORTUGUÊS', 'ESPANHOL', 'INGLÊS', 'OUTROS IDIOMAS',
     'FILMES', 'SÉRIES', 'INFANTIL', 'ESPORTES',
-    'DOCUMENTÁRIOS', 'NOTÍCIAS', 'MÚSICA', 'RELIGIOSOS'
+    'DOCUMENTÁRIOS', 'NOTÍCIAS', 'MÚSICA', 'RELIGIOSOS',
+    'RÁDIOS & PODCASTS'
   ];
 
   const TV_BRAND_CATEGORIES = [
@@ -135,6 +136,7 @@
 
   function mapMainCategory(group, isRadio) {
     const g = (group || '').toUpperCase().trim();
+    if (isRadio || g.includes('RADIO') || g.includes('RÁDIO') || g.includes('PODCAST')) return 'RÁDIOS & PODCASTS';
     if (g.startsWith('01 PARA')) return 'PARÁ TV';
     if (g.startsWith('02 PORTUGUES')) return 'PORTUGUÊS';
     if (g.startsWith('03 ESPANHOL')) return 'ESPANHOL';
@@ -148,7 +150,6 @@
     if (g.startsWith('11 NOTICIAS') || g.includes('NOTICIA') || g.includes('NOTÍCIA') || g.includes('NEWS') || g.includes('CNN') || g.includes('BBC')) return 'NOTÍCIAS';
     if (g.startsWith('12 MUSICA') || g.includes('MUSICA') || g.includes('MÚSICA') || g.includes('CLIP')) return 'MÚSICA';
     if (g.startsWith('13 RELIGIOSOS') || g.includes('RELIG')) return 'RELIGIOSOS';
-    if (isRadio || g.includes('RADIO') || g.includes('RÁDIO') || g.includes('PODCAST')) return 'MÚSICA';
     return 'PORTUGUÊS';
   }
 

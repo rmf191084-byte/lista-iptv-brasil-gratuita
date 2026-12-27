@@ -5,11 +5,8 @@ Plataforma completa de gerenciamento de listas IPTV, catálogo de filmes e séri
 ## Endereços Públicos (Fixos)
 
 - **Painel Web (GitHub Pages):** https://rmf191084-byte.github.io/lista-iptv-brasil-gratuita/
-- **Lista Principal (RAW):** `https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u`
+- **Lista M3U Unificada (TV + Filmes VOD + Séries VOD + Rádios & Podcasts):** `https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u`
 - **Guia de Programação (EPG):** `https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/epg.xml.gz`
-- **Lista Leve (Brasil/Pará + VOD):** `https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista_leve.m3u`
-- **TV por País:** `https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/paises.m3u`
-- **Rádios Brasil / Mundo:** `radios_brasil.m3u` · `radios_mundo.m3u`
 
 ## Estrutura do Repositório
 

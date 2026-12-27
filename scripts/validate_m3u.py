@@ -82,7 +82,7 @@ def validate(m3u_path: str = M3U_PATH) -> dict:
             logo = (re.search(r'tvg-logo="([^"]*)"', line) or [None, ""])[1]
             grp = (re.search(r'group-title="([^"]*)"', line) or [None, ""])[1]
             name = line.split(",", 1)[1].strip() if "," in line else ""
-            is_radio = 'radio="true"' in line
+            is_radio = ('radio="true"' in line) or any(k in grp.upper() for k in ("RADIO", "RÁDIO", "PODCAST"))
             is_vod = url.lower().endswith((".mp4", ".mkv", ".avi", ".mov"))
             main_cat = map_main_category(grp, is_radio, url)
             entries.append({

@@ -255,7 +255,7 @@
           const tvgName = (line.match(/tvg-name="([^"]*)"/) || ['', ''])[1];
           const logo = (line.match(/tvg-logo="([^"]*)"/) || ['', ''])[1];
           const group = (line.match(/group-title="([^"]*)"/) || ['', 'TV Aberta'])[1];
-          const isRadio = /radio="true"/i.test(line);
+          const isRadio = /radio="true"/i.test(line) || /\b(RADIO|RÁDIO|PODCAST)/i.test(group);
           const afterAttrMatch = line.match(/"\s*,\s*(.*)$/);
           const fallbackComma = line.lastIndexOf(',');
           const name = (afterAttrMatch ? afterAttrMatch[1].trim() : (fallbackComma >= 0 ? line.slice(fallbackComma + 1).trim() : tvgName)) || 'Sem Nome';
@@ -287,10 +287,15 @@
       if (ch.active === false) continue;
       const cleanName = ch.name.replace(/[\r\n]+/g, ' ').replace(/,/g, ' -').replace(/"/g, '').trim();
       const cleanLogo = (ch.logo || '').replace(/"/g, '').trim();
-      const cleanGrp = (ch.group || 'TV Aberta').replace(/"/g, '').trim();
+      const cleanGrp = (ch.group || '02 PORTUGUES').replace(/"/g, '').trim();
       const cleanId = (ch.tvgId || '').replace(/"/g, '').trim();
-      const radioAttr = ch.isRadio ? ' radio="true"' : '';
-      out.push(`#EXTINF:-1 tvg-id="${cleanId}" tvg-name="${cleanName}" tvg-logo="${cleanLogo}"${radioAttr} group-title="${cleanGrp}",${cleanName}`);
+      const attrs = [];
+      if (cleanId) attrs.push(`tvg-id="${cleanId}"`);
+      else if (ch.isVod) attrs.push('tvg-id=""');
+      if (ch.isVod) attrs.push(`tvg-name="${cleanName}"`);
+      if (cleanLogo) attrs.push(`tvg-logo="${cleanLogo}"`);
+      attrs.push(`group-title="${cleanGrp}"`);
+      out.push(`#EXTINF:-1 ${attrs.join(' ')},${cleanName}`);
       out.push(ch.url.trim());
     }
     return out.join('\n') + '\n';

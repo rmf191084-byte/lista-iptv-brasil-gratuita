@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261227d" />
+  <link rel="stylesheet" href="styles.css?v=20261227e" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js" defer></script>
 </head>
 <body class="theme-midnight">
@@ -283,6 +283,7 @@
                 <div>
                   <strong id="mmNowPlayingTitle">Streama Player (HTML5)</strong>
                   <span id="mmNowPlayingMeta">Volume, legendas, qualidade e Live Sync</span>
+                  <div class="ratings-bar" id="mmSelectedRatings" style="margin-top:6px;"></div>
                 </div>
               </div>
               <div class="mm-player-controls">
@@ -408,6 +409,86 @@
               <button class="ott-full-blue" data-goto-view="io">⊕ Importar / Exportar Lista M3U</button>
             </div>
 
+            <!-- CARD: INTEGRAÇÕES (NUVIO-STYLE: TMDB + MDBLIST) -->
+            <div class="ott-set-card">
+              <div class="ott-card-head">
+                <span class="ott-blue-sq">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                </span>
+                <h2>Integrações (TMDB &amp; MDBList)</h2>
+              </div>
+              <p class="ott-muted-p">Enriquecimento automático de metadados e notas externas de filmes e séries — igual ao Nuvio TV.</p>
+
+              <div class="integ-card-list">
+                <!-- TMDB -->
+                <div class="integ-box">
+                  <div class="integ-row">
+                    <div class="integ-badge integ-badge-tmdb">THE<br/>MOVIE<br/>DB</div>
+                    <div class="integ-text">
+                      <strong>Enriquecimento do TMDB</strong>
+                      <span>Controles de enriquecimento de metadados</span>
+                    </div>
+                    <label class="integ-switch">
+                      <input type="checkbox" id="webTmdbEnabled" />
+                      <span></span>
+                    </label>
+                  </div>
+                  <div class="integ-controls">
+                    <div class="mm-row">
+                      <input type="password" id="webTmdbKey" class="form-input" placeholder="TMDB API Key v3 (gratuita em themoviedb.org)" />
+                      <select id="webTmdbLang" class="form-input" style="max-width:120px;">
+                        <option value="pt-BR">pt-BR</option>
+                        <option value="en-US">en-US</option>
+                        <option value="es-ES">es-ES</option>
+                      </select>
+                    </div>
+                    <div class="integ-checks">
+                      <label><input type="checkbox" id="webTmdbPoster" checked /> Capas / pôsteres</label>
+                      <label><input type="checkbox" id="webTmdbSynopsis" checked /> Sinopses</label>
+                      <label><input type="checkbox" id="webTmdbExtras" checked /> Gêneros, ano e nota</label>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="webSaveTmdbBtn">Salvar TMDB</button>
+                  </div>
+                </div>
+
+                <!-- MDBList -->
+                <div class="integ-box">
+                  <div class="integ-row">
+                    <div class="integ-badge integ-badge-mdb">M</div>
+                    <div class="integ-text">
+                      <strong>Notas do MDBList</strong>
+                      <span>Provedores externos de notas (IMDb, RT, Metacritic, Trakt, Letterboxd)</span>
+                    </div>
+                    <label class="integ-switch">
+                      <input type="checkbox" id="webMdbEnabled" />
+                      <span></span>
+                    </label>
+                  </div>
+                  <div class="integ-controls">
+                    <div class="mm-row">
+                      <input type="password" id="webMdbKey" class="form-input" placeholder="MDBList API Key (gratuita em mdblist.com)" />
+                      <button type="button" class="btn btn-primary btn-sm" id="webSaveMdbBtn">Salvar MDBList</button>
+                    </div>
+                    <div class="integ-checks">
+                      <label><input type="checkbox" id="webMdbAverage" checked /> Exibir Média Geral</label>
+                      <label><input type="checkbox" id="webMdbPercent" /> Normalizar em %</label>
+                    </div>
+                    <div class="integ-checks" id="webMdbProviders">
+                      <label><input type="checkbox" data-wmdb="imdb" checked /> IMDb</label>
+                      <label><input type="checkbox" data-wmdb="tomatoes" checked /> Rotten Tomatoes</label>
+                      <label><input type="checkbox" data-wmdb="popcorn" checked /> RT Público</label>
+                      <label><input type="checkbox" data-wmdb="metacritic" checked /> Metacritic</label>
+                      <label><input type="checkbox" data-wmdb="metacriticuser" checked /> MC Público</label>
+                      <label><input type="checkbox" data-wmdb="trakt" checked /> Trakt</label>
+                      <label><input type="checkbox" data-wmdb="letterboxd" checked /> Letterboxd</label>
+                      <label><input type="checkbox" data-wmdb="tmdb" checked /> TMDB</label>
+                    </div>
+                    <div id="webIntegStatus" class="integ-status"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- CARD 2: TEMA (9 TEMAS AO VIVO) -->
             <div class="ott-set-card">
               <div class="ott-card-head">
@@ -466,8 +547,8 @@
                 <h2>Sobre</h2>
               </div>
               <div style="font-size:17px;font-weight:800;">RMF PLAY</div>
-              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Versão 3.0 · Web Player, Mobile &amp; Smart TV</div>
-              <p class="ott-muted-p" style="margin-bottom:14px;">Projetado para IPTV premium com lista unificada, guia EPG e 9 temas visuais.</p>
+              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Criado por Robson Miranda · Versão 3.2 · Todos os dispositivos</div>
+              <p class="ott-muted-p" style="margin-bottom:14px;">Projeto 100% livre e gratuito, aberto a contribuições no GitHub. Suporta TMDB, MDBList, Media Manager, Live Sync e 9 temas visuais.</p>
               <button class="ott-full-red" id="webClearLocalBtn">🗑 Limpar favoritos e histórico deste navegador</button>
             </div>
           </div>
@@ -760,6 +841,6 @@
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
   <script src="app.js?v=20261227d" defer></script>
-  <script src="media-manager.js?v=20261227" defer></script>
+  <script src="media-manager.js?v=20261227b" defer></script>
 </body>
 </html>

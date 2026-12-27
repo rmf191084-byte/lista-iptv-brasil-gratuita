@@ -46,6 +46,7 @@
 
   var SETTINGS_ITEMS = [
     { id: 'info', label: 'Informacao Geral', type: 'section' },
+    { id: 'integrations', label: 'Integracoes (TMDB & MDBList)', type: 'section' },
     { id: 'theme', label: 'Alterar Imagem De Fundo', type: 'section' },
     { id: 'lang', label: 'Mudar Idioma', type: 'section' },
     { id: 'format', label: 'Alterar Formato De Fluxo', type: 'section' },
@@ -186,6 +187,19 @@
     epgServerTime: false,
     useTmdb: false,
     tmdbApiKey: '',
+    tmdbLang: 'pt-BR',
+    tmdbPoster: true,
+    tmdbSynopsis: true,
+    tmdbExtras: true,
+    useMdblist: false,
+    mdblistApiKey: '',
+    mdbAverage: true,
+    mdbPercent: false,
+    mdbProviders: {
+      imdb: true, tomatoes: true, popcorn: true,
+      metacritic: true, metacriticuser: true, trakt: true,
+      letterboxd: true, tmdb: true
+    },
     autoNextEp: true,
     rtlMode: false,
     useXmlEpg: true,
@@ -223,6 +237,7 @@
     epgMap: {},
     epgByName: {},
     tmdbCache: {},
+    mdblistCache: {},
     focusUpdateTimer: null,
     syncRoom: '',
     syncWs: null,
@@ -268,6 +283,9 @@
     state.activePlaylistId = state.playlists[0].id;
   }
   if (!state.prefs.hiddenCats || typeof state.prefs.hiddenCats !== 'object') state.prefs.hiddenCats = {};
+  if (!state.prefs.mdbProviders || typeof state.prefs.mdbProviders !== 'object') {
+    state.prefs.mdbProviders = { imdb: true, tomatoes: true, popcorn: true, metacritic: true, metacriticuser: true, trakt: true, letterboxd: true, tmdb: true };
+  }
   if (!Array.isArray(state.prefs.quickCats)) state.prefs.quickCats = [];
   if (!Array.isArray(state.prefs.customCats)) state.prefs.customCats = [];
   if (!Array.isArray(state.customVideos)) state.customVideos = [];
@@ -1213,6 +1231,7 @@
           '<div class="detail-info">' +
             '<div class="detail-title">' + esc(m.title) + '</div>' +
             '<div class="detail-meta">' + esc(m.genre || 'Filme') + (m.year ? ' · ' + esc(m.year) : '') + (m.rating ? ' · Classif. ' + esc(m.rating) : '') + '</div>' +
+            '<div class="ratings-bar" id="detailRatingsBar"></div>' +
             '<div class="detail-desc">' + esc(m.synopsis || 'Disponivel para reproducao sob demanda no RMF PLAY.') + '</div>' +
             '<div class="detail-actions">' +
               '<button class="pill-action-btn primary focusable" data-zone="detail" id="btnDetailPlayMovie">▶ ' + (saved && saved.sec > 20 ? 'Continuar (' + fmtSeconds(saved.sec) + ')' : 'Assistir agora') + '</button>' +
@@ -1247,11 +1266,13 @@
           '<div class="detail-info">' +
             '<div class="detail-title">' + esc(s.name) + '</div>' +
             '<div class="detail-meta">' + esc(s.genre || 'Serie') + (s.year ? ' · ' + esc(s.year) : '') + ' · ' + seasons.length + ' temp.</div>' +
+            '<div class="ratings-bar" id="detailRatingsBar"></div>' +
             '<div class="detail-desc">' + esc(s.description || 'Organizada por temporadas e episodios no RMF PLAY.') + '</div>' +
             '<div class="chip-strip">' + seaTabs + '</div>' +
             '<div class="episodes-grid">' + epsHtml + '</div>' +
           '</div>' +
         '</div>';
+      maybeEnrichWithTmdb('series', s.name, s.id);
     }
   }
 
@@ -1365,7 +1386,7 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.1.0 · Samsung Tizen</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.2.0 · Samsung Tizen</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Filmes / Series VOD</span><span>' + fmtNum(state.movies.length) + ' / ' + fmtNum(state.series.length) + '</span></div>' +
@@ -1503,18 +1524,66 @@
           '<div class="set-pane-sub">Restaura a lista oficial RMF PLAY e as configuracoes padrao (tema Midnight mantido).</div>' +
           '<button class="pill-action-btn primary focusable" data-zone="settings-right" id="btnRestoreDefaults">Restaurar e atualizar agora</button>' +
         '</div>';
-    } else if (id === 'useTmdb') {
+    } else if (id === 'integrations' || id === 'useTmdb') {
       var tmOn = !!state.prefs.useTmdb;
+      var mdOn = !!state.prefs.useMdblist;
+      var pMap = state.prefs.mdbProviders || {};
+      var provDefs = [
+        { k: 'imdb', label: 'IMDb' },
+        { k: 'tomatoes', label: 'Rotten Tomatoes' },
+        { k: 'popcorn', label: 'RT Publico' },
+        { k: 'metacritic', label: 'Metacritic' },
+        { k: 'metacriticuser', label: 'Metacritic Publico' },
+        { k: 'trakt', label: 'Trakt' },
+        { k: 'letterboxd', label: 'Letterboxd' },
+        { k: 'tmdb', label: 'TMDB' }
+      ];
+      var provHtml = '';
+      for (var pv = 0; pv < provDefs.length; pv++) {
+        var pd = provDefs[pv];
+        var pAct = pMap[pd.k] !== false;
+        provHtml += '<button class="set-option-bar focusable' + (pAct ? ' selected' : '') + '" data-zone="settings-right" data-mdb-prov="' + pd.k + '"><span>' + pd.label + '</span><span class="set-check">' + (pAct ? '✓' : 'Off') + '</span></button>';
+      }
       html =
         '<div class="set-pane-section">' +
-          '<div class="set-pane-heading">Integracao API TheMovieDatabase (TMDB)</div>' +
-          '<div class="set-pane-sub">Cole sua chave gratuita de themoviedb.org para buscar capas, sinopses e notas em portugues automaticamente.</div>' +
-          '<button class="set-option-bar focusable' + (tmOn ? ' selected' : '') + '" data-zone="settings-right" data-toggle-pref="useTmdb">' +
-            '<span>Status atual: ' + (tmOn ? 'ATIVADO' : 'DESATIVADO') + '</span>' +
-            '<span class="set-check">' + (tmOn ? '✓' : '') + '</span>' +
-          '</button>' +
-          '<input type="text" id="cfgTmdbKey" class="form-bar-input focusable" data-zone="settings-right" placeholder="Cole sua TMDB API Key (v3)..." value="' + esc(state.prefs.tmdbApiKey || '') + '" />' +
-          '<button class="pill-action-btn primary focusable" data-zone="settings-right" id="btnSaveTmdbKey">Salvar chave TMDB</button>' +
+          '<div class="set-pane-heading">Integracoes</div>' +
+          '<div class="integ-group-card">' +
+            '<div class="integ-head">' +
+              '<div class="integ-ico integ-ico-tmdb">THE<br/>MOVIE<br/>DB</div>' +
+              '<div class="integ-head-text">' +
+                '<div class="integ-title">Enriquecimento do TMDB</div>' +
+                '<div class="integ-sub">Controles de enriquecimento de metadados</div>' +
+              '</div>' +
+            '</div>' +
+            '<button class="set-option-bar focusable' + (tmOn ? ' selected' : '') + '" data-zone="settings-right" data-toggle-pref="useTmdb"><span>Ativar TMDB</span><span class="set-check">' + (tmOn ? 'Ativo ✓' : 'Desativado') + '</span></button>' +
+            '<input type="text" id="cfgTmdbKey" class="form-bar-input focusable" data-zone="settings-right" placeholder="TMDB API Key (v3 gratuita de themoviedb.org)" value="' + esc(state.prefs.tmdbApiKey || '') + '" />' +
+            '<div class="pin-fields-row">' +
+              '<button class="pill-action-btn secondary focusable" data-zone="settings-right" id="btnCycleTmdbLang">Idioma: ' + esc(state.prefs.tmdbLang || 'pt-BR') + '</button>' +
+              '<button class="pill-action-btn primary focusable" data-zone="settings-right" id="btnSaveIntegTmdb">Salvar TMDB</button>' +
+            '</div>' +
+            '<div class="integ-chip-grid">' +
+              '<button class="set-option-bar focusable' + (state.prefs.tmdbPoster !== false ? ' selected' : '') + '" data-zone="settings-right" data-toggle-pref="tmdbPoster"><span>Capas / Posteres</span><span class="set-check">' + (state.prefs.tmdbPoster !== false ? '✓' : 'Off') + '</span></button>' +
+              '<button class="set-option-bar focusable' + (state.prefs.tmdbSynopsis !== false ? ' selected' : '') + '" data-zone="settings-right" data-toggle-pref="tmdbSynopsis"><span>Sinopses</span><span class="set-check">' + (state.prefs.tmdbSynopsis !== false ? '✓' : 'Off') + '</span></button>' +
+            '</div>' +
+            '<button class="set-option-bar focusable' + (state.prefs.tmdbExtras !== false ? ' selected' : '') + '" data-zone="settings-right" data-toggle-pref="tmdbExtras"><span>Generos, ano e nota TMDB</span><span class="set-check">' + (state.prefs.tmdbExtras !== false ? '✓' : 'Off') + '</span></button>' +
+          '</div>' +
+          '<div class="integ-group-card">' +
+            '<div class="integ-head">' +
+              '<div class="integ-ico integ-ico-mdblist">M</div>' +
+              '<div class="integ-head-text">' +
+                '<div class="integ-title">Notas do MDBList</div>' +
+                '<div class="integ-sub">Provedores externos de notas</div>' +
+              '</div>' +
+            '</div>' +
+            '<button class="set-option-bar focusable' + (mdOn ? ' selected' : '') + '" data-zone="settings-right" data-toggle-pref="useMdblist"><span>Ativar notas MDBList</span><span class="set-check">' + (mdOn ? 'Ativo ✓' : 'Desativado') + '</span></button>' +
+            '<input type="text" id="cfgMdbKey" class="form-bar-input focusable" data-zone="settings-right" placeholder="MDBList API Key (gratuita em mdblist.com)" value="' + esc(state.prefs.mdblistApiKey || '') + '" />' +
+            '<button class="pill-action-btn primary focusable" data-zone="settings-right" id="btnSaveIntegMdb">Salvar MDBList</button>' +
+            '<div class="integ-chip-grid">' +
+              '<button class="set-option-bar focusable' + (state.prefs.mdbAverage !== false ? ' selected' : '') + '" data-zone="settings-right" data-toggle-pref="mdbAverage"><span>Exibir Media Geral</span><span class="set-check">' + (state.prefs.mdbAverage !== false ? '✓' : 'Off') + '</span></button>' +
+              '<button class="set-option-bar focusable' + (state.prefs.mdbPercent ? ' selected' : '') + '" data-zone="settings-right" data-toggle-pref="mdbPercent"><span>Normalizar em %</span><span class="set-check">' + (state.prefs.mdbPercent ? '✓' : 'Off') + '</span></button>' +
+            '</div>' +
+            '<div class="integ-chip-grid">' + provHtml + '</div>' +
+          '</div>' +
         '</div>';
     } else {
       var found = null;
@@ -1925,6 +1994,15 @@
       return;
     }
 
+    var mdbProv = el.getAttribute('data-mdb-prov');
+    if (mdbProv) {
+      if (!state.prefs.mdbProviders) state.prefs.mdbProviders = {};
+      state.prefs.mdbProviders[mdbProv] = !(state.prefs.mdbProviders[mdbProv] !== false);
+      savePrefs();
+      renderSettingsDetail();
+      return;
+    }
+
     var tPref = el.getAttribute('data-toggle-pref');
     if (tPref) {
       state.prefs[tPref] = !state.prefs[tPref];
@@ -2162,12 +2240,31 @@
       showToast('Padroes restaurados! Atualizando...');
       syncAllData(false); return;
     }
-    if (id === 'btnSaveTmdbKey') {
+    if (id === 'btnSaveTmdbKey' || id === 'btnSaveIntegTmdb') {
       state.prefs.tmdbApiKey = ($('cfgTmdbKey').value || '').trim();
       state.prefs.useTmdb = !!state.prefs.tmdbApiKey;
+      state.tmdbCache = {};
       savePrefs();
-      renderSettingsMenu('setMenu_useTmdb');
-      showToast(state.prefs.tmdbApiKey ? 'Chave TMDB salva e ativada!' : 'Chave TMDB removida.');
+      renderSettingsMenu('setMenu_' + state.settingsSection);
+      showToast(state.prefs.tmdbApiKey ? 'TMDB salvo e ativado!' : 'Chave TMDB removida.');
+      return;
+    }
+    if (id === 'btnSaveIntegMdb') {
+      state.prefs.mdblistApiKey = ($('cfgMdbKey').value || '').trim();
+      state.prefs.useMdblist = !!state.prefs.mdblistApiKey;
+      state.mdblistCache = {};
+      savePrefs();
+      renderSettingsMenu('setMenu_' + state.settingsSection);
+      showToast(state.prefs.mdblistApiKey ? 'MDBList salvo e ativado!' : 'Chave MDBList removida.');
+      return;
+    }
+    if (id === 'btnCycleTmdbLang') {
+      var langs = ['pt-BR', 'en-US', 'es-ES'];
+      var li = langs.indexOf(state.prefs.tmdbLang || 'pt-BR');
+      state.prefs.tmdbLang = langs[(li + 1) % langs.length];
+      state.tmdbCache = {};
+      savePrefs();
+      renderSettingsDetail();
       return;
     }
     if (id === 'btnTvSyncJoin') {
@@ -2643,32 +2740,160 @@
     setTimeout(function () { state.applyingRemoteSync = false; }, 250);
   }
 
-  // Optional TMDB API enrichment for Movie/Series detail view
+  // =========================================================
+  // TMDB ENRICHMENT + MDBLIST RATINGS (Nuvio Integrations)
+  // =========================================================
+  var MDB_LABELS = {
+    imdb: 'IMDb',
+    tomatoes: 'RT',
+    popcorn: 'Publico',
+    metacritic: 'MC',
+    metacriticuser: 'MC User',
+    trakt: 'Trakt',
+    letterboxd: 'Letterboxd',
+    tmdb: 'TMDB'
+  };
+
+  function ratingClassForScore(score) {
+    if (score >= 61) return 'pos';
+    if (score >= 40) return 'mid';
+    return 'neg';
+  }
+
+  function renderMdblistRatings(data, idKey) {
+    if (!state.activeView || state.activeView !== 'detail' || !state.detailCtx || state.detailCtx.id !== idKey) return;
+    var bar = $('detailRatingsBar');
+    if (!bar) return;
+    var ratings = (data && data.ratings) ? data.ratings : [];
+    var pMap = state.prefs.mdbProviders || {};
+    var html = '';
+    var sum = 0, count = 0;
+
+    for (var i = 0; i < ratings.length; i++) {
+      var r = ratings[i];
+      if (!r || !r.source) continue;
+      var src = String(r.source).toLowerCase();
+      if (pMap[src] === false) continue;
+      if (!MDB_LABELS[src]) continue;
+      var val = r.value;
+      var score = (typeof r.score === 'number') ? r.score : null;
+      if (val === null || val === undefined || val === 0) continue;
+      if (score === null) {
+        if (src === 'imdb' || src === 'tmdb' || src === 'metacriticuser') score = val * 10;
+        else if (src === 'letterboxd') score = val * 20;
+        else score = val;
+      }
+      sum += score;
+      count++;
+      var display = state.prefs.mdbPercent ? (Math.round(score) + '%') : (src === 'tomatoes' || src === 'popcorn' || src === 'metacritic' || src === 'trakt' ? (Math.round(score) + '%') : String(val));
+      html += '<span class="rating-pill ' + ratingClassForScore(score) + '"><span class="rp-src">' + esc(MDB_LABELS[src]) + '</span><span>' + esc(display) + '</span></span>';
+    }
+
+    if (state.prefs.mdbAverage !== false && count > 1) {
+      var avg = Math.round(sum / count);
+      html = '<span class="rating-pill avg ' + ratingClassForScore(avg) + '"><span class="rp-src">Media</span><span>' + avg + '%</span></span>' + html;
+    }
+    bar.innerHTML = html;
+  }
+
+  function maybeFetchMdblistRatings(kind, title, idKey, tmdbId) {
+    if (!state.prefs.useMdblist || !state.prefs.mdblistApiKey) return;
+    if (state.mdblistCache[idKey]) {
+      renderMdblistRatings(state.mdblistCache[idKey], idKey);
+      return;
+    }
+    var mType = kind === 'series' ? 'show' : 'movie';
+    var key = state.prefs.mdblistApiKey;
+
+    if (tmdbId) {
+      var directUrl = 'https://api.mdblist.com/tmdb/' + mType + '/' + encodeURIComponent(tmdbId) + '?apikey=' + encodeURIComponent(key);
+      httpGetText(directUrl, function (txt) {
+        try {
+          var data = JSON.parse(txt);
+          if (data && data.ratings) {
+            state.mdblistCache[idKey] = data;
+            renderMdblistRatings(data, idKey);
+          }
+        } catch (e) {}
+      }, function () {});
+      return;
+    }
+
+    var cleanTitle = String(title || '').replace(/\([^)]*\)/g, '').replace(/\s+\d{4}$/, '').trim();
+    if (!cleanTitle) return;
+    var searchUrl = 'https://mdblist.com/api/?apikey=' + encodeURIComponent(key) + '&s=' + encodeURIComponent(cleanTitle) + '&m=' + mType;
+    httpGetText(searchUrl, function (txt) {
+      try {
+        var res = JSON.parse(txt);
+        var hit = res && res.search && res.search[0];
+        if (hit && hit.imdbid) {
+          var byImdb = 'https://api.mdblist.com/imdb/' + mType + '/' + encodeURIComponent(hit.imdbid) + '?apikey=' + encodeURIComponent(key);
+          httpGetText(byImdb, function (t2) {
+            try {
+              var d2 = JSON.parse(t2);
+              if (d2 && d2.ratings) {
+                state.mdblistCache[idKey] = d2;
+                renderMdblistRatings(d2, idKey);
+              }
+            } catch (e2) {}
+          }, function () {});
+        }
+      } catch (e) {}
+    }, function () {});
+  }
+
+  function applyTmdbToDom(item, idKey) {
+    if (state.activeView !== 'detail' || !state.detailCtx || state.detailCtx.id !== idKey) return;
+    var descEl = document.querySelector('#detailBody .detail-desc');
+    var metaEl = document.querySelector('#detailBody .detail-meta');
+    var postEl = document.querySelector('#detailBody .detail-poster');
+    if (state.prefs.tmdbSynopsis !== false && descEl && item.overview) descEl.textContent = item.overview;
+    if (state.prefs.tmdbPoster !== false && postEl && item.poster_path) postEl.src = 'https://image.tmdb.org/t/p/w500' + item.poster_path;
+    if (state.prefs.tmdbExtras !== false && metaEl && item.vote_average && metaEl.textContent.indexOf('TMDB') < 0) {
+      var yr = (item.release_date || item.first_air_date || '').slice(0, 4);
+      metaEl.textContent += (yr ? ' · ' + yr : '') + ' · TMDB ★ ' + Number(item.vote_average).toFixed(1);
+    }
+  }
+
   function maybeEnrichWithTmdb(kind, title, idKey) {
-    if (!state.prefs.useTmdb || !state.prefs.tmdbApiKey || !title) return;
-    var cleanTitle = String(title).replace(/\([^)]*\)/g, '').replace(/\s+\d{4}$/, '').trim();
-    if (!cleanTitle || state.tmdbCache[idKey]) return;
+    var cleanTitle = String(title || '').replace(/\([^)]*\)/g, '').replace(/\s+\d{4}$/, '').trim();
+    if (!cleanTitle) return;
+
+    if (state.tmdbCache[idKey]) {
+      var cached = state.tmdbCache[idKey];
+      if (state.prefs.useTmdb) applyTmdbToDom(cached, idKey);
+      maybeFetchMdblistRatings(kind, title, idKey, cached.id);
+      return;
+    }
+
+    if (!state.prefs.useTmdb || !state.prefs.tmdbApiKey) {
+      maybeFetchMdblistRatings(kind, title, idKey, null);
+      return;
+    }
+
     var endpoint = kind === 'series' ? 'tv' : 'movie';
+    var lang = state.prefs.tmdbLang || 'pt-BR';
     var url = 'https://api.themoviedb.org/3/search/' + endpoint +
       '?api_key=' + encodeURIComponent(state.prefs.tmdbApiKey) +
-      '&language=pt-BR&query=' + encodeURIComponent(cleanTitle);
+      '&language=' + encodeURIComponent(lang) +
+      '&query=' + encodeURIComponent(cleanTitle);
     httpGetText(url, function (txt) {
       try {
         var res = JSON.parse(txt);
         if (res && res.results && res.results[0]) {
           var item = res.results[0];
           state.tmdbCache[idKey] = item;
-          if (state.activeView === 'detail' && state.detailCtx && state.detailCtx.id === idKey) {
-            var descEl = document.querySelector('#detailBody .detail-desc');
-            var metaEl = document.querySelector('#detailBody .detail-meta');
-            var postEl = document.querySelector('#detailBody .detail-poster');
-            if (descEl && item.overview) descEl.textContent = item.overview;
-            if (postEl && item.poster_path) postEl.src = 'https://image.tmdb.org/t/p/w500' + item.poster_path;
-            if (metaEl && item.vote_average) metaEl.textContent += ' · TMDB ★ ' + Number(item.vote_average).toFixed(1);
-          }
+          applyTmdbToDom(item, idKey);
+          maybeFetchMdblistRatings(kind, title, idKey, item.id);
+        } else {
+          maybeFetchMdblistRatings(kind, title, idKey, null);
         }
-      } catch (e) {}
-    }, function () {});
+      } catch (e) {
+        maybeFetchMdblistRatings(kind, title, idKey, null);
+      }
+    }, function () {
+      maybeFetchMdblistRatings(kind, title, idKey, null);
+    });
   }
 
   function init() {

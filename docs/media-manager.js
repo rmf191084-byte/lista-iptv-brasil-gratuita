@@ -505,3 +505,271 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindMediaManager);
   else bindMediaManager();
 })();
+
+/* === UNIFIED NUVIO-STYLE INTEGRATIONS (TMDB ENRICHMENT + MDBLIST RATINGS) === */
+(function () {
+  'use strict';
+
+  const LS_INTEG = 'rmf_integrations_v1';
+  const LS_TMDB_KEY = 'rmf_tmdb_api_key';
+  const MDB_LABELS = {
+    imdb: 'IMDb', tomatoes: 'RT', popcorn: 'Público',
+    metacritic: 'MC', metacriticuser: 'MC User',
+    trakt: 'Trakt', letterboxd: 'Letterboxd', tmdb: 'TMDB'
+  };
+
+  const defaults = {
+    useTmdb: false,
+    tmdbKey: localStorage.getItem(LS_TMDB_KEY) || '',
+    tmdbLang: 'pt-BR',
+    tmdbPoster: true,
+    tmdbSynopsis: true,
+    tmdbExtras: true,
+    useMdblist: false,
+    mdblistKey: '',
+    mdbAverage: true,
+    mdbPercent: false,
+    mdbProviders: {
+      imdb: true, tomatoes: true, popcorn: true,
+      metacritic: true, metacriticuser: true,
+      trakt: true, letterboxd: true, tmdb: true
+    }
+  };
+
+  const cache = { tmdb: {}, mdb: {} };
+  let cfg = loadCfg();
+  let lastDetailTitle = '';
+
+  function $(id) { return document.getElementById(id); }
+
+  function loadCfg() {
+    try {
+      const raw = localStorage.getItem(LS_INTEG);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return {
+        ...defaults,
+        ...parsed,
+        mdbProviders: { ...defaults.mdbProviders, ...(parsed.mdbProviders || {}) }
+      };
+    } catch { return { ...defaults }; }
+  }
+
+  function saveCfg() {
+    try {
+      localStorage.setItem(LS_INTEG, JSON.stringify(cfg));
+      localStorage.setItem(LS_TMDB_KEY, cfg.tmdbKey || '');
+      const mmKey = $('mmTmdbKey');
+      if (mmKey && mmKey.value !== (cfg.tmdbKey || '')) mmKey.value = cfg.tmdbKey || '';
+    } catch {}
+  }
+
+  function status(msg) {
+    const el = $('webIntegStatus');
+    if (el) el.textContent = msg;
+  }
+
+  function ratingClass(score) {
+    if (score >= 61) return 'pos';
+    if (score >= 40) return 'mid';
+    return 'neg';
+  }
+
+  function buildRatingsHtml(data) {
+    const ratings = (data && data.ratings) ? data.ratings : [];
+    let html = '', sum = 0, count = 0;
+    for (const r of ratings) {
+      if (!r || !r.source) continue;
+      const src = String(r.source).toLowerCase();
+      if (cfg.mdbProviders[src] === false || !MDB_LABELS[src]) continue;
+      const val = r.value;
+      if (val === null || val === undefined || val === 0) continue;
+      let score = typeof r.score === 'number' ? r.score : null;
+      if (score === null) {
+        if (src === 'imdb' || src === 'tmdb' || src === 'metacriticuser') score = val * 10;
+        else if (src === 'letterboxd') score = val * 20;
+        else score = val;
+      }
+      sum += score;
+      count++;
+      const disp = cfg.mdbPercent
+        ? Math.round(score) + '%'
+        : (['tomatoes', 'popcorn', 'metacritic', 'trakt'].includes(src) ? Math.round(score) + '%' : String(val));
+      html += `<span class="rating-pill ${ratingClass(score)}"><span class="rp-src">${MDB_LABELS[src]}</span><span>${disp}</span></span>`;
+    }
+    if (cfg.mdbAverage && count > 1) {
+      const avg = Math.round(sum / count);
+      html = `<span class="rating-pill avg ${ratingClass(avg)}"><span class="rp-src">Média</span><span>${avg}%</span></span>` + html;
+    }
+    return html;
+  }
+
+  async function fetchRatingsFor(title, kind, tmdbId) {
+    if (!cfg.useMdblist || !cfg.mdblistKey) return null;
+    const mType = kind === 'series' ? 'show' : 'movie';
+    const cKey = `${mType}:${tmdbId || title.toLowerCase()}`;
+    if (cache.mdb[cKey]) return cache.mdb[cKey];
+
+    try {
+      if (tmdbId) {
+        const resp = await fetch(`https://api.mdblist.com/tmdb/${mType}/${encodeURIComponent(tmdbId)}?apikey=${encodeURIComponent(cfg.mdblistKey)}`);
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        if (data && data.ratings) { cache.mdb[cKey] = data; return data; }
+      }
+      const clean = title.replace(/\([^)]*\)/g, '').replace(/\s+\d{4}$/, '').trim();
+      const sr = await fetch(`https://mdblist.com/api/?apikey=${encodeURIComponent(cfg.mdblistKey)}&s=${encodeURIComponent(clean)}&m=${mType}`);
+      if (!sr.ok) return null;
+      const sdata = await sr.json();
+      const hit = sdata && sdata.search && sdata.search[0];
+      if (!hit || !hit.imdbid) return null;
+      const r2 = await fetch(`https://api.mdblist.com/imdb/${mType}/${encodeURIComponent(hit.imdbid)}?apikey=${encodeURIComponent(cfg.mdblistKey)}`);
+      if (!r2.ok) return null;
+      const d2 = await r2.json();
+      if (d2 && d2.ratings) { cache.mdb[cKey] = d2; return d2; }
+    } catch {}
+    return null;
+  }
+
+  async function enrichDetailView(container) {
+    const titleEl = container.querySelector('h1, h2, .detail-title');
+    if (!titleEl) return;
+    const title = (titleEl.textContent || '').trim();
+    if (!title || title === lastDetailTitle) return;
+    lastDetailTitle = title;
+
+    let bar = container.querySelector('.web-detail-ratings');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'ratings-bar web-detail-ratings';
+      bar.style.margin = '10px 0';
+      titleEl.insertAdjacentElement('afterend', bar);
+    }
+    bar.innerHTML = '';
+
+    const clean = title.replace(/\([^)]*\)/g, '').replace(/\s+\d{4}$/, '').trim();
+    const isSeries = /temporada|epis[oó]dio|s[eé]rie/i.test(container.textContent || '');
+    const kind = isSeries ? 'series' : 'movie';
+    let tmdbId = null;
+
+    if (cfg.useTmdb && cfg.tmdbKey) {
+      try {
+        const ep = isSeries ? 'tv' : 'movie';
+        const cKey = `${ep}:${clean.toLowerCase()}:${cfg.tmdbLang}`;
+        let item = cache.tmdb[cKey];
+        if (!item) {
+          const resp = await fetch(`https://api.themoviedb.org/3/search/${ep}?api_key=${encodeURIComponent(cfg.tmdbKey)}&language=${encodeURIComponent(cfg.tmdbLang)}&query=${encodeURIComponent(clean)}`);
+          if (resp.ok) {
+            const data = await resp.json();
+            item = data && data.results && data.results[0];
+            if (item) cache.tmdb[cKey] = item;
+          }
+        }
+        if (item) {
+          tmdbId = item.id;
+          if (cfg.tmdbPoster && item.poster_path) {
+            const img = container.querySelector('img');
+            if (img) img.src = `https://image.tmdb.org/t/p/w500${item.poster_path}`;
+          }
+          if (cfg.tmdbSynopsis && item.overview) {
+            const p = container.querySelector('p');
+            if (p) p.textContent = item.overview;
+          }
+        }
+      } catch {}
+    }
+
+    const mdbData = await fetchRatingsFor(title, kind, tmdbId);
+    if (mdbData) bar.innerHTML = buildRatingsHtml(mdbData);
+  }
+
+  function bindIntegrationsUi() {
+    if ($('webTmdbEnabled')) $('webTmdbEnabled').checked = !!cfg.useTmdb;
+    if ($('webTmdbKey')) $('webTmdbKey').value = cfg.tmdbKey || '';
+    if ($('webTmdbLang')) $('webTmdbLang').value = cfg.tmdbLang || 'pt-BR';
+    if ($('webTmdbPoster')) $('webTmdbPoster').checked = cfg.tmdbPoster !== false;
+    if ($('webTmdbSynopsis')) $('webTmdbSynopsis').checked = cfg.tmdbSynopsis !== false;
+    if ($('webTmdbExtras')) $('webTmdbExtras').checked = cfg.tmdbExtras !== false;
+
+    if ($('webMdbEnabled')) $('webMdbEnabled').checked = !!cfg.useMdblist;
+    if ($('webMdbKey')) $('webMdbKey').value = cfg.mdblistKey || '';
+    if ($('webMdbAverage')) $('webMdbAverage').checked = cfg.mdbAverage !== false;
+    if ($('webMdbPercent')) $('webMdbPercent').checked = !!cfg.mdbPercent;
+
+    document.querySelectorAll('#webMdbProviders input[data-wmdb]').forEach((cb) => {
+      cb.checked = cfg.mdbProviders[cb.dataset.wmdb] !== false;
+      cb.addEventListener('change', () => {
+        cfg.mdbProviders[cb.dataset.wmdb] = cb.checked;
+        saveCfg();
+        status('Provedores MDBList atualizados!');
+      });
+    });
+
+    const syncChecks = [
+      ['webTmdbEnabled', 'useTmdb'], ['webTmdbPoster', 'tmdbPoster'],
+      ['webTmdbSynopsis', 'tmdbSynopsis'], ['webTmdbExtras', 'tmdbExtras'],
+      ['webMdbEnabled', 'useMdblist'], ['webMdbAverage', 'mdbAverage'],
+      ['webMdbPercent', 'mdbPercent']
+    ];
+    syncChecks.forEach(([id, key]) => {
+      const el = $(id);
+      if (el) el.addEventListener('change', () => { cfg[key] = el.checked; saveCfg(); });
+    });
+
+    if ($('webTmdbLang')) {
+      $('webTmdbLang').addEventListener('change', (e) => {
+        cfg.tmdbLang = e.target.value;
+        cache.tmdb = {};
+        saveCfg();
+      });
+    }
+    if ($('webSaveTmdbBtn')) {
+      $('webSaveTmdbBtn').addEventListener('click', () => {
+        cfg.tmdbKey = ($('webTmdbKey').value || '').trim();
+        cfg.useTmdb = !!cfg.tmdbKey;
+        if ($('webTmdbEnabled')) $('webTmdbEnabled').checked = cfg.useTmdb;
+        cache.tmdb = {};
+        saveCfg();
+        status(cfg.tmdbKey ? 'TMDB salvo e ativado!' : 'Chave TMDB removida.');
+      });
+    }
+    if ($('webSaveMdbBtn')) {
+      $('webSaveMdbBtn').addEventListener('click', () => {
+        cfg.mdblistKey = ($('webMdbKey').value || '').trim();
+        cfg.useMdblist = !!cfg.mdblistKey;
+        if ($('webMdbEnabled')) $('webMdbEnabled').checked = cfg.useMdblist;
+        cache.mdb = {};
+        saveCfg();
+        status(cfg.mdblistKey ? 'MDBList salvo e ativado!' : 'Chave MDBList removida.');
+      });
+    }
+
+    // Auto-enrich #view-detail when opened in the web panel
+    const detailPanel = $('view-detail');
+    if (detailPanel && typeof MutationObserver !== 'undefined') {
+      const obs = new MutationObserver(() => {
+        if (detailPanel.classList.contains('active')) {
+          enrichDetailView(detailPanel);
+        } else {
+          lastDetailTitle = '';
+        }
+      });
+      obs.observe(detailPanel, { attributes: true, childList: true, subtree: true });
+    }
+
+    // Also show MDBList ratings inside Media Manager when a title plays
+    const mmTitleEl = $('mmNowPlayingTitle');
+    if (mmTitleEl && typeof MutationObserver !== 'undefined') {
+      const obs2 = new MutationObserver(async () => {
+        const bar = $('mmSelectedRatings');
+        const t = (mmTitleEl.textContent || '').trim();
+        if (!bar || !t || t === 'Streama Player (HTML5)') return;
+        const mdb = await fetchRatingsFor(t, 'movie', null);
+        if (mdb) bar.innerHTML = buildRatingsHtml(mdb);
+      });
+      obs2.observe(mmTitleEl, { childList: true, characterData: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindIntegrationsUi);
+  else bindIntegrationsUi();
+})();

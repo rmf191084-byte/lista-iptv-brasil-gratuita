@@ -3333,7 +3333,7 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.9.0 · Samsung Tizen</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.9.0 · Android TV' : '3.9.0 · Samsung Tizen') + '</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Biblioteca Nuvio &amp; Stremio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +
@@ -4806,8 +4806,9 @@
     if (id === 'exitCancelBtn') { state.exitModalOpen = false; $('exitModal').className = 'modal-backdrop'; setFocus($('tileLive')); return; }
     if (id === 'exitConfirmBtn') {
       try { if (window.tizen && window.tizen.application) { window.tizen.application.getCurrentApplication().exit(); return; } } catch (e) {}
+      try { if (window.RMFAndroidBridge && window.RMFAndroidBridge.exitApp) { window.RMFAndroidBridge.exitApp(); return; } } catch (e) {}
       state.exitModalOpen = false; $('exitModal').className = 'modal-backdrop';
-      showToast('Na TV Samsung encerra o RMF PLAY.');
+      showToast('Na Smart TV encerra o RMF PLAY.');
     }
   }
 

@@ -172,7 +172,79 @@
     try { global.webapis.avplay.close(); } catch (e) {}
   }
 
+  var html5TrackCleanups = [];
+  var html5TrackAddFn = null;
+  var html5TrackRetryTimer = null;
+
+  function detachHtml5TrackBridge() {
+    if (html5TrackRetryTimer) {
+      clearTimeout(html5TrackRetryTimer);
+      html5TrackRetryTimer = null;
+    }
+    var vid = getVideoEl();
+    if (vid && vid.textTracks && html5TrackAddFn) {
+      try { vid.textTracks.removeEventListener('addtrack', html5TrackAddFn); } catch (e) {}
+    }
+    html5TrackAddFn = null;
+    for (var i = 0; i < html5TrackCleanups.length; i++) {
+      try { html5TrackCleanups[i](); } catch (e) {}
+    }
+    html5TrackCleanups = [];
+  }
+
+  function attachHtml5TrackBridge(targetIdx) {
+    detachHtml5TrackBridge();
+    var vid = getVideoEl();
+    if (!vid || !vid.textTracks) return;
+
+    function hookTrack(tt) {
+      if (!tt || (tt.kind && tt.kind !== 'subtitles' && tt.kind !== 'captions')) return;
+      if (tt.mode === 'disabled') return;
+      if (tt.mode === 'showing') tt.mode = 'hidden';
+      var onCue = function () {
+        var list = tt.activeCues || [];
+        var parts = [];
+        for (var c = 0; c < list.length; c++) {
+          if (list[c] && list[c].text) parts.push(String(list[c].text));
+        }
+        notify('onSubtitle', parts.join('\n'), 5000);
+      };
+      if (tt.addEventListener) {
+        tt.addEventListener('cuechange', onCue);
+        html5TrackCleanups.push(function () {
+          try { tt.removeEventListener('cuechange', onCue); } catch (e) {}
+        });
+      }
+      onCue();
+    }
+
+    function scan() {
+      if (!vid || !vid.textTracks) return;
+      if (hlsInstance) {
+        for (var i = 0; i < vid.textTracks.length; i++) {
+          hookTrack(vid.textTracks[i]);
+        }
+      } else if (targetIdx >= 0 && targetIdx < vid.textTracks.length) {
+        for (var j = 0; j < vid.textTracks.length; j++) {
+          vid.textTracks[j].mode = (j === targetIdx) ? 'hidden' : 'disabled';
+        }
+        hookTrack(vid.textTracks[targetIdx]);
+      }
+    }
+
+    scan();
+    html5TrackAddFn = function () { scan(); };
+    if (vid.textTracks.addEventListener) {
+      try { vid.textTracks.addEventListener('addtrack', html5TrackAddFn); } catch (e) {}
+    }
+    html5TrackRetryTimer = setTimeout(function () {
+      html5TrackRetryTimer = null;
+      scan();
+    }, 250);
+  }
+
   function safeHtml5Stop() {
+    detachHtml5TrackBridge();
     var vid = getVideoEl();
     if (hlsInstance) {
       try { hlsInstance.destroy(); } catch (e) {}
@@ -334,7 +406,7 @@
     var isHls = /\.m3u8(\?|$)/i.test(url) || /jmp2\.uk\//i.test(url) || streamFormat === 'hls';
     if (isHls && global.Hls && global.Hls.isSupported()) {
       hlsInstance = new global.Hls({
-        enableWorker: true,
+        enableWorker: (typeof location === 'undefined' || location.protocol !== 'file:'),
         lowLatencyMode: false,
         maxBufferLength: Math.max(10, bufferSec * 3)
       });
@@ -360,6 +432,20 @@
       }
       hlsInstance.on(global.Hls.Events.ERROR, function (_ev, data) {
         if (data && data.fatal && currentUrl === url) {
+          var canNativeHls = !!(vid.canPlayType && (vid.canPlayType('application/vnd.apple.mpegurl') || vid.canPlayType('application/x-mpegURL')));
+          if (canNativeHls && hlsInstance) {
+            try { hlsInstance.destroy(); } catch (e) {}
+            hlsInstance = null;
+            vid.src = url;
+            vid.onloadedmetadata = function () {
+              if (currentUrl !== url) return;
+              if (startSec && startSec > 5 && isFinite(vid.duration)) { try { vid.currentTime = startSec; } catch (e) {} }
+              notify('onTracksReady');
+            };
+            var pn = vid.play();
+            if (pn && pn.catch) pn.catch(function () {});
+            return;
+          }
           notify('onError', 'Stream offline ou bloqueado por CORS no player HTML5.');
         }
       });
@@ -388,6 +474,7 @@
     toggleMute: function () { isMuted = !isMuted; applyTvVolume(currentVolume); return isMuted; },
     getEngineLabel: function (isVod) {
       var pref = isVod ? vodEngine : liveEngine;
+      if (!hasAVPlay && global.RMFAndroidBridge) return 'Player Android TV (HLS/HTML5)';
       if (hasAVPlay && pref === 'native') return 'Player nativo (AVPlay)';
       if (pref === 'html5') return 'Player HTML5';
       return hasAVPlay ? 'Player nativo (AVPlay)' : 'Player HTML5 (Preview)';
@@ -629,16 +716,32 @@
             global.webapis.avplay.setSelectTrack('TEXT', idx);
           }
         } catch (e) {}
-      } else if (hlsInstance) {
-        try { hlsInstance.subtitleTrack = idx; } catch (e) {}
       } else {
-        var vid = getVideoEl();
-        if (vid && vid.textTracks && vid.textTracks.length) {
-          try {
-            for (var k = 0; k < vid.textTracks.length; k++) {
-              vid.textTracks[k].mode = (idx >= 0 && k === idx) ? 'showing' : 'disabled';
-            }
-          } catch (e) {}
+        detachHtml5TrackBridge();
+        if (idx < 0) {
+          if (hlsInstance) { try { hlsInstance.subtitleTrack = -1; } catch (e) {} }
+          var vidOff = getVideoEl();
+          if (vidOff && vidOff.textTracks && vidOff.textTracks.length) {
+            try {
+              for (var m = 0; m < vidOff.textTracks.length; m++) {
+                vidOff.textTracks[m].mode = 'disabled';
+              }
+            } catch (e) {}
+          }
+          notify('onSubtitle', '', 0);
+        } else if (hlsInstance) {
+          try { hlsInstance.subtitleTrack = idx; } catch (e) {}
+          attachHtml5TrackBridge(-1);
+        } else {
+          var vid = getVideoEl();
+          if (vid && vid.textTracks && vid.textTracks.length) {
+            try {
+              for (var k = 0; k < vid.textTracks.length; k++) {
+                vid.textTracks[k].mode = (k === idx) ? 'hidden' : 'disabled';
+              }
+            } catch (e) {}
+            attachHtml5TrackBridge(idx);
+          }
         }
       }
     },

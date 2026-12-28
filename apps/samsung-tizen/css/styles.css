@@ -2050,3 +2050,39 @@ button {
   color: var(--text-sub);
 }
 
+/* === v3.8.0 ACCESSIBLE HIGH-CONTRAST SUBTITLE OVERLAY (SURDOS / PT-BR) === */
+.player-hud {
+  z-index: 960;
+}
+.tv-sub-overlay {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 68px;
+  z-index: 955;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+  transition: bottom 0.2s ease;
+}
+.tv-sub-overlay.hud-up {
+  bottom: 224px;
+}
+.tv-sub-cue {
+  display: inline-block;
+  max-width: 92%;
+  padding: 10px 26px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.84);
+  color: #ffffff;
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.96);
+  white-space: pre-line;
+  font-size: 46px;
+}
+body.sub-size-normal .tv-sub-cue { font-size: 36px; }
+body.sub-size-grande .tv-sub-cue { font-size: 46px; }
+body.sub-size-extra .tv-sub-cue { font-size: 58px; padding: 12px 30px; }

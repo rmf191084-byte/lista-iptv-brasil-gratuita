@@ -284,6 +284,9 @@
           setTimeout(function () {
             if (currentUrl === url) notify('onTracksReady');
           }, 900);
+          setTimeout(function () {
+            if (currentUrl === url) notify('onTracksReady');
+          }, 2600);
         } catch (e) {
           notify('onError', 'Falha ao iniciar reproducao AVPlay.');
         }
@@ -345,6 +348,16 @@
         notify('onReady');
         notify('onTracksReady');
       });
+      if (global.Hls.Events.AUDIO_TRACKS_UPDATED) {
+        hlsInstance.on(global.Hls.Events.AUDIO_TRACKS_UPDATED, function () {
+          if (currentUrl === url) notify('onTracksReady');
+        });
+      }
+      if (global.Hls.Events.SUBTITLE_TRACKS_UPDATED) {
+        hlsInstance.on(global.Hls.Events.SUBTITLE_TRACKS_UPDATED, function () {
+          if (currentUrl === url) notify('onTracksReady');
+        });
+      }
       hlsInstance.on(global.Hls.Events.ERROR, function (_ev, data) {
         if (data && data.fatal && currentUrl === url) {
           notify('onError', 'Stream offline ou bloqueado por CORS no player HTML5.');

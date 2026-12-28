@@ -3075,3 +3075,39 @@ body.sub-size-extra video::cue { font-size: 1.65em; }
   border-color: var(--accent);
   color: #fff;
 }
+
+/* === v3.9.0 REAL-TIME PT-BR TRANSLATED SUBTITLE OVERLAY === */
+.player-stage {
+  position: relative;
+}
+.web-sub-overlay {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: 56px;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+.web-sub-overlay:empty {
+  display: none;
+}
+.web-sub-cue {
+  display: inline-block;
+  max-width: 92%;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.85);
+  color: #ffffff;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.35;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.96);
+  white-space: pre-line;
+}
+body.sub-size-normal .web-sub-cue { font-size: 16px; }
+body.sub-size-grande .web-sub-cue { font-size: 21px; }
+body.sub-size-extra .web-sub-cue { font-size: 26px; }
+

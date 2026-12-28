@@ -277,6 +277,7 @@
     autoNextEp: true,
     preferPtAudio: true,
     alwaysSubtitles: true,
+    autoTranslateSubs: true,
     subSize: 'grande',
     rtlMode: false,
     useXmlEpg: true,
@@ -334,15 +335,20 @@
     detailStreamsList: [],
     detailStreamsCtx: null,
     audioIdx: -1,
+    audioTrackCount: 0,
     audioLabel: '',
     externalSubs: [],
     activeSubIdx: -1,
     activeSubMode: 'none',
     activeSubCues: [],
+    activeSubLang: '',
     activeSubLabel: '',
     subOffsetSec: 0,
     subFetchToken: 0,
+    subTransSeq: 0,
     subClearTimer: null,
+    subFallbackTimer: null,
+    ccDetectedUrls: lsJson('rmfplay_cc_urls', {}),
     nuvioSubCache: {},
     epgMap: {},
     epgByName: {},
@@ -416,6 +422,8 @@
   if (state.prefs.useNuvio === undefined) state.prefs.useNuvio = true;
   if (state.prefs.preferPtAudio === undefined) state.prefs.preferPtAudio = true;
   if (state.prefs.alwaysSubtitles === undefined) state.prefs.alwaysSubtitles = true;
+  if (state.prefs.autoTranslateSubs === undefined) state.prefs.autoTranslateSubs = true;
+  if (!state.ccDetectedUrls || typeof state.ccDetectedUrls !== 'object') state.ccDetectedUrls = {};
   if (!state.prefs.subSize) state.prefs.subSize = 'grande';
   if (!Array.isArray(state.prefs.quickCats)) state.prefs.quickCats = [];
   if (!Array.isArray(state.prefs.customCats)) state.prefs.customCats = [];
@@ -426,6 +434,7 @@
   function savePrefs() { lsSet('rmfplay_prefs', JSON.stringify(state.prefs)); }
   function saveFavs() { lsSet('rmfplay_favs', JSON.stringify(state.favorites)); }
   function saveProgress() { lsSet('rmfplay_prog', JSON.stringify(state.progress)); }
+  function saveCcDetected() { lsSet('rmfplay_cc_urls', JSON.stringify(state.ccDetectedUrls)); }
 
   function getActivePlaylist() {
     for (var i = 0; i < state.playlists.length; i++) {
@@ -872,13 +881,20 @@
     }
 
     var favCount = 0;
+    var tradCount = 0;
+    var ptCount = 0;
     for (var fi = 0; fi < state.liveChannels.length; fi++) {
-      if (state.favorites['ch:' + state.liveChannels[fi].url]) favCount++;
+      var fch = state.liveChannels[fi];
+      if (state.favorites['ch:' + fch.url]) favCount++;
+      if (isTranslatableChannel(fch)) tradCount++;
+      if (isPortugueseChannel(fch)) ptCount++;
     }
 
     var list = [
       { id: 'ALL', name: 'TODOS OS CANAIS', count: state.liveChannels.length, isSpecial: true },
-      { id: 'FAV', name: 'FAVORITOS', count: favCount, isSpecial: true }
+      { id: 'FAV', name: 'FAVORITOS', count: favCount, isSpecial: true },
+      { id: 'TRADUZIVEIS_PT', name: 'LEGENDA PT-BR (TRADUZIDOS)', count: tradCount, isSpecial: true },
+      { id: 'PORTUGUES_BR', name: 'SO PORTUGUES (BR / PT)', count: ptCount, isSpecial: true }
     ];
 
     // Custom categories
@@ -908,6 +924,32 @@
     return list;
   }
 
+  function isTranslatableChannel(ch) {
+    if (!ch || !ch.url) return false;
+    if (state.ccDetectedUrls && state.ccDetectedUrls[ch.url]) return true;
+    var u = String(ch.url);
+    return /jmp2\.uk\/(plu|stvp|rok)-/i.test(u) ||
+      /live-content\.xumo\.com/i.test(u) ||
+      /clusters\.pluto\.tv/i.test(u) ||
+      /production-public\.tubi\.io/i.test(u) ||
+      /[?&]subtitles=/i.test(u);
+  }
+
+  function isPortugueseChannel(ch) {
+    if (!ch) return false;
+    var g = String(ch.group || '').toUpperCase();
+    if (g.indexOf('03 ESPANHOL') >= 0 || g.indexOf('04 INGLES') >= 0) return false;
+    var combined = g + ' ' + String(ch.name || '').toUpperCase();
+    return /(01\s*PARA|02\s*PORTUGUES|14\s*RADIOS\s*PARA|15\s*RADIOS\s*BRASIL|\bBRASIL\b|\bPORTUGUES\b|\bPORTUGUESE\b|\bPT[-_\s]?BR\b|\bPT\b)/.test(combined);
+  }
+
+  function translatableChannelRank(ch) {
+    if (state.ccDetectedUrls && state.ccDetectedUrls[ch.url]) return 0;
+    var g = String(ch.group || '').toUpperCase();
+    if (/(06\s*FILMES|07\s*SERIES|08\s*INFANTIL)/.test(g)) return 1;
+    return 2;
+  }
+
   function getFilteredChannels() {
     var q = (state.liveQuery || '').trim().toLowerCase();
     var grp = state.liveGroup || 'ALL';
@@ -929,8 +971,10 @@
     for (var i = 0; i < state.liveChannels.length; i++) {
       var ch = state.liveChannels[i];
       if (grp === 'FAV' && !state.favorites['ch:' + ch.url]) continue;
+      else if (grp === 'TRADUZIVEIS_PT' && !isTranslatableChannel(ch)) continue;
+      else if (grp === 'PORTUGUES_BR' && !isPortugueseChannel(ch)) continue;
       else if (customMap && !customMap[ch.url]) continue;
-      else if (grp !== 'ALL' && grp !== 'FAV' && !customMap && ch.group !== grp) continue;
+      else if (grp !== 'ALL' && grp !== 'FAV' && grp !== 'TRADUZIVEIS_PT' && grp !== 'PORTUGUES_BR' && !customMap && ch.group !== grp) continue;
       if (q) {
         if (ch.name.toLowerCase().indexOf(q) < 0 && String(ch.num).indexOf(q) < 0) continue;
       }
@@ -941,6 +985,13 @@
       out.sort(function (a, b) { return a.name.localeCompare(b.name); });
     } else if (state.liveSort === 'za') {
       out.sort(function (a, b) { return b.name.localeCompare(a.name); });
+    } else if (grp === 'TRADUZIVEIS_PT') {
+      out.sort(function (a, b) {
+        var ra = translatableChannelRank(a);
+        var rb = translatableChannelRank(b);
+        if (ra !== rb) return ra - rb;
+        return (a.num || 0) - (b.num || 0);
+      });
     }
 
     state.liveFiltered = out;
@@ -1023,7 +1074,13 @@
     var cats = buildCategoriesList();
     var chs = getFilteredChannels();
 
-    var headerTitle = state.livePaneMode === 'categories' ? 'CATEGORIAS' : (state.liveGroup === 'ALL' ? 'TODOS OS CANAIS' : (state.liveGroup === 'FAV' ? 'FAVORITOS' : state.liveGroup.replace(/^CUSTOM:/, '')));
+    var headerTitle = state.livePaneMode === 'categories'
+      ? 'CATEGORIAS'
+      : (state.liveGroup === 'ALL' ? 'TODOS OS CANAIS'
+        : (state.liveGroup === 'FAV' ? 'FAVORITOS'
+          : (state.liveGroup === 'TRADUZIVEIS_PT' ? 'LEGENDA PT-BR (TRADUZIDOS)'
+            : (state.liveGroup === 'PORTUGUES_BR' ? 'SO PORTUGUES (BR / PT)'
+              : state.liveGroup.replace(/^CUSTOM:/, '')))));
     var headerCount = state.livePaneMode === 'categories' ? cats.length : chs.length;
     if ($('liveHeaderTitle')) $('liveHeaderTitle').textContent = headerTitle;
     if ($('liveHeaderCount')) $('liveHeaderCount').textContent = fmtNum(headerCount);
@@ -1041,7 +1098,10 @@
       for (var c = 0; c < cats.length; c++) {
         var cat = cats[c];
         var isAct = (state.liveGroup === cat.id);
-        var prefix = cat.id === 'FAV' ? '★ ' : (cat.isPinned ? '📌 ' : (cat.isCustom ? '📁 ' : ''));
+        var prefix = cat.id === 'FAV' ? '★ '
+          : (cat.id === 'TRADUZIVEIS_PT' ? '🌐 '
+            : (cat.id === 'PORTUGUES_BR' ? '🇧🇷 '
+              : (cat.isPinned ? '📌 ' : (cat.isCustom ? '📁 ' : ''))));
         html +=
           '<button class="cat-row focusable' + (isAct ? ' active-cat' : '') + '" data-zone="live" data-cat-id="' + esc(cat.id) + '">' +
             '<span class="cat-row-name">' + prefix + esc(cat.name) + '</span>' +
@@ -1093,16 +1153,20 @@
   function resetMediaSubState() {
     state.subFetchToken = (state.subFetchToken || 0) + 1;
     if (state.subClearTimer) { clearTimeout(state.subClearTimer); state.subClearTimer = null; }
+    if (state.subFallbackTimer) { clearTimeout(state.subFallbackTimer); state.subFallbackTimer = null; }
     state.audioIdx = -1;
+    state.audioTrackCount = 0;
     state.audioLabel = '';
     state.externalSubs = [];
     state.activeSubIdx = -1;
     state.activeSubMode = 'none';
     state.activeSubCues = [];
+    state.activeSubLang = '';
     state.activeSubLabel = '';
     state.syncSubIdx = -1;
     state.subOffsetSec = 0;
     if (typeof lastRenderedCue !== 'undefined') lastRenderedCue = '';
+    if (typeof lastExternalRawKey !== 'undefined') lastExternalRawKey = '';
     if ($('tvSubOverlay')) $('tvSubOverlay').innerHTML = '';
   }
 
@@ -1259,9 +1323,13 @@
       $('pAudioBtn').textContent = state.audioLabel ? ('🔊 ' + state.audioLabel) : '🔊 Áudio';
     }
     if ($('pSubBtn')) {
+      var isTranslating = state.activeSubMode !== 'none' && shouldTranslateSub(state.activeSubLang);
       $('pSubBtn').textContent = state.activeSubMode !== 'none' && state.activeSubLabel
-        ? ('CC ' + state.activeSubLabel)
+        ? (isTranslating ? 'CC PT-BR (Trad.)' : ('CC ' + state.activeSubLabel))
         : (state.syncSubIdx >= 0 ? ('CC #' + (state.syncSubIdx + 1)) : 'CC Legendas');
+    }
+    if ($('pTransBtn')) {
+      $('pTransBtn').textContent = state.prefs.autoTranslateSubs !== false ? '🌐 Trad. PT ✓' : '🌐 Trad. Off';
     }
     if ($('pSubSyncBtn')) {
       var off = state.subOffsetSec || 0;
@@ -2331,6 +2399,12 @@
   }
 
   var lastRenderedCue = '';
+  var lastExternalRawKey = '';
+  var subTransCache = {};
+  var subTransOrder = [];
+  var subTransPending = {};
+  var SUB_TRANS_MAX = 400;
+
   function renderTvSubText(text) {
     var el = $('tvSubOverlay');
     if (!el) return;
@@ -2342,6 +2416,170 @@
       return;
     }
     el.innerHTML = '<span class="tv-sub-cue">' + esc(val) + '</span>';
+  }
+
+  function shouldTranslateSub(lang) {
+    if (state.prefs.autoTranslateSubs === false) return false;
+    var s = String(lang || '').replace(/^\s+|\s+$/g, '');
+    if (!s) return true;
+    return subLangPriority(s) > 1;
+  }
+
+  function parseGoogleTranslateJson(raw) {
+    try {
+      var data = JSON.parse(raw);
+      if (!data || !Array.isArray(data[0])) return '';
+      var out = '';
+      for (var i = 0; i < data[0].length; i++) {
+        if (data[0][i] && data[0][i][0]) out += String(data[0][i][0]);
+      }
+      return out.replace(/^\s+|\s+$/g, '');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function subTransCacheSet(key, val) {
+    if (!subTransCache.hasOwnProperty(key)) {
+      subTransOrder.push(key);
+      if (subTransOrder.length > SUB_TRANS_MAX) {
+        var oldest = subTransOrder.shift();
+        delete subTransCache[oldest];
+      }
+    }
+    subTransCache[key] = val;
+  }
+
+  function guessMyMemoryPair(lang) {
+    var s = String(lang || '').toLowerCase();
+    if (/(\bspa\b|\bes\b|spanish|espan)/.test(s)) return 'es|pt-BR';
+    if (/(\bfra\b|\bfr\b|french|frances)/.test(s)) return 'fr|pt-BR';
+    if (/(\bita\b|\bit\b|italian|italiano)/.test(s)) return 'it|pt-BR';
+    if (/(\bdeu\b|\bger\b|\bde\b|german|alemao)/.test(s)) return 'de|pt-BR';
+    return 'en|pt-BR';
+  }
+
+  function xhrGetTextTimeout(url, timeoutMs, onOk, onErr) {
+    var done = false;
+    var xhr = new XMLHttpRequest();
+    try {
+      xhr.open('GET', url, true);
+      xhr.timeout = timeoutMs || 3500;
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4 || done) return;
+        done = true;
+        if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) {
+          onOk(xhr.responseText);
+        } else {
+          if (onErr) onErr(xhr.status);
+        }
+      };
+      xhr.onerror = function () { if (!done) { done = true; if (onErr) onErr(-1); } };
+      xhr.ontimeout = function () { if (!done) { done = true; if (onErr) onErr(-2); } };
+      xhr.send();
+    } catch (e) {
+      if (!done) { done = true; if (onErr) onErr(-3); }
+    }
+  }
+
+  function translateToPtBR(text, sourceLang, onDone) {
+    var clean = String(text || '').replace(/\r/g, '').replace(/^\s+|\s+$/g, '');
+    if (!clean || !/[A-Za-zÀ-ÿ]{2,}/.test(clean)) {
+      if (onDone) onDone(clean);
+      return;
+    }
+    var key = clean;
+    if (subTransCache.hasOwnProperty(key)) {
+      if (onDone) onDone(subTransCache[key]);
+      return;
+    }
+    if (subTransPending[key]) {
+      if (onDone) subTransPending[key].push(onDone);
+      return;
+    }
+    subTransPending[key] = onDone ? [onDone] : [];
+
+    function finish(result) {
+      var finalText = (result && String(result).replace(/^\s+|\s+$/g, '')) ? String(result).replace(/^\s+|\s+$/g, '') : clean;
+      subTransCacheSet(key, finalText);
+      var cbs = subTransPending[key] || [];
+      delete subTransPending[key];
+      for (var i = 0; i < cbs.length; i++) {
+        try { cbs[i](finalText); } catch (e) {}
+      }
+    }
+
+    var gUrl = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=pt&dt=t&q=' + encodeURIComponent(clean);
+    xhrGetTextTimeout(gUrl, 3500, function (raw) {
+      var parsed = parseGoogleTranslateJson(raw);
+      if (parsed) {
+        finish(parsed);
+      } else {
+        tryMyMemory();
+      }
+    }, function () {
+      tryMyMemory();
+    });
+
+    function tryMyMemory() {
+      var mmUrl = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(clean) + '&langpair=' + encodeURIComponent(guessMyMemoryPair(sourceLang));
+      xhrGetTextTimeout(mmUrl, 3500, function (raw) {
+        try {
+          var data = JSON.parse(raw);
+          var tr = data && data.responseData && data.responseData.translatedText ? String(data.responseData.translatedText) : '';
+          finish(tr || clean);
+        } catch (e) {
+          finish(clean);
+        }
+      }, function () {
+        finish(clean);
+      });
+    }
+  }
+
+  function scheduleSubClear(clearAfterMs) {
+    if (state.subClearTimer) { clearTimeout(state.subClearTimer); state.subClearTimer = null; }
+    if (clearAfterMs && clearAfterMs > 0) {
+      state.subClearTimer = setTimeout(function () {
+        state.subClearTimer = null;
+        renderTvSubText('');
+      }, clearAfterMs);
+    }
+  }
+
+  function renderCaptionMaybeTranslated(rawText, lang, clearAfterMs) {
+    var clean = String(rawText || '').replace(/\r/g, '').replace(/^\s+|\s+$/g, '');
+    if (state.subFallbackTimer) { clearTimeout(state.subFallbackTimer); state.subFallbackTimer = null; }
+    if (!clean) {
+      scheduleSubClear(0);
+      renderTvSubText('');
+      return;
+    }
+    state.subTransSeq = (state.subTransSeq || 0) + 1;
+    var mySeq = state.subTransSeq;
+    var myTok = state.subFetchToken;
+    scheduleSubClear(clearAfterMs || 0);
+
+    if (!shouldTranslateSub(lang)) {
+      renderTvSubText(clean);
+      return;
+    }
+    if (subTransCache.hasOwnProperty(clean)) {
+      renderTvSubText(subTransCache[clean]);
+      return;
+    }
+    state.subFallbackTimer = setTimeout(function () {
+      state.subFallbackTimer = null;
+      if (state.subTransSeq === mySeq && state.subFetchToken === myTok) {
+        renderTvSubText(clean);
+      }
+    }, 350);
+
+    translateToPtBR(clean, lang, function (translated) {
+      if (state.subTransSeq !== mySeq || state.subFetchToken !== myTok) return;
+      if (state.subFallbackTimer) { clearTimeout(state.subFallbackTimer); state.subFallbackTimer = null; }
+      renderTvSubText(translated || clean);
+    });
   }
 
   function updateExternalSubForTime(sec) {
@@ -2362,7 +2600,20 @@
       }
       active.reverse();
     }
-    renderTvSubText(active.join('\n'));
+    var joined = active.join('\n');
+    if (joined !== lastExternalRawKey) {
+      lastExternalRawKey = joined;
+      renderCaptionMaybeTranslated(joined, state.activeSubLang, 0);
+      if (shouldTranslateSub(state.activeSubLang)) {
+        var preStart = Math.max(0, lastIdx + 1);
+        var preEnd = Math.min(cues.length, preStart + 4);
+        for (var p = preStart; p < preEnd; p++) {
+          if (cues[p] && cues[p].text && !subTransCache.hasOwnProperty(cues[p].text)) {
+            translateToPtBR(cues[p].text, state.activeSubLang, null);
+          }
+        }
+      }
+    }
   }
 
   function subLangPriority(lang) {
@@ -2489,9 +2740,11 @@
       state.activeSubMode = 'external';
       state.activeSubIdx = extIdx;
       state.activeSubCues = cues;
+      state.activeSubLang = sub.lang || '';
       state.activeSubLabel = sub.shortLabel || 'PT-BR';
       state.syncSubIdx = -1;
       lastRenderedCue = '';
+      lastExternalRawKey = '';
       if (window.TVPlayer && window.TVPlayer.setSubtitleTrack) {
         window.TVPlayer.setSubtitleTrack(-1);
       }
@@ -3080,7 +3333,7 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.8.0 · Samsung Tizen</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>3.9.0 · Samsung Tizen</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Biblioteca Nuvio &amp; Stremio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +
@@ -3213,6 +3466,7 @@
           '<div class="set-pane-heading" style="margin-top:16px;">Audio &amp; Legendas (Acessibilidade / Surdos)</div>' +
           '<button class="set-option-bar focusable' + (state.prefs.preferPtAudio !== false ? ' selected' : '') + '" data-zone="settings-right" id="btnTogPreferPtAudio"><span>Priorizar Audio em Portugues (PT-BR / Dublado)</span><span class="set-check">' + (state.prefs.preferPtAudio !== false ? 'Ativo ✓' : 'Off') + '</span></button>' +
           '<button class="set-option-bar focusable' + (state.prefs.alwaysSubtitles !== false ? ' selected' : '') + '" data-zone="settings-right" id="btnTogAlwaysSubs"><span>Legendas Sempre Ativas (Acessibilidade / Surdos)</span><span class="set-check">' + (state.prefs.alwaysSubtitles !== false ? 'Ativo ✓' : 'Off') + '</span></button>' +
+          '<button class="set-option-bar focusable' + (state.prefs.autoTranslateSubs !== false ? ' selected' : '') + '" data-zone="settings-right" id="btnTogAutoTransSubs"><span>Traduzir Legendas para Portugues (Automatico)</span><span class="set-check">' + (state.prefs.autoTranslateSubs !== false ? 'Ativo ✓' : 'Off') + '</span></button>' +
           '<div class="set-pane-heading" style="margin-top:12px;">Tamanho da Legenda</div>' +
           '<button class="set-option-bar focusable' + ((state.prefs.subSize || 'grande') === 'normal' ? ' selected' : '') + '" data-zone="settings-right" data-sub-size="normal"><span>Normal</span><span class="set-check">' + ((state.prefs.subSize || 'grande') === 'normal' ? '✓' : '') + '</span></button>' +
           '<button class="set-option-bar focusable' + ((state.prefs.subSize || 'grande') === 'grande' ? ' selected' : '') + '" data-zone="settings-right" data-sub-size="grande"><span>Grande (Padrao)</span><span class="set-check">' + ((state.prefs.subSize || 'grande') === 'grande' ? '✓' : '') + '</span></button>' +
@@ -4267,6 +4521,13 @@
       showToast(state.prefs.alwaysSubtitles ? 'Legendas sempre ativas (acessibilidade).' : 'Legendas automaticas desativadas.');
       return;
     }
+    if (id === 'btnTogAutoTransSubs') {
+      state.prefs.autoTranslateSubs = !(state.prefs.autoTranslateSubs !== false);
+      savePrefs();
+      renderSettingsDetail();
+      showToast(state.prefs.autoTranslateSubs ? 'Traducao automatica para PT-BR ativada!' : 'Traducao automatica desativada.');
+      return;
+    }
     if (id === 'btnRestoreDefaults') {
       state.prefs = mergeObj(defaultPrefs, { theme: state.prefs.theme || 'midnight' });
       state.prefs.nuvioAddons = JSON.parse(JSON.stringify(NUVIO_DEFAULT_ADDONS));
@@ -4423,7 +4684,12 @@
       if (aTracks.length === 0) {
         showToast('Faixa de audio unica ou ainda carregando...');
       } else if (aTracks.length === 1) {
-        showToast('Audio unico disponivel: ' + aTracks[0].label);
+        var singlePrio = subLangPriority((aTracks[0].lang || '') + ' ' + (aTracks[0].label || ''));
+        if (singlePrio > 1) {
+          showToast('Este canal so transmite audio em ' + aTracks[0].label + ' (sem faixa PT no sinal). ' + (state.activeSubMode !== 'none' ? 'Legenda em PT-BR ativa!' : 'Ative CC Legendas para traduzir.'));
+        } else {
+          showToast('Audio unico disponivel: ' + aTracks[0].label);
+        }
       } else {
         var nextAudio = (state.audioIdx + 1) % aTracks.length;
         state.audioIdx = nextAudio;
@@ -4431,6 +4697,15 @@
         if (window.TVPlayer.setAudioTrack) window.TVPlayer.setAudioTrack(aTracks[nextAudio].index);
         showToast('Audio: ' + aTracks[nextAudio].label);
       }
+      updateHudChrome();
+      showHud(true); return;
+    }
+    if (id === 'pTransBtn') {
+      state.prefs.autoTranslateSubs = !(state.prefs.autoTranslateSubs !== false);
+      savePrefs();
+      if (typeof lastExternalRawKey !== 'undefined') lastExternalRawKey = '';
+      if (typeof lastRenderedCue !== 'undefined') lastRenderedCue = '';
+      showToast('Traducao automatica para PT-BR: ' + (state.prefs.autoTranslateSubs ? 'Ativada' : 'Desativada'));
       updateHudChrome();
       showHud(true); return;
     }
@@ -4459,6 +4734,7 @@
           state.activeSubIdx = -1;
           state.syncSubIdx = -1;
           state.activeSubCues = [];
+          state.activeSubLang = '';
           state.activeSubLabel = '';
           window.TVPlayer.setSubtitleTrack(-1);
           renderTvSubText('');
@@ -4471,6 +4747,7 @@
           state.activeSubIdx = embIdx;
           state.syncSubIdx = embIdx;
           state.activeSubCues = [];
+          state.activeSubLang = embList[embIdx].lang || '';
           state.activeSubLabel = embList[embIdx].label || ('CC #' + (embIdx + 1));
           renderTvSubText('');
           window.TVPlayer.setSubtitleTrack(embList[embIdx].index);
@@ -4674,17 +4951,25 @@
 
   function applyAutoAudioAndSubs() {
     if (!state.currentPlay || !window.TVPlayer) return;
-    if (state.audioIdx < 0 && window.TVPlayer.selectPreferredAudio) {
+    if ((state.audioIdx < 0 || (state.audioTrackCount || 0) < 2) && window.TVPlayer.selectPreferredAudio) {
       var res = window.TVPlayer.selectPreferredAudio(state.prefs.preferPtAudio !== false);
       if (res && res.tracks && res.tracks.length > 0) {
-        state.audioIdx = res.selectedPos >= 0 ? res.selectedPos : 0;
-        state.audioLabel = res.label || '';
-        if (res.switched) showToast('Audio em Portugues: ' + res.label);
+        var prevCount = state.audioTrackCount || 0;
+        state.audioTrackCount = res.tracks.length;
+        if (state.audioIdx < 0 || res.switched || res.tracks.length !== prevCount) {
+          state.audioIdx = res.selectedPos >= 0 ? res.selectedPos : 0;
+          state.audioLabel = res.label || '';
+          if (res.switched) showToast('Audio em Portugues: ' + res.label);
+        }
       }
     }
     if (state.prefs.alwaysSubtitles !== false && state.activeSubMode === 'none' && window.TVPlayer.getSubtitles) {
       var subs = window.TVPlayer.getSubtitles() || [];
       if (subs.length > 0) {
+        if (!state.currentPlay.isVod && state.currentPlay.url && !state.ccDetectedUrls[state.currentPlay.url]) {
+          state.ccDetectedUrls[state.currentPlay.url] = true;
+          saveCcDetected();
+        }
         var bestPos = 0;
         var bestScore = 99;
         for (var i = 0; i < subs.length; i++) {
@@ -4695,6 +4980,7 @@
         state.syncSubIdx = bestPos;
         state.activeSubMode = 'embedded';
         state.activeSubIdx = bestPos;
+        state.activeSubLang = subs[bestPos].lang || '';
         state.activeSubLabel = subs[bestPos].label || ('CC #' + (bestPos + 1));
       }
     }
@@ -4732,15 +5018,12 @@
       },
       onSubtitle: function (text, durMs) {
         if (state.activeSubMode !== 'embedded') return;
-        if (state.subClearTimer) { clearTimeout(state.subClearTimer); state.subClearTimer = null; }
         var cleaned = cleanCueText(text || '');
-        renderTvSubText(cleaned);
-        if (cleaned) {
-          var wait = Math.max(1500, Math.min(8000, durMs || 4500));
-          state.subClearTimer = setTimeout(function () {
-            if (state.activeSubMode === 'embedded') renderTvSubText('');
-          }, wait);
+        if (cleaned && state.currentPlay && !state.currentPlay.isVod && state.currentPlay.url && !state.ccDetectedUrls[state.currentPlay.url]) {
+          state.ccDetectedUrls[state.currentPlay.url] = true;
+          saveCcDetected();
         }
+        renderCaptionMaybeTranslated(cleaned, state.activeSubLang, durMs || 4500);
       },
       onError: function (msg) {
         if (state.playerMode === 'preview') {

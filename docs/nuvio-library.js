@@ -23,6 +23,17 @@
         { type: 'series', id: 'imdbRating', name: 'Featured' },
       ],
     },
+    {
+      id: 'org.stremio.opensubtitlesv3',
+      name: 'OpenSubtitles v3 (Legendas PT-BR Oficiais)',
+      url: 'https://opensubtitles-v3.strem.io/manifest.json',
+      enabled: true,
+      builtin: true,
+      resources: ['subtitles'],
+      types: ['movie', 'series'],
+      idPrefixes: ['tt'],
+      catalogs: [],
+    },
   ];
 
   const PUBLIC_DOMAIN_PRESET_URL = 'https://caching.stremio.net/publicdomainmovies.now.sh/manifest.json';
@@ -90,6 +101,9 @@
           if (!addons.some((a) => a && a.id === 'com.linvo.cinemeta')) {
             addons.unshift(JSON.parse(JSON.stringify(DEFAULT_ADDONS[0])));
           }
+          if (!addons.some((a) => a && a.id === 'org.stremio.opensubtitlesv3') && DEFAULT_ADDONS[1]) {
+            addons.push(JSON.parse(JSON.stringify(DEFAULT_ADDONS[1])));
+          }
           return {
             enabled: parsed.enabled !== false,
             stremioServerUrl: String(parsed.stremioServerUrl || '').trim().replace(/\/+$/, ''),
@@ -125,6 +139,7 @@
     genresSynced: false,
     metaCache: {},
     streamCache: {},
+    subCache: {},
     loading: false,
     statusText: 'Aguardando sincronização...',
   };
@@ -708,13 +723,61 @@
     return null;
   }
 
+  function ptStreamScore(st) {
+    const hay = `${st.title || ''} ${st.meta || ''} ${st.addonName || ''}`.toLowerCase();
+    if (hay.includes('\uD83C\uDDE7\uD83C\uDDF7')) return 0;
+    if (/(pt[-_\s.]?br|dublado|\bdub\b|dual[-_\s.]?[aá]udio|portugu[eê]s|nacional|[aá]udio[-_\s.]?pt)/.test(hay)) return 0;
+    return 1;
+  }
+
+  function subLangPriority(lang) {
+    const s = String(lang || '').toLowerCase();
+    if (/(pob|pt[-_\s]?br|ptbr|brazil|brasil)/.test(s)) return 0;
+    if (/(\bpor\b|\bpt\b|pt[-_\s]?pt|portug)/.test(s)) return 1;
+    if (/(\bspa\b|\bes\b|spanish|espan)/.test(s)) return 2;
+    if (/(\beng\b|\ben\b|english|ingles)/.test(s)) return 3;
+    return 4;
+  }
+
+  function subLangLabel(lang, addonName) {
+    const p = subLangPriority(lang);
+    const base = p === 0 ? 'PT-BR' : (p === 1 ? 'Português' : (p === 2 ? 'Espanhol' : (p === 3 ? 'Inglês' : String(lang || 'Legenda').toUpperCase().slice(0, 12))));
+    return { shortLabel: base, label: base + (addonName ? ` (${addonName})` : '') };
+  }
+
+  function readPreferPtAudio() {
+    try {
+      const p = JSON.parse(localStorage.getItem('rmfplay_web_prefs') || '{}');
+      return p.preferPtAudio !== false;
+    } catch (_) {
+      return true;
+    }
+  }
+
   async function fetchStreams(kind, streamIdRaw, localMatches) {
     const streamId = String(streamIdRaw || '');
     const cKey = `${kind}:${streamId}`;
     const locals = Array.isArray(localMatches) ? localMatches : [];
+    const preferPt = readPreferPtAudio();
     if (store.streamCache[cKey]) {
       store.lastHadTorrentNoServer = false;
-      return locals.concat(store.streamCache[cKey]);
+      const cached = store.streamCache[cKey].slice();
+      cached.sort((a, b) => {
+        const aBlk = isMixedContentBlocked(a.url) ? 1 : 0;
+        const bBlk = isMixedContentBlocked(b.url) ? 1 : 0;
+        if (aBlk !== bBlk) return aBlk - bBlk;
+        if (preferPt) {
+          const pa = ptStreamScore(a);
+          const pb = ptStreamScore(b);
+          if (pa !== pb) return pa - pb;
+        }
+        if (a.priority !== b.priority) return a.priority - b.priority;
+        if (a.notWebReady !== b.notWebReady) return a.notWebReady ? 1 : -1;
+        const aPref = /\.(m3u8|mp4)(\?|$)/i.test(a.url) ? 0 : 1;
+        const bPref = /\.(m3u8|mp4)(\?|$)/i.test(b.url) ? 0 : 1;
+        return aPref - bPref;
+      });
+      return locals.concat(cached);
     }
 
     const jobs = [];
@@ -745,6 +808,7 @@
           const list = Array.isArray(data && data.streams) ? data.streams : [];
           for (const st of list) {
             if (!st) continue;
+            const embSubs = Array.isArray(st.subtitles) ? st.subtitles : [];
             if (st.url && /^https?:\/\//i.test(st.url)) {
               remote.push({
                 addonName: job.addon.name || job.addon.id,
@@ -754,6 +818,7 @@
                 youtubeId: '',
                 priority: 0,
                 notWebReady: Boolean(st.behaviorHints && st.behaviorHints.notWebReady),
+                embeddedSubs: embSubs,
                 isDirect: true,
               });
             } else if (st.infoHash) {
@@ -767,6 +832,7 @@
                   youtubeId: '',
                   priority: 1,
                   notWebReady: false,
+                  embeddedSubs: embSubs,
                   isDirect: true,
                 });
               } else {
@@ -781,6 +847,7 @@
                 youtubeId: String(st.ytId),
                 priority: 2,
                 notWebReady: false,
+                embeddedSubs: embSubs,
                 isDirect: true,
               });
             }
@@ -789,6 +856,14 @@
       })
     );
     remote.sort((a, b) => {
+      const aBlk = isMixedContentBlocked(a.url) ? 1 : 0;
+      const bBlk = isMixedContentBlocked(b.url) ? 1 : 0;
+      if (aBlk !== bBlk) return aBlk - bBlk;
+      if (preferPt) {
+        const pa = ptStreamScore(a);
+        const pb = ptStreamScore(b);
+        if (pa !== pb) return pa - pb;
+      }
       if (a.priority !== b.priority) return a.priority - b.priority;
       if (a.notWebReady !== b.notWebReady) return a.notWebReady ? 1 : -1;
       const aPref = /\.(m3u8|mp4)(\?|$)/i.test(a.url) ? 0 : 1;
@@ -798,6 +873,82 @@
     store.lastHadTorrentNoServer = sawTorrentNoServer && remote.length === 0;
     if (remote.length > 0) store.streamCache[cKey] = remote;
     return locals.concat(remote);
+  }
+
+  async function fetchSubtitles(kind, streamIdRaw, streamEmbeddedSubs) {
+    const streamId = String(streamIdRaw || '');
+    const cKey = `${kind}:${streamId}`;
+    const emb = Array.isArray(streamEmbeddedSubs) ? streamEmbeddedSubs : [];
+    const collected = [];
+    const seen = new Set();
+
+    const pushSub = (item, addonName) => {
+      if (!item || !item.url || !/^https?:\/\//i.test(item.url)) return;
+      if (isMixedContentBlocked(item.url)) return;
+      if (seen.has(item.url)) return;
+      seen.add(item.url);
+      const lang = String(item.lang || '');
+      const lbls = subLangLabel(lang, addonName);
+      collected.push({
+        url: item.url,
+        lang,
+        priority: subLangPriority(lang),
+        shortLabel: lbls.shortLabel,
+        label: lbls.label,
+      });
+    };
+
+    emb.forEach((s) => pushSub(s, 'Stream'));
+
+    if (store.subCache[cKey] && store.subCache[cKey].length > 0) {
+      store.subCache[cKey].forEach((s) => {
+        if (s && s.url && !seen.has(s.url)) {
+          seen.add(s.url);
+          collected.push(s);
+        }
+      });
+      collected.sort((a, b) => a.priority - b.priority);
+      return collected.slice(0, 16);
+    }
+
+    const jobs = [];
+    for (const addon of cfg.addons) {
+      if (!addon || addon.enabled === false) continue;
+      if (isMixedContentBlocked(addon.url)) continue;
+      if (!addonMatchesId(addon, 'subtitles', kind, streamId)) continue;
+      jobs.push({
+        addon,
+        url: `${addonBaseUrl(addon.url)}/subtitles/${kind}/${encodeURIComponent(streamId)}.json`,
+      });
+    }
+    const remoteOnly = [];
+    await Promise.all(
+      jobs.map(async (job) => {
+        try {
+          const resp = await fetch(job.url);
+          if (!resp.ok) return;
+          const data = await resp.json();
+          const list = Array.isArray(data && data.subtitles) ? data.subtitles : [];
+          for (const sItem of list) {
+            if (!sItem || !sItem.url || !/^https?:\/\//i.test(sItem.url)) continue;
+            if (isMixedContentBlocked(sItem.url)) continue;
+            const lbls = subLangLabel(sItem.lang || '', job.addon.name || job.addon.id);
+            remoteOnly.push({
+              url: sItem.url,
+              lang: String(sItem.lang || ''),
+              priority: subLangPriority(sItem.lang || ''),
+              shortLabel: lbls.shortLabel,
+              label: lbls.label,
+            });
+            pushSub(sItem, job.addon.name || job.addon.id);
+          }
+        } catch (_) {}
+      })
+    );
+    remoteOnly.sort((a, b) => a.priority - b.priority);
+    if (remoteOnly.length > 0) store.subCache[cKey] = remoteOnly.slice(0, 16);
+    collected.sort((a, b) => a.priority - b.priority);
+    return collected.slice(0, 16);
   }
 
   async function importStremioAccount(email, password) {
@@ -1063,7 +1214,7 @@
       const resources = Array.isArray(a.resources) ? a.resources : ['catalog', 'meta', 'stream'];
       const hasMediaRes = resources.some((r) => {
         const name = typeof r === 'string' ? r.toLowerCase() : (r && r.name ? String(r.name).toLowerCase() : '');
-        return name === 'catalog' || name === 'meta' || name === 'stream';
+        return name === 'catalog' || name === 'meta' || name === 'stream' || name === 'subtitles';
       });
       if (!hasMediaRes) continue;
       let mCount = 0;
@@ -1396,6 +1547,7 @@
     searchRemote,
     fetchMeta,
     fetchStreams,
+    fetchSubtitles,
   };
 
   function boot() {

@@ -181,7 +181,7 @@
         <footer class="home-footer" id="homeFooter">
           <div class="hf-left" id="homeFooterLeft">Criado por Robson Miranda · Livre e Gratuito</div>
           <div class="hf-center">Painel Web: rmf191084-byte.github.io/lista-iptv-brasil-gratuita</div>
-          <div class="hf-right" id="homeFooterRight">Versão 3.6.1 · Todos os dispositivos</div>
+          <div class="hf-right" id="homeFooterRight">Versão 3.8.0 · Todos os dispositivos</div>
         </footer>
       </div>
     </section>
@@ -476,6 +476,8 @@
       <span id="playerStatusText">Conectando ao stream...</span>
     </div>
 
+    <div class="tv-sub-overlay" id="tvSubOverlay" aria-live="polite"></div>
+
     <div class="player-hud" id="playerHud">
       <div class="hud-top">
         <div class="hud-channel-info">
@@ -509,7 +511,9 @@
           <button class="pill-btn-sm focusable" data-zone="player" id="pVolDownBtn">🔉 -</button>
           <span class="hud-vol-group" id="hudVolLbl">100%</span>
           <button class="pill-btn-sm focusable" data-zone="player" id="pVolUpBtn">🔊 +</button>
+          <button class="pill-btn-sm focusable" data-zone="player" id="pAudioBtn">🔊 Áudio</button>
           <button class="pill-btn-sm focusable" data-zone="player" id="pSubBtn">CC Legendas</button>
+          <button class="pill-btn-sm focusable" data-zone="player" id="pSubSyncBtn" style="display:none;">⏱ 0.0s</button>
           <button class="pill-btn-sm focusable" data-zone="player" id="pQualBtn">HD Auto</button>
           <button class="pill-btn-sm focusable" data-zone="player" id="pFavBtn">★ Favoritar</button>
           <button class="pill-btn-sm focusable" data-zone="player" id="pAspectBtn">⛶ Tela</button>

@@ -3057,3 +3057,21 @@ body.tv-mode .mobile-bottom-nav.rmf-floating-dock {
 .web-sec-btn-stack { display: flex; flex-direction: column; gap: 8px; }
 .web-quick-cat-bar { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
 .web-quick-cat-bar:empty { display: none; }
+
+/* === v3.8.0 ACCESSIBLE SUBTITLES (SURDOS / PT-BR) === */
+video::cue {
+  background: rgba(0, 0, 0, 0.85);
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.96);
+  line-height: 1.35;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+body.sub-size-normal video::cue { font-size: 1.05em; }
+body.sub-size-grande video::cue { font-size: 1.35em; }
+body.sub-size-extra video::cue { font-size: 1.65em; }
+.btn.btn-cc-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}

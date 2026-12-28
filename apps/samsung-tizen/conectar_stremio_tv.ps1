@@ -109,7 +109,7 @@ function ConvertTo-CompactAddon {
         $resArr = @('catalog', 'meta', 'stream')
     }
 
-    # Skip subtitle-only addons that do not provide catalog, meta, or stream
+    # Keep addons providing catalog, meta, stream, or subtitles
     $hasMediaRes = $false
     foreach ($r in $resArr) {
         $rName = ''
@@ -118,7 +118,7 @@ function ConvertTo-CompactAddon {
         } elseif ($null -ne $r -and $null -ne $r.name) {
             $rName = ([string]$r.name).ToLower()
         }
-        if ($rName -eq 'catalog' -or $rName -eq 'meta' -or $rName -eq 'stream') {
+        if ($rName -eq 'catalog' -or $rName -eq 'meta' -or $rName -eq 'stream' -or $rName -eq 'subtitles') {
             $hasMediaRes = $true
             break
         }

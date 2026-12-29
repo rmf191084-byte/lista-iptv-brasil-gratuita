@@ -1,146 +1,66 @@
 {
-  "generated_at": "2026-12-29T18:12:58.617167+00:00",
+  "generated_at": "2026-12-29T18:22:38.367669+00:00",
   "file": "lista.m3u",
-  "file_size_bytes": 2532063,
+  "file_size_bytes": 2640698,
   "valid_syntax": true,
   "syntax_errors": [],
   "summary": {
-    "total_entries": 11060,
-    "live_tv": 8058,
-    "radios_podcasts": 3001,
+    "total_entries": 11575,
+    "live_tv": 7374,
+    "radios_podcasts": 4200,
     "vod_movies_series": 1,
     "duplicate_urls": 0,
-    "duplicate_names": 200,
-    "missing_logos": 332,
-    "http_logos": 74,
-    "http_streams": 1565,
-    "epg_matched_entries": 34,
+    "duplicate_names": 24,
+    "missing_logos": 573,
+    "http_logos": 137,
+    "http_streams": 1360,
+    "epg_matched_entries": 376,
     "epg_channels": 850,
     "epg_programmes": 23601,
     "categories_main": 9,
     "categories_sub": 20
   },
   "main_categories": {
-    "TV ABERTA": 4986,
-    "RÁDIOS": 3001,
-    "NOTÍCIAS": 944,
-    "DOCUMENTÁRIOS": 529,
-    "MÚSICA": 475,
-    "FILMES": 451,
-    "ESPORTES": 298,
-    "INFANTIS": 246,
-    "SÉRIES": 130
+    "RÁDIOS": 4200,
+    "TV ABERTA": 3865,
+    "FILMES": 796,
+    "NOTÍCIAS": 773,
+    "DOCUMENTÁRIOS": 507,
+    "MÚSICA": 485,
+    "INFANTIS": 362,
+    "SÉRIES": 299,
+    "ESPORTES": 288
   },
   "sub_categories": {
-    "05 OUTROS": 2933,
-    "16 RADIOS MUSICA": 1401,
-    "11 NOTICIAS": 944,
-    "15 RADIOS BRASIL": 823,
-    "03 ESPANHOL": 819,
-    "04 INGLES": 740,
-    "19 RADIOS MUNDO": 570,
-    "10 DOCUMENTARIOS": 529,
-    "12 MUSICA": 475,
-    "06 FILMES": 451,
-    "13 RELIGIOSOS": 334,
-    "09 ESPORTES": 298,
-    "08 INFANTIL": 246,
-    "07 SERIES": 130,
+    "05 OUTROS": 1694,
+    "16 RADIOS MUSICA": 1611,
+    "19 RADIOS MUNDO": 1326,
+    "15 RADIOS BRASIL": 1012,
+    "03 ESPANHOL": 950,
+    "04 INGLES": 891,
+    "06 FILMES": 796,
+    "11 NOTICIAS": 773,
+    "10 DOCUMENTARIOS": 507,
+    "12 MUSICA": 485,
+    "08 INFANTIL": 362,
+    "07 SERIES": 299,
+    "09 ESPORTES": 288,
+    "13 RELIGIOSOS": 163,
+    "18 PODCASTS": 130,
     "02 PORTUGUES": 114,
-    "18 PODCASTS": 99,
-    "14 RADIOS PARA": 54,
-    "17 RADIOS NOTICIAS": 54,
-    "02 TV ABERTA BRASIL": 43,
-    "01 PARA TV": 3
+    "17 RADIOS NOTICIAS": 63,
+    "14 RADIOS PARA": 58,
+    "02 TV ABERTA BRASIL": 49,
+    "01 PARA TV": 4
   },
   "duplicate_urls": [],
   "duplicate_names": [
     {
-      "name": "tv aparecida",
+      "name": "sony channel",
       "count": 2
     },
     {
-      "name": "tv pai eterno",
-      "count": 2
-    },
-    {
-      "name": "tv brasil",
-      "count": 2
-    },
-    {
-      "name": "tv justica",
-      "count": 2
-    },
-    {
-      "name": "tv senado",
-      "count": 2
-    },
-    {
-      "name": "tv cultura",
-      "count": 2
-    },
-    {
-      "name": "rede vida",
-      "count": 2
-    },
-    {
-      "name": "tv cancao nova",
-      "count": 2
-    },
-    {
-      "name": "sbt nacional",
-      "count": 2
-    },
-    {
-      "name": "rede tv!",
-      "count": 2
-    },
-    {
-      "name": "record news",
-      "count": 2
-    },
-    {
-      "name": "canal do boi",
-      "count": 2
-    },
-    {
-      "name": "tv gazeta",
-      "count": 2
-    },
-    {
-      "name": "tve rs",
-      "count": 2
-    },
-    {
-      "name": "bet pluto tv",
-      "count": 2
-    },
-    {
-      "name": "cnn portugal",
-      "count": 2
-    },
-    {
-      "name": "globoplay novelas",
-      "count": 2
-    },
-    {
-      "name": "history",
-      "count": 2
-    },
-    {
-      "name": "telecine action",
-      "count": 2
-    },
-    {
-      "name": "terra viva",
-      "count": 2
-    },
-    {
-      "name": "tv evangelizar",
-      "count": 2
-    },
-    {
-      "name": "woohoo",
+      "name": "space",
       "count": 2
     },
     {
@@ -148,135 +68,19 @@
       "count": 2
     },
     {
+      "name": "axn",
+      "count": 2
+    },
+    {
       "name": "star channel",
       "count": 2
     },
     {
-      "name": "amc thrillers",
-      "count": 2
-    },
-    {
-      "name": "axn latin america",
-      "count": 2
-    },
-    {
-      "name": "de pelicula latin america",
-      "count": 2
-    },
-    {
-      "name": "film & arts",
-      "count": 2
-    },
-    {
-      "name": "goldmines",
-      "count": 2
-    },
-    {
-      "name": "great! romance",
-      "count": 2
-    },
-    {
-      "name": "hero",
-      "count": 2
-    },
-    {
-      "name": "indiyskoye kino",
-      "count": 2
-    },
-    {
-      "name": "kairali we",
-      "count": 2
-    },
-    {
-      "name": "maverick black cinema",
-      "count": 2
-    },
-    {
-      "name": "mci television",
-      "count": 2
-    },
-    {
-      "name": "shemaroo josh",
-      "count": 2
-    },
-    {
-      "name": "the asylum",
-      "count": 2
-    },
-    {
-      "name": "true crime",
-      "count": 2
-    },
-    {
-      "name": "warner channel colombia",
-      "count": 2
-    },
-    {
-      "name": "bbc drama",
-      "count": 2
-    },
-    {
-      "name": "comedy central latin america",
-      "count": 2
-    },
-    {
-      "name": "court tv",
-      "count": 2
-    },
-    {
-      "name": "failarmy",
-      "count": 2
-    },
-    {
-      "name": "hsn",
-      "count": 2
-    },
-    {
-      "name": "johnny carson tv",
-      "count": 2
-    },
-    {
-      "name": "just for laughs gags",
-      "count": 2
-    },
-    {
-      "name": "mr bean live action",
-      "count": 2
-    },
-    {
-      "name": "mythbusters",
-      "count": 2
-    },
-    {
-      "name": "portlandia",
-      "count": 2
-    },
-    {
-      "name": "rifftrax",
-      "count": 2
-    },
-    {
-      "name": "survivor",
-      "count": 2
-    },
-    {
-      "name": "this old house",
-      "count": 2
-    },
-    {
-      "name": "tlnovelas latin america",
-      "count": 2
-    },
-    {
-      "name": "unsolved mysteries",
-      "count": 2
-    },
-    {
-      "name": "discovery kids",
-      "count": 2
-    },
-    {
       "name": "nickelodeon",
+      "count": 2
+    },
+    {
+      "name": "nick jr.",
       "count": 2
     },
     {
@@ -288,91 +92,7 @@
       "count": 2
     },
     {
-      "name": "cartoon network arabic",
-      "count": 2
-    },
-    {
-      "name": "christian youth channel cyc",
-      "count": 2
-    },
-    {
-      "name": "clan",
-      "count": 2
-    },
-    {
-      "name": "gulli",
-      "count": 2
-    },
-    {
-      "name": "iunior tv",
-      "count": 2
-    },
-    {
-      "name": "kartoon channel!",
-      "count": 2
-    },
-    {
-      "name": "mbc 3",
-      "count": 2
-    },
-    {
-      "name": "tiny pop",
-      "count": 2
-    },
-    {
-      "name": "tooncast",
-      "count": 2
-    },
-    {
-      "name": "tooncast brazil",
-      "count": 2
-    },
-    {
-      "name": "zoomoo",
-      "count": 2
-    },
-    {
-      "name": "acc digital network",
-      "count": 2
-    },
-    {
-      "name": "bein sports xtra",
-      "count": 2
-    },
-    {
-      "name": "draftkings network",
-      "count": 2
-    },
-    {
-      "name": "fox",
-      "count": 2
-    },
-    {
-      "name": "monster jam",
-      "count": 2
-    },
-    {
-      "name": "nhl antenaplay",
-      "count": 2
-    },
-    {
-      "name": "racer network",
-      "count": 2
-    },
-    {
-      "name": "sportsgrid",
-      "count": 2
-    },
-    {
-      "name": "stadium",
-      "count": 2
-    },
-    {
-      "name": "strongman champions league",
-      "count": 2
-    },
-    {
-      "name": "tennis channel",
+      "name": "discovery channel",
       "count": 2
     },
     {
@@ -380,480 +100,56 @@
       "count": 2
     },
     {
-      "name": "beach tv florida & alabama",
+      "name": "jovem pan news",
       "count": 2
     },
     {
-      "name": "beach tv myrtle beach & the grand strand",
+      "name": "masmusica fm",
       "count": 2
     },
     {
-      "name": "beach tv panama city",
+      "name": "palmundo fm",
       "count": 2
     },
     {
-      "name": "el mundo del campo",
+      "name": "radio edelweiss",
       "count": 2
     },
     {
-      "name": "love pets",
+      "name": "radio italia trend",
       "count": 2
     },
     {
-      "name": "nbc lx home",
+      "name": "tiktok radio brasil",
       "count": 2
     },
     {
-      "name": "rai scuola",
+      "name": "boas novas",
       "count": 2
     },
     {
-      "name": "revry",
+      "name": "rede gospel",
       "count": 2
     },
     {
-      "name": "travel tv",
-      "count": 2
-    },
-    {
-      "name": "wonder",
-      "count": 2
-    },
-    {
-      "name": "24 kanal",
-      "count": 2
-    },
-    {
-      "name": "abp majha",
-      "count": 2
-    },
-    {
-      "name": "abp news",
-      "count": 2
-    },
-    {
-      "name": "accuweather now",
-      "count": 2
-    },
-    {
-      "name": "al jazeera",
-      "count": 2
-    },
-    {
-      "name": "al jazeera mubasher",
-      "count": 2
-    },
-    {
-      "name": "america's voice",
-      "count": 2
-    },
-    {
-      "name": "bbc persian",
-      "count": 2
-    },
-    {
-      "name": "cbs news bay area",
-      "count": 2
-    },
-    {
-      "name": "cbs news boston",
-      "count": 2
-    },
-    {
-      "name": "cbs news los angeles",
-      "count": 2
-    },
-    {
-      "name": "cbs news miami",
-      "count": 2
-    },
-    {
-      "name": "cbs news minnesota",
-      "count": 2
-    },
-    {
-      "name": "cbs news new york",
-      "count": 2
-    },
-    {
-      "name": "cgtn español",
-      "count": 2
-    },
-    {
-      "name": "cgtn français",
-      "count": 2
-    },
-    {
-      "name": "cnbc europe",
-      "count": 2
-    },
-    {
-      "name": "dunya news",
-      "count": 2
-    },
-    {
-      "name": "fox weather",
-      "count": 2
-    },
-    {
-      "name": "france 24 english",
-      "count": 2
-    },
-    {
-      "name": "gb news",
-      "count": 2
-    },
-    {
-      "name": "global news",
-      "count": 2
-    },
-    {
-      "name": "hollywire",
-      "count": 2
-    },
-    {
-      "name": "india today",
-      "count": 2
-    },
-    {
-      "name": "inews",
-      "count": 2
-    },
-    {
-      "name": "irinn",
-      "count": 2
-    },
-    {
-      "name": "mirame tv",
-      "count": 2
-    },
-    {
-      "name": "ndtv india",
-      "count": 2
-    },
-    {
-      "name": "ndtv profit",
-      "count": 2
-    },
-    {
-      "name": "newsmax tv",
-      "count": 2
-    },
-    {
-      "name": "ntd tv english",
-      "count": 2
-    },
-    {
-      "name": "sabc news",
-      "count": 2
-    },
-    {
-      "name": "scripps news",
-      "count": 2
-    },
-    {
-      "name": "t13 en vivo",
-      "count": 2
-    },
-    {
-      "name": "trt world",
-      "count": 2
-    },
-    {
-      "name": "tv9 kannada",
-      "count": 2
-    },
-    {
-      "name": "tv9 marathi",
-      "count": 2
-    },
-    {
-      "name": "tv9 telugu",
-      "count": 2
-    },
-    {
-      "name": "weathernation",
-      "count": 2
-    },
-    {
-      "name": "company tv",
-      "count": 2
-    },
-    {
-      "name": "dance fm",
-      "count": 2
-    },
-    {
-      "name": "melody fm",
-      "count": 2
-    },
-    {
-      "name": "mtv ava",
-      "count": 2
-    },
-    {
-      "name": "mtv latin america",
-      "count": 2
-    },
-    {
-      "name": "mtv sub",
-      "count": 2
-    },
-    {
-      "name": "mtv3",
-      "count": 2
-    },
-    {
-      "name": "now 70s",
-      "count": 2
-    },
-    {
-      "name": "radio bruno tv",
-      "count": 2
-    },
-    {
-      "name": "radio piter pan tv",
-      "count": 2
-    },
-    {
-      "name": "radiofreccia",
-      "count": 2
-    },
-    {
-      "name": "rtl 102.5 traffic",
-      "count": 2
-    },
-    {
-      "name": "al horreya tv",
-      "count": 2
-    },
-    {
-      "name": "cmb television",
-      "count": 2
-    },
-    {
-      "name": "dr. gene scott",
-      "count": 2
-    },
-    {
-      "name": "himlen tv7",
-      "count": 2
-    },
-    {
-      "name": "maria vision",
-      "count": 2
-    },
-    {
-      "name": "mta2 europe",
-      "count": 2
-    },
-    {
-      "name": "mta3 al-arabia",
-      "count": 2
-    },
-    {
-      "name": "mta4 africa",
-      "count": 2
-    },
-    {
-      "name": "mta5 africa",
-      "count": 2
-    },
-    {
-      "name": "mta6 asia",
-      "count": 2
-    },
-    {
-      "name": "mta7 asia",
-      "count": 2
-    },
-    {
-      "name": "mta8 america",
-      "count": 2
-    },
-    {
-      "name": "nuevo tiempo tv",
-      "count": 2
-    },
-    {
-      "name": "taevas tv7",
-      "count": 2
-    },
-    {
-      "name": "unife tv",
-      "count": 2
-    },
-    {
-      "name": "6 wise tv",
-      "count": 2
-    },
-    {
-      "name": "alcarria tv",
-      "count": 2
-    },
-    {
-      "name": "canal 13",
-      "count": 2
-    },
-    {
-      "name": "canal 8",
-      "count": 2
-    },
-    {
-      "name": "canal institucional",
-      "count": 2
-    },
-    {
-      "name": "canal once",
-      "count": 2
-    },
-    {
-      "name": "comercio tv",
-      "count": 2
-    },
-    {
-      "name": "el gourmet",
-      "count": 2
-    },
-    {
-      "name": "el toro tv",
-      "count": 2
-    },
-    {
-      "name": "el trece",
-      "count": 2
-    },
-    {
-      "name": "estrella games",
-      "count": 2
-    },
-    {
-      "name": "estrella tv",
-      "count": 2
-    },
-    {
-      "name": "golden",
-      "count": 2
-    },
-    {
-      "name": "la red",
-      "count": 2
-    },
-    {
-      "name": "las estrellas latin america",
-      "count": 2
-    },
-    {
-      "name": "latina",
-      "count": 2
-    },
-    {
-      "name": "luna tv canal 53",
-      "count": 2
-    },
-    {
-      "name": "mega",
-      "count": 2
-    },
-    {
-      "name": "net tv",
-      "count": 2
-    },
-    {
-      "name": "ng federal",
-      "count": 2
-    },
-    {
-      "name": "panamericana tv",
-      "count": 2
-    },
-    {
-      "name": "pasiones latin america",
-      "count": 2
-    },
-    {
-      "name": "red cctv",
-      "count": 2
-    },
-    {
-      "name": "senal colombia",
-      "count": 2
-    },
-    {
-      "name": "sur tv",
-      "count": 2
-    },
-    {
-      "name": "tcm latin america",
-      "count": 2
-    },
-    {
-      "name": "telemas",
-      "count": 2
-    },
-    {
-      "name": "telemundo internacional central america",
-      "count": 2
-    },
-    {
-      "name": "televen",
-      "count": 2
-    },
-    {
-      "name": "univision latin america",
-      "count": 2
-    },
-    {
-      "name": "abc",
-      "count": 2
-    },
-    {
-      "name": "allblk gems",
-      "count": 2
-    },
-    {
-      "name": "bbc food",
-      "count": 2
-    },
-    {
-      "name": "bbc one",
-      "count": 2
-    },
-    {
-      "name": "buzzfeed unsolved",
-      "count": 2
-    },
-    {
-      "name": "heartland",
-      "count": 2
-    },
-    {
-      "name": "ion tv",
-      "count": 2
-    },
-    {
-      "name": "itv4",
-      "count": 2
-    },
-    {
-      "name": "people are awesome",
-      "count": 2
+      "name": "1",
+      "count": 8
     },
     {
-      "name": "retro tv",
-      "count": 2
+      "name": "3",
+      "count": 3
     },
     {
-      "name": "the pet collective",
-      "count": 2
+      "name": "5",
+      "count": 9
     },
     {
-      "name": "ayaz tv",
-      "count": 2
+      "name": "7",
+      "count": 5
     },
     {
-      "name": "bergamo tv",
-      "count": 2
+      "name": "9",
+      "count": 11
     }
   ],
   "link_checks": {

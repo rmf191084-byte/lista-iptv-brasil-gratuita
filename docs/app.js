@@ -118,6 +118,7 @@
     header: `#EXTM3U url-tvg="${RAW_BASE}/epg.xml.gz" x-tvg-url="${RAW_BASE}/epg.xml.gz"`,
     channels: [],
     pendingChannels: [],
+    backupMirrors: { by_name: {}, by_tvg: {} },
     catalog: {
       version: 1,
       adult_category_disabled: true,
@@ -650,11 +651,12 @@
   // =========================================================
   async function loadAllData() {
     try {
-      const [m3uText, catText, healthText, pendingText] = await Promise.all([
+      const [m3uText, catText, healthText, pendingText, backupMirrorsText] = await Promise.all([
         fetchRepoText('lista.m3u'),
         fetchRepoText('catalog/catalog.json').catch(() => ''),
         fetchRepoText('reports/health_report.json').catch(() => ''),
         fetchRepoText('catalog/pending_channels.json').catch(() => ''),
+        fetchRepoText('docs/data/backup_mirrors.json').catch(() => ''),
       ]);
 
       const parsed = parseM3U(m3uText);
@@ -737,6 +739,18 @@
         try {
           const pdoc = JSON.parse(pendingText);
           state.pendingChannels = Array.isArray(pdoc.channels) ? pdoc.channels : [];
+        } catch (_) {}
+      }
+
+      if (backupMirrorsText) {
+        try {
+          const bm = JSON.parse(backupMirrorsText);
+          if (bm && typeof bm === 'object') {
+            state.backupMirrors = {
+              by_name: (bm.by_name && typeof bm.by_name === 'object') ? bm.by_name : {},
+              by_tvg: (bm.by_tvg && typeof bm.by_tvg === 'object') ? bm.by_tvg : {},
+            };
+          }
         } catch (_) {}
       }
 
@@ -1249,7 +1263,45 @@
     $('nextPageBtn').disabled = state.page >= totalPages;
 
     const container = $('channelContainer');
+    const brandPending = (state.activeBrandCategory === 'TELECINE' && Array.isArray(state.pendingChannels))
+      ? state.pendingChannels.filter((p) => {
+          if (!p || !/telecine\s+(premium|touch|fun|pipoca)/i.test(p.name || '')) return false;
+          const pBase = String(p.tvg_id || '').toLowerCase().split('@')[0];
+          const pNorm = normMatchTitle(String(p.name || '').replace(/\(.*?\)/g, ''));
+          return !state.channels.some((c) => {
+            if (!c || !c.url) return false;
+            if (pBase && c.tvgId && String(c.tvgId).toLowerCase().split('@')[0] === pBase) return true;
+            return pNorm && normMatchTitle(c.name) === pNorm;
+          });
+        })
+      : [];
+    const pendingCardsHtml = brandPending.length
+      ? `<div class="ott-ch-list" style="margin-bottom:12px;">${brandPending.map((p) => `
+          <article class="ott-ch-row" style="border:1px dashed rgba(96,165,250,0.55);background:rgba(30,58,138,0.12);">
+            <div class="ott-ch-logo">
+              <img src="${esc(p.logo || '')}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" />
+              <span class="logo-fallback" style="display:none">TC</span>
+            </div>
+            <div class="ott-ch-mid">
+              <div class="ott-ch-top">
+                <span class="ott-ch-num">${esc(p.sky_chno || '500')}</span>
+                <span class="ott-ch-name" title="${esc(p.name)}">${esc(p.name)}</span>
+                <span class="badge badge-warn">Aguardando Link</span>
+              </div>
+              <div class="ott-ch-sub">Pronto para receber seu link autorizado · ${esc(p.category || 'FILMES')}</div>
+            </div>
+            <div class="ott-ch-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-fill-pending="${esc(p.id)}">+ Inserir Link</button>
+            </div>
+          </article>
+        `).join('')}</div>`
+      : '';
+
     if (!slice.length) {
+      if (brandPending.length) {
+        container.innerHTML = pendingCardsHtml;
+        return;
+      }
       if (state.activeBrandCategory) {
         container.innerHTML = `
           <div class="empty-state">
@@ -1269,7 +1321,7 @@
     }
 
     if (state.viewMode === 'list') {
-      container.innerHTML = `
+      container.innerHTML = `${pendingCardsHtml}
         <div class="channel-table-wrap">
           <table class="channel-table">
             <thead>
@@ -1305,7 +1357,7 @@
       return;
     }
 
-    container.innerHTML = `<div class="ott-ch-list">${slice.map((ch, idx) => {
+    container.innerHTML = `${pendingCardsHtml}<div class="ott-ch-list">${slice.map((ch, idx) => {
       const num = ch.chno ? String(ch.chno) : String(start + idx + 1).padStart(3, '0');
       const epg = getNowAndNext(ch.tvgId);
       const isFav = state.favorites.has(`ch:${ch.id}`);
@@ -2450,8 +2502,23 @@
     const baseTvg = ch.tvgId ? String(ch.tvgId).toLowerCase().split('@')[0] : '';
     const out = [{ url: ch.url, addonName: ch.group || 'Link 1 (Principal)' }];
     const seen = new Set([ch.url]);
+    if (state.backupMirrors && !ch.isAdult) {
+      const bm = state.backupMirrors;
+      const pools = [];
+      if (baseTvg && bm.by_tvg && Array.isArray(bm.by_tvg[baseTvg])) pools.push(bm.by_tvg[baseTvg]);
+      if (n1 && bm.by_name && Array.isArray(bm.by_name[n1])) pools.push(bm.by_name[n1]);
+      for (let pi = 0; pi < pools.length; pi++) {
+        for (const item of pools[pi]) {
+          if (out.length >= 6) break;
+          if (!item || !item.u || seen.has(item.u)) continue;
+          if (pi > 0 && String(item.d || '') !== d1) continue;
+          seen.add(item.u);
+          out.push({ url: item.u, addonName: `Link ${out.length + 1} (Reserva Online)` });
+        }
+      }
+    }
     for (const c of state.channels) {
-      if (out.length >= 4) break;
+      if (out.length >= 6) break;
       if (!c || !c.url || seen.has(c.url) || !!c.isRadio !== !!ch.isRadio) continue;
       let match = false;
       if (baseTvg && c.tvgId && String(c.tvgId).toLowerCase().split('@')[0] === baseTvg) {
@@ -3584,8 +3651,54 @@
 
   // Auto-Next Episode (igual à Smart TV RMF PLAY)
   $('videoEl').addEventListener('ended', async () => {
-    if (typeof webUiPrefs !== 'undefined' && webUiPrefs.autoNextEp === false) return;
     const cp = state.currentPlaying;
+    if (cp && (cp.kind === 'ch' || cp.kind === 'channel')) {
+      const now = Date.now();
+      if (now - (state.lastLiveAutoSwitchAt || 0) < 2500) return;
+      state.lastLiveAutoSwitchAt = now;
+      const list = Array.isArray(state.webStreamFallbacks) ? state.webStreamFallbacks : [];
+      if (list.length > 1) {
+        const nextIdx = ((state.webStreamFallbackIdx || 0) + 1) % list.length;
+        const nextSt = list[nextIdx];
+        if (nextSt && nextSt.url && nextSt.url !== cp.url) {
+          toast('⚡ Sinal encerrou — intercalando para link reserva...', 'ok');
+          openPlayer({
+            title: cp.title,
+            subtitle: nextSt.addonName || cp.subtitle,
+            url: nextSt.url,
+            poster: cp.poster,
+            isRadio: cp.isRadio,
+            tvgId: cp.tvgId,
+            kind: cp.kind,
+            id: cp.id,
+            fallbackStreams: list,
+            fallbackIdx: nextIdx,
+          });
+          return;
+        }
+      }
+      if (!state.webBackupAddonTried && window.RMFNuvio && window.RMFNuvio.resolveBackupChannelStream) {
+        state.webBackupAddonTried = true;
+        const hit = await window.RMFNuvio.resolveBackupChannelStream(cp.title).catch(() => null);
+        if (hit && hit.url && hit.url !== cp.url && state.currentPlaying && state.currentPlaying.url === cp.url) {
+          toast('⚡ Sinal encerrou — passando para Link Backup Stremio...', 'ok');
+          openPlayer({
+            title: cp.title,
+            subtitle: hit.addonName || 'Link Backup Stremio',
+            url: hit.url,
+            poster: cp.poster,
+            isRadio: cp.isRadio,
+            tvgId: cp.tvgId,
+            kind: cp.kind,
+            id: cp.id,
+            fallbackStreams: list,
+            fallbackIdx: list.length,
+          });
+        }
+      }
+      return;
+    }
+    if (typeof webUiPrefs !== 'undefined' && webUiPrefs.autoNextEp === false) return;
     if (!cp || cp.kind !== 'episode' || !cp.id || !cp.seasonNum || !cp.epNum || !window.RMFNuvio) return;
     const s = findSeriesById(cp.id);
     if (!s || !Array.isArray(s.seasons) || !s.seasons.length) return;

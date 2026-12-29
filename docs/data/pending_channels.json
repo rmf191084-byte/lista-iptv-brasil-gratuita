@@ -1,20 +1,9 @@
 {
-  "updated_at": "2026-12-29T01:32:12.783438+00:00",
+  "updated_at": "2026-12-29T18:22:45.702249+00:00",
   "policy": "Canais fechados da grade SKY sem transmissão pública gratuita permanecem pendentes (zero URL inventada, zero contorno de DRM).",
   "sky_reference": "https://www.sky.com.br/blog/posts/guia-dos-canais-sky",
   "total_pending": 20,
   "channels": [
-    {
-      "id": "sky-pend-001",
-      "category": "TV ABERTA BRASIL",
-      "name": "RBI / RBITV (SKY 20 / 32)",
-      "tvg_id": "RBITV.br",
-      "sky_chno": "20",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Television_icon.svg/512px-Television_icon.svg.png",
-      "url": "",
-      "status": "pendente",
-      "notes": "Canal da grade SKY sem transmissão pública aberta. Aguardando link oficial/autorizado (sem contorno de DRM)."
-    },
     {
       "id": "sky-pend-002",
       "category": "FILMES",
@@ -55,6 +44,17 @@
       "tvg_id": "TelecinePipoca.br",
       "sky_chno": "505",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Telecine_logo.svg/512px-Telecine_logo.svg.png",
+      "url": "",
+      "status": "pendente",
+      "notes": "Canal da grade SKY sem transmissão pública aberta. Aguardando link oficial/autorizado (sem contorno de DRM)."
+    },
+    {
+      "id": "sky-pend-001",
+      "category": "TV ABERTA BRASIL",
+      "name": "RBI / RBITV (SKY 20 / 32)",
+      "tvg_id": "RBITV.br",
+      "sky_chno": "20",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Television_icon.svg/512px-Television_icon.svg.png",
       "url": "",
       "status": "pendente",
       "notes": "Canal da grade SKY sem transmissão pública aberta. Aguardando link oficial/autorizado (sem contorno de DRM)."

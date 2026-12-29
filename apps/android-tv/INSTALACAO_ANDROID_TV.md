@@ -1,12 +1,14 @@
-# RMF PLAY v3.9.0 — Instalação em Android TV (Multi TL045 e similares)
+# RMF PLAY v3.10.0 — Instalação em Android TV (Multi TL045 e similares)
 
-Aplicativo nativo **`.apk`** do **RMF PLAY v3.9.0** preparado para **Multi (Multilaser) TL045 40" FHD — Android TV (Android 11)** e qualquer outra Android TV / Google TV / TV Box (Android 5.0+).
+Aplicativo nativo **`.apk`** do **RMF PLAY v3.10.0** preparado para **Multi (Multilaser) TL045 40" FHD — Android TV (Android 11)** e qualquer outra Android TV / Google TV / TV Box (Android 5.0+).
 
 ## O que já vem incluído
+- **Novo Guia de TV estilo Teleon** na tela inicial (grade horizontal de 10 em 10 min, linha vermelha **AGORA**, selo + barra de progresso laranja e reprodução direta em tela cheia pelo controle remoto).
+- **Categoria `02 TV ABERTA BRASIL`** (Globo, SBT, Band, Record, RedeTV!, Cultura, TV Brasil, Gazeta, CNT, Futura e afiliadas) + **lista sem canais repetidos**.
 - **Legendas sempre ativas e de alto contraste** (pensado para acessibilidade / surdos).
 - **Tradução automática em tempo real para Português (PT-BR)** nas legendas em inglês/espanhol + botão **`🌐 Trad. PT`** no player.
 - **Grupos dedicados:** **`🌐 LEGENDA PT-BR (TRADUZIDOS)`** e **`🇧🇷 SÓ PORTUGUÊS (BR / PT)`**.
-- **Biblioteca Nuvio & Stremio + TV ao vivo + Rádios + Guia EPG + 9 temas visuais**.
+- **Biblioteca Nuvio & Stremio + TV ao vivo + Rádios + 9 temas visuais**.
 - **Controle remoto 100% nativo** (setas, OK, Voltar, CH+/CH-, Play/Pause e teclas coloridas) + ícone/banner na tela inicial da Android TV.
 
 ---

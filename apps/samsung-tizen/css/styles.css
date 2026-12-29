@@ -454,15 +454,15 @@ button {
   display: flex;
   align-items: stretch;
   justify-content: center;
-  gap: 24px;
+  gap: 20px;
   width: 100%;
-  max-width: 1680px;
+  max-width: 1780px;
 }
 
 .home-tile {
   flex: 1;
-  max-width: 310px;
-  min-height: 290px;
+  max-width: 280px;
+  min-height: 280px;
   border-radius: 28px;
   background: var(--surface);
   border: 2px solid var(--border-col);
@@ -470,8 +470,8 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 30px 20px;
-  gap: 18px;
+  padding: 26px 16px;
+  gap: 16px;
 }
 .home-tile.focused {
   background: var(--surface-strong);
@@ -2099,3 +2099,355 @@ button {
 body.sub-size-normal .tv-sub-cue { font-size: 36px; }
 body.sub-size-grande .tv-sub-cue { font-size: 46px; }
 body.sub-size-extra .tv-sub-cue { font-size: 58px; padding: 12px 30px; }
+
+/* === v3.10.0 GUIA DE TV ESTILO TELEON (1920x1080 TV + D-PAD) === */
+.view-guide {
+  background: #0b0e14;
+}
+.guide-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 28px 40px 22px;
+  box-sizing: border-box;
+  gap: 16px;
+}
+.guide-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.guide-top-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+.guide-title-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.guide-title {
+  font-size: 34px;
+  font-weight: 800;
+  color: #f59e0b;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.guide-sub {
+  font-size: 18px;
+  color: #9aa6bc;
+}
+.guide-top-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.guide-clock {
+  font-size: 20px;
+  font-weight: 700;
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.guide-btn {
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: #151a24;
+  border: 2px solid #2b3344;
+  color: #e2e8f0;
+  font-size: 19px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.guide-btn-accent {
+  background: linear-gradient(135deg, #f59e0b, #ea8c1b);
+  border-color: #f59e0b;
+  color: #111318;
+}
+.guide-btn.active-toggle {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: #f59e0b;
+  color: #fbbf24;
+}
+.guide-btn.focused {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px #f59e0b, 0 8px 24px rgba(0, 0, 0, 0.45);
+  transform: scale(1.04);
+}
+
+.guide-cats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 2px 6px;
+}
+.guide-cat-pill {
+  flex: 0 0 auto;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #151923;
+  border: 2px solid #2b3344;
+  color: #cbd5e1;
+  font-size: 19px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.guide-cat-pill.active {
+  background: linear-gradient(135deg, #f59e0b, #ea8c1b);
+  border-color: #f59e0b;
+  color: #111318;
+}
+.guide-cat-pill.focused {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px #f59e0b;
+  transform: scale(1.04);
+}
+
+.guide-board-wrap {
+  flex: 1;
+  min-height: 0;
+  background: #0d1016;
+  border: 2px solid #232a3a;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.guide-board {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.tv-epg-ruler {
+  display: flex;
+  align-items: stretch;
+  height: 52px;
+  background: #111622;
+  border-bottom: 2px solid #262e40;
+  flex-shrink: 0;
+}
+.tv-epg-corner {
+  width: 260px;
+  min-width: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #9aa6bc;
+  border-right: 2px solid #262e40;
+}
+.tv-epg-slots {
+  position: relative;
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+.tv-epg-slot {
+  width: 75px;
+  min-width: 75px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #98a2b3;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+.tv-epg-slot.is-now-slot {
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.tv-epg-body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.tv-epg-now-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #ef4444;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.75);
+  z-index: 8;
+  pointer-events: none;
+}
+.tv-epg-row {
+  display: flex;
+  align-items: stretch;
+  height: 92px;
+  border-bottom: 1px solid #1e2433;
+  background: #0d1016;
+  width: 100%;
+  text-align: left;
+  padding: 0;
+  box-sizing: border-box;
+}
+.tv-epg-row.focused {
+  background: rgba(245, 158, 11, 0.14);
+  outline: 3px solid #f59e0b;
+  outline-offset: -3px;
+  z-index: 5;
+}
+.tv-epg-ch {
+  width: 260px;
+  min-width: 260px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  border-right: 2px solid #262e40;
+  box-sizing: border-box;
+  background: rgba(14, 17, 24, 0.92);
+}
+.tv-epg-logo {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 50%;
+  background: #1a2030;
+  border: 2px solid #2f384c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 800;
+  color: #cbd5e1;
+}
+.tv-epg-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
+}
+.tv-epg-ch-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tv-epg-ch-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tv-epg-ch-grp {
+  font-size: 14px;
+  color: #8b97ad;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tv-epg-track {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+.tv-epg-prog {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  border-radius: 12px;
+  background: #141924;
+  border: 1px solid #283044;
+  padding: 7px 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+.tv-epg-prog.is-now {
+  border: 2px solid #f59e0b;
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.16), rgba(20, 25, 36, 0.96));
+}
+.tv-epg-prog.is-live-fb {
+  border: 2px dashed rgba(245, 158, 11, 0.52);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(20, 25, 36, 0.96));
+}
+.tv-epg-prog-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tv-epg-now-badge {
+  background: #ef4444;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 6px;
+}
+.tv-epg-prog-time {
+  font-size: 14px;
+  font-weight: 700;
+  color: #9aa6bc;
+}
+.tv-epg-prog-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tv-epg-prog-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tv-epg-left-txt {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f59e0b;
+}
+.tv-epg-bar {
+  width: 100%;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.tv-epg-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #f59e0b, #fb923c);
+}
+.tv-epg-empty {
+  padding: 60px;
+  text-align: center;
+  color: #9aa6bc;
+  font-size: 24px;
+}
+
+.guide-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 2px;
+}
+.guide-page-info {
+  font-size: 20px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+

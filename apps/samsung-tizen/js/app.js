@@ -9,6 +9,7 @@
   var DEFAULT_CAT = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/catalog/catalog.json';
   var DEFAULT_EPG = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/epg.xml.gz';
   var DEFAULT_EPG_JSON = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/docs/data/epg_live.json';
+  var BACKUP_STREMIO_MANIFEST = 'https://79-182-27-188.sslip.io/manifest.json';
   var FALLBACK_POSTER = 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Film_reel_icon.svg/512px-Film_reel_icon.svg.png';
   var PAGE_SIZE = 24;
 
@@ -73,6 +74,17 @@
       resources: ['subtitles'],
       types: ['movie', 'series'],
       idPrefixes: ['tt'],
+      catalogs: []
+    },
+    {
+      id: 'rmf.backup.sslip',
+      name: 'Link 2 Backup (Stremio TV)',
+      url: BACKUP_STREMIO_MANIFEST,
+      enabled: true,
+      builtin: false,
+      needsManifestFetch: true,
+      resources: ['catalog', 'meta', 'stream'],
+      types: ['tv', 'channel', 'movie', 'series'],
       catalogs: []
     }
   ];
@@ -488,6 +500,7 @@
     pinUnlocked: false,
     pinPurpose: '',
     adultUnlocked: false,
+    liveFailover: null,
     exitModalOpen: false,
     toastTimer: null,
     lastSyncMsg: 'Aguardando sincronizacao...'
@@ -579,6 +592,21 @@
     if (!hasCinemeta) cleanAddons.unshift(JSON.parse(JSON.stringify(NUVIO_DEFAULT_ADDONS[0])));
     if (!hasOpenSub && NUVIO_DEFAULT_ADDONS[1]) cleanAddons.push(JSON.parse(JSON.stringify(NUVIO_DEFAULT_ADDONS[1])));
     state.prefs.nuvioAddons = cleanAddons;
+  }
+  if (lsGet('rmfplay_migrated_313', '') !== '1') {
+    var hasBackup313 = false;
+    for (var bi3 = 0; bi3 < state.prefs.nuvioAddons.length; bi3++) {
+      var ba3 = state.prefs.nuvioAddons[bi3];
+      if (ba3 && (ba3.url === BACKUP_STREMIO_MANIFEST || ba3.id === 'rmf.backup.sslip')) {
+        hasBackup313 = true;
+        break;
+      }
+    }
+    if (!hasBackup313 && NUVIO_DEFAULT_ADDONS[2]) {
+      state.prefs.nuvioAddons.push(JSON.parse(JSON.stringify(NUVIO_DEFAULT_ADDONS[2])));
+      lsSet('rmfplay_prefs', JSON.stringify(state.prefs));
+    }
+    lsSet('rmfplay_migrated_313', '1');
   }
   if (state.prefs.useNuvio === undefined) state.prefs.useNuvio = true;
   if (state.prefs.preferPtAudio === undefined) state.prefs.preferPtAudio = true;
@@ -990,7 +1018,52 @@
     }
   }
 
+  function bootstrapPendingAddons(onDone) {
+    var addons = state.prefs.nuvioAddons || [];
+    var pending = [];
+    for (var i = 0; i < addons.length; i++) {
+      var a = addons[i];
+      if (!a || a.enabled === false || !a.url) continue;
+      var needsFetch = !!a.needsManifestFetch || ((!a.catalogs || a.catalogs.length === 0) && a.url === BACKUP_STREMIO_MANIFEST);
+      if (needsFetch) pending.push(a);
+    }
+    if (pending.length === 0) {
+      if (onDone) onDone();
+      return;
+    }
+    var done = 0;
+    var updatedAny = false;
+    function tick() {
+      done++;
+      if (done >= pending.length) {
+        if (updatedAny) savePrefs();
+        if (onDone) onDone();
+      }
+    }
+    for (var p = 0; p < pending.length; p++) {
+      (function (addon) {
+        httpGetText(addon.url, function (txt) {
+          try {
+            var manifest = JSON.parse(txt);
+            if (manifest && manifest.id && manifest.name) {
+              var merged = mergeAddonIntoPrefs(manifest, addon.url, false);
+              if (merged) merged.needsManifestFetch = false;
+              updatedAny = true;
+            }
+          } catch (e) {}
+          tick();
+        }, tick);
+      })(pending[p]);
+    }
+  }
+
   function syncStremioTvChannels() {
+    bootstrapPendingAddons(function () {
+      runSyncStremioTvCatalogs();
+    });
+  }
+
+  function runSyncStremioTvCatalogs() {
     var addons = state.prefs.nuvioAddons || [];
     var jobs = [];
     var tvTypeMap = { tv: 1, channel: 1, channels: 1, live: 1, iptv: 1, adult: 1, xxx: 1 };
@@ -1000,12 +1073,13 @@
       if (a.id === 'com.linvo.cinemeta' || a.id === 'org.stremio.opensubtitlesv3') continue;
       if (!a.catalogs || !a.catalogs.length) continue;
       var base = addonBaseUrl(a.url);
+      var isBackupSrv = (a.url === BACKUP_STREMIO_MANIFEST);
       for (var c = 0; c < a.catalogs.length; c++) {
         var cat = a.catalogs[c];
         if (!cat || !cat.id || !cat.type) continue;
         var ctLow = String(cat.type).toLowerCase();
         var metaText = String(cat.id || '') + ' ' + String(cat.name || '');
-        var isTvCat = !!tvTypeMap[ctLow] || /(tv|live|iptv|canal|channel|\+18|adult|xxx)/i.test(metaText);
+        var isTvCat = !!tvTypeMap[ctLow] || /(tv|live|iptv|canal|channel|\+18|adult|xxx)/i.test(metaText) || (isBackupSrv && ctLow !== 'movie' && ctLow !== 'series');
         if (!isTvCat) continue;
         if (jobs.length >= 12) break;
         jobs.push({
@@ -1662,52 +1736,166 @@
     if ($('tvSubOverlay')) $('tvSubOverlay').innerHTML = '';
   }
 
+  function extractChannelDigits(str) {
+    var m = String(str || '').replace(/\b(4k|8k|1080p|720p|480p|576i|h265|h264|fhd|uhd|hd|sd|24\/7)\b/gi, ' ').match(/\d+/g);
+    return m ? m.join('') : '';
+  }
+
+  function channelsMatchForBackup(primaryCh, cand) {
+    if (!primaryCh || !cand || !cand.url) return false;
+    if (!!cand.isAdult !== !!primaryCh.isAdult) return false;
+    if (!!cand.isRadio !== !!primaryCh.isRadio) return false;
+    if (primaryCh.tvgId && cand.tvgId) {
+      var pBase = String(primaryCh.tvgId).toLowerCase().split('@')[0];
+      var cBase = String(cand.tvgId).toLowerCase().split('@')[0];
+      if (pBase && cBase && pBase === cBase) return true;
+    }
+    var n1 = normName(primaryCh.name);
+    var n2 = normName(cand.name);
+    if (!n1 || !n2) return false;
+    if (extractChannelDigits(primaryCh.name) !== extractChannelDigits(cand.name)) return false;
+    if (n1 === n2) return true;
+    if (n1.length >= 4 && n2.length >= 4 && (n1.indexOf(n2) === 0 || n2.indexOf(n1) === 0)) return true;
+    return false;
+  }
+
+  function findNextLiveBackup(primaryCh, triedUrls) {
+    if (!primaryCh) return null;
+    var i, cand;
+    // Priority 1: if playing M3U primary, look in Stremio backup addon channels first
+    if (!primaryCh.isStremioTv && state.stremioTvChannels && state.stremioTvChannels.length) {
+      for (i = 0; i < state.stremioTvChannels.length; i++) {
+        cand = state.stremioTvChannels[i];
+        if (!cand || triedUrls[cand.url]) continue;
+        if (channelsMatchForBackup(primaryCh, cand)) return cand;
+      }
+    }
+    // Priority 2: alternate M3U mirror streams
+    if (state.m3uLiveChannels && state.m3uLiveChannels.length) {
+      for (i = 0; i < state.m3uLiveChannels.length; i++) {
+        cand = state.m3uLiveChannels[i];
+        if (!cand || triedUrls[cand.url]) continue;
+        if (channelsMatchForBackup(primaryCh, cand)) return cand;
+      }
+    }
+    // Priority 3: another Stremio backup channel if primary was already Stremio
+    if (primaryCh.isStremioTv && state.stremioTvChannels && state.stremioTvChannels.length) {
+      for (i = 0; i < state.stremioTvChannels.length; i++) {
+        cand = state.stremioTvChannels[i];
+        if (!cand || triedUrls[cand.url]) continue;
+        if (channelsMatchForBackup(primaryCh, cand)) return cand;
+      }
+    }
+    return null;
+  }
+
+  function tryNextLiveBackup(reason, allowCycle) {
+    if (!state.currentPlay || state.currentPlay.isVod || !state.liveFailover) return false;
+    var fo = state.liveFailover;
+    if (fo.switching) return true;
+    if (!allowCycle && fo.attempt >= fo.maxAttempts) return false;
+
+    var nextCand = findNextLiveBackup(fo.primaryCh, fo.triedUrls);
+    if (!nextCand && allowCycle) {
+      fo.triedUrls = {};
+      if (state.currentPlay.url) fo.triedUrls[state.currentPlay.url] = true;
+      fo.attempt = 0;
+      nextCand = findNextLiveBackup(fo.primaryCh, fo.triedUrls);
+    }
+    if (!nextCand) return false;
+
+    fo.switching = true;
+    fo.attempt++;
+    fo.triedUrls[nextCand.url] = true;
+    var srcTag = nextCand.isStremioTv
+      ? ('Link ' + fo.attempt + ' (Backup Stremio)')
+      : ('Link ' + fo.attempt + ' (Alternativo)');
+    fo.sourceLabel = srcTag;
+
+    var msgTxt = (reason === 'manual')
+      ? ('🔄 Alternando para ' + srcTag + '...')
+      : ('⚡ Sinal indisponivel — passando para ' + srcTag + '...');
+    showToast(msgTxt);
+
+    if (nextCand.isStremioTv && String(nextCand.url || '').indexOf('stremio://') === 0) {
+      resolveStremioTvStream(nextCand, function (resolvedUrl) {
+        fo.switching = false;
+        if (!resolvedUrl || fo.triedUrls[resolvedUrl]) {
+          if (!tryNextLiveBackup(reason, false)) {
+            showToast('Nenhum outro link disponivel para ' + fo.primaryCh.name + '.');
+          }
+          return;
+        }
+        fo.triedUrls[resolvedUrl] = true;
+        playResolvedLiveChannel(nextCand, resolvedUrl, state.playerMode === 'fullscreen', true);
+      });
+    } else {
+      fo.switching = false;
+      playResolvedLiveChannel(nextCand, nextCand.url, state.playerMode === 'fullscreen', true);
+    }
+    return true;
+  }
+
   function startLivePreview(ch, forceFullscreen) {
     if (!ch) return;
+    state.liveFailover = {
+      primaryCh: ch,
+      triedUrls: {},
+      attempt: 1,
+      maxAttempts: 4,
+      switching: false,
+      sourceLabel: ch.isStremioTv ? 'Link 1 (Stremio)' : 'Link 1 (Principal)'
+    };
+    state.liveFailover.triedUrls[ch.url] = true;
+
     if (ch.isStremioTv && String(ch.url || '').indexOf('stremio://') === 0) {
       if (state.stremioTvCache[ch.url]) {
-        playResolvedLiveChannel(ch, state.stremioTvCache[ch.url], forceFullscreen);
+        playResolvedLiveChannel(ch, state.stremioTvCache[ch.url], forceFullscreen, false);
         return;
       }
       showToast('Conectando canal ' + ch.name + '...');
       resolveStremioTvStream(ch, function (resolvedUrl) {
         if (!resolvedUrl) {
-          showToast('Canal Stremio sem sinal disponivel no momento.');
+          if (!tryNextLiveBackup('stremio_empty', false)) {
+            showToast('Canal Stremio sem sinal disponivel no momento.');
+          }
           return;
         }
-        playResolvedLiveChannel(ch, resolvedUrl, forceFullscreen);
+        playResolvedLiveChannel(ch, resolvedUrl, forceFullscreen, false);
       });
       return;
     }
-    playResolvedLiveChannel(ch, ch.url, forceFullscreen);
+    playResolvedLiveChannel(ch, ch.url, forceFullscreen, false);
   }
 
-  function playResolvedLiveChannel(ch, playUrl, forceFullscreen) {
+  function playResolvedLiveChannel(ch, playUrl, forceFullscreen, isFailover) {
     if (!ch || !playUrl) return;
+    if (state.liveFailover) state.liveFailover.triedUrls[playUrl] = true;
     var sameUrl = !!(state.currentPlay && state.currentPlay.url === playUrl && !state.currentPlay.isVod && window.TVPlayer.isPlaying());
-    if (sameUrl && !forceFullscreen && state.playerMode === 'preview') {
+    if (!isFailover && sameUrl && !forceFullscreen && state.playerMode === 'preview') {
       promoteToFullscreen();
       return;
     }
 
+    var displayCh = (isFailover && state.liveFailover && state.liveFailover.primaryCh) ? state.liveFailover.primaryCh : ch;
     resetMediaSubState();
     state.currentPlay = {
-      num: ch.num,
-      id: ch.id,
-      name: ch.name,
-      title: ch.name,
+      num: displayCh.num,
+      id: displayCh.id,
+      name: displayCh.name,
+      title: displayCh.name,
       url: playUrl,
-      logo: ch.logo,
-      group: ch.group,
-      tvgId: ch.tvgId,
-      isRadio: !!ch.isRadio,
+      logo: displayCh.logo || ch.logo,
+      group: displayCh.group,
+      tvgId: displayCh.tvgId || ch.tvgId,
+      isRadio: !!displayCh.isRadio,
       isVod: false
     };
     state.liveFocusedCh = state.currentPlay;
     state.playQueue = state.liveFiltered.length > 0 ? state.liveFiltered : state.liveChannels;
     state.playIndex = -1;
     for (var i = 0; i < state.playQueue.length; i++) {
-      if (state.playQueue[i].id === ch.id || state.playQueue[i].url === ch.url) { state.playIndex = i; break; }
+      if (state.playQueue[i].id === displayCh.id || state.playQueue[i].url === displayCh.url) { state.playIndex = i; break; }
     }
 
     updateLivePreviewChrome(state.currentPlay);
@@ -1771,6 +1959,7 @@
   }
 
   function openVodPlayer(item, queue, queueIdx, startSec) {
+    state.liveFailover = null;
     resetMediaSubState();
     state.currentPlay = {
       title: item.title || item.name || 'Video',
@@ -1801,6 +1990,7 @@
 
   function closePlayer() {
     if (state.hudTimer) clearTimeout(state.hudTimer);
+    state.liveFailover = null;
     resetMediaSubState();
     window.TVPlayer.stop();
     state.playerMode = 'hidden';
@@ -1819,13 +2009,21 @@
     var cp = state.currentPlay;
     if (!cp) return;
     $('hudTitle').textContent = cp.title || cp.name || 'Canal';
-    $('hudSub').textContent = cp.group || (cp.isVod ? 'VOD' : 'TV ao vivo');
+    var subLbl = cp.group || (cp.isVod ? 'VOD' : 'TV ao vivo');
+    if (!cp.isVod && state.liveFailover && state.liveFailover.sourceLabel) {
+      subLbl = subLbl + ' · ' + state.liveFailover.sourceLabel;
+    }
+    $('hudSub').textContent = subLbl;
     $('hudLogoWrap').innerHTML = logoHtml(cp.logo || cp.poster, cp.title || cp.name);
     $('hudLiveBadge').textContent = cp.isVod ? 'VOD' : (cp.isRadio ? 'RADIO' : 'AO VIVO');
     $('hudEngineLbl').textContent = window.TVPlayer.getEngineLabel(!!cp.isVod);
     $('hudClock').textContent = fmtClock(!!state.prefs.clock12h);
     $('hudProgressWrap').style.display = cp.isVod ? 'flex' : 'none';
     $('pShrinkBtn').style.display = cp.isVod ? 'none' : 'inline-block';
+    if ($('pSwitchLinkBtn')) {
+      $('pSwitchLinkBtn').style.display = cp.isVod ? 'none' : 'inline-block';
+      $('pSwitchLinkBtn').textContent = '🔄 Link ' + (state.liveFailover ? state.liveFailover.attempt : 1);
+    }
     if ($('hudVolLbl')) $('hudVolLbl').textContent = window.TVPlayer.isMuted() ? 'Mudo' : (window.TVPlayer.getVolume() + '%');
     if ($('hudSyncBadge')) {
       $('hudSyncBadge').textContent = state.syncConnected && state.syncRoom ? ('Sync: ' + state.syncRoom) : 'Sync Off';
@@ -3859,7 +4057,7 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.12.0 · Android TV' : '3.12.0 · Samsung Tizen') + '</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.13.0 · Android TV' : '3.13.0 · Samsung Tizen') + '</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Biblioteca Nuvio &amp; Stremio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +
@@ -5623,6 +5821,12 @@
       updateHudChrome();
       showHud(true); return;
     }
+    if (id === 'pSwitchLinkBtn') {
+      if (!tryNextLiveBackup('manual', true)) {
+        showToast('Este canal possui apenas 1 link disponivel.');
+      }
+      showHud(false); return;
+    }
     if (id === 'pPlayPauseBtn') {
       var paused = window.TVPlayer.togglePause();
       $('pPlayPauseBtn').textContent = paused ? '▶ Continuar' : '⏸ Pausar';
@@ -6001,6 +6205,9 @@
         renderCaptionMaybeTranslated(cleaned, state.activeSubLang, durMs || 4500);
       },
       onError: function (msg) {
+        if (state.currentPlay && !state.currentPlay.isVod && tryNextLiveBackup(msg, false)) {
+          return;
+        }
         if (state.playerMode === 'preview') {
           var box = $('livePreviewStatus');
           if (box) {

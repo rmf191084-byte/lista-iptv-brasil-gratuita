@@ -2432,6 +2432,44 @@
     return (v && v.style.display !== 'none') ? v : a;
   }
 
+  function buildLiveFallbackStreams(ch) {
+    if (!ch || !ch.url || !Array.isArray(state.channels)) return [];
+    const norm = (s) => {
+      let str = String(s || '').toLowerCase();
+      try { if (str.normalize) str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (_) {}
+      str = str.replace(/\[[^\]]*\]|\([^)]*\)/g, ' ');
+      str = str.replace(/\b(fhd|uhd|hd|sd|4k|1080p|720p|hevc|h265|br|brasil|brazil|tv|ao vivo|live|plus)\b/gi, ' ');
+      return str.replace(/[^a-z0-9]+/g, '');
+    };
+    const digs = (s) => {
+      const m = String(s || '').replace(/\b(4k|8k|1080p|720p|480p|576i|h265|h264|fhd|uhd|hd|sd|24\/7)\b/gi, ' ').match(/\d+/g);
+      return m ? m.join('') : '';
+    };
+    const n1 = norm(ch.name);
+    const d1 = digs(ch.name);
+    const baseTvg = ch.tvgId ? String(ch.tvgId).toLowerCase().split('@')[0] : '';
+    const out = [{ url: ch.url, addonName: ch.group || 'Link 1 (Principal)' }];
+    const seen = new Set([ch.url]);
+    for (const c of state.channels) {
+      if (out.length >= 4) break;
+      if (!c || !c.url || seen.has(c.url) || !!c.isRadio !== !!ch.isRadio) continue;
+      let match = false;
+      if (baseTvg && c.tvgId && String(c.tvgId).toLowerCase().split('@')[0] === baseTvg) {
+        match = true;
+      } else {
+        const n2 = norm(c.name);
+        if (n1 && n2 && digs(c.name) === d1 && (n1 === n2 || (n1.length >= 4 && n2.length >= 4 && (n1.startsWith(n2) || n2.startsWith(n1))))) {
+          match = true;
+        }
+      }
+      if (match) {
+        seen.add(c.url);
+        out.push({ url: c.url, addonName: `Link ${out.length + 1} (Alternativo)` });
+      }
+    }
+    return out;
+  }
+
   function stepMedia(delta) {
     const cp = state.currentPlaying;
     if (!cp || cp.kind === 'trailer') return;
@@ -2452,6 +2490,8 @@
         tvgId: next.tvgId,
         kind: 'ch',
         id: next.id,
+        fallbackStreams: buildLiveFallbackStreams(next),
+        fallbackIdx: 0,
       });
       return;
     }
@@ -3153,6 +3193,7 @@
     updateWebTransBtnChrome();
     state.webStreamFallbacks = Array.isArray(fallbackStreams) ? fallbackStreams : [];
     state.webStreamFallbackIdx = fallbackIdx || 0;
+    if (!fallbackIdx) state.webBackupAddonTried = false;
 
     $('playerTitle').textContent = title;
     $('playerSubtitle').textContent = subtitle || (isRadio ? 'Rádio / Áudio' : 'Transmissão Autorizada');
@@ -3243,6 +3284,30 @@
           });
           return true;
         }
+      }
+      if ((kind === 'ch' || kind === 'channel') && !state.webBackupAddonTried && window.RMFNuvio && window.RMFNuvio.resolveBackupChannelStream) {
+        state.webBackupAddonTried = true;
+        toast('Buscando Link 2 (Backup Stremio)...', 'ok');
+        window.RMFNuvio.resolveBackupChannelStream(title).then((hit) => {
+          if (hit && hit.url && hit.url !== url && state.currentPlaying && state.currentPlaying.url === url) {
+            toast('⚡ Link 1 indisponível — passando para Link 2 (Backup)...', 'ok');
+            openPlayer({
+              title,
+              subtitle: hit.addonName || 'Link 2 (Backup Stremio)',
+              url: hit.url,
+              poster,
+              isRadio,
+              tvgId,
+              kind,
+              id,
+              fallbackStreams: state.webStreamFallbacks,
+              fallbackIdx: state.webStreamFallbacks.length,
+            });
+          } else {
+            showPlaybackNotice(reasonMsg);
+          }
+        }).catch(() => showPlaybackNotice(reasonMsg));
+        return true;
       }
       showPlaybackNotice(reasonMsg);
       return false;
@@ -4784,7 +4849,7 @@
       // Play channel by ID
       if (btn.dataset.playCh) {
         const ch = state.channels.find((c) => c.id === btn.dataset.playCh);
-        if (ch) openPlayer({ title: ch.name, subtitle: ch.group, url: ch.url, poster: ch.logo, isRadio: ch.isRadio, tvgId: ch.tvgId, kind: 'ch', id: ch.id });
+        if (ch) openPlayer({ title: ch.name, subtitle: ch.group, url: ch.url, poster: ch.logo, isRadio: ch.isRadio, tvgId: ch.tvgId, kind: 'ch', id: ch.id, fallbackStreams: buildLiveFallbackStreams(ch), fallbackIdx: 0 });
         return;
       }
 

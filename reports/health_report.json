@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-29T01:43:42.009181+00:00",
+  "generated_at": "2026-12-29T01:50:57.678982+00:00",
   "file": "lista.m3u",
-  "file_size_bytes": 2641075,
+  "file_size_bytes": 2640698,
   "valid_syntax": true,
   "syntax_errors": [],
   "summary": {
@@ -10,10 +10,10 @@
     "radios_podcasts": 4200,
     "vod_movies_series": 1,
     "duplicate_urls": 0,
-    "duplicate_names": 13,
+    "duplicate_names": 24,
     "missing_logos": 573,
     "http_logos": 137,
-    "http_streams": 1356,
+    "http_streams": 1360,
     "epg_matched_entries": 376,
     "epg_channels": 842,
     "epg_programmes": 22983,
@@ -55,6 +55,50 @@
   },
   "duplicate_urls": [],
   "duplicate_names": [
+    {
+      "name": "sony channel",
+      "count": 2
+    },
+    {
+      "name": "space",
+      "count": 2
+    },
+    {
+      "name": "amc",
+      "count": 2
+    },
+    {
+      "name": "axn",
+      "count": 2
+    },
+    {
+      "name": "star channel",
+      "count": 2
+    },
+    {
+      "name": "nickelodeon",
+      "count": 2
+    },
+    {
+      "name": "nick jr.",
+      "count": 2
+    },
+    {
+      "name": "cartoon network",
+      "count": 2
+    },
+    {
+      "name": "cartoonito",
+      "count": 2
+    },
+    {
+      "name": "discovery channel",
+      "count": 2
+    },
+    {
+      "name": "animal planet",
+      "count": 2
+    },
     {
       "name": "jovem pan news",
       "count": 2

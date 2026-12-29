@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T01:04:42.104211+00:00",
+  "generated_at": "2026-12-29T01:12:36.431086+00:00",
   "file": "lista.m3u",
   "file_size_bytes": 2451867,
   "valid_syntax": true,
@@ -15,8 +15,8 @@
     "http_logos": 137,
     "http_streams": 1356,
     "epg_matched_entries": 376,
-    "epg_channels": 546,
-    "epg_programmes": 12377,
+    "epg_channels": 842,
+    "epg_programmes": 23402,
     "categories_main": 9,
     "categories_sub": 20
   },

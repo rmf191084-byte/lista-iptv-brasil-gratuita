@@ -2451,3 +2451,51 @@ body.sub-size-extra .tv-sub-cue { font-size: 58px; padding: 12px 30px; }
   color: #cbd5e1;
 }
 
+/* === v3.10.1 NUMERAÇÃO SKY & TECLADO NUMÉRICO (0-9) === */
+.tv-epg-num {
+  display: inline-block;
+  margin-right: 7px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  color: #fbbf24;
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+.num-zap-osd {
+  position: fixed;
+  top: 48px;
+  right: 54px;
+  z-index: 9990;
+  min-width: 260px;
+  max-width: 520px;
+  padding: 20px 30px;
+  border-radius: 18px;
+  background: rgba(11, 14, 22, 0.94);
+  border: 3px solid #f59e0b;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  text-align: right;
+}
+.num-zap-code {
+  font-size: 56px;
+  font-weight: 800;
+  color: #fbbf24;
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.num-zap-name {
+  margin-top: 6px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+

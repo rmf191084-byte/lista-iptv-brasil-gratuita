@@ -297,6 +297,7 @@
         const url = (lines[j] || '').trim();
         if (url.startsWith('http://') || url.startsWith('https://')) {
           const tvgId = (line.match(/tvg-id="([^"]*)"/) || ['', ''])[1];
+          const tvgChno = (line.match(/tvg-chno="([^"]*)"/) || ['', ''])[1].trim();
           const tvgName = (line.match(/tvg-name="([^"]*)"/) || ['', ''])[1];
           const logo = (line.match(/tvg-logo="([^"]*)"/) || ['', ''])[1];
           const group = (line.match(/group-title="([^"]*)"/) || ['', 'TV Aberta'])[1];
@@ -310,6 +311,7 @@
             name,
             url,
             tvgId,
+            chno: tvgChno,
             logo,
             group,
             mainCategory: mapMainCategory(group, isRadio),
@@ -334,11 +336,13 @@
       const cleanLogo = (ch.logo || '').replace(/"/g, '').trim();
       const cleanGrp = (ch.group || '02 PORTUGUES').replace(/"/g, '').trim();
       const cleanId = (ch.tvgId || '').replace(/"/g, '').trim();
+      const cleanChno = String(ch.chno || '').replace(/"/g, '').trim();
       const attrs = [];
       if (cleanId) attrs.push(`tvg-id="${cleanId}"`);
       else if (ch.isVod) attrs.push('tvg-id=""');
-      if (ch.isVod) attrs.push(`tvg-name="${cleanName}"`);
+      if (cleanChno) attrs.push(`tvg-chno="${cleanChno}"`);
       if (cleanLogo) attrs.push(`tvg-logo="${cleanLogo}"`);
+      if (ch.isVod) attrs.push(`tvg-name="${cleanName}"`);
       attrs.push(`group-title="${cleanGrp}"`);
       out.push(`#EXTINF:-1 ${attrs.join(' ')},${cleanName}`);
       out.push(ch.url.trim());
@@ -1147,12 +1151,21 @@
         if (!isDup) return false;
       }
       if (q) {
-        const hay = `${ch.name} ${ch.group} ${ch.mainCategory} ${ch.tvgId} ${ch.url}`.toLowerCase();
+        const hay = `${ch.chno || ''} ${ch.name} ${ch.group} ${ch.mainCategory} ${ch.tvgId} ${ch.url}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-    if (wantTrad) {
+    if (q && /^\d+$/.test(q)) {
+      out.sort((a, b) => {
+        const ac = String(a.chno || '');
+        const bc = String(b.chno || '');
+        const ra = ac === q ? 0 : (ac.startsWith(q) ? 1 : 2);
+        const rb = bc === q ? 0 : (bc.startsWith(q) ? 1 : 2);
+        if (ra !== rb) return ra - rb;
+        return (parseInt(ac, 10) || 999999) - (parseInt(bc, 10) || 999999);
+      });
+    } else if (wantTrad) {
       out.sort((a, b) => webTranslatableChannelRank(a) - webTranslatableChannelRank(b));
     }
     return out;
@@ -1234,7 +1247,7 @@
                 const off = state.offlineUrls.has(ch.url);
                 return `
                   <tr style="${ch.active === false ? 'opacity:0.48' : ''}">
-                    <td><strong>${esc(ch.name)}</strong><div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ch.url)}</div></td>
+                    <td>${ch.chno ? `<span class="ch-num-badge">${esc(ch.chno)}</span>` : ''}<strong>${esc(ch.name)}</strong><div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ch.url)}</div></td>
                     <td><span class="badge">${esc(ch.group)}</span></td>
                     <td>
                       ${ch.active === false ? '<span class="badge badge-warn">Desativado</span>' : off ? '<span class="badge badge-err">Offline</span>' : '<span class="badge badge-ok">Ativo</span>'}
@@ -1259,7 +1272,7 @@
     }
 
     container.innerHTML = `<div class="ott-ch-list">${slice.map((ch, idx) => {
-      const num = String(start + idx + 1).padStart(3, '0');
+      const num = ch.chno ? String(ch.chno) : String(start + idx + 1).padStart(3, '0');
       const epg = getNowAndNext(ch.tvgId);
       const isFav = state.favorites.has(`ch:${ch.id}`);
       const initials = ch.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || 'TV';
@@ -1785,14 +1798,25 @@
       if (onlyWithSched && !hasSchedule) continue;
       if (q) {
         const titles = list.slice(0, 8).map((p) => p.title).join(' ');
-        const hay = `${ch.name} ${ch.group} ${titles}`.toLowerCase();
+        const hay = `${ch.chno || ''} ${ch.name} ${ch.group} ${titles}`.toLowerCase();
         if (!hay.includes(q)) continue;
       }
       seenUrls.add(ch.url);
       matched.push({ ch, list, hasSchedule, prio: epgChannelPriority(ch, hasSchedule) });
     }
 
-    matched.sort((a, b) => (a.prio - b.prio) || a.ch.name.localeCompare(b.ch.name, 'pt-BR'));
+    if (q && /^\d+$/.test(q)) {
+      matched.sort((a, b) => {
+        const ac = String(a.ch.chno || '');
+        const bc = String(b.ch.chno || '');
+        const ra = ac === q ? 0 : (ac.startsWith(q) ? 1 : 2);
+        const rb = bc === q ? 0 : (bc.startsWith(q) ? 1 : 2);
+        if (ra !== rb) return ra - rb;
+        return (parseInt(ac, 10) || 999999) - (parseInt(bc, 10) || 999999);
+      });
+    } else {
+      matched.sort((a, b) => (a.prio - b.prio) || a.ch.name.localeCompare(b.ch.name, 'pt-BR'));
+    }
 
     const heading = $('epgGuideHeading');
     if (heading) {
@@ -1899,7 +1923,7 @@
           <div class="epg-tl-ch" data-play-ch="${esc(ch.id)}" title="Assistir ${esc(ch.name)}">
             <div class="epg-tl-ch-logo">${logoHtml}</div>
             <div class="epg-tl-ch-meta">
-              <div class="epg-tl-ch-name">${esc(ch.name)}</div>
+              <div class="epg-tl-ch-name">${ch.chno ? `<span class="ch-num-badge">${esc(ch.chno)}</span>` : ''}${esc(ch.name)}</div>
               <div class="epg-tl-ch-grp">${esc(shortGrp)}</div>
             </div>
           </div>

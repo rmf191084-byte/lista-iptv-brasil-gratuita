@@ -114,7 +114,7 @@ function Install-RMFPlay {
     $defaultTvIp = "192.168.1.197"
     $defaultPcIp = "192.168.1.203"
     $cliUrl = "https://github.com/Apps2Samsung/Apps2Samsung/releases/download/v3.3.1/Apps2Samsung.Cli-v3.3.1-win-x64.zip"
-    $wgtUrl = "https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/apps/samsung-tizen/dist/RMF-PLAY-SamsungTV.wgt"
+    $wgtUrl = "https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/apps/samsung-tizen/dist/RMF-PLAY-SamsungTV.wgt?t=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
 
     Write-Host ""
     Write-Host "============================================================" -ForegroundColor Cyan

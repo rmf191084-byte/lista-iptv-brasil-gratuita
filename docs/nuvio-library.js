@@ -5,6 +5,8 @@
   const STORAGE_KEY = 'rmf_nuvio_v1';
   const FALLBACK_POSTER = 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Film_reel_icon.svg/512px-Film_reel_icon.svg.png';
 
+  const BACKUP_STREMIO_MANIFEST = 'https://79-182-27-188.sslip.io/manifest.json';
+
   const DEFAULT_ADDONS = [
     {
       id: 'com.linvo.cinemeta',
@@ -32,6 +34,17 @@
       resources: ['subtitles'],
       types: ['movie', 'series'],
       idPrefixes: ['tt'],
+      catalogs: [],
+    },
+    {
+      id: 'rmf.backup.sslip',
+      name: 'Link 2 Backup (Stremio TV)',
+      url: BACKUP_STREMIO_MANIFEST,
+      enabled: true,
+      builtin: false,
+      needsManifestFetch: true,
+      resources: ['catalog', 'meta', 'stream'],
+      types: ['tv', 'channel', 'movie', 'series'],
       catalogs: [],
     },
   ];
@@ -103,6 +116,12 @@
           }
           if (!addons.some((a) => a && a.id === 'org.stremio.opensubtitlesv3') && DEFAULT_ADDONS[1]) {
             addons.push(JSON.parse(JSON.stringify(DEFAULT_ADDONS[1])));
+          }
+          if (localStorage.getItem('rmf_nuvio_migrated_313') !== '1') {
+            if (!addons.some((a) => a && (a.url === BACKUP_STREMIO_MANIFEST || a.id === 'rmf.backup.sslip')) && DEFAULT_ADDONS[2]) {
+              addons.push(JSON.parse(JSON.stringify(DEFAULT_ADDONS[2])));
+            }
+            try { localStorage.setItem('rmf_nuvio_migrated_313', '1'); } catch (_) {}
           }
           return {
             enabled: parsed.enabled !== false,
@@ -1512,6 +1531,112 @@
     });
   }
 
+  function backupNormName(s) {
+    let str = String(s || '').toLowerCase();
+    try { if (str.normalize) str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (_) {}
+    str = str.replace(/\[[^\]]*\]|\([^)]*\)/g, ' ');
+    str = str.replace(/\b(fhd|uhd|hd|sd|4k|1080p|720p|hevc|h265|br|brasil|brazil|tv|ao vivo|live|plus)\b/gi, ' ');
+    return str.replace(/[^a-z0-9]+/g, '');
+  }
+
+  function backupDigits(s) {
+    const m = String(s || '').replace(/\b(4k|8k|1080p|720p|480p|576i|h265|h264|fhd|uhd|hd|sd|24\/7)\b/gi, ' ').match(/\d+/g);
+    return m ? m.join('') : '';
+  }
+
+  let backupTvCatalogCache = null;
+
+  async function bootstrapPendingAddons() {
+    let changed = false;
+    for (let i = 0; i < cfg.addons.length; i++) {
+      const a = cfg.addons[i];
+      if (!a || a.enabled === false || !a.url) continue;
+      if (!a.needsManifestFetch && !(a.url === BACKUP_STREMIO_MANIFEST && (!a.catalogs || !a.catalogs.length))) continue;
+      try {
+        const res = await fetch(a.url);
+        if (!res.ok) continue;
+        const manifest = await res.json();
+        if (manifest && manifest.id && manifest.name) {
+          cfg.addons[i] = {
+            id: String(manifest.id),
+            name: String(manifest.name),
+            url: a.url,
+            enabled: true,
+            builtin: false,
+            needsManifestFetch: false,
+            resources: Array.isArray(manifest.resources) ? manifest.resources : ['catalog', 'meta', 'stream'],
+            types: Array.isArray(manifest.types) ? manifest.types : ['tv', 'channel', 'movie', 'series'],
+            idPrefixes: Array.isArray(manifest.idPrefixes) ? manifest.idPrefixes : null,
+            catalogs: Array.isArray(manifest.catalogs) ? manifest.catalogs : [],
+          };
+          changed = true;
+        }
+      } catch (_) {}
+    }
+    if (changed) saveCfg();
+  }
+
+  async function loadBackupTvCatalogs() {
+    if (backupTvCatalogCache && backupTvCatalogCache.length) return backupTvCatalogCache;
+    await bootstrapPendingAddons();
+    const out = [];
+    const tvTypeMap = { tv: 1, channel: 1, channels: 1, live: 1, iptv: 1 };
+    for (const a of cfg.addons) {
+      if (!a || a.enabled === false || a.id === 'com.linvo.cinemeta' || a.id === 'org.stremio.opensubtitlesv3') continue;
+      if (!Array.isArray(a.catalogs) || !a.catalogs.length) continue;
+      const base = addonBaseUrl(a.url);
+      const isBackupSrv = a.url === BACKUP_STREMIO_MANIFEST;
+      for (const cat of a.catalogs) {
+        if (!cat || !cat.id || !cat.type) continue;
+        const ctLow = String(cat.type).toLowerCase();
+        const txt = `${cat.id} ${cat.name || ''}`;
+        if (!tvTypeMap[ctLow] && !/(tv|live|iptv|canal|channel)/i.test(txt) && !(isBackupSrv && ctLow !== 'movie' && ctLow !== 'series')) continue;
+        try {
+          const r = await fetch(`${base}/catalog/${encodeURIComponent(cat.type)}/${encodeURIComponent(cat.id)}.json`);
+          if (!r.ok) continue;
+          const data = await r.json();
+          const metas = Array.isArray(data && data.metas) ? data.metas : [];
+          for (const m of metas) {
+            if (m && m.id && m.name) {
+              out.push({ addon: a, type: m.type || cat.type, id: String(m.id), name: String(m.name) });
+            }
+          }
+        } catch (_) {}
+      }
+    }
+    backupTvCatalogCache = out;
+    return out;
+  }
+
+  async function resolveBackupChannelStream(channelName) {
+    const targetNorm = backupNormName(channelName);
+    const targetDig = backupDigits(channelName);
+    if (!targetNorm) return null;
+    const list = await loadBackupTvCatalogs();
+    const hit = list.find((item) => {
+      const n2 = backupNormName(item.name);
+      if (!n2 || backupDigits(item.name) !== targetDig) return false;
+      return n2 === targetNorm || (targetNorm.length >= 4 && n2.length >= 4 && (n2.startsWith(targetNorm) || targetNorm.startsWith(n2)));
+    });
+    if (!hit) return null;
+    try {
+      const base = addonBaseUrl(hit.addon.url);
+      const r = await fetch(`${base}/stream/${encodeURIComponent(hit.type)}/${encodeURIComponent(hit.id)}.json`);
+      if (!r.ok) return null;
+      const data = await r.json();
+      const streams = Array.isArray(data && data.streams) ? data.streams : [];
+      const srv = String(cfg.stremioServerUrl || '').trim().replace(/\/+$/, '');
+      for (const st of streams) {
+        if (st && st.url && /^https?:\/\//i.test(st.url)) return { url: st.url, addonName: hit.addon.name || 'Link 2 Backup' };
+        if (st && st.infoHash && srv && /^https?:\/\//i.test(srv)) {
+          const fIdx = typeof st.fileIdx === 'number' && st.fileIdx >= 0 ? st.fileIdx : 0;
+          return { url: `${srv}/${encodeURIComponent(st.infoHash)}/${fIdx}`, addonName: hit.addon.name || 'Link 2 Backup' };
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
   window.RMFNuvio = {
     isEnabled: () => cfg.enabled,
     isLoading: () => store.loading,
@@ -1548,10 +1673,12 @@
     fetchMeta,
     fetchStreams,
     fetchSubtitles,
+    resolveBackupChannelStream,
   };
 
   function boot() {
     bindUi();
+    bootstrapPendingAddons();
     syncLibrary(false);
   }
 

@@ -33,7 +33,7 @@ def map_main_category(group: str, is_radio: bool, url: str) -> str:
         return "INFANTIS"
     if "MUSICA" in g or "MÚSICA" in g or "CLIP" in g:
         return "MÚSICA"
-    if g.startswith(("PARA -", "BRASIL - TV ABERTA", "BRASIL - TV REGIONAIS", "BRASIL - RELIGIOSOS")):
+    if g.startswith(("01 PARA", "02 TV ABERTA", "PARA -", "BRASIL - TV ABERTA", "BRASIL - TV REGIONAIS", "BRASIL - RELIGIOSOS")):
         return "TV ABERTA"
     if g.startswith("MUNDO -"):
         return "INTERNACIONAIS"

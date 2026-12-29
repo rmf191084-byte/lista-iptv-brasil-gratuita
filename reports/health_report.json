@@ -1,858 +1,111 @@
 {
-  "generated_at": "2026-12-29T00:44:24.070742+00:00",
+  "generated_at": "2026-12-29T01:04:42.104211+00:00",
   "file": "lista.m3u",
-  "file_size_bytes": 2518233,
+  "file_size_bytes": 2451867,
   "valid_syntax": true,
   "syntax_errors": [],
   "summary": {
-    "total_entries": 12417,
-    "live_tv": 8119,
-    "radios_podcasts": 4297,
+    "total_entries": 11575,
+    "live_tv": 7374,
+    "radios_podcasts": 4200,
     "vod_movies_series": 1,
     "duplicate_urls": 0,
-    "duplicate_names": 200,
-    "missing_logos": 778,
-    "http_logos": 139,
-    "http_streams": 1472,
-    "epg_matched_entries": 381,
+    "duplicate_names": 13,
+    "missing_logos": 573,
+    "http_logos": 137,
+    "http_streams": 1356,
+    "epg_matched_entries": 376,
     "epg_channels": 546,
     "epg_programmes": 12377,
     "categories_main": 9,
-    "categories_sub": 19
+    "categories_sub": 20
   },
   "main_categories": {
-    "RÁDIOS": 4297,
-    "TV ABERTA": 4168,
-    "NOTÍCIAS": 865,
-    "FILMES": 855,
-    "DOCUMENTÁRIOS": 568,
-    "MÚSICA": 556,
-    "INFANTIS": 422,
-    "SÉRIES": 353,
-    "ESPORTES": 333
+    "RÁDIOS": 4200,
+    "TV ABERTA": 3866,
+    "FILMES": 793,
+    "NOTÍCIAS": 774,
+    "DOCUMENTÁRIOS": 508,
+    "MÚSICA": 485,
+    "INFANTIS": 362,
+    "SÉRIES": 299,
+    "ESPORTES": 288
   },
   "sub_categories": {
-    "05 OUTROS": 1815,
-    "16 RADIOS MUSICA": 1648,
-    "19 RADIOS MUNDO": 1350,
-    "15 RADIOS BRASIL": 1047,
-    "04 INGLES": 1013,
-    "03 ESPANHOL": 1006,
-    "11 NOTICIAS": 865,
-    "06 FILMES": 855,
-    "10 DOCUMENTARIOS": 568,
-    "12 MUSICA": 556,
-    "08 INFANTIL": 422,
-    "07 SERIES": 353,
-    "09 ESPORTES": 333,
-    "13 RELIGIOSOS": 170,
-    "02 PORTUGUES": 160,
+    "05 OUTROS": 1694,
+    "16 RADIOS MUSICA": 1611,
+    "19 RADIOS MUNDO": 1326,
+    "15 RADIOS BRASIL": 1012,
+    "03 ESPANHOL": 950,
+    "04 INGLES": 891,
+    "06 FILMES": 793,
+    "11 NOTICIAS": 774,
+    "10 DOCUMENTARIOS": 508,
+    "12 MUSICA": 485,
+    "08 INFANTIL": 362,
+    "07 SERIES": 299,
+    "09 ESPORTES": 288,
+    "13 RELIGIOSOS": 167,
     "18 PODCASTS": 130,
-    "17 RADIOS NOTICIAS": 64,
+    "02 PORTUGUES": 120,
+    "17 RADIOS NOTICIAS": 63,
     "14 RADIOS PARA": 58,
+    "02 TV ABERTA BRASIL": 40,
     "01 PARA TV": 4
   },
   "duplicate_urls": [],
   "duplicate_names": [
     {
-      "name": "canal gov",
+      "name": "jovem pan news",
       "count": 2
     },
     {
-      "name": "com brasil",
+      "name": "masmusica fm",
       "count": 2
     },
     {
-      "name": "conexao tv",
+      "name": "palmundo fm",
       "count": 2
     },
     {
-      "name": "eutv",
+      "name": "radio edelweiss",
       "count": 2
     },
     {
-      "name": "rede brasil",
+      "name": "radio italia trend",
+      "count": 2
+    },
+    {
+      "name": "tiktok radio brasil",
+      "count": 2
+    },
+    {
+      "name": "boas novas",
+      "count": 2
+    },
+    {
+      "name": "rede gospel",
+      "count": 2
+    },
+    {
+      "name": "1",
+      "count": 8
+    },
+    {
+      "name": "3",
       "count": 3
     },
     {
-      "name": "sbt nacional",
-      "count": 2
+      "name": "5",
+      "count": 9
     },
     {
-      "name": "tv brasil",
-      "count": 2
-    },
-    {
-      "name": "tve rs",
-      "count": 2
-    },
-    {
-      "name": "bet pluto tv",
-      "count": 3
-    },
-    {
-      "name": "ge fast",
-      "count": 2
-    },
-    {
-      "name": "ntv",
-      "count": 3
-    },
-    {
-      "name": "sony channel",
-      "count": 3
-    },
-    {
-      "name": "tv cultura",
-      "count": 3
-    },
-    {
-      "name": "7tv",
-      "count": 2
-    },
-    {
-      "name": "aire de santa fe",
-      "count": 2
-    },
-    {
-      "name": "canal 1",
-      "count": 2
-    },
-    {
-      "name": "canal 22",
-      "count": 2
-    },
-    {
-      "name": "canal 7 salta",
-      "count": 2
-    },
-    {
-      "name": "canal 8",
-      "count": 2
-    },
-    {
-      "name": "canal 8 tv+",
-      "count": 2
-    },
-    {
-      "name": "caras tv",
-      "count": 2
-    },
-    {
-      "name": "clan",
-      "count": 3
-    },
-    {
-      "name": "cmb television",
-      "count": 2
-    },
-    {
-      "name": "cnc santander de quilichao",
-      "count": 2
-    },
-    {
-      "name": "el toro tv",
-      "count": 2
-    },
-    {
-      "name": "epa! tv",
-      "count": 2
-    },
-    {
-      "name": "etb2 on",
-      "count": 2
-    },
-    {
-      "name": "itv deportes",
-      "count": 2
-    },
-    {
-      "name": "la 1",
-      "count": 2
-    },
-    {
-      "name": "la 2",
-      "count": 2
-    },
-    {
-      "name": "mci television",
-      "count": 2
-    },
-    {
-      "name": "net tv",
-      "count": 2
-    },
-    {
-      "name": "ng federal",
-      "count": 2
-    },
-    {
-      "name": "nuestra tele internacional",
-      "count": 2
-    },
-    {
-      "name": "radio america tv",
-      "count": 2
-    },
-    {
-      "name": "sur tv",
-      "count": 2
-    },
-    {
-      "name": "telemas",
-      "count": 2
-    },
-    {
-      "name": "unife tv",
-      "count": 2
-    },
-    {
-      "name": "6 wise tv",
-      "count": 2
-    },
-    {
-      "name": "alice nevers",
-      "count": 2
-    },
-    {
-      "name": "america's next top model",
-      "count": 2
-    },
-    {
-      "name": "archivos forenses",
-      "count": 2
-    },
-    {
-      "name": "boruto: naruto next generations",
-      "count": 3
-    },
-    {
-      "name": "cherif",
-      "count": 2
-    },
-    {
-      "name": "death note",
-      "count": 2
-    },
-    {
-      "name": "el encantador de perros",
-      "count": 2
-    },
-    {
-      "name": "estrella games",
-      "count": 2
-    },
-    {
-      "name": "estrella tv",
-      "count": 2
-    },
-    {
-      "name": "etb1 on",
-      "count": 2
-    },
-    {
-      "name": "hola! tv latin america",
-      "count": 2
-    },
-    {
-      "name": "hunter x hunter",
-      "count": 3
-    },
-    {
-      "name": "icarly",
-      "count": 2
-    },
-    {
-      "name": "inuyasha",
-      "count": 3
-    },
-    {
-      "name": "jojo’s bizarre adventure",
-      "count": 2
-    },
-    {
-      "name": "los archivos del fbi",
-      "count": 2
-    },
-    {
-      "name": "los asesinatos de midsomer",
-      "count": 2
-    },
-    {
-      "name": "los padrinos mágicos",
-      "count": 2
-    },
-    {
-      "name": "los pitufos",
-      "count": 2
-    },
-    {
-      "name": "pluto tv horror",
-      "count": 6
-    },
-    {
-      "name": "pluto tv snooker 900",
+      "name": "7",
       "count": 5
     },
     {
-      "name": "pokémon",
-      "count": 3
-    },
-    {
-      "name": "popeye",
-      "count": 2
-    },
-    {
-      "name": "rookie blue",
-      "count": 3
-    },
-    {
-      "name": "rugrats",
-      "count": 2
-    },
-    {
-      "name": "the walking dead by amc",
-      "count": 2
-    },
-    {
-      "name": "trece",
-      "count": 2
-    },
-    {
-      "name": "univision latin america",
-      "count": 2
-    },
-    {
-      "name": "untold stories of the er",
-      "count": 3
-    },
-    {
-      "name": "afv",
-      "count": 2
-    },
-    {
-      "name": "al horreya tv",
-      "count": 2
-    },
-    {
-      "name": "america's voice",
-      "count": 2
-    },
-    {
-      "name": "bbc two hd",
-      "count": 2
-    },
-    {
-      "name": "bondi rescue",
-      "count": 2
-    },
-    {
-      "name": "circle",
-      "count": 2
-    },
-    {
-      "name": "daria",
-      "count": 2
-    },
-    {
-      "name": "dove channel",
-      "count": 2
-    },
-    {
-      "name": "dr. gene scott",
-      "count": 2
-    },
-    {
-      "name": "failarmy",
-      "count": 3
-    },
-    {
-      "name": "heartland",
-      "count": 3
-    },
-    {
-      "name": "hollywire",
-      "count": 2
-    },
-    {
-      "name": "hsn",
-      "count": 3
-    },
-    {
-      "name": "just for laughs gags",
-      "count": 3
-    },
-    {
-      "name": "midnight pulp",
-      "count": 2
-    },
-    {
-      "name": "monster jam",
-      "count": 3
-    },
-    {
-      "name": "mr bean live action",
-      "count": 2
-    },
-    {
-      "name": "mystery tv",
-      "count": 2
-    },
-    {
-      "name": "now 70s",
-      "count": 3
-    },
-    {
-      "name": "now 80's",
-      "count": 2
-    },
-    {
-      "name": "now 80s",
-      "count": 2
-    },
-    {
-      "name": "ntd tv english",
-      "count": 2
-    },
-    {
-      "name": "pluto tv action",
-      "count": 4
-    },
-    {
-      "name": "pluto tv comedy",
-      "count": 2
-    },
-    {
-      "name": "pluto tv fantastic",
-      "count": 2
-    },
-    {
-      "name": "pluto tv reality",
-      "count": 4
-    },
-    {
-      "name": "pluto tv spotlight",
-      "count": 2
-    },
-    {
-      "name": "pluto tv staff picks",
-      "count": 2
-    },
-    {
-      "name": "real wild",
-      "count": 2
-    },
-    {
-      "name": "retro tv",
-      "count": 2
-    },
-    {
-      "name": "rifftrax",
-      "count": 3
-    },
-    {
-      "name": "snl vault",
-      "count": 2
-    },
-    {
-      "name": "strongman champions league",
-      "count": 2
-    },
-    {
-      "name": "the graham norton show",
-      "count": 2
-    },
-    {
-      "name": "the nanny",
-      "count": 2
-    },
-    {
-      "name": "the pet collective",
-      "count": 2
-    },
-    {
-      "name": "the price is right: the barker era",
-      "count": 2
-    },
-    {
-      "name": "tjc",
-      "count": 2
-    },
-    {
-      "name": "wipeout xtra",
-      "count": 2
-    },
-    {
-      "name": "yta tv",
-      "count": 2
-    },
-    {
-      "name": "21 jump street",
-      "count": 2
-    },
-    {
-      "name": "60 days in by a&e",
-      "count": 2
-    },
-    {
-      "name": "a&e crime 360",
-      "count": 2
-    },
-    {
-      "name": "all babies channel",
-      "count": 2
-    },
-    {
-      "name": "antiques road trip",
-      "count": 2
-    },
-    {
-      "name": "autentic travel",
-      "count": 2
-    },
-    {
-      "name": "awsn",
-      "count": 2
-    },
-    {
-      "name": "ax men",
-      "count": 2
-    },
-    {
-      "name": "bet x tyler perry comedy",
-      "count": 2
-    },
-    {
-      "name": "bet x tyler perry drama",
-      "count": 2
-    },
-    {
-      "name": "biz tv",
-      "count": 2
-    },
-    {
-      "name": "brave wilderness",
-      "count": 2
-    },
-    {
-      "name": "car chase",
-      "count": 2
-    },
-    {
-      "name": "catfish",
-      "count": 2
-    },
-    {
-      "name": "comedy central",
-      "count": 4
-    },
-    {
-      "name": "dinos 24/7",
-      "count": 2
-    },
-    {
-      "name": "divorce court",
-      "count": 2
-    },
-    {
-      "name": "dog whisperer with cesar millan",
-      "count": 2
-    },
-    {
-      "name": "dynasty",
-      "count": 3
-    },
-    {
-      "name": "evolution earth",
-      "count": 2
-    },
-    {
-      "name": "family feud",
-      "count": 2
-    },
-    {
-      "name": "filmrise classic tv",
-      "count": 2
-    },
-    {
-      "name": "flashpoint",
-      "count": 3
-    },
-    {
-      "name": "food network",
-      "count": 2
-    },
-    {
-      "name": "fox",
-      "count": 2
-    },
-    {
-      "name": "funny af",
-      "count": 2
-    },
-    {
-      "name": "gusto tv",
-      "count": 2
-    },
-    {
-      "name": "h2o & friends",
-      "count": 2
-    },
-    {
-      "name": "highway thru hell",
-      "count": 2
-    },
-    {
-      "name": "homeful",
-      "count": 2
-    },
-    {
-      "name": "ice road truckers",
-      "count": 2
-    },
-    {
-      "name": "infast",
-      "count": 2
-    },
-    {
-      "name": "inter 24/7",
-      "count": 2
-    },
-    {
-      "name": "jag",
-      "count": 3
-    },
-    {
-      "name": "la familia del barrio",
-      "count": 2
-    },
-    {
-      "name": "living with evil",
-      "count": 2
-    },
-    {
-      "name": "macgyver",
-      "count": 2
-    },
-    {
-      "name": "military heroes",
-      "count": 2
-    },
-    {
-      "name": "mission impossible",
-      "count": 5
-    },
-    {
-      "name": "modern marvels",
-      "count": 2
-    },
-    {
-      "name": "new kpop",
-      "count": 2
-    },
-    {
-      "name": "pluto tv crime drama",
-      "count": 2
-    },
-    {
-      "name": "pluto tv drama",
-      "count": 3
-    },
-    {
-      "name": "powernation",
-      "count": 2
-    },
-    {
-      "name": "relic hunter",
-      "count": 2
-    },
-    {
-      "name": "shop lc",
-      "count": 2
-    },
-    {
-      "name": "shout! tv",
-      "count": 2
-    },
-    {
-      "name": "smurf tv",
-      "count": 3
-    },
-    {
-      "name": "strawberry shortcake",
-      "count": 2
-    },
-    {
-      "name": "tastemade",
-      "count": 3
-    },
-    {
-      "name": "team usa tv",
-      "count": 2
-    },
-    {
-      "name": "teen mom",
-      "count": 4
-    },
-    {
-      "name": "the design network",
-      "count": 2
-    },
-    {
-      "name": "the jamie oliver channel",
-      "count": 2
-    },
-    {
-      "name": "the new detectives",
-      "count": 2
-    },
-    {
-      "name": "the osbournes",
-      "count": 2
-    },
-    {
-      "name": "the real housewives",
-      "count": 2
-    },
-    {
-      "name": "top gear",
-      "count": 2
-    },
-    {
-      "name": "top rank classics",
-      "count": 2
-    },
-    {
-      "name": "totally turtles",
-      "count": 3
-    },
-    {
-      "name": "touched by an angel",
-      "count": 2
-    },
-    {
-      "name": "wicked tuna",
-      "count": 3
-    },
-    {
-      "name": "wwe superstar central",
-      "count": 2
-    },
-    {
-      "name": "24 kanal",
-      "count": 2
-    },
-    {
-      "name": "80s rewind",
-      "count": 2
-    },
-    {
-      "name": "90s throwback",
-      "count": 2
-    },
-    {
-      "name": "canale 5 hd",
-      "count": 2
-    },
-    {
-      "name": "canale 7",
-      "count": 3
-    },
-    {
-      "name": "canale 8",
-      "count": 2
-    },
-    {
-      "name": "cira tv",
-      "count": 2
-    },
-    {
-      "name": "das erste hd",
-      "count": 2
-    },
-    {
-      "name": "esperia tv",
-      "count": 2
-    },
-    {
-      "name": "fano tv",
-      "count": 2
-    },
-    {
-      "name": "flicks of fury",
-      "count": 2
-    },
-    {
-      "name": "gambero rosso",
-      "count": 2
-    },
-    {
-      "name": "india today",
-      "count": 2
-    },
-    {
-      "name": "iunior tv",
-      "count": 2
-    },
-    {
-      "name": "jim",
-      "count": 2
-    },
-    {
-      "name": "kaufbei tv",
-      "count": 2
-    },
-    {
-      "name": "la nuova tv",
-      "count": 2
-    },
-    {
-      "name": "la7 hd",
-      "count": 2
-    },
-    {
-      "name": "lazio tv",
-      "count": 2
-    },
-    {
-      "name": "ntn",
-      "count": 2
-    },
-    {
-      "name": "ok magdeburg",
-      "count": 2
-    },
-    {
-      "name": "ok wernigerode",
-      "count": 2
-    },
-    {
-      "name": "omroep brabant",
-      "count": 2
-    },
-    {
-      "name": "one channel",
-      "count": 2
-    },
-    {
-      "name": "qatar television",
-      "count": 2
-    },
-    {
-      "name": "quarto canale flegreo",
-      "count": 2
-    },
-    {
-      "name": "radio birikina tv",
-      "count": 2
-    },
-    {
-      "name": "radio norba tv",
-      "count": 2
-    },
-    {
-      "name": "radio piter pan tv",
-      "count": 2
+      "name": "9",
+      "count": 11
     }
   ],
   "link_checks": {

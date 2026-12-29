@@ -3126,4 +3126,381 @@ body.sub-size-extra .web-sub-cue { font-size: 26px; }
   white-space: nowrap;
 }
 
+/* === v3.10 GUIA DE PROGRAMAÇÃO ESTILO TELEON (TIMELINE HORIZONTAL) === */
+.teleon-epg-hero {
+  text-align: center;
+  padding: 14px 12px 16px;
+  max-width: 780px;
+  margin: 0 auto;
+}
+.teleon-epg-title {
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 800;
+  color: #f59e0b;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+}
+.teleon-epg-sub {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #b6c0d2;
+  margin: 0 0 12px;
+}
+.teleon-epg-clock-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 13px;
+  color: #9aa6bc;
+}
+.teleon-epg-clock {
+  font-variant-numeric: tabular-nums;
+}
+.teleon-epg-clock strong {
+  color: #ffffff;
+  font-weight: 700;
+}
 
+.teleon-epg-cats {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 8px;
+  padding: 6px 2px 12px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.teleon-epg-cats::-webkit-scrollbar { display: none; }
+.teleon-epg-pill {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: #151820;
+  border: 1px solid #2b3140;
+  color: #cfd6e6;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.teleon-epg-pill:hover {
+  border-color: #f59e0b;
+  color: #fff;
+}
+.teleon-epg-pill.active {
+  background: linear-gradient(135deg, #f59e0b, #ea8c1b);
+  border-color: #f59e0b;
+  color: #111318;
+  font-weight: 800;
+}
+
+.teleon-epg-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.teleon-epg-search {
+  flex: 1 1 240px;
+  min-width: 200px;
+  max-width: 380px;
+}
+.teleon-epg-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.teleon-epg-nav .btn.active-toggle {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: #f59e0b;
+  color: #fbbf24;
+}
+
+.teleon-epg-viewport {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 74vh;
+  background: #0d1016;
+  border: 1px solid #232938;
+  border-radius: 14px;
+  -webkit-overflow-scrolling: touch;
+}
+.epg-tl-board {
+  position: relative;
+  min-width: 100%;
+}
+
+.epg-tl-ruler {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  background: #10131a;
+  border-bottom: 1px solid #252b38;
+}
+.epg-tl-corner {
+  position: sticky;
+  left: 0;
+  z-index: 8;
+  width: 156px;
+  min-width: 156px;
+  padding: 12px 10px;
+  background: #10131a;
+  border-right: 1px solid #252b38;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #9aa6bc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.epg-tl-slots {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+}
+.epg-tl-slot {
+  width: 55px;
+  min-width: 55px;
+  padding: 12px 0;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #98a2b3;
+  font-variant-numeric: tabular-nums;
+  border-right: 1px solid rgba(255, 255, 255, 0.04);
+}
+.epg-tl-slot.is-now-slot {
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.14);
+  font-weight: 800;
+}
+
+.epg-tl-body {
+  position: relative;
+}
+.epg-tl-now-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.7);
+  z-index: 5;
+  pointer-events: none;
+}
+.epg-tl-now-line::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+}
+
+.epg-tl-row {
+  display: flex;
+  min-height: 98px;
+  border-bottom: 1px solid #1e2330;
+}
+.epg-tl-ch {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  width: 156px;
+  min-width: 156px;
+  padding: 10px 10px;
+  background: #0e1117;
+  border-right: 1px solid #252b38;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+.epg-tl-ch:hover {
+  background: #171c28;
+}
+.epg-tl-ch-logo {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 50%;
+  background: #1a1f2b;
+  border: 1px solid #2e3547;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 800;
+  color: #cbd5e1;
+}
+.epg-tl-ch-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 3px;
+}
+.epg-tl-ch-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.epg-tl-ch-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f1f5f9;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.epg-tl-ch-grp {
+  font-size: 10px;
+  color: #7e8a9f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.epg-tl-track {
+  position: relative;
+  flex-shrink: 0;
+  min-height: 98px;
+}
+.epg-tl-prog {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  border-radius: 10px;
+  background: #141822;
+  border: 1px solid #262c3b;
+  padding: 8px 10px 10px;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+.epg-tl-prog:hover {
+  border-color: #f59e0b;
+  z-index: 3;
+}
+.epg-tl-prog.is-now {
+  border: 1.5px solid #f59e0b;
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.14), rgba(20, 24, 34, 0.96));
+  z-index: 2;
+}
+.epg-tl-prog.is-live-fallback {
+  border: 1px dashed rgba(245, 158, 11, 0.5);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(20, 24, 34, 0.95));
+}
+.epg-tl-prog-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.epg-now-badge {
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+.epg-prog-start {
+  font-size: 11px;
+  font-weight: 600;
+  color: #9aa6bc;
+  font-variant-numeric: tabular-nums;
+}
+.epg-tl-prog-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.epg-tl-prog-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.epg-left-txt {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f59e0b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.epg-tl-progress {
+  width: 100%;
+  height: 3.5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.epg-tl-progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #f59e0b, #fb923c);
+}
+
+.teleon-epg-more {
+  display: flex;
+  justify-content: center;
+  padding: 14px 0 4px;
+}
+.teleon-epg-empty {
+  padding: 36px 18px;
+  text-align: center;
+  color: #9aa6bc;
+  font-size: 13.5px;
+}
+
+@media (max-width: 640px) {
+  .epg-tl-corner,
+  .epg-tl-ch {
+    width: 116px;
+    min-width: 116px;
+    padding: 8px 7px;
+  }
+  .epg-tl-ch-logo {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+  }
+  .epg-tl-ch-name {
+    font-size: 11.5px;
+  }
+  .epg-tl-prog-title {
+    font-size: 12px;
+  }
+  .teleon-epg-viewport {
+    max-height: 70vh;
+  }
+}

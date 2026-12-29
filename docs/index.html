@@ -453,7 +453,7 @@
                   <button class="btn btn-secondary btn-sm" data-copy="https://rmf191084-byte.github.io/lista-iptv-brasil-gratuita/">Copiar</button>
                 </div>
                 <div class="issue-item">
-                  <div><strong>Lista M3U Unificada (9.822 canais e rádios)</strong><code>https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u</code></div>
+                  <div><strong>Lista M3U Unificada (lista atualizada sem repetidos)</strong><code>https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u</code></div>
                   <button class="btn btn-secondary btn-sm" data-copy="https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u">Copiar</button>
                 </div>
                 <div class="issue-item">
@@ -794,18 +794,33 @@
           <div id="detailContent"></div>
         </section>
 
-        <!-- VIEW 5: EPG GUIDE -->
+        <!-- VIEW 5: EPG GUIDE (Teleon Timeline Style) -->
         <section class="view-panel" id="view-epg">
-          <div class="toolbar">
-            <div class="toolbar-group">
-              <strong style="font-size:16px;">Guia de Programação (UTC-3 · Belém/Brasília)</strong>
+          <div class="teleon-epg-hero">
+            <h2 class="teleon-epg-title" id="epgGuideHeading">Guia de TV do Brasil</h2>
+            <p class="teleon-epg-sub" id="epgGuideSubtitle">Programação de canais de TV para hoje no seu fuso horário local (America/Sao_Paulo). Navegue por categoria ou canal e clique em qualquer programa para assistir ao vivo.</p>
+            <div class="teleon-epg-clock-row">
+              <span class="teleon-epg-clock" id="epgLiveClock">O seu tempo é: <strong>--.--.---- --:--:--</strong> (America/Sao_Paulo)</span>
               <span class="badge badge-info" id="epgStatusBadge">Carregando...</span>
             </div>
-            <div class="toolbar-group">
-              <input type="search" id="epgSearchInput" class="select-ctrl" placeholder="Filtrar canal ou programa..." style="min-width:220px;" />
+          </div>
+
+          <div class="teleon-epg-cats" id="epgCategoryPills" role="tablist" aria-label="Categorias do Guia de TV"></div>
+
+          <div class="teleon-epg-controls">
+            <input type="search" id="epgSearchInput" class="select-ctrl teleon-epg-search" placeholder="Filtrar canal ou programa..." />
+            <div class="teleon-epg-nav">
+              <button type="button" class="btn btn-secondary btn-sm" id="epgPrevHourBtn">← -1h</button>
+              <button type="button" class="btn btn-primary btn-sm" id="epgNowBtn">● Agora</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="epgNextHourBtn">+1h →</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="epgOnlyWithScheduleBtn" aria-pressed="false">Só com grade EPG</button>
             </div>
           </div>
-          <div class="epg-grid" id="epgGrid"></div>
+
+          <div class="teleon-epg-viewport" id="epgTimelineWrap">
+            <div class="epg-tl-board" id="epgGrid"></div>
+          </div>
+          <div class="teleon-epg-more" id="epgLoadMoreWrap"></div>
         </section>
 
         <!-- VIEW 5B: STREAMING GRÁTIS OFICIAL -->
@@ -898,7 +913,7 @@
                   <button class="btn btn-secondary btn-sm" data-copy="https://rmf191084-byte.github.io/lista-iptv-brasil-gratuita/">Copiar</button>
                 </div>
                 <div class="issue-item">
-                  <div><strong>Lista M3U Unificada (9.822 canais e rádios)</strong><code>https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u</code></div>
+                  <div><strong>Lista M3U Unificada (lista atualizada sem repetidos)</strong><code>https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u</code></div>
                   <button class="btn btn-secondary btn-sm" data-copy="https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u">Copiar</button>
                 </div>
                 <div class="issue-item">

@@ -1,0 +1,45 @@
+name: Auditoria Completa e Reposição de Canais (RMF PLAY)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit-rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar aiohttp
+        run: pip install --quiet aiohttp
+
+      - name: Auditar ao vivo todos os canais, remover offline e repor fontes oficiais
+        run: python3 scripts/rebuild_and_verify_all.py
+
+      - name: Regerar lista leve (lista_tv_leve.m3u)
+        run: python3 scripts/build_tv_lite.py
+
+      - name: Validar sintaxe e atualizar health_report.json
+        run: |
+          python3 scripts/validate_m3u.py
+          python3 scripts/check_links.py
+          cp reports/health_report.json docs/data/health_report.json
+
+      - name: Publicar lista auditada e relatório na main
+        run: |
+          git config user.name "rmfplay-audit-bot"
+          git config user.email "rmfplay-audit-bot@users.noreply.github.com"
+          git add lista.m3u docs/data/lista.m3u lista_tv_leve.m3u docs/data/lista_tv_leve.m3u reports/health_report.json docs/data/health_report.json reports/audit_rebuild_summary.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(lista): auditoria completa ao vivo — links offline removidos e canais repostos"
+            git push
+          fi

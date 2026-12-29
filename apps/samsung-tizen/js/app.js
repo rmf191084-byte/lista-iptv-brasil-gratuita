@@ -413,6 +413,8 @@
     m3uLiveChannels: [],
     stremioTvChannels: [],
     stremioTvCache: {},
+    stremioTvAltStreams: {},
+    backupManifestRefreshed: false,
     backupMirrorsMap: { by_name: {}, by_tvg: {} },
     movies: [],
     series: [],
@@ -632,6 +634,27 @@
     }
     if (mig314) lsSet('rmfplay_playlists', JSON.stringify(state.playlists));
     lsSet('rmfplay_migrated_314', '1');
+  }
+  if (lsGet('rmfplay_migrated_316', '') !== '1') {
+    var hasBackup316 = false;
+    for (var bi6 = 0; bi6 < state.prefs.nuvioAddons.length; bi6++) {
+      var ba6 = state.prefs.nuvioAddons[bi6];
+      if (ba6 && (ba6.url === BACKUP_STREMIO_MANIFEST || ba6.id === 'rmf.backup.sslip')) {
+        ba6.url = BACKUP_STREMIO_MANIFEST;
+        ba6.enabled = true;
+        ba6.needsManifestFetch = true;
+        hasBackup316 = true;
+        break;
+      }
+    }
+    if (!hasBackup316 && NUVIO_DEFAULT_ADDONS[2]) {
+      var defBackup316 = JSON.parse(JSON.stringify(NUVIO_DEFAULT_ADDONS[2]));
+      defBackup316.enabled = true;
+      defBackup316.needsManifestFetch = true;
+      state.prefs.nuvioAddons.push(defBackup316);
+    }
+    lsSet('rmfplay_prefs', JSON.stringify(state.prefs));
+    lsSet('rmfplay_migrated_316', '1');
   }
   if (state.prefs.useNuvio === undefined) state.prefs.useNuvio = true;
   if (state.prefs.preferPtAudio === undefined) state.prefs.preferPtAudio = true;
@@ -1018,22 +1041,162 @@
     return cnt;
   }
 
+  var BR_PRIORITY_BRANDS = {
+    'TELECINE': 1, 'HBO': 1, 'GLOBO': 1, 'RECORD': 1, 'SBT': 1, 'BAND': 1,
+    'REDETV': 1, 'TV CULTURA': 1, 'GLOBONEWS': 1, 'BANDNEWS': 1, 'CNN BRASIL': 1,
+    'JOVEM PAN': 1, 'SPORTV': 1, 'ESPN': 1, 'BANDSPORTS': 1, 'PREMIERE': 1,
+    'COMBATE': 1, 'GNT': 1, 'MULTISHOW': 1, 'MODO VIAGEM': 1, 'DISCOVERY': 1,
+    'ANIMAL PLANET': 1, 'HISTORY': 1, 'DISCOVERY KIDS': 1, 'GLOOB': 1,
+    'CARTOON': 1, 'NICKELODEON': 1, 'TNT': 1, 'SPACE': 1, 'CINEMAX': 1,
+    'WARNER': 1, 'SONY': 1, 'AXN': 1, 'UNIVERSAL': 1, 'STAR CHANNEL': 1,
+    'AMC': 1, 'MEGAPIX': 1, 'CANAL BRASIL': 1, 'TV BRASIL / PUBLICOS': 1,
+    'REDE VIDA': 1, 'CANCAO NOVA': 1, 'TV APARECIDA': 1, 'CNT': 1, 'AGRO / RURAL': 1
+  };
+
+  var TELECINE_SLOT_META = {
+    'telecinepremium': { num: 501, chno: '501', tvgId: 'TelecinePremium.br' },
+    'telecinetouch': { num: 503, chno: '503', tvgId: 'TelecineTouch.br' },
+    'telecinefun': { num: 504, chno: '504', tvgId: 'TelecineFun.br' },
+    'telecinepipoca': { num: 505, chno: '505', tvgId: 'TelecinePipoca.br' }
+  };
+
+  function isBrazilianOrPtLiveChannel(ch) {
+    if (!ch) return false;
+    if (isPortugueseChannel(ch)) return true;
+    if (ch.brandIds && ch.brandIds.length) {
+      for (var i = 0; i < ch.brandIds.length; i++) {
+        if (BR_PRIORITY_BRANDS[ch.brandIds[i]]) return true;
+      }
+    }
+    return false;
+  }
+
+  function mergeBrandIdLists(a, b) {
+    var out = [], seen = {}, i;
+    if (a && a.length) {
+      for (i = 0; i < a.length; i++) {
+        if (a[i] && !seen[a[i]]) { seen[a[i]] = 1; out.push(a[i]); }
+      }
+    }
+    if (b && b.length) {
+      for (i = 0; i < b.length; i++) {
+        if (b[i] && !seen[b[i]]) { seen[b[i]] = 1; out.push(b[i]); }
+      }
+    }
+    return out;
+  }
+
+  function stremioMatchKey(name) {
+    var nk = normName(name);
+    if (!nk) return '';
+    return nk + '|' + extractChannelDigits(name);
+  }
+
   function rebuildCombinedLiveChannels() {
     var combined = [];
     var seen = {};
-    var i, ch;
+    var usedStremio = {};
+    var stremioMap = {};
+    var i, ch, stCh, key;
+
+    // Index non-adult Stremio TV channels (prioritizing BACKUP_STREMIO_MANIFEST)
+    for (i = 0; i < state.stremioTvChannels.length; i++) {
+      stCh = state.stremioTvChannels[i];
+      if (!stCh || !stCh.url || stCh.isAdult) continue;
+      key = stremioMatchKey(stCh.name);
+      if (!key) continue;
+      if (!stremioMap[key] || (stCh.stremioAddonUrl === BACKUP_STREMIO_MANIFEST && stremioMap[key].stremioAddonUrl !== BACKUP_STREMIO_MANIFEST)) {
+        stremioMap[key] = stCh;
+      }
+    }
+
+    // Stage A: replace PT/BR live channels from lista.m3u with matching Stremio streams (keeping M3U as fallback)
     for (i = 0; i < state.m3uLiveChannels.length; i++) {
       ch = state.m3uLiveChannels[i];
-      if (!ch || !ch.url || seen[ch.url]) continue;
-      seen[ch.url] = 1;
-      combined.push(ch);
+      if (!ch || !ch.url) continue;
+      var matchedSt = null;
+      if (!ch.isAdult && !ch.isRadio && isBrazilianOrPtLiveChannel(ch)) {
+        key = stremioMatchKey(ch.name);
+        if (key && stremioMap[key] && !usedStremio[stremioMap[key].url]) {
+          matchedSt = stremioMap[key];
+        }
+      }
+      if (matchedSt) {
+        usedStremio[matchedSt.url] = 1;
+        var mergedCh = {
+          num: ch.num,
+          numStr: ch.numStr || String(ch.num),
+          chno: ch.chno || String(ch.num),
+          id: ch.id,
+          name: ch.name,
+          nameLower: ch.nameLower || String(ch.name || '').toLowerCase(),
+          url: matchedSt.url,
+          fallbackM3uUrl: ch.url,
+          logo: ch.logo || matchedSt.logo || '',
+          group: ch.group,
+          groupLower: ch.groupLower || String(ch.group || '').toLowerCase(),
+          tvgId: ch.tvgId || '',
+          isRadio: false,
+          isSky: !!ch.isSky,
+          isAdult: false,
+          isPt: true,
+          isTrans: !!ch.isTrans,
+          brandIds: mergeBrandIdLists(ch.brandIds, matchedSt.brandIds),
+          isStremioTv: true,
+          stremioType: matchedSt.stremioType,
+          stremioId: matchedSt.stremioId,
+          stremioAddonUrl: matchedSt.stremioAddonUrl,
+          stremioAddonName: matchedSt.stremioAddonName,
+          directStreamUrl: matchedSt.directStreamUrl || ''
+        };
+        if (!seen[mergedCh.url]) {
+          seen[mergedCh.url] = 1;
+          combined.push(mergedCh);
+        }
+      } else {
+        if (seen[ch.url]) continue;
+        seen[ch.url] = 1;
+        combined.push(ch);
+      }
     }
+
+    // Stage B: insert ALL remaining Stremio TV channels (including Telecine & missing PT channels; +18 stays isolated)
     for (i = 0; i < state.stremioTvChannels.length; i++) {
-      ch = state.stremioTvChannels[i];
-      if (!ch || !ch.url || seen[ch.url]) continue;
-      seen[ch.url] = 1;
-      combined.push(ch);
+      stCh = state.stremioTvChannels[i];
+      if (!stCh || !stCh.url || usedStremio[stCh.url] || seen[stCh.url]) continue;
+      seen[stCh.url] = 1;
+      var tcMeta = !stCh.isAdult ? TELECINE_SLOT_META[normName(stCh.name)] : null;
+      if (tcMeta) {
+        stCh = {
+          num: tcMeta.num,
+          numStr: tcMeta.chno,
+          chno: tcMeta.chno,
+          id: stCh.id,
+          name: stCh.name,
+          nameLower: stCh.nameLower || String(stCh.name || '').toLowerCase(),
+          url: stCh.url,
+          logo: stCh.logo || TELECINE_LOGO,
+          group: '06 FILMES',
+          groupLower: '06 filmes',
+          tvgId: tcMeta.tvgId,
+          isRadio: false,
+          isSky: true,
+          isAdult: false,
+          isPt: true,
+          isTrans: false,
+          brandIds: mergeBrandIdLists(stCh.brandIds, ['TELECINE']),
+          isStremioTv: true,
+          stremioType: stCh.stremioType,
+          stremioId: stCh.stremioId,
+          stremioAddonUrl: stCh.stremioAddonUrl,
+          stremioAddonName: stCh.stremioAddonName,
+          directStreamUrl: stCh.directStreamUrl || ''
+        };
+      }
+      combined.push(stCh);
     }
+
+    // Stage C: keep TELECINE_PENDING_SLOTS only for Telecine channels not yet provided by M3U or Stremio
     var s, j, slot, hasReal;
     for (s = 0; s < TELECINE_PENDING_SLOTS.length; s++) {
       slot = TELECINE_PENDING_SLOTS[s];
@@ -1055,6 +1218,7 @@
         combined.push(slot);
       }
     }
+
     state.liveChannels = combined;
     invalidateLiveCaches();
     recomputeEpgMatchedCount();
@@ -1084,7 +1248,8 @@
     for (var i = 0; i < addons.length; i++) {
       var a = addons[i];
       if (!a || a.enabled === false || !a.url) continue;
-      var needsFetch = !!a.needsManifestFetch || ((!a.catalogs || a.catalogs.length === 0) && a.url === BACKUP_STREMIO_MANIFEST);
+      var isBackupSrv = (a.url === BACKUP_STREMIO_MANIFEST);
+      var needsFetch = !!a.needsManifestFetch || ((!a.catalogs || a.catalogs.length === 0) && isBackupSrv) || (!state.backupManifestRefreshed && isBackupSrv);
       if (needsFetch) pending.push(a);
     }
     if (pending.length === 0) {
@@ -1096,6 +1261,7 @@
     function tick() {
       done++;
       if (done >= pending.length) {
+        state.backupManifestRefreshed = true;
         if (updatedAny) savePrefs();
         if (onDone) onDone();
       }
@@ -1124,9 +1290,29 @@
   }
 
   function runSyncStremioTvCatalogs() {
-    var addons = state.prefs.nuvioAddons || [];
+    var addons = (state.prefs.nuvioAddons || []).slice();
+    // Prioritize BACKUP_STREMIO_MANIFEST first
+    addons.sort(function (a, b) {
+      var ab = (a && a.url === BACKUP_STREMIO_MANIFEST) ? 0 : 1;
+      var bb = (b && b.url === BACKUP_STREMIO_MANIFEST) ? 0 : 1;
+      return ab - bb;
+    });
+
     var jobs = [];
+    var seenJobUrls = {};
+    var MAX_INITIAL_JOBS = 48;
+    var MAX_TOTAL_JOBS = 80;
     var tvTypeMap = { tv: 1, channel: 1, channels: 1, live: 1, iptv: 1, adult: 1, xxx: 1 };
+    var tvMetaRe = /(tv|live|iptv|canal|canais|channel|brasil|brazil|portug|\bpt\b|\bbr\b|telecine|filmes|esport|infantil|\+18|adult|xxx)/i;
+    var priorityGenreRe = /(brasil|brazil|portug|\bpt\b|\bbr\b|telecine|filme|hbo|esport|sport|infantil|kids|notic|news|doc|variedad|abert|adult|\+18|xxx|all|todos)/i;
+    var ptDetectRe = /(brasil|brazil|\bpt\b|\bbr\b|portugu|telecine|globo|record|sbt|band|redetv|cultura|sportv|premiere|combate|gnt|multishow|gloob|megapix|canal\s*brasil|jovem\s*pan|globonews|bandnews|rede\s*vida|cancao\s*nova|aparecida|tv\s*brasil|futura|agro|rural|boi|dublado|nacional|legenda|portugal|rtp|sic|tvi)/i;
+
+    function pushJob(job) {
+      if (jobs.length >= MAX_INITIAL_JOBS || seenJobUrls[job.url]) return;
+      seenJobUrls[job.url] = 1;
+      jobs.push(job);
+    }
+
     for (var i = 0; i < addons.length; i++) {
       var a = addons[i];
       if (!a || a.enabled === false) continue;
@@ -1139,18 +1325,68 @@
         if (!cat || !cat.id || !cat.type) continue;
         var ctLow = String(cat.type).toLowerCase();
         var metaText = String(cat.id || '') + ' ' + String(cat.name || '');
-        var isTvCat = !!tvTypeMap[ctLow] || /(tv|live|iptv|canal|channel|\+18|adult|xxx)/i.test(metaText) || (isBackupSrv && ctLow !== 'movie' && ctLow !== 'series');
+        var isTvCat = !!tvTypeMap[ctLow] || tvMetaRe.test(metaText) || (isBackupSrv && ctLow !== 'movie' && ctLow !== 'series');
         if (!isTvCat) continue;
-        if (jobs.length >= 12) break;
-        jobs.push({
-          addon: a,
-          type: cat.type,
-          catId: cat.id,
-          catName: cat.name || a.name || 'Stremio TV',
-          url: base + '/catalog/' + encodeURIComponent(cat.type) + '/' + encodeURIComponent(cat.id) + '.json'
-        });
+
+        var extras = Array.isArray(cat.extra) ? cat.extra : [];
+        var genreExtra = null;
+        var supportsSkip = false;
+        for (var ex = 0; ex < extras.length; ex++) {
+          var eo = extras[ex];
+          if (!eo || !eo.name) continue;
+          if (eo.name === 'genre' && Array.isArray(eo.options) && eo.options.length > 0) genreExtra = eo;
+          if (eo.name === 'skip') supportsSkip = true;
+        }
+
+        var catBaseUrl = base + '/catalog/' + encodeURIComponent(cat.type) + '/' + encodeURIComponent(cat.id);
+        var genreRequired = !!(genreExtra && genreExtra.isRequired);
+
+        if (!genreRequired) {
+          pushJob({
+            addon: a,
+            type: cat.type,
+            catId: cat.id,
+            catName: cat.name || a.name || 'Stremio TV',
+            genre: '',
+            page: 0,
+            supportsSkip: supportsSkip,
+            catBaseUrl: catBaseUrl,
+            url: catBaseUrl + '.json'
+          });
+        }
+
+        if (genreExtra) {
+          var chosenOpts = [];
+          var gOpts = genreExtra.options;
+          var oi;
+          for (oi = 0; oi < gOpts.length && chosenOpts.length < 24; oi++) {
+            if (gOpts[oi] && priorityGenreRe.test(String(gOpts[oi]))) {
+              chosenOpts.push(String(gOpts[oi]));
+            }
+          }
+          if (genreRequired && chosenOpts.length === 0) {
+            for (oi = 0; oi < gOpts.length && chosenOpts.length < 24; oi++) {
+              if (gOpts[oi]) chosenOpts.push(String(gOpts[oi]));
+            }
+          }
+          for (oi = 0; oi < chosenOpts.length; oi++) {
+            var optStr = chosenOpts[oi];
+            pushJob({
+              addon: a,
+              type: cat.type,
+              catId: cat.id,
+              catName: (cat.name || a.name || 'Stremio TV') + ' - ' + optStr,
+              genre: optStr,
+              page: 0,
+              supportsSkip: supportsSkip,
+              catBaseUrl: catBaseUrl,
+              url: catBaseUrl + '/genre=' + encodeURIComponent(optStr) + '.json'
+            });
+          }
+        }
+        if (jobs.length >= MAX_INITIAL_JOBS) break;
       }
-      if (jobs.length >= 12) break;
+      if (jobs.length >= MAX_INITIAL_JOBS) break;
     }
 
     if (jobs.length === 0) {
@@ -1163,13 +1399,13 @@
 
     var collected = [];
     var seenIds = {};
-    var done = 0, nextIdx = 0, active = 0, MAX_CONC = 2;
+    var done = 0, nextIdx = 0, active = 0, MAX_CONC = 3;
     var seqNum = 90001;
 
     function finishJob() {
       done++;
       active--;
-      if (done >= jobs.length) {
+      if (done >= jobs.length && active === 0) {
         state.stremioTvChannels = collected;
         rebuildCombinedLiveChannels();
         return;
@@ -1196,7 +1432,25 @@
                 var mLogo = meta.logo || meta.poster || meta.background || '';
                 var mGrp = 'STREMIO: ' + job.catName;
                 var chNum = seqNum++;
-                var isPtCh = /(brasil|brazil|\bpt\b|\bbr\b|portugu)/i.test(mGrp + ' ' + mName);
+                var isPtCh = ptDetectRe.test(mGrp + ' ' + mName + ' ' + String(job.genre || '') + ' ' + String(job.addon.name || ''));
+
+                var inlineUrls = [];
+                if (meta.url && /^https?:\/\//i.test(String(meta.url))) {
+                  inlineUrls.push(String(meta.url));
+                }
+                if (Array.isArray(meta.streams)) {
+                  for (var ms = 0; ms < meta.streams.length; ms++) {
+                    var mst = meta.streams[ms];
+                    if (mst && mst.url && /^https?:\/\//i.test(String(mst.url))) {
+                      if (inlineUrls.indexOf(String(mst.url)) < 0) inlineUrls.push(String(mst.url));
+                    }
+                  }
+                }
+                if (inlineUrls.length > 0) {
+                  state.stremioTvAltStreams[fakeUrl] = inlineUrls;
+                  state.stremioTvCache[fakeUrl] = inlineUrls[0];
+                }
+
                 collected.push(classifyLiveChannel({
                   num: chNum,
                   numStr: String(chNum),
@@ -1204,6 +1458,7 @@
                   name: mName,
                   nameLower: mName.toLowerCase(),
                   url: fakeUrl,
+                  directStreamUrl: inlineUrls.length > 0 ? inlineUrls[0] : '',
                   logo: mLogo,
                   group: mGrp,
                   groupLower: mGrp.toLowerCase(),
@@ -1219,6 +1474,29 @@
                   stremioAddonName: job.addon.name || job.addon.id
                 }));
               }
+
+              // Auto-paginate up to 3 pages (skip=100, skip=200) if response returned >= 80 items
+              if (metas.length >= 80 && job.page < 2 && jobs.length < MAX_TOTAL_JOBS) {
+                var nextSkip = (job.page + 1) * 100;
+                var nextExtra = job.genre
+                  ? ('/genre=' + encodeURIComponent(job.genre) + '&skip=' + nextSkip + '.json')
+                  : ('/skip=' + nextSkip + '.json');
+                var nextUrl = job.catBaseUrl + nextExtra;
+                if (!seenJobUrls[nextUrl]) {
+                  seenJobUrls[nextUrl] = 1;
+                  jobs.push({
+                    addon: job.addon,
+                    type: job.type,
+                    catId: job.catId,
+                    catName: job.catName,
+                    genre: job.genre,
+                    page: job.page + 1,
+                    supportsSkip: job.supportsSkip,
+                    catBaseUrl: job.catBaseUrl,
+                    url: nextUrl
+                  });
+                }
+              }
             } catch (e) {}
             finishJob();
           }, finishJob);
@@ -1230,6 +1508,11 @@
 
   function resolveStremioTvStream(ch, onResolved) {
     if (!ch || !ch.isStremioTv) { onResolved(null); return; }
+    if (ch.directStreamUrl && /^https?:\/\//i.test(ch.directStreamUrl)) {
+      state.stremioTvCache[ch.url] = ch.directStreamUrl;
+      onResolved(ch.directStreamUrl);
+      return;
+    }
     if (state.stremioTvCache[ch.url]) { onResolved(state.stremioTvCache[ch.url]); return; }
     var base = addonBaseUrl(ch.stremioAddonUrl);
     var sUrl = base + '/stream/' + encodeURIComponent(ch.stremioType || 'tv') + '/' + encodeURIComponent(ch.stremioId || '') + '.json';
@@ -1238,22 +1521,22 @@
       try {
         var data = JSON.parse(txt);
         var list = (data && Array.isArray(data.streams)) ? data.streams : [];
-        var resolved = null;
+        var validUrls = [];
         for (var i = 0; i < list.length; i++) {
           var st = list[i];
           if (!st) continue;
           if (st.url && /^https?:\/\//i.test(st.url)) {
-            resolved = st.url;
-            break;
-          }
-          if (!resolved && st.infoHash && serverBase && /^https?:\/\//i.test(serverBase)) {
+            if (validUrls.indexOf(st.url) < 0) validUrls.push(st.url);
+          } else if (st.infoHash && serverBase && /^https?:\/\//i.test(serverBase)) {
             var fIdx = (typeof st.fileIdx === 'number' && st.fileIdx >= 0) ? st.fileIdx : 0;
-            resolved = serverBase + '/' + encodeURIComponent(st.infoHash) + '/' + fIdx;
+            var tUrl = serverBase + '/' + encodeURIComponent(st.infoHash) + '/' + fIdx;
+            if (validUrls.indexOf(tUrl) < 0) validUrls.push(tUrl);
           }
         }
-        if (resolved) {
-          state.stremioTvCache[ch.url] = resolved;
-          onResolved(resolved);
+        if (validUrls.length > 0) {
+          state.stremioTvAltStreams[ch.url] = validUrls;
+          state.stremioTvCache[ch.url] = validUrls[0];
+          onResolved(validUrls[0]);
           return;
         }
       } catch (e) {}
@@ -1824,7 +2107,42 @@
   function findNextLiveBackup(primaryCh, triedUrls) {
     if (!primaryCh) return null;
     var i, cand;
-    // Priority 1: if playing M3U primary, look in Stremio backup addon channels first
+    // Priority 0: additional streams returned by the same Stremio addon item
+    if (primaryCh.isStremioTv && state.stremioTvAltStreams && state.stremioTvAltStreams[primaryCh.url]) {
+      var altList = state.stremioTvAltStreams[primaryCh.url];
+      for (i = 0; i < altList.length; i++) {
+        var altUrl = altList[i];
+        if (!altUrl || triedUrls[altUrl]) continue;
+        return {
+          id: 'st-alt-' + primaryCh.id + '-' + i,
+          num: primaryCh.num,
+          name: primaryCh.name,
+          url: altUrl,
+          logo: primaryCh.logo,
+          group: primaryCh.group,
+          tvgId: primaryCh.tvgId,
+          isRadio: !!primaryCh.isRadio,
+          isAdult: !!primaryCh.isAdult,
+          isStremioTv: true
+        };
+      }
+    }
+    // Priority 1: original lista.m3u reserve URL when channel was upgraded to Stremio primary
+    if (primaryCh.fallbackM3uUrl && !triedUrls[primaryCh.fallbackM3uUrl]) {
+      return {
+        id: 'm3u-fb-' + primaryCh.id,
+        num: primaryCh.num,
+        name: primaryCh.name,
+        url: primaryCh.fallbackM3uUrl,
+        logo: primaryCh.logo,
+        group: primaryCh.group,
+        tvgId: primaryCh.tvgId,
+        isRadio: !!primaryCh.isRadio,
+        isAdult: !!primaryCh.isAdult,
+        isBackupMirror: true
+      };
+    }
+    // Priority 2: if playing M3U primary, look in Stremio backup addon channels first
     if (!primaryCh.isStremioTv && state.stremioTvChannels && state.stremioTvChannels.length) {
       for (i = 0; i < state.stremioTvChannels.length; i++) {
         cand = state.stremioTvChannels[i];
@@ -4189,7 +4507,7 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.15.1 · Android TV' : '3.15.1 · Samsung Tizen') + '</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.16.0 · Android TV' : '3.16.0 · Samsung Tizen') + '</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Biblioteca Nuvio &amp; Stremio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +

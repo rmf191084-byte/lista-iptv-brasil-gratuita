@@ -1580,8 +1580,28 @@
     if (backupTvCatalogCache && backupTvCatalogCache.length) return backupTvCatalogCache;
     await bootstrapPendingAddons();
     const out = [];
-    const tvTypeMap = { tv: 1, channel: 1, channels: 1, live: 1, iptv: 1 };
-    for (const a of cfg.addons) {
+    const seenIds = new Set();
+    const tvTypeMap = { tv: 1, channel: 1, channels: 1, live: 1, iptv: 1, adult: 1, xxx: 1 };
+    const tvMetaRe = /(tv|live|iptv|canal|canais|channel|brasil|brazil|portug|\bpt\b|\bbr\b|telecine|filmes|esport|infantil|\+18|adult|xxx)/i;
+    const priorityGenreRe = /(brasil|brazil|portug|\bpt\b|\bbr\b|telecine|filme|hbo|esport|sport|infantil|kids|notic|news|doc|variedad|abert|adult|\+18|xxx|all|todos)/i;
+    const adultRe = /(\+18|adult|xxx|porn|sex|erotic|playboy|sexy|venus|penthouse|redlight|brazzers|hustler|vivid|xvideos|xnxx|onlyfans|hentai)/i;
+    const ptDetectRe = /(brasil|brazil|\bpt\b|\bbr\b|portugu|telecine|globo|record|sbt|band|redetv|cultura|sportv|premiere|combate|gnt|multishow|gloob|megapix|canal\s*brasil|jovem\s*pan|globonews|bandnews|rede\s*vida|cancao\s*nova|aparecida|tv\s*brasil|futura|agro|rural|boi|dublado|nacional|legenda|portugal|rtp|sic|tvi)/i;
+
+    const addons = cfg.addons.slice().sort((a, b) => {
+      const ab = a && a.url === BACKUP_STREMIO_MANIFEST ? 0 : 1;
+      const bb = b && b.url === BACKUP_STREMIO_MANIFEST ? 0 : 1;
+      return ab - bb;
+    });
+
+    const jobs = [];
+    const seenJobs = new Set();
+    const pushJob = (j) => {
+      if (jobs.length >= 40 || seenJobs.has(j.url)) return;
+      seenJobs.add(j.url);
+      jobs.push(j);
+    };
+
+    for (const a of addons) {
       if (!a || a.enabled === false || a.id === 'com.linvo.cinemeta' || a.id === 'org.stremio.opensubtitlesv3') continue;
       if (!Array.isArray(a.catalogs) || !a.catalogs.length) continue;
       const base = addonBaseUrl(a.url);
@@ -1590,22 +1610,115 @@
         if (!cat || !cat.id || !cat.type) continue;
         const ctLow = String(cat.type).toLowerCase();
         const txt = `${cat.id} ${cat.name || ''}`;
-        if (!tvTypeMap[ctLow] && !/(tv|live|iptv|canal|channel)/i.test(txt) && !(isBackupSrv && ctLow !== 'movie' && ctLow !== 'series')) continue;
-        try {
-          const r = await fetch(`${base}/catalog/${encodeURIComponent(cat.type)}/${encodeURIComponent(cat.id)}.json`);
-          if (!r.ok) continue;
-          const data = await r.json();
-          const metas = Array.isArray(data && data.metas) ? data.metas : [];
-          for (const m of metas) {
-            if (m && m.id && m.name) {
-              out.push({ addon: a, type: m.type || cat.type, id: String(m.id), name: String(m.name) });
+        if (!tvTypeMap[ctLow] && !tvMetaRe.test(txt) && !(isBackupSrv && ctLow !== 'movie' && ctLow !== 'series')) continue;
+
+        const extras = Array.isArray(cat.extra) ? cat.extra : [];
+        const genreExtra = extras.find((e) => e && e.name === 'genre' && Array.isArray(e.options) && e.options.length > 0);
+        const catBase = `${base}/catalog/${encodeURIComponent(cat.type)}/${encodeURIComponent(cat.id)}`;
+        const genreRequired = !!(genreExtra && genreExtra.isRequired);
+
+        if (!genreRequired) {
+          pushJob({ addon: a, type: cat.type, group: cat.name || a.name || 'Stremio TV', genre: '', catBase, url: `${catBase}.json` });
+        }
+        if (genreExtra) {
+          let chosen = genreExtra.options.filter((o) => o && priorityGenreRe.test(String(o))).slice(0, 18);
+          if (genreRequired && !chosen.length) chosen = genreExtra.options.filter(Boolean).slice(0, 18);
+          for (const opt of chosen) {
+            const optStr = String(opt);
+            pushJob({
+              addon: a,
+              type: cat.type,
+              group: `${cat.name || a.name || 'Stremio TV'} - ${optStr}`,
+              genre: optStr,
+              catBase,
+              url: `${catBase}/genre=${encodeURIComponent(optStr)}.json`,
+            });
+          }
+        }
+      }
+    }
+
+    const fetchPage = async (job, page = 0) => {
+      const url = page === 0
+        ? job.url
+        : `${job.catBase}/${job.genre ? `genre=${encodeURIComponent(job.genre)}&` : ''}skip=${page * 100}.json`;
+      try {
+        const r = await fetch(url);
+        if (!r.ok) return;
+        const data = await r.json();
+        const metas = Array.isArray(data && data.metas) ? data.metas : [];
+        for (const m of metas) {
+          if (!m || !m.id || !m.name) continue;
+          const mType = m.type || job.type;
+          const key = `stremio://${mType}/${m.id}`;
+          if (seenIds.has(key)) continue;
+          seenIds.add(key);
+          const mName = String(m.name).trim();
+          const inlineUrls = [];
+          if (m.url && /^https?:\/\//i.test(String(m.url))) inlineUrls.push(String(m.url));
+          if (Array.isArray(m.streams)) {
+            for (const mst of m.streams) {
+              if (mst && mst.url && /^https?:\/\//i.test(String(mst.url)) && !inlineUrls.includes(String(mst.url))) {
+                inlineUrls.push(String(mst.url));
+              }
             }
           }
-        } catch (_) {}
-      }
+          const isAdult = adultRe.test(`${job.group} ${mName} ${job.addon.name || ''}`);
+          const isPt = ptDetectRe.test(`${job.group} ${mName} ${job.genre || ''} ${job.addon.name || ''}`);
+          out.push({
+            addon: job.addon,
+            type: mType,
+            id: String(m.id),
+            name: mName,
+            logo: m.logo || m.poster || m.background || '',
+            group: job.group,
+            isAdult,
+            isPt,
+            directStreamUrl: inlineUrls[0] || '',
+            altUrls: inlineUrls,
+          });
+        }
+        if (metas.length >= 80 && page < 1) {
+          await fetchPage(job, page + 1);
+        }
+      } catch (_) {}
+    };
+
+    const BATCH = 4;
+    for (let i = 0; i < jobs.length; i += BATCH) {
+      await Promise.all(jobs.slice(i, i + BATCH).map((j) => fetchPage(j, 0)));
     }
     backupTvCatalogCache = out;
     return out;
+  }
+
+  async function resolveStremioTvItem(item) {
+    if (!item) return null;
+    if (item.directStreamUrl && /^https?:\/\//i.test(item.directStreamUrl)) {
+      return { url: item.directStreamUrl, altUrls: item.altUrls || [item.directStreamUrl], addonName: (item.addon && item.addon.name) || 'Backup Stremio' };
+    }
+    try {
+      const base = addonBaseUrl(item.addonUrl || (item.addon && item.addon.url) || BACKUP_STREMIO_MANIFEST);
+      const r = await fetch(`${base}/stream/${encodeURIComponent(item.type || 'tv')}/${encodeURIComponent(item.id || '')}.json`);
+      if (!r.ok) return null;
+      const data = await r.json();
+      const streams = Array.isArray(data && data.streams) ? data.streams : [];
+      const srv = String(cfg.stremioServerUrl || '').trim().replace(/\/+$/, '');
+      const validUrls = [];
+      for (const st of streams) {
+        if (st && st.url && /^https?:\/\//i.test(st.url) && !validUrls.includes(st.url)) {
+          validUrls.push(st.url);
+        } else if (st && st.infoHash && srv && /^https?:\/\//i.test(srv)) {
+          const fIdx = typeof st.fileIdx === 'number' && st.fileIdx >= 0 ? st.fileIdx : 0;
+          const tUrl = `${srv}/${encodeURIComponent(st.infoHash)}/${fIdx}`;
+          if (!validUrls.includes(tUrl)) validUrls.push(tUrl);
+        }
+      }
+      if (validUrls.length) {
+        return { url: validUrls[0], altUrls: validUrls, addonName: item.addonName || (item.addon && item.addon.name) || 'Backup Stremio' };
+      }
+    } catch (_) {}
+    return null;
   }
 
   async function resolveBackupChannelStream(channelName) {
@@ -1614,27 +1727,14 @@
     if (!targetNorm) return null;
     const list = await loadBackupTvCatalogs();
     const hit = list.find((item) => {
+      if (item.isAdult) return false;
       const n2 = backupNormName(item.name);
       if (!n2 || backupDigits(item.name) !== targetDig) return false;
       return n2 === targetNorm || (targetNorm.length >= 4 && n2.length >= 4 && (n2.startsWith(targetNorm) || targetNorm.startsWith(n2)));
     });
     if (!hit) return null;
-    try {
-      const base = addonBaseUrl(hit.addon.url);
-      const r = await fetch(`${base}/stream/${encodeURIComponent(hit.type)}/${encodeURIComponent(hit.id)}.json`);
-      if (!r.ok) return null;
-      const data = await r.json();
-      const streams = Array.isArray(data && data.streams) ? data.streams : [];
-      const srv = String(cfg.stremioServerUrl || '').trim().replace(/\/+$/, '');
-      for (const st of streams) {
-        if (st && st.url && /^https?:\/\//i.test(st.url)) return { url: st.url, addonName: hit.addon.name || 'Link 2 Backup' };
-        if (st && st.infoHash && srv && /^https?:\/\//i.test(srv)) {
-          const fIdx = typeof st.fileIdx === 'number' && st.fileIdx >= 0 ? st.fileIdx : 0;
-          return { url: `${srv}/${encodeURIComponent(st.infoHash)}/${fIdx}`, addonName: hit.addon.name || 'Link 2 Backup' };
-        }
-      }
-    } catch (_) {}
-    return null;
+    const resolved = await resolveStremioTvItem(hit);
+    return resolved ? { url: resolved.url, addonName: resolved.addonName } : null;
   }
 
   window.RMFNuvio = {
@@ -1674,6 +1774,8 @@
     fetchStreams,
     fetchSubtitles,
     resolveBackupChannelStream,
+    getStremioTvCatalogs: loadBackupTvCatalogs,
+    resolveStremioTvItem,
   };
 
   function boot() {

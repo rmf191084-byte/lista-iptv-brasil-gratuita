@@ -390,6 +390,11 @@
     const out = [state.header];
     for (const ch of list) {
       if (ch.active === false) continue;
+      const rawUrl = String(ch.url || '').trim();
+      const emitUrl = (rawUrl.startsWith('stremio://') || ch.isStremioRuntime)
+        ? String(ch.fallbackM3uUrl || '').trim()
+        : rawUrl;
+      if (!emitUrl || emitUrl.startsWith('stremio://')) continue;
       const cleanName = ch.name.replace(/[\r\n]+/g, ' ').replace(/,/g, ' -').replace(/"/g, '').trim();
       const cleanLogo = (ch.logo || '').replace(/"/g, '').trim();
       const cleanGrp = (ch.group || '02 PORTUGUES').replace(/"/g, '').trim();
@@ -403,7 +408,7 @@
       if (ch.isVod) attrs.push(`tvg-name="${cleanName}"`);
       attrs.push(`group-title="${cleanGrp}"`);
       out.push(`#EXTINF:-1 ${attrs.join(' ')},${cleanName}`);
-      out.push(ch.url.trim());
+      out.push(emitUrl);
     }
     return out.join('\n') + '\n';
   }
@@ -771,9 +776,110 @@
       $('epgStatusBadge').textContent = epgCountHint ? `${epgCountHint} canais com guia EPG` : 'Pronto · carrega sob demanda';
       // Render only the active view on boot for instant startup
       switchView(state.activeView || 'home');
+      setTimeout(syncWebStremioTvChannels, 600);
     } catch (err) {
       toast(`Erro ao carregar dados: ${err.message}`, 'err');
     }
+  }
+
+  async function syncWebStremioTvChannels() {
+    if (!window.RMFNuvio || !window.RMFNuvio.getStremioTvCatalogs) return;
+    try {
+      const items = await window.RMFNuvio.getStremioTvCatalogs();
+      if (!Array.isArray(items) || !items.length) return;
+      const normKey = (s) => {
+        let str = String(s || '').toLowerCase();
+        try { if (str.normalize) str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (_) {}
+        str = str.replace(/\[[^\]]*\]|\([^)]*\)/g, ' ');
+        str = str.replace(/\b(fhd|uhd|hd|sd|4k|1080p|720p|hevc|h265|br|brasil|brazil|tv|ao vivo|live|plus)\b/gi, ' ');
+        const nk = str.replace(/[^a-z0-9]+/g, '');
+        const dig = (String(s || '').replace(/\b(4k|8k|1080p|720p|480p|576i|h265|h264|fhd|uhd|hd|sd|24\/7)\b/gi, ' ').match(/\d+/g) || []).join('');
+        return nk ? `${nk}|${dig}` : '';
+      };
+      const tcMeta = {
+        'telecinepremium': { chno: '501', tvgId: 'TelecinePremium.br', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Telecine_logo.svg/512px-Telecine_logo.svg.png' },
+        'telecinetouch': { chno: '503', tvgId: 'TelecineTouch.br', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Telecine_logo.svg/512px-Telecine_logo.svg.png' },
+        'telecinefun': { chno: '504', tvgId: 'TelecineFun.br', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Telecine_logo.svg/512px-Telecine_logo.svg.png' },
+        'telecinepipoca': { chno: '505', tvgId: 'TelecinePipoca.br', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Telecine_logo.svg/512px-Telecine_logo.svg.png' },
+      };
+      const isPtOrBrChannel = (ch) => {
+        const txt = `${ch.group || ''} ${ch.name || ''}`;
+        if (/(brasil|brazil|portugu|\bpt\b|\bbr\b|tv\s*aberta|telecine|hbo|globo|record|sbt|band|redetv|cultura|sportv|espn|premiere|combate|gnt|multishow|gloob|discovery|history|tnt|space|cinemax|warner|sony|axn|universal|star\s*channel|amc|megapix|canal\s*brasil|jovem\s*pan|cnn\s*brasil)/i.test(txt)) return true;
+        return false;
+      };
+
+      const stMap = new Map();
+      state.stremioTvIndex = {};
+      for (const item of items) {
+        if (!item || item.isAdult || !item.id || !item.name) continue;
+        const fakeUrl = `stremio://${item.type || 'tv'}/${item.id}`;
+        state.stremioTvIndex[fakeUrl] = item;
+        const k = normKey(item.name);
+        if (!k) continue;
+        const prev = stMap.get(k);
+        const isBackup = item.addon && item.addon.url === 'https://79-182-27-188.sslip.io/manifest.json';
+        if (!prev || (isBackup && !(prev.addon && prev.addon.url === 'https://79-182-27-188.sslip.io/manifest.json'))) {
+          stMap.set(k, item);
+        }
+      }
+
+      const usedUrls = new Set();
+      let replacedCount = 0;
+      let addedCount = 0;
+
+      // Replace existing PT/BR channels with Stremio stream (saving original URL as fallbackM3uUrl)
+      for (const ch of state.channels) {
+        if (!ch || ch.isRadio || ch.isVod || ch.isStremioRuntime) continue;
+        if (!isPtOrBrChannel(ch)) continue;
+        const k = normKey(ch.name);
+        const hit = k ? stMap.get(k) : null;
+        if (!hit) continue;
+        const fakeUrl = `stremio://${hit.type || 'tv'}/${hit.id}`;
+        if (usedUrls.has(fakeUrl)) continue;
+        usedUrls.add(fakeUrl);
+        if (!ch.fallbackM3uUrl && ch.url && !String(ch.url).startsWith('stremio://')) {
+          ch.fallbackM3uUrl = ch.url;
+        }
+        ch.url = fakeUrl;
+        ch.isStremioRuntime = true;
+        ch.stremioItem = hit;
+        if (!ch.logo && hit.logo) ch.logo = hit.logo;
+        replacedCount++;
+      }
+
+      // Insert missing non-adult channels (incl. Telecine Premium/Touch/Fun/Pipoca)
+      let seq = 90001;
+      for (const item of items) {
+        if (!item || item.isAdult || !item.id || !item.name) continue;
+        const fakeUrl = `stremio://${item.type || 'tv'}/${item.id}`;
+        if (usedUrls.has(fakeUrl)) continue;
+        usedUrls.add(fakeUrl);
+        const k = normKey(item.name);
+        const nOnly = k.split('|')[0] || '';
+        const tc = tcMeta[nOnly] || null;
+        state.channels.push({
+          id: `st-web-${seq++}`,
+          name: item.name,
+          url: fakeUrl,
+          group: tc ? '06 FILMES' : (item.group || 'STREMIO TV'),
+          mainCategory: tc ? 'FILMES' : (item.isPt ? 'TV ABERTA BRASIL' : 'STREMIO TV'),
+          tvgId: tc ? tc.tvgId : '',
+          chno: tc ? tc.chno : '',
+          logo: item.logo || (tc ? tc.logo : ''),
+          isRadio: false,
+          active: true,
+          isStremioRuntime: true,
+          stremioItem: item,
+        });
+        addedCount++;
+      }
+
+      if (replacedCount || addedCount) {
+        populateCategoryNavs();
+        updateStats();
+        if (state.activeView === 'channels') renderChannels();
+      }
+    } catch (_) {}
   }
 
   // =========================================================
@@ -2505,6 +2611,10 @@
     const baseTvg = ch.tvgId ? String(ch.tvgId).toLowerCase().split('@')[0] : '';
     const out = [{ url: ch.url, addonName: ch.group || 'Link 1 (Principal)' }];
     const seen = new Set([ch.url]);
+    if (ch.fallbackM3uUrl && !seen.has(ch.fallbackM3uUrl)) {
+      seen.add(ch.fallbackM3uUrl);
+      out.push({ url: ch.fallbackM3uUrl, addonName: 'Link 2 (Reserva lista.m3u)' });
+    }
     if (state.backupMirrors && !ch.isAdult) {
       const bm = state.backupMirrors;
       const pools = [];
@@ -3331,7 +3441,7 @@
 
     const tryNextStreamFallback = (reasonMsg) => {
       const nextIdx = (state.webStreamFallbackIdx || 0) + 1;
-      if (state.webStreamFallbacks && nextIdx < state.webStreamFallbacks.length && nextIdx <= 3) {
+      if (state.webStreamFallbacks && nextIdx < state.webStreamFallbacks.length && nextIdx <= 5) {
         const nextSt = state.webStreamFallbacks[nextIdx];
         if (nextSt && nextSt.url && nextSt.url !== url) {
           toast('Testando próxima fonte disponível...', 'ok');
@@ -3382,6 +3492,50 @@
       showPlaybackNotice(reasonMsg);
       return false;
     };
+
+    if (String(url || '').startsWith('stremio://') && window.RMFNuvio && window.RMFNuvio.resolveStremioTvItem) {
+      const stItem = (state.stremioTvIndex && state.stremioTvIndex[url]) || null;
+      $('playerModal').classList.add('open');
+      $('playerSubtitle').textContent = 'Conectando ao Stremio...';
+      window.RMFNuvio.resolveStremioTvItem(stItem).then((resolved) => {
+        if (!state.currentPlaying || state.currentPlaying.url !== url) return;
+        if (resolved && resolved.url) {
+          const extras = (resolved.altUrls || []).slice(1).map((u, idx) => ({ url: u, addonName: `${resolved.addonName || 'Stremio'} #${idx + 2}` }));
+          const mergedFallbacks = [
+            { url: resolved.url, addonName: resolved.addonName || 'Stremio' },
+            ...extras,
+            ...(state.webStreamFallbacks || []).filter((f) => f && f.url && f.url !== url && f.url !== resolved.url),
+          ];
+          openPlayer({
+            title,
+            subtitle: resolved.addonName || subtitle,
+            url: resolved.url,
+            poster,
+            isRadio,
+            tvgId,
+            kind,
+            id,
+            seasonNum,
+            epNum,
+            nuvioKind,
+            nuvioStreamId,
+            embeddedSubs,
+            fallbackStreams: mergedFallbacks,
+            fallbackIdx: 0,
+          });
+        } else {
+          if (!tryNextStreamFallback('Canal Stremio sem sinal disponível no momento.')) {
+            showPlaybackNotice('Canal Stremio sem sinal disponível no momento.');
+          }
+        }
+      }).catch(() => {
+        if (!state.currentPlaying || state.currentPlaying.url !== url) return;
+        if (!tryNextStreamFallback('Falha ao conectar no addon Stremio.')) {
+          showPlaybackNotice('Falha ao conectar no addon Stremio.');
+        }
+      });
+      return;
+    }
 
     if (location.protocol === 'https:' && url.startsWith('http://')) {
       showPlaybackNotice('Este stream usa HTTP em página HTTPS. Navegadores bloqueiam conteúdo misto — para servidor local ZimaOS/Stremio use https:// na porta 12470, libere "Conteúdo inseguro" nas permissões do site, abra no RMF PLAY da Smart TV / VLC ou clique em "Abrir link direto ↗".');

@@ -3,12 +3,14 @@
   'use strict';
 
   var DEFAULT_NAME = 'RMF PLAY';
-  var DEFAULT_M3U = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u';
+  var DEFAULT_M3U_LITE = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista_tv_leve.m3u';
+  var DEFAULT_M3U_FULL = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/lista.m3u';
+  var DEFAULT_M3U = DEFAULT_M3U_LITE;
   var DEFAULT_CAT = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/catalog/catalog.json';
   var DEFAULT_EPG = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/epg.xml.gz';
   var DEFAULT_EPG_JSON = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/docs/data/epg_live.json';
   var FALLBACK_POSTER = 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Film_reel_icon.svg/512px-Film_reel_icon.svg.png';
-  var PAGE_SIZE = 40;
+  var PAGE_SIZE = 24;
 
   function normName(s) {
     var str = String(s || '').toLowerCase();
@@ -230,7 +232,7 @@
   function logoHtml(logo, name) {
     var ini = esc(initials(name));
     if (logo && /^https?:\/\//i.test(logo)) {
-      return '<div class="ch-logo-box"><img src="' + esc(logo) + '" alt="" onerror="this.style.display=\'none\';if(this.nextSibling)this.nextSibling.style.display=\'inline\';" /><span style="display:none;">' + ini + '</span></div>';
+      return '<div class="ch-logo-box"><img src="' + esc(logo) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\';if(this.nextSibling)this.nextSibling.style.display=\'inline\';" /><span style="display:none;">' + ini + '</span></div>';
     }
     return '<div class="ch-logo-box"><span>' + ini + '</span></div>';
   }
@@ -238,9 +240,22 @@
   var defaultPlaylists = [
     {
       id: 'rmf-default',
-      name: DEFAULT_NAME,
-      m3u: DEFAULT_M3U,
-      cat: DEFAULT_CAT,
+      name: 'RMF PLAY (TV Leve · SKY + Brasil)',
+      m3u: DEFAULT_M3U_LITE,
+      cat: '',
+      epg: DEFAULT_EPG,
+      type: 'm3u',
+      addedAt: todayIso(),
+      updatedAt: todayIso(),
+      liveCount: 0,
+      movieCount: 0,
+      seriesCount: 0
+    },
+    {
+      id: 'rmf-full',
+      name: 'RMF PLAY Completa (11.575 canais)',
+      m3u: DEFAULT_M3U_FULL,
+      cat: '',
       epg: DEFAULT_EPG,
       type: 'm3u',
       addedAt: todayIso(),
@@ -331,6 +346,12 @@
     nuvioStreamCache: {},
     nuvioSyncStatus: 'Aguardando sincronizacao...',
     nuvioLoading: false,
+    nuvioInitialized: false,
+    liveCacheRev: 0,
+    liveCatCache: null,
+    liveCatCacheRev: -1,
+    liveFilterKey: '',
+    epgMatchedCount: 0,
     movieSource: 'all',
     seriesSource: 'all',
     seriesGenre: '',
@@ -372,7 +393,7 @@
     prevView: 'home',
     addSrcMode: 'm3u',
     livePaneMode: 'channels', // 'channels' | 'categories'
-    liveGroup: 'ALL',
+    liveGroup: 'SKY_LINEUP',
     liveSort: 'default', // 'default' | 'az' | 'za'
     liveQuery: '',
     livePage: 1,
@@ -412,6 +433,29 @@
     state.playlists = defaultPlaylists.slice();
     state.activePlaylistId = state.playlists[0].id;
   }
+  if (lsGet('rmfplay_migrated_311', '') !== '1') {
+    var hasFullPl = false;
+    var migChanged = false;
+    for (var mpi = 0; mpi < state.playlists.length; mpi++) {
+      var mpl = state.playlists[mpi];
+      if (!mpl) continue;
+      if (mpl.id === 'rmf-default' && mpl.m3u === DEFAULT_M3U_FULL) {
+        mpl.m3u = DEFAULT_M3U_LITE;
+        mpl.name = 'RMF PLAY (TV Leve · SKY + Brasil)';
+        mpl.cat = '';
+        migChanged = true;
+      }
+      if (mpl.id === 'rmf-full') hasFullPl = true;
+    }
+    if (!hasFullPl) {
+      state.playlists.push(JSON.parse(JSON.stringify(defaultPlaylists[1])));
+      migChanged = true;
+    }
+    lsSet('rmfplay_migrated_311', '1');
+    if (migChanged) {
+      lsSet('rmfplay_playlists', JSON.stringify(state.playlists));
+    }
+  }
   if (!state.prefs.hiddenCats || typeof state.prefs.hiddenCats !== 'object') state.prefs.hiddenCats = {};
   if (!state.prefs.mdbProviders || typeof state.prefs.mdbProviders !== 'object') {
     state.prefs.mdbProviders = { imdb: true, tomatoes: true, popcorn: true, metacritic: true, metacriticuser: true, trakt: true, letterboxd: true, tmdb: true };
@@ -443,12 +487,19 @@
   if (!Array.isArray(state.prefs.customCats)) state.prefs.customCats = [];
   if (!Array.isArray(state.customVideos)) state.customVideos = [];
 
+  function invalidateLiveCaches() {
+    state.liveCacheRev++;
+    state.liveCatCache = null;
+    state.liveCatCacheRev = -1;
+    state.liveFilterKey = '';
+  }
+
   function savePlaylists() { lsSet('rmfplay_playlists', JSON.stringify(state.playlists)); lsSet('rmfplay_active_pl', state.activePlaylistId); }
   function saveVideos() { lsSet('rmfplay_videos', JSON.stringify(state.customVideos)); }
-  function savePrefs() { lsSet('rmfplay_prefs', JSON.stringify(state.prefs)); }
-  function saveFavs() { lsSet('rmfplay_favs', JSON.stringify(state.favorites)); }
+  function savePrefs() { invalidateLiveCaches(); lsSet('rmfplay_prefs', JSON.stringify(state.prefs)); }
+  function saveFavs() { invalidateLiveCaches(); lsSet('rmfplay_favs', JSON.stringify(state.favorites)); }
   function saveProgress() { lsSet('rmfplay_prog', JSON.stringify(state.progress)); }
-  function saveCcDetected() { lsSet('rmfplay_cc_urls', JSON.stringify(state.ccDetectedUrls)); }
+  function saveCcDetected() { invalidateLiveCaches(); lsSet('rmfplay_cc_urls', JSON.stringify(state.ccDetectedUrls)); }
 
   function getActivePlaylist() {
     for (var i = 0; i < state.playlists.length; i++) {
@@ -595,15 +646,29 @@
           } else {
             var mChno = line.match(/tvg-chno="([^"]*)"/);
             var chnoNum = mChno ? parseInt(mChno[1], 10) : 0;
+            var finalNum = chnoNum > 0 ? chnoNum : (live.length + 1);
+            var isPtCh = (grpUp.indexOf('03 ESPANHOL') < 0 && grpUp.indexOf('04 INGLES') < 0 &&
+              /(01\s*PARA|02\s*TV\s*ABERTA|02\s*PORTUGUES|14\s*RADIOS\s*PARA|15\s*RADIOS\s*BRASIL|\bBRASIL\b|\bPORTUGUES\b|\bPORTUGUESE\b|\bPT[-_\s]?BR\b|\bPT\b)/.test(grpUp + ' ' + name.toUpperCase()));
+            var isTransCh = (/jmp2\.uk\/(plu|stvp|rok)-/i.test(url) ||
+              /live-content\.xumo\.com/i.test(url) ||
+              /clusters\.pluto\.tv/i.test(url) ||
+              /production-public\.tubi\.io/i.test(url) ||
+              /[?&]subtitles=/i.test(url));
             live.push({
-              num: chnoNum > 0 ? chnoNum : (live.length + 1),
+              num: finalNum,
+              numStr: String(finalNum),
               id: 'ch-' + idx++,
               name: name,
+              nameLower: name.toLowerCase(),
               url: url,
               logo: logo,
               group: grp,
+              groupLower: grp.toLowerCase(),
               tvgId: tid,
-              isRadio: isRadio
+              isRadio: isRadio,
+              isSky: (chnoNum > 0 && chnoNum < 700),
+              isPt: isPtCh,
+              isTrans: isTransCh
             });
           }
         }
@@ -643,6 +708,7 @@
         }
       }
       state.epgMap = map;
+      recomputeEpgMatchedCount();
       if (state.activeView === 'live') {
         renderLiveEpg(state.liveFocusedCh || (state.currentPlay && !state.currentPlay.isVod ? state.currentPlay : null));
       }
@@ -676,6 +742,7 @@
         }
         state.epgMap = map;
         state.epgByName = nMap;
+        recomputeEpgMatchedCount();
         if (state.activeView === 'live') {
           renderLiveEpg(state.liveFocusedCh || (state.currentPlay && !state.currentPlay.isVod ? state.currentPlay : null));
         }
@@ -767,6 +834,15 @@
     return out;
   }
 
+  function recomputeEpgMatchedCount() {
+    var cnt = 0;
+    for (var i = 0; i < state.liveChannels.length; i++) {
+      if (getChannelAllPrograms(state.liveChannels[i]).length > 0) cnt++;
+    }
+    state.epgMatchedCount = cnt;
+    return cnt;
+  }
+
   function syncAllData(keepView) {
     var pl = getActivePlaylist();
     if (!pl) return;
@@ -774,12 +850,15 @@
     $('bootLoader').className = 'boot-loader';
     $('bootSub').textContent = 'Sincronizando ' + (pl.name || DEFAULT_NAME) + '...';
 
-    var m3uDone = false, catDone = !pl.cat, m3uParsed = null, catObj = null;
+    var needCat = !!(pl.cat && pl.cat !== DEFAULT_CAT);
+    var m3uDone = false, catDone = !needCat, m3uParsed = null, catObj = null;
 
     function finish() {
       if (!m3uDone || !catDone) return;
       if (m3uParsed) {
         state.liveChannels = m3uParsed.live;
+        invalidateLiveCaches();
+        recomputeEpgMatchedCount();
       }
       if (catObj && Array.isArray(catObj.movies) && catObj.movies.length > 0) {
         state.movies = catObj.movies.filter(function (m) { return m.active !== false; });
@@ -798,15 +877,16 @@
       pl.updatedAt = todayIso();
       savePlaylists();
 
-      state.lastSyncMsg = 'Sincronizado em ' + todayIso() + ' (' + fmtNum(state.liveChannels.length) + ' canais e radios · Biblioteca Nuvio ativa).';
+      state.lastSyncMsg = 'Sincronizado em ' + todayIso() + ' (' + fmtNum(state.liveChannels.length) + ' canais e radios · Nuvio sob demanda).';
 
       $('bootLoader').className = 'boot-loader hidden';
       updateHomeCounters();
       if (keepView) switchView(state.activeView, true);
       else switchView('home', true);
 
-      loadEPGOptional(pl.epg);
-      syncNuvioLibrary(false);
+      setTimeout(function () {
+        loadEPGOptional(pl.epg);
+      }, 900);
     }
 
     httpGetText(pl.m3u, function (txt) {
@@ -820,7 +900,7 @@
       finish();
     });
 
-    if (pl.cat) {
+    if (needCat) {
       httpGetText(pl.cat, function (txt) {
         try { catObj = JSON.parse(txt); } catch (e) { catObj = null; }
         catDone = true;
@@ -846,10 +926,7 @@
     if ($('homePlaylistSub')) $('homePlaylistSub').textContent = pl ? pl.name : DEFAULT_NAME;
     if ($('tileLiveCount')) $('tileLiveCount').textContent = fmtNum(state.liveChannels.length) + ' canais';
     if ($('tileGuideCount')) {
-      var epgCnt = 0;
-      for (var ei = 0; ei < state.liveChannels.length; ei++) {
-        if (getChannelAllPrograms(state.liveChannels[ei]).length > 0) epgCnt++;
-      }
+      var epgCnt = state.epgMatchedCount || 0;
       $('tileGuideCount').textContent = epgCnt > 0 ? (fmtNum(epgCnt) + ' com grade') : 'Grade ao vivo';
     }
     if ($('tileMoviesCount')) $('tileMoviesCount').textContent = fmtNum(mTotal) + ' filmes';
@@ -900,48 +977,35 @@
   }
 
   function buildCategoriesList() {
-    var groupCounts = {}, groupOrder = [];
-    for (var i = 0; i < state.liveChannels.length; i++) {
-      var g = state.liveChannels[i].group || 'OUTROS';
-      if (!groupCounts[g]) { groupCounts[g] = 0; groupOrder.push(g); }
-      groupCounts[g]++;
+    if (state.liveCatCache && state.liveCatCacheRev === state.liveCacheRev) {
+      state.liveCatList = state.liveCatCache;
+      return state.liveCatCache;
     }
 
+    var groupCounts = {}, groupOrder = [];
     var favCount = 0;
     var tradCount = 0;
     var ptCount = 0;
-    for (var fi = 0; fi < state.liveChannels.length; fi++) {
-      var fch = state.liveChannels[fi];
-      if (state.favorites['ch:' + fch.url]) favCount++;
-      if (isTranslatableChannel(fch)) tradCount++;
-      if (isPortugueseChannel(fch)) ptCount++;
+    var skyCount = 0;
+
+    for (var i = 0; i < state.liveChannels.length; i++) {
+      var ch = state.liveChannels[i];
+      var g = ch.group || 'OUTROS';
+      if (!groupCounts[g]) { groupCounts[g] = 0; groupOrder.push(g); }
+      groupCounts[g]++;
+      if (ch.isSky || (ch.num > 0 && ch.num < 700)) skyCount++;
+      if (state.favorites['ch:' + ch.url]) favCount++;
+      if (isTranslatableChannel(ch)) tradCount++;
+      if (isPortugueseChannel(ch)) ptCount++;
     }
 
     var list = [
-      { id: 'ALL', name: 'TODOS OS CANAIS', count: state.liveChannels.length, isSpecial: true },
+      { id: 'SKY_LINEUP', name: 'GRADE SKY (NUMERADOS)', count: skyCount, isSpecial: true },
+      { id: 'PORTUGUES_BR', name: 'SO PORTUGUES (BR / PT)', count: ptCount, isSpecial: true },
       { id: 'FAV', name: 'FAVORITOS', count: favCount, isSpecial: true },
       { id: 'TRADUZIVEIS_PT', name: 'LEGENDA PT-BR (TRADUZIDOS)', count: tradCount, isSpecial: true },
-      { id: 'PORTUGUES_BR', name: 'SO PORTUGUES (BR / PT)', count: ptCount, isSpecial: true }
+      { id: 'ALL', name: 'TODOS OS CANAIS', count: state.liveChannels.length, isSpecial: true }
     ];
-
-    // Showcase brand categories (em amostra) right after PORTUGUES_BR
-    for (var bi = 0; bi < TV_BRAND_SHOWCASE.length; bi++) {
-      var brName = TV_BRAND_SHOWCASE[bi];
-      var brLower = brName.toLowerCase();
-      var brCount = 0;
-      for (var bj = 0; bj < state.liveChannels.length; bj++) {
-        var bch = state.liveChannels[bj];
-        var bgl = (bch.group || '').toLowerCase();
-        var bnl = (bch.name || '').toLowerCase();
-        var bMatch = (brLower === 'tv aberta')
-          ? (bgl.indexOf('01 para') === 0 || bgl.indexOf('02 tv aberta') === 0 || bgl === brLower || bnl.indexOf(brLower) >= 0)
-          : (bgl === brLower || bnl.indexOf(brLower) >= 0);
-        if (bMatch) {
-          brCount++;
-        }
-      }
-      list.push({ id: 'BRAND:' + brName, name: brName, count: brCount, isBrand: true });
-    }
 
     // Custom categories
     for (var c = 0; c < state.prefs.customCats.length; c++) {
@@ -966,6 +1030,8 @@
       list.push({ id: gn, name: gn, count: groupCounts[gn] });
     }
 
+    state.liveCatCache = list;
+    state.liveCatCacheRev = state.liveCacheRev;
     state.liveCatList = list;
     return list;
   }
@@ -973,6 +1039,7 @@
   function isTranslatableChannel(ch) {
     if (!ch || !ch.url) return false;
     if (state.ccDetectedUrls && state.ccDetectedUrls[ch.url]) return true;
+    if (ch.isTrans !== undefined) return !!ch.isTrans;
     var u = String(ch.url);
     return /jmp2\.uk\/(plu|stvp|rok)-/i.test(u) ||
       /live-content\.xumo\.com/i.test(u) ||
@@ -983,6 +1050,7 @@
 
   function isPortugueseChannel(ch) {
     if (!ch) return false;
+    if (ch.isPt !== undefined) return !!ch.isPt;
     var g = String(ch.group || '').toUpperCase();
     if (g.indexOf('03 ESPANHOL') >= 0 || g.indexOf('04 INGLES') >= 0) return false;
     var combined = g + ' ' + String(ch.name || '').toUpperCase();
@@ -998,7 +1066,12 @@
 
   function getFilteredChannels() {
     var q = (state.liveQuery || '').trim().toLowerCase();
-    var grp = state.liveGroup || 'ALL';
+    var grp = state.liveGroup || 'SKY_LINEUP';
+    var cacheKey = grp + '|' + q + '|' + state.liveSort + '|' + state.liveCacheRev;
+    if (state.liveFilterKey === cacheKey) {
+      return state.liveFiltered;
+    }
+
     var customMap = null;
     var brandLower = '';
 
@@ -1019,29 +1092,32 @@
     var out = [];
     for (var i = 0; i < state.liveChannels.length; i++) {
       var ch = state.liveChannels[i];
-      if (grp === 'FAV' && !state.favorites['ch:' + ch.url]) continue;
+      if (grp === 'SKY_LINEUP' && !(ch.isSky || (ch.num > 0 && ch.num < 700))) continue;
+      else if (grp === 'FAV' && !state.favorites['ch:' + ch.url]) continue;
       else if (grp === 'TRADUZIVEIS_PT' && !isTranslatableChannel(ch)) continue;
       else if (grp === 'PORTUGUES_BR' && !isPortugueseChannel(ch)) continue;
       else if (brandLower) {
-        var bgl2 = (ch.group || '').toLowerCase();
-        var bnl2 = (ch.name || '').toLowerCase();
+        var bgl2 = ch.groupLower || (ch.group || '').toLowerCase();
+        var bnl2 = ch.nameLower || (ch.name || '').toLowerCase();
         var okB = (brandLower === 'tv aberta')
           ? (bgl2.indexOf('01 para') === 0 || bgl2.indexOf('02 tv aberta') === 0 || bgl2 === brandLower || bnl2.indexOf(brandLower) >= 0)
           : (bgl2 === brandLower || bnl2.indexOf(brandLower) >= 0);
         if (!okB) continue;
       }
       else if (customMap && !customMap[ch.url]) continue;
-      else if (grp !== 'ALL' && grp !== 'FAV' && grp !== 'TRADUZIVEIS_PT' && grp !== 'PORTUGUES_BR' && !brandLower && !customMap && ch.group !== grp) continue;
+      else if (grp !== 'ALL' && grp !== 'SKY_LINEUP' && grp !== 'FAV' && grp !== 'TRADUZIVEIS_PT' && grp !== 'PORTUGUES_BR' && !brandLower && !customMap && ch.group !== grp) continue;
       if (q) {
-        if (ch.name.toLowerCase().indexOf(q) < 0 && String(ch.num).indexOf(q) < 0) continue;
+        var nl = ch.nameLower || ch.name.toLowerCase();
+        var ns = ch.numStr || String(ch.num);
+        if (nl.indexOf(q) < 0 && ns.indexOf(q) < 0) continue;
       }
       out.push(ch);
     }
 
     if (q && /^\d+$/.test(q)) {
       out.sort(function (a, b) {
-        var as = String(a.num);
-        var bs = String(b.num);
+        var as = a.numStr || String(a.num);
+        var bs = b.numStr || String(b.num);
         var ra = as === q ? 0 : (as.indexOf(q) === 0 ? 1 : 2);
         var rb = bs === q ? 0 : (bs.indexOf(q) === 0 ? 1 : 2);
         if (ra !== rb) return ra - rb;
@@ -1051,6 +1127,8 @@
       out.sort(function (a, b) { return a.name.localeCompare(b.name); });
     } else if (state.liveSort === 'za') {
       out.sort(function (a, b) { return b.name.localeCompare(a.name); });
+    } else if (grp === 'SKY_LINEUP') {
+      out.sort(function (a, b) { return (a.num || 9999) - (b.num || 9999); });
     } else if (grp === 'TRADUZIVEIS_PT') {
       out.sort(function (a, b) {
         var ra = translatableChannelRank(a);
@@ -1061,6 +1139,7 @@
     }
 
     state.liveFiltered = out;
+    state.liveFilterKey = cacheKey;
     return out;
   }
 
@@ -1137,17 +1216,19 @@
   }
 
   function renderLiveView(focusIndex) {
-    var cats = buildCategoriesList();
-    var chs = getFilteredChannels();
+    var isCatsMode = (state.livePaneMode === 'categories');
+    var cats = isCatsMode ? buildCategoriesList() : (state.liveCatCache || []);
+    var chs = isCatsMode ? (state.liveFiltered || []) : getFilteredChannels();
 
-    var headerTitle = state.livePaneMode === 'categories'
+    var headerTitle = isCatsMode
       ? 'CATEGORIAS'
-      : (state.liveGroup === 'ALL' ? 'TODOS OS CANAIS'
-        : (state.liveGroup === 'FAV' ? 'FAVORITOS'
-          : (state.liveGroup === 'TRADUZIVEIS_PT' ? 'LEGENDA PT-BR (TRADUZIDOS)'
-            : (state.liveGroup === 'PORTUGUES_BR' ? 'SO PORTUGUES (BR / PT)'
-              : state.liveGroup.replace(/^(CUSTOM|BRAND):/, '')))));
-    var headerCount = state.livePaneMode === 'categories' ? cats.length : chs.length;
+      : (state.liveGroup === 'SKY_LINEUP' ? 'GRADE SKY (NUMERADOS)'
+        : (state.liveGroup === 'ALL' ? 'TODOS OS CANAIS'
+          : (state.liveGroup === 'FAV' ? 'FAVORITOS'
+            : (state.liveGroup === 'TRADUZIVEIS_PT' ? 'LEGENDA PT-BR (TRADUZIDOS)'
+              : (state.liveGroup === 'PORTUGUES_BR' ? 'SO PORTUGUES (BR / PT)'
+                : state.liveGroup.replace(/^(CUSTOM|BRAND):/, ''))))));
+    var headerCount = isCatsMode ? cats.length : chs.length;
     if ($('liveHeaderTitle')) $('liveHeaderTitle').textContent = headerTitle;
     if ($('liveHeaderCount')) $('liveHeaderCount').textContent = fmtNum(headerCount);
     if ($('liveSortTag')) {
@@ -1159,16 +1240,17 @@
     if (!listEl) return;
 
     var html = '';
-    if (state.livePaneMode === 'categories') {
+    if (isCatsMode) {
       $('livePageInfo').textContent = cats.length + ' categorias';
       for (var c = 0; c < cats.length; c++) {
         var cat = cats[c];
         var isAct = (state.liveGroup === cat.id);
-        var prefix = cat.id === 'FAV' ? '★ '
-          : (cat.id === 'TRADUZIVEIS_PT' ? '🌐 '
-            : (cat.id === 'PORTUGUES_BR' ? '🇧🇷 '
-              : (cat.isBrand ? '📡 '
-                : (cat.isPinned ? '📌 ' : (cat.isCustom ? '📁 ' : '')))));
+        var prefix = cat.id === 'SKY_LINEUP' ? '📺 '
+          : (cat.id === 'FAV' ? '★ '
+            : (cat.id === 'TRADUZIVEIS_PT' ? '🌐 '
+              : (cat.id === 'PORTUGUES_BR' ? '🇧🇷 '
+                : (cat.isBrand ? '📡 '
+                  : (cat.isPinned ? '📌 ' : (cat.isCustom ? '📁 ' : ''))))));
         html +=
           '<button class="cat-row focusable' + (isAct ? ' active-cat' : '') + '" data-zone="live" data-cat-id="' + esc(cat.id) + '">' +
             '<span class="cat-row-name">' + prefix + esc(cat.name) + '</span>' +
@@ -1798,7 +1880,7 @@
     }
     if (!cinemetaAddon) return;
     var base = addonBaseUrl(cinemetaAddon.url);
-    var feedGenres = ['Action', 'Comedy', 'Drama', 'Animation', 'Horror', 'Sci-Fi', 'Thriller', 'Adventure'];
+    var feedGenres = ['Action', 'Comedy', 'Drama', 'Animation', 'Horror', 'Sci-Fi'];
     var kinds = ['movie', 'series'];
     var jobs = [];
     for (var ki = 0; ki < kinds.length; ki++) {
@@ -1814,38 +1896,48 @@
         });
       }
     }
-    var done = 0, addedM = 0, addedS = 0;
+    var done = 0, addedM = 0, addedS = 0, nextIdx = 0, active = 0, MAX_CONC = 2;
     function finishJob() {
       done++;
-      if (done >= jobs.length && (addedM > 0 || addedS > 0)) {
-        updateHomeCounters();
-        if (state.activeView === 'movies') rerenderCatalogPreservingFocus('movie');
-        else if (state.activeView === 'series') rerenderCatalogPreservingFocus('series');
+      active--;
+      if (done >= jobs.length) {
+        if (addedM > 0 || addedS > 0) {
+          updateHomeCounters();
+          if (state.activeView === 'movies') rerenderCatalogPreservingFocus('movie');
+          else if (state.activeView === 'series') rerenderCatalogPreservingFocus('series');
+        }
+        return;
+      }
+      runNext();
+    }
+    function runNext() {
+      while (active < MAX_CONC && nextIdx < jobs.length) {
+        active++;
+        (function (job) {
+          httpGetText(job.url, function (txt) {
+            try {
+              var data = JSON.parse(txt);
+              var metas = (data && Array.isArray(data.metas)) ? data.metas : [];
+              var mapped = [];
+              for (var m = 0; m < metas.length; m++) {
+                if (!metas[m] || !metas[m].id) continue;
+                var item = mapNuvioMetaToItem(metas[m], job.kind, job.addon, job.bucketKey);
+                if (item.genresPt.indexOf(job.pt) < 0) item.genresPt.push(job.pt);
+                mapped.push(item);
+              }
+              if (job.kind === 'movie') addedM += mergeUniqueNuvio(state.nuvioMovies, mapped);
+              else addedS += mergeUniqueNuvio(state.nuvioSeries, mapped);
+            } catch (e) {}
+            finishJob();
+          }, finishJob);
+        })(jobs[nextIdx++]);
       }
     }
-    for (var j = 0; j < jobs.length; j++) {
-      (function (job) {
-        httpGetText(job.url, function (txt) {
-          try {
-            var data = JSON.parse(txt);
-            var metas = (data && Array.isArray(data.metas)) ? data.metas : [];
-            var mapped = [];
-            for (var m = 0; m < metas.length; m++) {
-              if (!metas[m] || !metas[m].id) continue;
-              var item = mapNuvioMetaToItem(metas[m], job.kind, job.addon, job.bucketKey);
-              if (item.genresPt.indexOf(job.pt) < 0) item.genresPt.push(job.pt);
-              mapped.push(item);
-            }
-            if (job.kind === 'movie') addedM += mergeUniqueNuvio(state.nuvioMovies, mapped);
-            else addedS += mergeUniqueNuvio(state.nuvioSeries, mapped);
-          } catch (e) {}
-          finishJob();
-        }, finishJob);
-      })(jobs[j]);
-    }
+    runNext();
   }
 
   function syncNuvioLibrary(forceReset) {
+    state.nuvioInitialized = true;
     if (!state.prefs.useNuvio) {
       state.nuvioMovies = [];
       state.nuvioSeries = [];
@@ -1883,10 +1975,10 @@
         var cat = a.catalogs[c];
         if (!cat || !cat.id || !cat.type) continue;
         var bKey = a.id === 'com.linvo.cinemeta' ? cat.id : ('addon:' + a.id + ':' + cat.id);
-        if (cat.type === 'movie' && mCount < 6) {
+        if (cat.type === 'movie' && mCount < 3) {
           mCount++;
           jobs.push({ addon: a, kind: 'movie', bucketKey: bKey, url: base + '/catalog/movie/' + encodeURIComponent(cat.id) + '.json' });
-        } else if (cat.type === 'series' && sCount < 6) {
+        } else if (cat.type === 'series' && sCount < 3) {
           sCount++;
           jobs.push({ addon: a, kind: 'series', bucketKey: bKey, url: base + '/catalog/series/' + encodeURIComponent(cat.id) + '.json' });
         }
@@ -1918,7 +2010,9 @@
       else if (state.activeView === 'settings' && (state.settingsSection === 'integrations' || state.settingsSection === 'info')) {
         renderSettingsDetail();
       }
-      syncNuvioGenreFeeds();
+      if (state.activeView === 'movies' || state.activeView === 'series') {
+        syncNuvioGenreFeeds();
+      }
     }
 
     for (var j = 0; j < jobs.length; j++) {
@@ -3404,7 +3498,7 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.10.2 · Android TV' : '3.10.2 · Samsung Tizen') + '</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.11.0 · Android TV' : '3.11.0 · Samsung Tizen') + '</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Biblioteca Nuvio &amp; Stremio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +
@@ -3714,7 +3808,7 @@
   function startGuideClock() {
     updateGuideClock();
     if (state.guideClockTimer) clearInterval(state.guideClockTimer);
-    state.guideClockTimer = setInterval(updateGuideClock, 1000);
+    state.guideClockTimer = setInterval(updateGuideClock, 15000);
   }
 
   function stopGuideClock() {
@@ -3957,12 +4051,21 @@
     if (viewName === 'home') renderHome();
     else if (viewName === 'live') renderLiveView();
     else if (viewName === 'guide') { startGuideClock(); renderGuideView(); }
-    else if (viewName === 'movies') renderMoviesView();
-    else if (viewName === 'series') renderSeriesView();
+    else if (viewName === 'movies') {
+      if (state.prefs.useNuvio && !state.nuvioInitialized && !state.nuvioLoading) syncNuvioLibrary(false);
+      renderMoviesView();
+    }
+    else if (viewName === 'series') {
+      if (state.prefs.useNuvio && !state.nuvioInitialized && !state.nuvioLoading) syncNuvioLibrary(false);
+      renderSeriesView();
+    }
     else if (viewName === 'detail') renderDetailView();
     else if (viewName === 'playlists') renderPlaylistsView();
     else if (viewName === 'videos') renderVideosView();
-    else if (viewName === 'settings') renderSettingsMenu();
+    else if (viewName === 'settings') {
+      if (state.settingsSection === 'integrations' && state.prefs.useNuvio && !state.nuvioInitialized && !state.nuvioLoading) syncNuvioLibrary(false);
+      renderSettingsMenu();
+    }
 
     if (!skipFocusReset) {
       if (viewName === 'home') setFocus($('tileLive'));

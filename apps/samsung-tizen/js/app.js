@@ -386,6 +386,12 @@
     liveFiltered: [],
     liveCatList: [],
     liveFocusedCh: null,
+    guideCat: 'ALL',
+    guideOnlySched: false,
+    guidePage: 1,
+    guideOffsetH: 0,
+    guideFiltered: [],
+    guideClockTimer: null,
     movieGenre: '',
     movieQuery: '',
     seriesQuery: '',
@@ -735,18 +741,24 @@
     }
   }
 
-  function getChannelPrograms(ch, limit) {
+  function getChannelAllPrograms(ch) {
     if (!ch) return [];
     var list = null;
     if (ch.tvgId) {
       var lowId = String(ch.tvgId).toLowerCase();
-      list = state.epgMap[ch.tvgId] || state.epgMap[lowId] || null;
+      var baseId = lowId.split('@')[0];
+      list = state.epgMap[ch.tvgId] || state.epgMap[lowId] || (baseId ? state.epgMap[baseId] : null) || null;
     }
     if (!list && ch.name) {
       var nk = normName(ch.name);
       if (nk && state.epgByName[nk]) list = state.epgByName[nk];
     }
-    if (!list) return [];
+    return list || [];
+  }
+
+  function getChannelPrograms(ch, limit) {
+    var list = getChannelAllPrograms(ch);
+    if (!list || !list.length) return [];
     var now = Date.now();
     var out = [];
     for (var i = 0; i < list.length; i++) {
@@ -836,6 +848,13 @@
     var sTotal = state.nuvioSeries.length;
     if ($('homePlaylistSub')) $('homePlaylistSub').textContent = pl ? pl.name : DEFAULT_NAME;
     if ($('tileLiveCount')) $('tileLiveCount').textContent = fmtNum(state.liveChannels.length) + ' canais';
+    if ($('tileGuideCount')) {
+      var epgCnt = 0;
+      for (var ei = 0; ei < state.liveChannels.length; ei++) {
+        if (getChannelAllPrograms(state.liveChannels[ei]).length > 0) epgCnt++;
+      }
+      $('tileGuideCount').textContent = epgCnt > 0 ? (fmtNum(epgCnt) + ' com grade') : 'Grade ao vivo';
+    }
     if ($('tileMoviesCount')) $('tileMoviesCount').textContent = fmtNum(mTotal) + ' filmes';
     if ($('tileSeriesCount')) $('tileSeriesCount').textContent = fmtNum(sTotal) + ' series';
     if ($('tilePlaylistsCount')) $('tilePlaylistsCount').textContent = state.playlists.length + (state.playlists.length === 1 ? ' lista' : ' listas');
@@ -926,7 +945,12 @@
       var brCount = 0;
       for (var bj = 0; bj < state.liveChannels.length; bj++) {
         var bch = state.liveChannels[bj];
-        if ((bch.group || '').toLowerCase() === brLower || (bch.name || '').toLowerCase().indexOf(brLower) >= 0) {
+        var bgl = (bch.group || '').toLowerCase();
+        var bnl = (bch.name || '').toLowerCase();
+        var bMatch = (brLower === 'tv aberta')
+          ? (bgl.indexOf('01 para') === 0 || bgl.indexOf('02 tv aberta') === 0 || bgl === brLower || bnl.indexOf(brLower) >= 0)
+          : (bgl === brLower || bnl.indexOf(brLower) >= 0);
+        if (bMatch) {
           brCount++;
         }
       }
@@ -976,7 +1000,7 @@
     var g = String(ch.group || '').toUpperCase();
     if (g.indexOf('03 ESPANHOL') >= 0 || g.indexOf('04 INGLES') >= 0) return false;
     var combined = g + ' ' + String(ch.name || '').toUpperCase();
-    return /(01\s*PARA|02\s*PORTUGUES|14\s*RADIOS\s*PARA|15\s*RADIOS\s*BRASIL|\bBRASIL\b|\bPORTUGUES\b|\bPORTUGUESE\b|\bPT[-_\s]?BR\b|\bPT\b)/.test(combined);
+    return /(01\s*PARA|02\s*TV\s*ABERTA|02\s*PORTUGUES|14\s*RADIOS\s*PARA|15\s*RADIOS\s*BRASIL|\bBRASIL\b|\bPORTUGUES\b|\bPORTUGUESE\b|\bPT[-_\s]?BR\b|\bPT\b)/.test(combined);
   }
 
   function translatableChannelRank(ch) {
@@ -1012,7 +1036,14 @@
       if (grp === 'FAV' && !state.favorites['ch:' + ch.url]) continue;
       else if (grp === 'TRADUZIVEIS_PT' && !isTranslatableChannel(ch)) continue;
       else if (grp === 'PORTUGUES_BR' && !isPortugueseChannel(ch)) continue;
-      else if (brandLower && (ch.group || '').toLowerCase() !== brandLower && (ch.name || '').toLowerCase().indexOf(brandLower) < 0) continue;
+      else if (brandLower) {
+        var bgl2 = (ch.group || '').toLowerCase();
+        var bnl2 = (ch.name || '').toLowerCase();
+        var okB = (brandLower === 'tv aberta')
+          ? (bgl2.indexOf('01 para') === 0 || bgl2.indexOf('02 tv aberta') === 0 || bgl2 === brandLower || bnl2.indexOf(brandLower) >= 0)
+          : (bgl2 === brandLower || bnl2.indexOf(brandLower) >= 0);
+        if (!okB) continue;
+      }
       else if (customMap && !customMap[ch.url]) continue;
       else if (grp !== 'ALL' && grp !== 'FAV' && grp !== 'TRADUZIVEIS_PT' && grp !== 'PORTUGUES_BR' && !brandLower && !customMap && ch.group !== grp) continue;
       if (q) {
@@ -3378,7 +3409,7 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.9.0 · Android TV' : '3.9.0 · Samsung Tizen') + '</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.10.0 · Android TV' : '3.10.0 · Samsung Tizen') + '</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Biblioteca Nuvio &amp; Stremio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +
@@ -3657,13 +3688,251 @@
   }
 
   // =========================================================
+  // VIEW: GUIA DE TV ESTILO TELEON (100% ES5 + D-PAD)
+  // =========================================================
+  var GUIDE_CATEGORIES = [
+    { id: 'ALL', label: 'Todos' },
+    { id: '02 TV ABERTA BRASIL', label: 'TV Aberta' },
+    { id: '01 PARA TV', label: 'Pará TV' },
+    { id: '06 FILMES', label: 'Filmes' },
+    { id: '07 SERIES', label: 'Séries' },
+    { id: '08 INFANTIL', label: 'Infantil' },
+    { id: '09 ESPORTES', label: 'Esportes' },
+    { id: '10 DOCUMENTARIOS', label: 'Documentários' },
+    { id: '11 NOTICIAS', label: 'Notícias' },
+    { id: '12 MUSICA', label: 'Música' },
+    { id: '13 RELIGIOSOS', label: 'Religiosos' },
+    { id: '02 PORTUGUES', label: 'Português' },
+    { id: 'INTL', label: 'Internacionais' }
+  ];
+
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function updateGuideClock() {
+    var el = $('guideLiveClock');
+    if (!el) return;
+    var d = new Date();
+    el.textContent = pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' +
+      pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+
+  function startGuideClock() {
+    updateGuideClock();
+    if (state.guideClockTimer) clearInterval(state.guideClockTimer);
+    state.guideClockTimer = setInterval(updateGuideClock, 1000);
+  }
+
+  function stopGuideClock() {
+    if (state.guideClockTimer) {
+      clearInterval(state.guideClockTimer);
+      state.guideClockTimer = null;
+    }
+  }
+
+  function isRadioChannel(ch) {
+    var g = String((ch && ch.group) || '').toUpperCase();
+    return !!(ch && ch.isRadio) || g.indexOf('RADIO') >= 0 || g.indexOf('PODCAST') >= 0;
+  }
+
+  function guideMatchCategory(ch, catId) {
+    var g = String((ch && ch.group) || '');
+    if (!catId || catId === 'ALL') return true;
+    if (catId === 'INTL') {
+      return g.indexOf('03 ESPANHOL') === 0 || g.indexOf('04 INGLES') === 0 || g.indexOf('05 OUTROS') === 0;
+    }
+    return g === catId;
+  }
+
+  function guideChannelRank(ch, hasSched) {
+    var g = String((ch && ch.group) || '');
+    if (g.indexOf('01 PARA') === 0) return hasSched ? 0 : 4;
+    if (g.indexOf('02 TV ABERTA') === 0) return hasSched ? 1 : 5;
+    if (g.indexOf('02 PORTUGUES') === 0) return hasSched ? 2 : 6;
+    return hasSched ? 3 : 7;
+  }
+
+  function fmtGuideTime(ms, offsetH) {
+    var d = new Date(ms + (offsetH || 0) * 3600000);
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function renderGuideView(keepFocusId) {
+    var catStrip = $('guideCatStrip');
+    var board = $('guideBoard');
+    var activeCat = state.guideCat || 'ALL';
+    var onlySched = !!state.guideOnlySched;
+    var i;
+
+    if (catStrip) {
+      var catHtml = '';
+      for (i = 0; i < GUIDE_CATEGORIES.length; i++) {
+        var c = GUIDE_CATEGORIES[i];
+        catHtml += '<button class="guide-cat-pill focusable' + (activeCat === c.id ? ' active' : '') + '" data-zone="guide" data-guide-cat="' + esc(c.id) + '" id="guideCat_' + i + '">' + esc(c.label) + '</button>';
+      }
+      catStrip.innerHTML = catHtml;
+    }
+
+    var onlyBtn = $('btnGuideOnlySched');
+    if (onlyBtn) {
+      onlyBtn.className = 'guide-btn focusable' + (onlySched ? ' active-toggle' : '');
+    }
+
+    var filtered = [];
+    for (i = 0; i < state.liveChannels.length; i++) {
+      var ch = state.liveChannels[i];
+      if (isRadioChannel(ch)) continue;
+      if (!guideMatchCategory(ch, activeCat)) continue;
+      var progs = getChannelAllPrograms(ch);
+      var hasSched = progs.length > 0;
+      if (onlySched && !hasSched) continue;
+      filtered.push({
+        ch: ch,
+        progs: progs,
+        hasSched: hasSched,
+        rank: guideChannelRank(ch, hasSched)
+      });
+    }
+
+    filtered.sort(function (a, b) {
+      if (a.rank !== b.rank) return a.rank - b.rank;
+      return String(a.ch.name || '').localeCompare(String(b.ch.name || ''));
+    });
+
+    state.guideFiltered = [];
+    for (i = 0; i < filtered.length; i++) state.guideFiltered.push(filtered[i].ch);
+
+    var PAGE_ROWS = 8;
+    var totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_ROWS));
+    if (state.guidePage > totalPages) state.guidePage = totalPages;
+    if (state.guidePage < 1) state.guidePage = 1;
+
+    var heading = $('guideHeading');
+    if (heading) {
+      var label = 'Guia de TV do Brasil';
+      for (i = 0; i < GUIDE_CATEGORIES.length; i++) {
+        if (GUIDE_CATEGORIES[i].id === activeCat && activeCat !== 'ALL') {
+          label = 'Guia de TV · ' + GUIDE_CATEGORIES[i].label;
+          break;
+        }
+      }
+      heading.textContent = label + ' (' + fmtNum(filtered.length) + ' canais)';
+    }
+    if ($('guidePageInfo')) {
+      $('guidePageInfo').textContent = 'Pagina ' + state.guidePage + ' / ' + totalPages + ' (' + fmtNum(filtered.length) + ' canais)';
+    }
+    updateGuideClock();
+
+    if (!board) return;
+    if (!filtered.length) {
+      board.innerHTML = '<div class="tv-epg-empty">Nenhum canal encontrado neste filtro. Desative "So com grade" ou escolha outra categoria.</div>';
+      if (keepFocusId && $(keepFocusId)) setFocus($(keepFocusId));
+      return;
+    }
+
+    var nowMs = Date.now();
+    var slotMs = 10 * 60000;
+    var totalSlots = 21; // 210 minutes (3h30m)
+    var totalMin = totalSlots * 10;
+    var pxPerMin = 7.5; // 75px per 10-min slot -> 1575px track
+    var offsetH = state.prefs.epgServerTime ? 0 : (parseInt(state.prefs.epgOffsetHours, 10) || 0);
+    var winStartMs = Math.floor((nowMs + ((state.guideOffsetH || 0) * 60 - 30) * 60000) / slotMs) * slotMs;
+    var winEndMs = winStartMs + totalMin * 60000;
+    var curSlotMs = Math.floor(nowMs / slotMs) * slotMs;
+    var showNow = nowMs >= winStartMs && nowMs <= winEndMs;
+    var nowLeftPct = showNow ? (((nowMs - winStartMs) / (totalMin * 60000)) * 100) : 0;
+
+    var rulerHtml = '';
+    for (var s = 0; s < totalSlots; s++) {
+      var tMs = winStartMs + s * slotMs;
+      rulerHtml += '<div class="tv-epg-slot' + (tMs === curSlotMs ? ' is-now-slot' : '') + '">' + fmtGuideTime(tMs, offsetH) + '</div>';
+    }
+
+    var startIdx = (state.guidePage - 1) * PAGE_ROWS;
+    var endIdx = Math.min(filtered.length, startIdx + PAGE_ROWS);
+    var rowsHtml = '';
+
+    for (i = startIdx; i < endIdx; i++) {
+      var item = filtered[i];
+      var chObj = item.ch;
+      var plist = item.progs;
+      var initials = String(chObj.name || 'TV').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || 'TV';
+      var logoHtml = chObj.logo
+        ? '<img src="' + esc(chObj.logo) + '" alt="" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'inline\'" /><span style="display:none">' + esc(initials) + '</span>'
+        : '<span>' + esc(initials) + '</span>';
+      var shortGrp = String(chObj.group || '').replace(/^\d+\s+/, '');
+
+      var trackHtml = '';
+      if (item.hasSched) {
+        for (var p = 0; p < plist.length; p++) {
+          var pr = plist[p];
+          if (pr.stop <= winStartMs || pr.start >= winEndMs) continue;
+          var clipStart = pr.start < winStartMs ? winStartMs : pr.start;
+          var clipStop = pr.stop > winEndMs ? winEndMs : pr.stop;
+          var leftPct = ((clipStart - winStartMs) / (totalMin * 60000)) * 100;
+          var widthPct = ((clipStop - clipStart) / (totalMin * 60000)) * 100;
+          if (widthPct < 4.5) widthPct = 4.5;
+          var isNow = pr.start <= nowMs && pr.stop > nowMs;
+          var leftMin = Math.max(1, Math.ceil((pr.stop - nowMs) / 60000));
+          var progPct = isNow ? Math.min(100, Math.max(0, ((nowMs - pr.start) / Math.max(1, pr.stop - pr.start)) * 100)) : 0;
+          trackHtml +=
+            '<div class="tv-epg-prog' + (isNow ? ' is-now' : '') + '" style="left:' + leftPct.toFixed(2) + '%;width:calc(' + widthPct.toFixed(2) + '% - 6px);">' +
+              '<div class="tv-epg-prog-top">' +
+                (isNow ? '<span class="tv-epg-now-badge">AGORA</span>' : '<span class="tv-epg-prog-time">' + fmtGuideTime(pr.start, offsetH) + '</span>') +
+              '</div>' +
+              '<div class="tv-epg-prog-title">' + esc(pr.title || 'Programa ao vivo') + '</div>' +
+              '<div class="tv-epg-prog-foot">' +
+                (isNow ? '<span class="tv-epg-left-txt">' + leftMin + 'm restantes</span><div class="tv-epg-bar"><div class="tv-epg-bar-fill" style="width:' + progPct.toFixed(1) + '%"></div></div>' : '') +
+              '</div>' +
+            '</div>';
+        }
+      }
+
+      if (!trackHtml) {
+        var fbLeft = showNow ? Math.max(0, nowLeftPct - 10) : 1;
+        var fbWidth = Math.min(34, 98 - fbLeft);
+        trackHtml =
+          '<div class="tv-epg-prog is-live-fb" style="left:' + fbLeft.toFixed(2) + '%;width:' + fbWidth.toFixed(2) + '%;">' +
+            '<div class="tv-epg-prog-top"><span class="tv-epg-now-badge">AO VIVO</span><span class="tv-epg-prog-time">' + fmtGuideTime(nowMs, offsetH) + '</span></div>' +
+            '<div class="tv-epg-prog-title">Transmissao ao Vivo 24h</div>' +
+            '<div class="tv-epg-prog-foot"><span class="tv-epg-left-txt">Pressione OK para assistir</span></div>' +
+          '</div>';
+      }
+
+      rowsHtml +=
+        '<button class="tv-epg-row focusable" data-zone="guide" data-guide-ch-idx="' + i + '" id="guideRow_' + i + '">' +
+          '<div class="tv-epg-ch">' +
+            '<div class="tv-epg-logo">' + logoHtml + '</div>' +
+            '<div class="tv-epg-ch-meta">' +
+              '<div class="tv-epg-ch-name">' + esc(chObj.name) + '</div>' +
+              '<div class="tv-epg-ch-grp">' + esc(shortGrp) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="tv-epg-track">' + trackHtml + '</div>' +
+        '</button>';
+    }
+
+    var nowLineStyle = 'left:calc(260px + (100% - 260px) * ' + (nowLeftPct / 100).toFixed(4) + ');';
+    board.innerHTML =
+      '<div class="tv-epg-ruler">' +
+        '<div class="tv-epg-corner">CANAL</div>' +
+        '<div class="tv-epg-slots">' + rulerHtml + '</div>' +
+      '</div>' +
+      '<div class="tv-epg-body">' +
+        rowsHtml +
+        (showNow ? '<div class="tv-epg-now-line" style="' + nowLineStyle + '"></div>' : '') +
+      '</div>';
+
+    if (keepFocusId && $(keepFocusId)) setFocus($(keepFocusId));
+  }
+
+  // =========================================================
   // VIEW SWITCHING & FOCUS ENGINE
   // =========================================================
   function showOnlyActiveView() {
-    var views = ['home', 'live', 'movies', 'series', 'detail', 'playlists', 'add-playlist', 'videos', 'add-video', 'settings'];
+    var views = ['home', 'live', 'guide', 'movies', 'series', 'detail', 'playlists', 'add-playlist', 'videos', 'add-video', 'settings'];
     for (var i = 0; i < views.length; i++) {
       var el = $('view-' + views[i]);
-      if (el) el.className = (views[i] === state.activeView ? 'view active' : 'view') + (views[i] === 'live' ? ' view-live' : '');
+      if (el) el.className = (views[i] === state.activeView ? 'view active' : 'view') + (views[i] === 'live' ? ' view-live' : '') + (views[i] === 'guide' ? ' view-guide' : '');
     }
   }
 
@@ -3682,6 +3951,9 @@
     if (viewName !== 'live' && state.playerMode === 'preview') {
       closePlayer();
     }
+    if (viewName !== 'guide') {
+      stopGuideClock();
+    }
 
     state.activeView = viewName;
     showOnlyActiveView();
@@ -3689,6 +3961,7 @@
 
     if (viewName === 'home') renderHome();
     else if (viewName === 'live') renderLiveView();
+    else if (viewName === 'guide') { startGuideClock(); renderGuideView(); }
     else if (viewName === 'movies') renderMoviesView();
     else if (viewName === 'series') renderSeriesView();
     else if (viewName === 'detail') renderDetailView();
@@ -3701,7 +3974,8 @@
       else if (viewName === 'live') {
         var first = document.querySelector('#liveLeftList .focusable') || $('liveCatHeaderBtn');
         setFocus(first);
-      } else if (viewName === 'movies') setFocus(document.querySelector('#moviesRails .focusable') || $('moviesBackBtn'));
+      } else if (viewName === 'guide') setFocus(document.querySelector('#guideBoard .tv-epg-row.focusable') || $('guideBackBtn'));
+      else if (viewName === 'movies') setFocus(document.querySelector('#moviesRails .focusable') || $('moviesBackBtn'));
       else if (viewName === 'series') setFocus(document.querySelector('#seriesRails .focusable') || $('seriesBackBtn'));
       else if (viewName === 'detail') setFocus(document.querySelector('#detailBody .focusable') || $('detailBackBtn'));
       else if (viewName === 'playlists') setFocus(document.querySelector('#playlistsList .focusable') || $('btnOpenAddPlaylistView'));
@@ -4008,6 +4282,22 @@
 
     var go = el.getAttribute('data-go');
     if (go) { switchView(go); return; }
+
+    var gCat = el.getAttribute('data-guide-cat');
+    if (gCat !== null && gCat !== undefined && gCat !== '') {
+      var keepCatId = el.id || '';
+      state.guideCat = gCat;
+      state.guidePage = 1;
+      renderGuideView(keepCatId);
+      return;
+    }
+
+    var gChIdx = el.getAttribute('data-guide-ch-idx');
+    if (gChIdx !== null && gChIdx !== undefined && gChIdx !== '') {
+      var gCh = state.guideFiltered[parseInt(gChIdx, 10)];
+      if (gCh) startLivePreview(gCh, true);
+      return;
+    }
 
     var chIdx = el.getAttribute('data-ch-idx');
     if (chIdx !== null && chIdx !== undefined && chIdx !== '') {
@@ -4559,6 +4849,18 @@
       saveFavs(); saveProgress(); saveVideos(); renderSettingsDetail();
       showToast('Todos os dados locais foram limpos!'); return;
     }
+    if (id === 'guideBackBtn') { switchView('home'); return; }
+    if (id === 'btnGuidePrevH') { state.guideOffsetH = (state.guideOffsetH || 0) - 1; renderGuideView('btnGuidePrevH'); return; }
+    if (id === 'btnGuideNow') { state.guideOffsetH = 0; renderGuideView('btnGuideNow'); return; }
+    if (id === 'btnGuideNextH') { state.guideOffsetH = (state.guideOffsetH || 0) + 1; renderGuideView('btnGuideNextH'); return; }
+    if (id === 'btnGuideOnlySched') { state.guideOnlySched = !state.guideOnlySched; state.guidePage = 1; renderGuideView('btnGuideOnlySched'); return; }
+    if (id === 'btnGuidePrevPage') { if (state.guidePage > 1) { state.guidePage--; } renderGuideView('btnGuidePrevPage'); return; }
+    if (id === 'btnGuideNextPage') {
+      var gTotP = Math.max(1, Math.ceil((state.guideFiltered || []).length / 8));
+      if (state.guidePage < gTotP) { state.guidePage++; }
+      renderGuideView('btnGuideNextPage');
+      return;
+    }
     if (id === 'btnEpgOffMinus') { state.prefs.epgOffsetHours = Math.max(-12, (state.prefs.epgOffsetHours || 0) - 1); savePrefs(); renderSettingsDetail(); return; }
     if (id === 'btnEpgOffPlus') { state.prefs.epgOffsetHours = Math.min(12, (state.prefs.epgOffsetHours || 0) + 1); savePrefs(); renderSettingsDetail(); return; }
     if (id === 'btnToggleClock12') { state.prefs.clock12h = !state.prefs.clock12h; savePrefs(); updateClockUI(); renderSettingsDetail(); return; }
@@ -4879,7 +5181,7 @@
     if (state.exitModalOpen) { state.exitModalOpen = false; $('exitModal').className = 'modal-backdrop'; setFocus($('tileLive')); return; }
 
     if (state.playerMode === 'fullscreen') {
-      if (state.currentPlay && !state.currentPlay.isVod) shrinkToPreview();
+      if (state.currentPlay && !state.currentPlay.isVod && state.activeView === 'live') shrinkToPreview();
       else closePlayer();
       return;
     }

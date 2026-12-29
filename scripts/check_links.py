@@ -24,7 +24,7 @@ def check_url(item: tuple[str, str, str]) -> dict:
     method = "HEAD" if is_vod else "GET"
     req = urllib.request.Request(url, method=method, headers={"User-Agent": "Mozilla/5.0"})
     try:
-        with urllib.request.urlopen(req, timeout=8, context=ctx) as resp:
+        with urllib.request.urlopen(req, timeout=6, context=ctx) as resp:
             code = resp.getcode()
             ok = code == 200
             if ok and not is_vod:
@@ -50,9 +50,16 @@ def run_checks(priority_only: bool = True, max_items: int = 350) -> dict:
             meta = lines[i]
             url = lines[i + 1].strip()
             grp = (re.search(r'group-title="([^"]*)"', meta) or [None, ""])[1]
+            m_chno = re.search(r'tvg-chno="(\d+)"', meta)
+            chno = int(m_chno.group(1)) if m_chno else 99999
             name = meta.split(",", 1)[1].strip() if "," in meta else ""
-            if not priority_only or grp.startswith(("PARA -", "BRASIL -", "FILMES VOD -", "SERIES VOD -")):
-                if not grp.endswith("RADIOS") or grp == "PARA - RADIOS":
+            is_priority = (
+                grp in ("01 PARA TV", "02 TV ABERTA BRASIL", "02 PORTUGUES")
+                or chno < 700
+                or grp.startswith(("PARA -", "BRASIL -", "FILMES VOD -", "SERIES VOD -"))
+            )
+            if not priority_only or is_priority:
+                if not grp.startswith(("14 ", "15 ", "16 ", "17 ", "18 ", "19 ")):
                     items.append((grp, name, url))
             i += 2
         else:
@@ -60,7 +67,7 @@ def run_checks(priority_only: bool = True, max_items: int = 350) -> dict:
 
     items = items[:max_items]
     results = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=20) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=24) as ex:
         results = list(ex.map(check_url, items))
 
     online = [r for r in results if r["status"] == "online"]
@@ -68,7 +75,7 @@ def run_checks(priority_only: bool = True, max_items: int = 350) -> dict:
 
     link_checks = {
         "checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "scope": "priority_brazil_para_vod" if priority_only else "all",
+        "scope": "priority_sky_brazil_para" if priority_only else "all",
         "total_checked": len(results),
         "online_count": len(online),
         "offline_count": len(offline),
@@ -83,6 +90,11 @@ def run_checks(priority_only: bool = True, max_items: int = 350) -> dict:
     os.makedirs(os.path.dirname(REPORT_PATH), exist_ok=True)
     with open(REPORT_PATH, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
+
+    docs_report = os.path.join(REPO_ROOT, "docs", "data", "health_report.json")
+    if os.path.isdir(os.path.dirname(docs_report)):
+        with open(docs_report, "w", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
 
     print(f"Checagem concluída: {len(online)}/{len(results)} online | {len(offline)} offline")
     return link_checks

@@ -29,12 +29,16 @@ jobs:
           python3 scripts/validate_m3u.py
           cp reports/health_report.json docs/data/health_report.json
 
-      - name: Publicar EPG atualizado na main
+      - name: Checar disponibilidade dos canais prioritários SKY e Brasil
+        continue-on-error: true
+        run: python3 scripts/check_links.py
+
+      - name: Publicar EPG e relatório atualizados na main
         run: |
           git config user.name "rmfplay-epg-bot"
           git config user.email "rmfplay-epg-bot@users.noreply.github.com"
           git add epg.xml.gz docs/data/epg.xml.gz docs/data/epg_live.json reports/health_report.json docs/data/health_report.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(epg): atualiza grade de programação automática"
+            git commit -m "chore(epg): atualiza grade de programação e saúde dos links"
             git push
           fi

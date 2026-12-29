@@ -29,6 +29,29 @@
   var lastLogicalRect = null;
   var callbacks = {};
   var wasSuspendedByVisibility = false;
+  var fallbackTried = false;
+  var lastPlayArgs = null;
+  var hasStartedPlaying = false;
+  var TV_USER_AGENT = 'Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.4606.31 Safari/537.36';
+
+  function tryCrossEngineFallback(reason) {
+    if (fallbackTried || !lastPlayArgs || !currentUrl) return false;
+    fallbackTried = true;
+    var args = lastPlayArgs;
+    if (activeEngine === 'native') {
+      safeAvClose();
+      notify('onStatus', 'Tentando player alternativo (HLS)...', true);
+      playWithHtml5(args.url, args.startSec, args.mode, args.rect);
+      return true;
+    }
+    if (activeEngine === 'html5' && hasAVPlay) {
+      safeHtml5Stop();
+      notify('onStatus', 'Tentando player nativo (AVPlay)...', true);
+      playWithAVPlay(args.url, args.startSec, args.mode, args.rect);
+      return true;
+    }
+    return false;
+  }
 
   function getVideoEl() { return document.getElementById('html5-video'); }
   function getAvObj() { return document.getElementById('av-player'); }
@@ -303,6 +326,7 @@
     try {
       var av = global.webapis.avplay;
       av.open(url);
+      try { av.setStreamingProperty('USER_AGENT', TV_USER_AGENT); } catch (e) {}
       try {
         av.setDisplayRect(currentRect.x, currentRect.y, currentRect.w, currentRect.h);
       } catch (e) {
@@ -320,6 +344,7 @@
         onbufferingstart: function () { notify('onStatus', 'Carregando stream...', true); },
         onbufferingprogress: function (pct) { notify('onStatus', 'Carregando ' + pct + '%...', true); },
         onbufferingcomplete: function () {
+          hasStartedPlaying = true;
           notify('onStatus', '', false);
           try {
             currentDurationMs = av.getDuration() || 0;
@@ -327,6 +352,7 @@
           } catch (e) {}
         },
         oncurrentplaytime: function (ms) {
+          hasStartedPlaying = true;
           currentTimeMs = ms || 0;
           notify('onTime', Math.floor(currentTimeMs / 1000), Math.floor(currentDurationMs / 1000));
           notify('onTimeMs', currentTimeMs, currentDurationMs);
@@ -336,7 +362,9 @@
         },
         onstreamcompleted: function () { notify('onEnded'); },
         onerror: function (errType) {
-          notify('onError', 'Erro AVPlay (' + errType + '). Pressione Proximo ou tente outro canal.');
+          if (currentUrl !== url) return;
+          if (!hasStartedPlaying && tryCrossEngineFallback(errType)) return;
+          notify('onError', 'Sinal indisponivel na origem (' + errType + '). Pressione CH+/CH- para outro canal.');
         }
       });
 
@@ -360,13 +388,16 @@
             if (currentUrl === url) notify('onTracksReady');
           }, 2600);
         } catch (e) {
+          if (!hasStartedPlaying && tryCrossEngineFallback('play_error')) return;
           notify('onError', 'Falha ao iniciar reproducao AVPlay.');
         }
       }, function (err) {
         if (currentUrl !== url) return;
-        notify('onError', 'Stream indisponivel (' + (err && err.message ? err.message : 'erro') + ').');
+        if (tryCrossEngineFallback(err && err.message ? err.message : 'prepare_error')) return;
+        notify('onError', 'Sinal indisponivel na origem. Pressione CH+/CH- para testar outra emissora.');
       });
     } catch (e) {
+      if (tryCrossEngineFallback('open_error')) return;
       notify('onError', 'Erro ao abrir stream no AVPlay: ' + (e.message || e));
     }
   }
@@ -388,7 +419,7 @@
     vid.muted = isMuted;
 
     vid.onwaiting = function () { notify('onStatus', 'Carregando...', true); };
-    vid.onplaying = function () { notify('onStatus', '', false); notify('onReady'); };
+    vid.onplaying = function () { hasStartedPlaying = true; notify('onStatus', '', false); notify('onReady'); };
     vid.ontimeupdate = function () {
       var curMs = Math.floor((vid.currentTime || 0) * 1000);
       var cur = Math.floor(curMs / 1000);
@@ -400,7 +431,9 @@
     };
     vid.onended = function () { notify('onEnded'); };
     vid.onerror = function () {
-      notify('onError', 'Nao foi possivel abrir este stream no player HTML5.');
+      if (currentUrl !== url) return;
+      if (!hasStartedPlaying && tryCrossEngineFallback('html5_error')) return;
+      notify('onError', 'Sinal indisponivel na origem. Pressione CH+/CH- para testar outra emissora.');
     };
 
     var isHls = /\.m3u8(\?|$)/i.test(url) || /jmp2\.uk\//i.test(url) || streamFormat === 'hls';
@@ -446,7 +479,8 @@
             if (pn && pn.catch) pn.catch(function () {});
             return;
           }
-          notify('onError', 'Stream offline ou bloqueado por CORS no player HTML5.');
+          if (!hasStartedPlaying && tryCrossEngineFallback('hls_fatal')) return;
+          notify('onError', 'Sinal indisponivel na origem. Pressione CH+/CH- para testar outra emissora.');
         }
       });
     } else {
@@ -509,6 +543,9 @@
       activeIsVod = !!opts.isVod;
       var mode = opts.mode || 'fullscreen';
       var startSec = opts.startSec || 0;
+      fallbackTried = false;
+      hasStartedPlaying = false;
+      lastPlayArgs = { url: finalUrl, startSec: startSec, mode: mode, rect: opts.rect };
       notify('onStatus', 'Conectando ao stream...', true);
       if (shouldUseAVPlay(activeIsVod)) {
         playWithAVPlay(finalUrl, startSec, mode, opts.rect);
@@ -520,6 +557,9 @@
       currentUrl = '';
       isPaused = false;
       activeMode = 'hidden';
+      fallbackTried = false;
+      hasStartedPlaying = false;
+      lastPlayArgs = null;
       safeAvClose();
       safeHtml5Stop();
       var stage = getStageEl();

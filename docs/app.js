@@ -18,12 +18,69 @@
   ];
 
   const TV_BRAND_CATEGORIES = [
-    'TV ABERTA', 'DISCOVERY', 'HISTORY', 'NATIONAL GEOGRAPHIC',
-    'HBO', 'CINEMAX', 'TELECINE', 'ESPN', 'SPORTV', 'WARNER', 'SONY',
-    'AXN', 'UNIVERSAL', 'TNT', 'SPACE', 'CNN', 'BBC',
-    'CARTOON NETWORK', 'DISCOVERY KIDS', 'FILMES', 'SÉRIES',
-    'DOCUMENTÁRIOS', 'RÁDIOS'
+    'GLOBO', 'RECORD', 'SBT', 'BAND', 'REDETV!', 'TV CULTURA',
+    'TELECINE', 'HBO', 'CINEMAX', 'AMC', 'WARNER', 'SONY',
+    'AXN', 'UNIVERSAL', 'STAR CHANNEL', 'TNT', 'SPACE',
+    'SPORTV', 'ESPN', 'BANDSPORTS', 'COMBATE',
+    'DISCOVERY', 'ANIMAL PLANET', 'HISTORY', 'NATIONAL GEOGRAPHIC', 'GNT',
+    'DISCOVERY KIDS', 'GLOOB', 'CARTOON NETWORK', 'CARTOONITO', 'NICKELODEON', 'NICK JR.',
+    'GLOBONEWS', 'BANDNEWS', 'CNN', 'JOVEM PAN', 'RECORD NEWS', 'BBC', 'PLUTO TV'
   ];
+
+  const SKY_BRAND_RULES = {
+    'GLOBO': { re: /\bglobo\b|tv bahia|rbstv|inter tv|rpc tv|eptv|tv vanguarda/i, notRe: /globo\s*news/i },
+    'RECORD': { re: /\brecord\b|recordtv|sic tv|tv vila real/i, notRe: /record\s*news/i },
+    'SBT': { re: /\bsbt\b|aratu/i },
+    'BAND': { re: /\bband\b|rbatv|bandeirantes/i, notRe: /band\s*(news|sports)/i },
+    'REDETV!': { re: /rede\s*tv/i },
+    'TV CULTURA': { re: /\bcultura\b/i },
+    'TELECINE': { re: /telecine/i },
+    'HBO': { re: /\bhbo\b/i },
+    'CINEMAX': { re: /cinemax/i },
+    'AMC': { re: /\bamc\b/i },
+    'WARNER': { re: /warner/i },
+    'SONY': { re: /\bsony\b/i },
+    'AXN': { re: /\baxn\b/i },
+    'UNIVERSAL': { re: /universal/i },
+    'STAR CHANNEL': { re: /star channel/i },
+    'TNT': { re: /\btnt\b/i },
+    'SPACE': { re: /\bspace\b/i },
+    'SPORTV': { re: /sportv/i },
+    'ESPN': { re: /\bespn\b/i },
+    'BANDSPORTS': { re: /band\s*sports/i },
+    'COMBATE': { re: /\bcombate\b/i },
+    'DISCOVERY': { re: /discovery/i },
+    'ANIMAL PLANET': { re: /animal planet/i },
+    'HISTORY': { re: /\bhistory\b/i },
+    'NATIONAL GEOGRAPHIC': { re: /national geographic|\bnat geo\b/i },
+    'GNT': { re: /\bgnt\b/i },
+    'DISCOVERY KIDS': { re: /discovery kids/i },
+    'GLOOB': { re: /\bgloob\b/i },
+    'CARTOON NETWORK': { re: /cartoon network/i },
+    'CARTOONITO': { re: /cartoonito/i },
+    'NICKELODEON': { re: /nickelodeon/i },
+    'NICK JR.': { re: /nick\s*jr/i },
+    'GLOBONEWS': { re: /globo\s*news/i },
+    'BANDNEWS': { re: /band\s*news/i },
+    'CNN': { re: /\bcnn\b/i },
+    'JOVEM PAN': { re: /jovem pan/i },
+    'RECORD NEWS': { re: /record\s*news/i },
+    'BBC': { re: /\bbbc\b/i },
+    'PLUTO TV': { re: /pluto\s*tv/i }
+  };
+
+  function matchesBrandCategory(ch, brand) {
+    if (!ch || ch.isRadio || /RADIO|PODCAST/i.test(ch.group || '')) return false;
+    const rule = SKY_BRAND_RULES[brand];
+    const name = String(ch.name || '');
+    if (rule) {
+      return rule.re.test(name) && (!rule.notRe || !rule.notRe.test(name));
+    }
+    const b = String(brand || '').toLowerCase();
+    const gl = String(ch.group || '').toLowerCase();
+    const nl = name.toLowerCase();
+    return gl === b || nl.includes(b);
+  }
 
   const MOVIE_GENRES = [
     'Lançamentos', 'Ação', 'Aventura', 'Comédia', 'Drama', 'Ficção científica',
@@ -722,16 +779,6 @@
       </button>
     `).join('');
 
-    function matchesBrandCategory(ch, brand) {
-      const b = String(brand || '').toLowerCase();
-      const gl = String(ch.group || '').toLowerCase();
-      const nl = String(ch.name || '').toLowerCase();
-      if (b === 'tv aberta') {
-        return gl.startsWith('01 para') || gl.startsWith('02 tv aberta') || gl === b || nl.includes(b);
-      }
-      return gl === b || nl.includes(b);
-    }
-
     $('brandCategoryNav').innerHTML = TV_BRAND_CATEGORIES.map((b) => {
       const cnt = state.channels.filter((ch) => matchesBrandCategory(ch, b)).length;
       return `
@@ -1128,13 +1175,7 @@
     const out = state.channels.filter((ch) => {
       if (state.activeMainCategory && ch.mainCategory !== state.activeMainCategory) return false;
       if (state.activeBrandCategory) {
-        const b = state.activeBrandCategory.toLowerCase();
-        const gl = String(ch.group || '').toLowerCase();
-        const nl = String(ch.name || '').toLowerCase();
-        const match = b === 'tv aberta'
-          ? (gl.startsWith('01 para') || gl.startsWith('02 tv aberta') || gl === b || nl.includes(b))
-          : (gl === b || nl.includes(b));
-        if (!match) return false;
+        if (!matchesBrandCategory(ch, state.activeBrandCategory)) return false;
       }
       if (state.activeSubGroup && !isSpecialGroup && ch.group !== state.activeSubGroup) return false;
       if (!q && !state.activeMainCategory && !wantTrad && !wantPt && state.activeSubGroup !== ch.group && hidden[ch.group]) return false;
@@ -1189,14 +1230,7 @@
         ? '<button type="button" class="chip" data-brand-cat="">Todas Emissoras</button>'
         : '';
       bBar.innerHTML = resetChip + TV_BRAND_CATEGORIES.map((b) => {
-        const bl = b.toLowerCase();
-        const cnt = state.channels.filter((ch) => {
-          const gl = String(ch.group || '').toLowerCase();
-          const nl = String(ch.name || '').toLowerCase();
-          return bl === 'tv aberta'
-            ? (gl.startsWith('01 para') || gl.startsWith('02 tv aberta') || gl === bl || nl.includes(bl))
-            : (gl === bl || nl.includes(bl));
-        }).length;
+        const cnt = state.channels.filter((ch) => matchesBrandCategory(ch, b)).length;
         const act = state.activeBrandCategory === b ? 'active' : '';
         return `<button type="button" class="chip ${act}" data-brand-cat="${esc(b)}">${esc(b)} (${cnt})</button>`;
       }).join('');

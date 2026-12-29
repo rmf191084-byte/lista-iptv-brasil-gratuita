@@ -115,13 +115,6 @@
     'Western': 'Classicos'
   };
 
-  var OFFICIAL_TV_APPS = [
-    { name: 'Globoplay Ao Vivo', abbr: 'GP', color: '#f97316', pkg: 'com.globo.globotv', url: 'https://globoplay.globo.com/agora-na-tv/', sub: 'TV Globo gratis' },
-    { name: '+SBT', abbr: '+SBT', color: '#3b82f6', pkg: 'br.com.sbt.mais', url: 'https://mais.sbt.com.br/', sub: 'SBT ao vivo gratis' },
-    { name: 'Mercado Play', abbr: 'MP', color: '#eab308', pkg: 'com.mercadolibre.android.mplay_tv', url: 'https://play.mercadolivre.com.br/', sub: 'Filmes e Series' },
-    { name: 'TV Brasil Play', abbr: 'TVB', color: '#10b981', pkg: 'br.com.ebc.play', url: 'https://tvbrasilplay.ebc.com.br/', sub: 'TV publica gratis' }
-  ];
-
   var TV_BRAND_SHOWCASE = [
     'DISCOVERY', 'HISTORY', 'NATIONAL GEOGRAPHIC', 'HBO', 'CINEMAX',
     'TELECINE', 'ESPN', 'SPORTV', 'WARNER', 'SONY', 'AXN', 'UNIVERSAL',
@@ -888,17 +881,6 @@
             '</div>' +
           '</button>';
       }
-    }
-    for (var oa = 0; oa < OFFICIAL_TV_APPS.length; oa++) {
-      var ap = OFFICIAL_TV_APPS[oa];
-      html +=
-        '<button class="hl-card focusable" data-zone="home" data-open-app-pkg="' + esc(ap.pkg) + '" data-open-app-url="' + esc(ap.url) + '" data-open-app-name="' + esc(ap.name) + '">' +
-          '<div class="hl-app-badge" style="background:' + esc(ap.color) + ';">' + esc(ap.abbr) + '</div>' +
-          '<div class="hl-meta">' +
-            '<div class="hl-title">' + esc(ap.name) + '</div>' +
-            '<div class="hl-sub">' + esc(ap.sub) + '</div>' +
-          '</div>' +
-        '</button>';
     }
     strip.innerHTML = html;
   }

@@ -385,6 +385,8 @@
     guideOffsetH: 0,
     guideFiltered: [],
     guideClockTimer: null,
+    numZapBuf: '',
+    numZapTimer: null,
     movieGenre: '',
     movieQuery: '',
     seriesQuery: '',
@@ -591,8 +593,10 @@
             }
             sea.episodes.push({ number: eNum, title: 'Episodio ' + ('0' + eNum).slice(-2), url: url });
           } else {
+            var mChno = line.match(/tvg-chno="([^"]*)"/);
+            var chnoNum = mChno ? parseInt(mChno[1], 10) : 0;
             live.push({
-              num: live.length + 1,
+              num: chnoNum > 0 ? chnoNum : (live.length + 1),
               id: 'ch-' + idx++,
               name: name,
               url: url,
@@ -1034,7 +1038,16 @@
       out.push(ch);
     }
 
-    if (state.liveSort === 'az') {
+    if (q && /^\d+$/.test(q)) {
+      out.sort(function (a, b) {
+        var as = String(a.num);
+        var bs = String(b.num);
+        var ra = as === q ? 0 : (as.indexOf(q) === 0 ? 1 : 2);
+        var rb = bs === q ? 0 : (bs.indexOf(q) === 0 ? 1 : 2);
+        if (ra !== rb) return ra - rb;
+        return (a.num || 999999) - (b.num || 999999);
+      });
+    } else if (state.liveSort === 'az') {
       out.sort(function (a, b) { return a.name.localeCompare(b.name); });
     } else if (state.liveSort === 'za') {
       out.sort(function (a, b) { return b.name.localeCompare(a.name); });
@@ -3391,7 +3404,7 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.10.0 · Android TV' : '3.10.0 · Samsung Tizen') + '</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.10.1 · Android TV' : '3.10.1 · Samsung Tizen') + '</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Biblioteca Nuvio &amp; Stremio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +
@@ -3885,7 +3898,7 @@
           '<div class="tv-epg-ch">' +
             '<div class="tv-epg-logo">' + logoHtml + '</div>' +
             '<div class="tv-epg-ch-meta">' +
-              '<div class="tv-epg-ch-name">' + esc(chObj.name) + '</div>' +
+              '<div class="tv-epg-ch-name"><span class="tv-epg-num">' + esc(chObj.num) + '</span>' + esc(chObj.name) + '</div>' +
               '<div class="tv-epg-ch-grp">' + esc(shortGrp) + '</div>' +
             '</div>' +
           '</div>' +
@@ -5193,13 +5206,63 @@
     setFocus($('exitCancelBtn'));
   }
 
+  function findChannelByNum(n) {
+    if (!n || n <= 0) return null;
+    for (var i = 0; i < state.liveChannels.length; i++) {
+      if (state.liveChannels[i].num === n) return state.liveChannels[i];
+    }
+    return null;
+  }
+
+  function clearNumZap() {
+    if (state.numZapTimer) {
+      clearTimeout(state.numZapTimer);
+      state.numZapTimer = null;
+    }
+    state.numZapBuf = '';
+    var osd = $('numZapOsd');
+    if (osd) osd.style.display = 'none';
+  }
+
+  function commitNumZap() {
+    var raw = state.numZapBuf;
+    clearNumZap();
+    var targetNum = parseInt(raw, 10);
+    if (!targetNum) return;
+    var ch = findChannelByNum(targetNum);
+    if (ch) {
+      showToast('Canal ' + ch.num + ' · ' + ch.name);
+      startLivePreview(ch, true);
+    } else {
+      showToast('Canal ' + targetNum + ' nao encontrado');
+    }
+  }
+
+  function handleNumKey(digit) {
+    if (state.numZapBuf.length >= 5) state.numZapBuf = '';
+    state.numZapBuf += String(digit);
+    var targetNum = parseInt(state.numZapBuf, 10);
+    var found = findChannelByNum(targetNum);
+    var osd = $('numZapOsd');
+    var codeEl = $('numZapCode');
+    var nameEl = $('numZapName');
+    if (osd && codeEl && nameEl) {
+      codeEl.textContent = 'Canal ' + state.numZapBuf;
+      nameEl.textContent = found ? found.name : 'Digite OK ou aguarde...';
+      osd.style.display = 'block';
+    }
+    if (state.numZapTimer) clearTimeout(state.numZapTimer);
+    state.numZapTimer = setTimeout(commitNumZap, 1300);
+  }
+
   function registerSamsungKeys() {
     try {
       if (window.tizen && window.tizen.tvinputdevice) {
         window.tizen.tvinputdevice.registerKeyBatch([
           'MediaPlay', 'MediaPause', 'MediaPlayPause', 'MediaStop',
           'MediaRewind', 'MediaFastForward', 'ChannelUp', 'ChannelDown',
-          'ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue'
+          'ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue',
+          '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'
         ]);
       }
     } catch (e) {}
@@ -5213,7 +5276,21 @@
 
       if (inInput && code === KEYS.BACKSPACE) return;
       if (code === KEYS.RETURN || code === KEYS.ESC || (!inInput && code === KEYS.BACKSPACE)) {
+        if (state.numZapBuf) { ev.preventDefault(); clearNumZap(); return; }
         ev.preventDefault(); handleBack(); return;
+      }
+
+      // Teclado numerico 0-9 (zapping estilo SKY por numero)
+      if (!inInput && (state.playerMode === 'fullscreen' || state.activeView === 'live' || state.activeView === 'guide' || state.activeView === 'home')) {
+        if (code >= 48 && code <= 57) {
+          ev.preventDefault(); handleNumKey(code - 48); return;
+        }
+        if (code >= 96 && code <= 105) {
+          ev.preventDefault(); handleNumKey(code - 96); return;
+        }
+        if (code === KEYS.ENTER && state.numZapBuf) {
+          ev.preventDefault(); commitNumZap(); return;
+        }
       }
 
       if (state.playerMode === 'fullscreen') {

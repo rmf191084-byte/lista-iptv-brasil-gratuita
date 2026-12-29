@@ -18,6 +18,15 @@
         android:name="android.hardware.touchscreen"
         android:required="false" />
 
+    <queries>
+        <package android:name="com.globo.globotv" />
+        <package android:name="br.com.sbt.mais" />
+        <package android:name="com.mercadolibre.android.mplay_tv" />
+        <package android:name="br.com.ebc.play" />
+        <package android:name="tv.pluto.android" />
+        <package android:name="com.stremio.one" />
+    </queries>
+
     <application
         android:label="RMF PLAY"
         android:icon="@mipmap/ic_launcher"

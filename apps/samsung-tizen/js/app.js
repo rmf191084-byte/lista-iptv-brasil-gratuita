@@ -115,6 +115,19 @@
     'Western': 'Classicos'
   };
 
+  var OFFICIAL_TV_APPS = [
+    { name: 'Globoplay Ao Vivo', abbr: 'GP', color: '#f97316', pkg: 'com.globo.globotv', url: 'https://globoplay.globo.com/agora-na-tv/', sub: 'TV Globo gratis' },
+    { name: '+SBT', abbr: '+SBT', color: '#3b82f6', pkg: 'br.com.sbt.mais', url: 'https://mais.sbt.com.br/', sub: 'SBT ao vivo gratis' },
+    { name: 'Mercado Play', abbr: 'MP', color: '#eab308', pkg: 'com.mercadolibre.android.mplay_tv', url: 'https://play.mercadolivre.com.br/', sub: 'Filmes e Series' },
+    { name: 'TV Brasil Play', abbr: 'TVB', color: '#10b981', pkg: 'br.com.ebc.play', url: 'https://tvbrasilplay.ebc.com.br/', sub: 'TV publica gratis' }
+  ];
+
+  var TV_BRAND_SHOWCASE = [
+    'DISCOVERY', 'HISTORY', 'NATIONAL GEOGRAPHIC', 'HBO', 'CINEMAX',
+    'TELECINE', 'ESPN', 'SPORTV', 'WARNER', 'SONY', 'AXN', 'UNIVERSAL',
+    'TNT', 'SPACE', 'CNN', 'BBC', 'CARTOON NETWORK', 'DISCOVERY KIDS'
+  ];
+
   var SETTINGS_ITEMS = [
     { id: 'info', label: 'Informacao Geral', type: 'section' },
     { id: 'integrations', label: 'Integracoes (Nuvio, TMDB & MDBList)', type: 'section' },
@@ -841,21 +854,30 @@
       strip.innerHTML = '';
       return;
     }
-    var keys = Object.keys(state.progress || {});
-    if (keys.length === 0) {
-      strip.innerHTML = '';
-      return;
-    }
-    keys.sort(function (a, b) { return (state.progress[b].at || 0) - (state.progress[a].at || 0); });
     var html = '';
-    for (var i = 0; i < Math.min(3, keys.length); i++) {
-      var pr = state.progress[keys[i]];
+    var keys = Object.keys(state.progress || {});
+    if (keys.length > 0) {
+      keys.sort(function (a, b) { return (state.progress[b].at || 0) - (state.progress[a].at || 0); });
+      for (var i = 0; i < Math.min(2, keys.length); i++) {
+        var pr = state.progress[keys[i]];
+        html +=
+          '<button class="hl-card focusable" data-zone="home" data-resume-url="' + esc(pr.url) + '">' +
+            '<img class="hl-thumb" src="' + esc(pr.poster || FALLBACK_POSTER) + '" alt="" onerror="this.src=\'' + FALLBACK_POSTER + '\'" />' +
+            '<div class="hl-meta">' +
+              '<div class="hl-title">' + esc(pr.title) + '</div>' +
+              '<div class="hl-sub">Continuar · ' + fmtSeconds(pr.sec || 0) + '</div>' +
+            '</div>' +
+          '</button>';
+      }
+    }
+    for (var oa = 0; oa < OFFICIAL_TV_APPS.length; oa++) {
+      var ap = OFFICIAL_TV_APPS[oa];
       html +=
-        '<button class="hl-card focusable" data-zone="home" data-resume-url="' + esc(pr.url) + '">' +
-          '<img class="hl-thumb" src="' + esc(pr.poster || FALLBACK_POSTER) + '" alt="" onerror="this.src=\'' + FALLBACK_POSTER + '\'" />' +
+        '<button class="hl-card focusable" data-zone="home" data-open-app-pkg="' + esc(ap.pkg) + '" data-open-app-url="' + esc(ap.url) + '" data-open-app-name="' + esc(ap.name) + '">' +
+          '<div class="hl-app-badge" style="background:' + esc(ap.color) + ';">' + esc(ap.abbr) + '</div>' +
           '<div class="hl-meta">' +
-            '<div class="hl-title">' + esc(pr.title) + '</div>' +
-            '<div class="hl-sub">Continuar · ' + fmtSeconds(pr.sec || 0) + '</div>' +
+            '<div class="hl-title">' + esc(ap.name) + '</div>' +
+            '<div class="hl-sub">' + esc(ap.sub) + '</div>' +
           '</div>' +
         '</button>';
     }
@@ -896,6 +918,20 @@
       { id: 'TRADUZIVEIS_PT', name: 'LEGENDA PT-BR (TRADUZIDOS)', count: tradCount, isSpecial: true },
       { id: 'PORTUGUES_BR', name: 'SO PORTUGUES (BR / PT)', count: ptCount, isSpecial: true }
     ];
+
+    // Showcase brand categories (em amostra) right after PORTUGUES_BR
+    for (var bi = 0; bi < TV_BRAND_SHOWCASE.length; bi++) {
+      var brName = TV_BRAND_SHOWCASE[bi];
+      var brLower = brName.toLowerCase();
+      var brCount = 0;
+      for (var bj = 0; bj < state.liveChannels.length; bj++) {
+        var bch = state.liveChannels[bj];
+        if ((bch.group || '').toLowerCase() === brLower || (bch.name || '').toLowerCase().indexOf(brLower) >= 0) {
+          brCount++;
+        }
+      }
+      list.push({ id: 'BRAND:' + brName, name: brName, count: brCount, isBrand: true });
+    }
 
     // Custom categories
     for (var c = 0; c < state.prefs.customCats.length; c++) {
@@ -954,8 +990,11 @@
     var q = (state.liveQuery || '').trim().toLowerCase();
     var grp = state.liveGroup || 'ALL';
     var customMap = null;
+    var brandLower = '';
 
-    if (grp.indexOf('CUSTOM:') === 0) {
+    if (grp.indexOf('BRAND:') === 0) {
+      brandLower = grp.slice(6).toLowerCase();
+    } else if (grp.indexOf('CUSTOM:') === 0) {
       var cname = grp.slice(7);
       customMap = {};
       for (var c = 0; c < state.prefs.customCats.length; c++) {
@@ -973,8 +1012,9 @@
       if (grp === 'FAV' && !state.favorites['ch:' + ch.url]) continue;
       else if (grp === 'TRADUZIVEIS_PT' && !isTranslatableChannel(ch)) continue;
       else if (grp === 'PORTUGUES_BR' && !isPortugueseChannel(ch)) continue;
+      else if (brandLower && (ch.group || '').toLowerCase() !== brandLower && (ch.name || '').toLowerCase().indexOf(brandLower) < 0) continue;
       else if (customMap && !customMap[ch.url]) continue;
-      else if (grp !== 'ALL' && grp !== 'FAV' && grp !== 'TRADUZIVEIS_PT' && grp !== 'PORTUGUES_BR' && !customMap && ch.group !== grp) continue;
+      else if (grp !== 'ALL' && grp !== 'FAV' && grp !== 'TRADUZIVEIS_PT' && grp !== 'PORTUGUES_BR' && !brandLower && !customMap && ch.group !== grp) continue;
       if (q) {
         if (ch.name.toLowerCase().indexOf(q) < 0 && String(ch.num).indexOf(q) < 0) continue;
       }
@@ -1080,7 +1120,7 @@
         : (state.liveGroup === 'FAV' ? 'FAVORITOS'
           : (state.liveGroup === 'TRADUZIVEIS_PT' ? 'LEGENDA PT-BR (TRADUZIDOS)'
             : (state.liveGroup === 'PORTUGUES_BR' ? 'SO PORTUGUES (BR / PT)'
-              : state.liveGroup.replace(/^CUSTOM:/, '')))));
+              : state.liveGroup.replace(/^(CUSTOM|BRAND):/, '')))));
     var headerCount = state.livePaneMode === 'categories' ? cats.length : chs.length;
     if ($('liveHeaderTitle')) $('liveHeaderTitle').textContent = headerTitle;
     if ($('liveHeaderCount')) $('liveHeaderCount').textContent = fmtNum(headerCount);
@@ -1101,7 +1141,8 @@
         var prefix = cat.id === 'FAV' ? '★ '
           : (cat.id === 'TRADUZIVEIS_PT' ? '🌐 '
             : (cat.id === 'PORTUGUES_BR' ? '🇧🇷 '
-              : (cat.isPinned ? '📌 ' : (cat.isCustom ? '📁 ' : ''))));
+              : (cat.isBrand ? '📡 '
+                : (cat.isPinned ? '📌 ' : (cat.isCustom ? '📁 ' : '')))));
         html +=
           '<button class="cat-row focusable' + (isAct ? ' active-cat' : '') + '" data-zone="live" data-cat-id="' + esc(cat.id) + '">' +
             '<span class="cat-row-name">' + prefix + esc(cat.name) + '</span>' +
@@ -1118,7 +1159,11 @@
       $('livePageInfo').textContent = 'Pag. ' + state.livePage + ' / ' + totalPages + ' (' + fmtNum(chs.length) + ')';
 
       if (chs.length === 0) {
-        html = '<div class="cat-row"><span class="cat-row-name">Nenhum canal encontrado nesta categoria.</span></div>';
+        if (state.liveGroup && state.liveGroup.indexOf('BRAND:') === 0) {
+          html = '<div class="cat-row"><span class="cat-row-name">Emissora ' + esc(state.liveGroup.slice(6)) + ' em amostra — adicione um link .m3u8 autorizado pelo Painel Web.</span></div>';
+        } else {
+          html = '<div class="cat-row"><span class="cat-row-name">Nenhum canal encontrado nesta categoria.</span></div>';
+        }
       } else {
         for (var i = start; i < end; i++) {
           var ch = chs[i];
@@ -3983,6 +4028,21 @@
     if (resumeUrl && state.progress[resumeUrl]) {
       var pr = state.progress[resumeUrl];
       openVodPlayer({ title: pr.title, url: pr.url, poster: pr.poster, group: 'Continuar Assistindo' }, null, 0, pr.sec || 0);
+      return;
+    }
+
+    var appPkg = el.getAttribute('data-open-app-pkg');
+    if (appPkg) {
+      var appUrl = el.getAttribute('data-open-app-url') || '';
+      var appName = el.getAttribute('data-open-app-name') || appPkg;
+      try {
+        if (window.RMFAndroidBridge && window.RMFAndroidBridge.openExternalApp) {
+          window.RMFAndroidBridge.openExternalApp(appPkg, appUrl);
+          showToast('Abrindo ' + appName + '...');
+          return;
+        }
+      } catch (e) {}
+      showToast(appName + ': abra o app oficial na TV ou acesse ' + appUrl);
       return;
     }
 

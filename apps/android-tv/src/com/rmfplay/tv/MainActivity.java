@@ -1,8 +1,12 @@
 package com.rmfplay.tv;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -253,6 +257,50 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean isAndroidTv() {
+            return true;
+        }
+
+        @JavascriptInterface
+        public boolean openExternalApp(final String packageName, final String fallbackUrl) {
+            if (packageName == null || packageName.trim().isEmpty()) {
+                return false;
+            }
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        PackageManager pm = getPackageManager();
+                        Intent launch = null;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            launch = pm.getLeanbackLaunchIntentForPackage(packageName);
+                        }
+                        if (launch == null) {
+                            launch = pm.getLaunchIntentForPackage(packageName);
+                        }
+                        if (launch != null) {
+                            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(launch);
+                            return;
+                        }
+                    } catch (Throwable ignored) {}
+
+                    try {
+                        Intent market = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + packageName));
+                        market.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(market);
+                        return;
+                    } catch (ActivityNotFoundException ignored) {
+                    } catch (Throwable ignored) {}
+
+                    if (fallbackUrl != null && !fallbackUrl.trim().isEmpty()) {
+                        try {
+                            Intent web = new Intent(Intent.ACTION_VIEW, Uri.parse(fallbackUrl));
+                            web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(web);
+                        } catch (Throwable ignored) {}
+                    }
+                }
+            });
             return true;
         }
     }

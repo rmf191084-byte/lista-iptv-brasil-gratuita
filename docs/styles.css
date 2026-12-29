@@ -3111,3 +3111,19 @@ body.sub-size-normal .web-sub-cue { font-size: 16px; }
 body.sub-size-grande .web-sub-cue { font-size: 21px; }
 body.sub-size-extra .web-sub-cue { font-size: 26px; }
 
+/* === v3.9.1 EMISSORAS SHOWCASE BAR (TV AO VIVO) === */
+.web-brand-cat-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 0;
+  scrollbar-width: thin;
+}
+.web-brand-cat-bar .chip {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+

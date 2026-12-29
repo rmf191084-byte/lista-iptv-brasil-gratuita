@@ -19,7 +19,7 @@
 
   const TV_BRAND_CATEGORIES = [
     'TV ABERTA', 'DISCOVERY', 'HISTORY', 'NATIONAL GEOGRAPHIC',
-    'HBO', 'TELECINE', 'ESPN', 'SPORTV', 'WARNER', 'SONY',
+    'HBO', 'CINEMAX', 'TELECINE', 'ESPN', 'SPORTV', 'WARNER', 'SONY',
     'AXN', 'UNIVERSAL', 'TNT', 'SPACE', 'CNN', 'BBC',
     'CARTOON NETWORK', 'DISCOVERY KIDS', 'FILMES', 'SÉRIES',
     'DOCUMENTÁRIOS', 'RÁDIOS'
@@ -1017,6 +1017,21 @@
       }
     }
 
+    const bBar = $('webBrandCatBar');
+    if (bBar) {
+      const resetChip = state.activeBrandCategory
+        ? '<button type="button" class="chip" data-brand-cat="">Todas Emissoras</button>'
+        : '';
+      bBar.innerHTML = resetChip + TV_BRAND_CATEGORIES.map((b) => {
+        const bl = b.toLowerCase();
+        const cnt = state.channels.filter((ch) =>
+          (ch.group || '').toLowerCase() === bl || (ch.name || '').toLowerCase().includes(bl)
+        ).length;
+        const act = state.activeBrandCategory === b ? 'active' : '';
+        return `<button type="button" class="chip ${act}" data-brand-cat="${esc(b)}">${esc(b)} (${cnt})</button>`;
+      }).join('');
+    }
+
     const filtered = getFilteredChannels();
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     if (state.page > totalPages) state.page = totalPages;
@@ -1031,7 +1046,21 @@
 
     const container = $('channelContainer');
     if (!slice.length) {
-      container.innerHTML = `<div class="empty-state"><strong>Nenhum canal encontrado para os filtros atuais.</strong><br/><span style="font-size:12.5px;">Limpe a busca ou troque a categoria selecionada.</span></div>`;
+      if (state.activeBrandCategory) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <strong>Emissora ${esc(state.activeBrandCategory)} em amostra</strong><br/>
+            <span style="font-size:12.5px;">Aguardando endereço direto <code>.m3u8</code> autorizado para esta emissora.</span>
+            <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="brandEmptyAddBtn">+ Adicionar Link .m3u8</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-goto-view="free-streaming">Streaming Grátis Oficial</button>
+            </div>
+          </div>`;
+        const addBtn = $('brandEmptyAddBtn');
+        if (addBtn) addBtn.addEventListener('click', () => { if ($('newContentBtn')) $('newContentBtn').click(); });
+      } else {
+        container.innerHTML = `<div class="empty-state"><strong>Nenhum canal encontrado para os filtros atuais.</strong><br/><span style="font-size:12.5px;">Limpe a busca ou troque a categoria selecionada.</span></div>`;
+      }
       return;
     }
 
@@ -3177,7 +3206,7 @@
     { name: 'Runtime TV Brasil', abbr: 'RUN', color: '#38bdf8', category: 'Filmes & Séries', region: 'Brasil · PT-BR', url: 'https://www.runtime.tv/pt-br', desc: 'Filmes e séries dublados/legendados grátis sob demanda e canais temáticos ao vivo (Ação, Comédia, Crime, Romance, CinEspanto).' },
     { name: 'Mercado Play', abbr: 'MP', color: '#fde047', category: 'Filmes & Séries', region: 'Brasil · PT-BR', url: 'https://play.mercadolivre.com.br/', desc: 'Streaming gratuito do Mercado Livre com filmes, séries, animações e conteúdos infantis sem precisar de assinatura.' },
     { name: '+SBT', abbr: '+SBT', color: '#60a5fa', category: 'TV Brasileira', region: 'Brasil · PT-BR', url: 'https://mais.sbt.com.br/', desc: 'Plataforma oficial gratuita do SBT com programação ao vivo, canais temáticos, novelas, jornalismo e acervo completo.' },
-    { name: 'Globoplay (Plano Gratuito)', abbr: 'GP', color: '#f97316', category: 'TV Brasileira', region: 'Brasil · PT-BR', url: 'https://globoplay.globo.com/', desc: 'Sinal ao vivo da TV Globo (em áreas cobertas), jornalismo, trechos e seleções gratuitas com conta Globo gratuita.' },
+    { name: 'Globoplay (Plano Gratuito)', abbr: 'GP', color: '#f97316', category: 'TV Brasileira', region: 'Brasil · PT-BR', url: 'https://globoplay.globo.com/agora-na-tv/', desc: 'Sinal ao vivo da TV Globo (Agora na TV, em áreas cobertas), jornalismo, trechos e seleções gratuitas com conta Globo gratuita.' },
     { name: 'TV Brasil Play', abbr: 'TVB', color: '#34d399', category: 'TV Brasileira', region: 'Brasil · PT-BR', url: 'https://tvbrasilplay.ebc.com.br/', desc: 'Acervo oficial gratuito da EBC com filmes nacionais, documentários, jornalismo, cultura e programação infantil.' },
     { name: 'Bandplay', abbr: 'BND', color: '#fb923c', category: 'TV Brasileira', region: 'Brasil · PT-BR', url: 'https://bandplay.com/', desc: 'Programas da Band, esportes, MasterChef, jornalismo, rádios do Grupo Bandeirantes e filmes gratuitos.' },
     { name: 'Libreflix', abbr: 'LIB', color: '#a78bfa', category: 'Cultura & Cinema Nacional', region: 'Brasil · PT-BR', url: 'https://libreflix.org/', desc: 'Plataforma brasileira aberta e gratuita focada em filmes independentes, documentários e produções sob licença livre.' },
@@ -4099,8 +4128,8 @@
       }
 
       // Brand organizational category click
-      if (btn.dataset.brandCat) {
-        state.activeBrandCategory = state.activeBrandCategory === btn.dataset.brandCat ? '' : btn.dataset.brandCat;
+      if (btn.dataset.brandCat !== undefined) {
+        state.activeBrandCategory = (!btn.dataset.brandCat || state.activeBrandCategory === btn.dataset.brandCat) ? '' : btn.dataset.brandCat;
         state.activeMainCategory = '';
         state.page = 1;
         populateCategoryNavs();

@@ -10,6 +10,14 @@
   var DEFAULT_EPG = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/epg.xml.gz';
   var DEFAULT_EPG_JSON = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/docs/data/epg_live.json';
   var BACKUP_STREMIO_MANIFEST = 'https://79-182-27-188.sslip.io/manifest.json';
+  var DEFAULT_BACKUP_MIRRORS = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/docs/data/backup_mirrors.json';
+  var TELECINE_LOGO = 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Telecine_logo.svg/512px-Telecine_logo.svg.png';
+  var TELECINE_PENDING_SLOTS = [
+    { id: 'slot-telecine-premium', num: 501, chno: '501', name: 'Telecine Premium', group: '06 FILMES', tvgId: 'TelecinePremium.br', logo: TELECINE_LOGO, url: 'pending://telecine-premium', isRadio: false, isAdult: false, isPendingSlot: true },
+    { id: 'slot-telecine-touch', num: 503, chno: '503', name: 'Telecine Touch', group: '06 FILMES', tvgId: 'TelecineTouch.br', logo: TELECINE_LOGO, url: 'pending://telecine-touch', isRadio: false, isAdult: false, isPendingSlot: true },
+    { id: 'slot-telecine-fun', num: 504, chno: '504', name: 'Telecine Fun', group: '06 FILMES', tvgId: 'TelecineFun.br', logo: TELECINE_LOGO, url: 'pending://telecine-fun', isRadio: false, isAdult: false, isPendingSlot: true },
+    { id: 'slot-telecine-pipoca', num: 505, chno: '505', name: 'Telecine Pipoca', group: '06 FILMES', tvgId: 'TelecinePipoca.br', logo: TELECINE_LOGO, url: 'pending://telecine-pipoca', isRadio: false, isAdult: false, isPendingSlot: true }
+  ];
   var FALLBACK_POSTER = 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Film_reel_icon.svg/512px-Film_reel_icon.svg.png';
   var PAGE_SIZE = 24;
 
@@ -405,6 +413,7 @@
     m3uLiveChannels: [],
     stremioTvChannels: [],
     stremioTvCache: {},
+    backupMirrorsMap: { by_name: {}, by_tvg: {} },
     movies: [],
     series: [],
     nuvioMovies: [],
@@ -1025,6 +1034,22 @@
       seen[ch.url] = 1;
       combined.push(ch);
     }
+    var s, j, slot, hasReal;
+    for (s = 0; s < TELECINE_PENDING_SLOTS.length; s++) {
+      slot = TELECINE_PENDING_SLOTS[s];
+      if (!slot || seen[slot.url]) continue;
+      hasReal = false;
+      for (j = 0; j < combined.length; j++) {
+        if (combined[j] && !combined[j].isPendingSlot && channelsMatchForBackup(slot, combined[j])) {
+          hasReal = true;
+          break;
+        }
+      }
+      if (!hasReal) {
+        seen[slot.url] = 1;
+        combined.push(slot);
+      }
+    }
     state.liveChannels = combined;
     invalidateLiveCaches();
     recomputeEpgMatchedCount();
@@ -1032,6 +1057,20 @@
     if (state.activeView === 'live') {
       renderLiveView();
     }
+  }
+
+  function loadBackupMirrorsOptional() {
+    httpGetText(DEFAULT_BACKUP_MIRRORS, function (txt) {
+      try {
+        var doc = JSON.parse(txt);
+        if (doc && typeof doc === 'object') {
+          state.backupMirrorsMap = {
+            by_name: (doc.by_name && typeof doc.by_name === 'object') ? doc.by_name : {},
+            by_tvg: (doc.by_tvg && typeof doc.by_tvg === 'object') ? doc.by_tvg : {}
+          };
+        }
+      } catch (e) {}
+    }, function () {});
   }
 
   function bootstrapPendingAddons(onDone) {
@@ -1263,6 +1302,7 @@
         loadEPGOptional(pl.epg);
       }, 900);
       setTimeout(syncStremioTvChannels, 1200);
+      setTimeout(loadBackupMirrorsOptional, 1500);
     }
 
     httpGetText(pl.m3u, function (txt) {
@@ -1712,6 +1752,7 @@
               logoHtml(ch.logo, ch.name) +
               '<span class="ch-row-name">' + esc(ch.name) + '</span>' +
               (isPlaying ? '<span class="ch-row-live-dot"></span>' : '') +
+              (ch.isPendingSlot ? '<span class="ch-row-fav" style="font-size:11px;opacity:0.85;">+LINK</span>' : '') +
               (isFav ? '<span class="ch-row-fav">★</span>' : '') +
             '</button>';
         }
@@ -1786,15 +1827,45 @@
         if (channelsMatchForBackup(primaryCh, cand)) return cand;
       }
     }
-    // Priority 2: alternate M3U mirror streams
+    // Priority 2: verified-online reserve mirror pool (docs/data/backup_mirrors.json)
+    if (!primaryCh.isAdult && state.backupMirrorsMap) {
+      var bm = state.backupMirrorsMap;
+      var pBase = primaryCh.tvgId ? String(primaryCh.tvgId).toLowerCase().split('@')[0] : '';
+      var n1 = normName(primaryCh.name);
+      var d1 = extractChannelDigits(primaryCh.name);
+      var pools = [];
+      if (pBase && bm.by_tvg && bm.by_tvg[pBase] && bm.by_tvg[pBase].length) pools.push(bm.by_tvg[pBase]);
+      if (n1 && bm.by_name && bm.by_name[n1] && bm.by_name[n1].length) pools.push(bm.by_name[n1]);
+      var pIdx, mIdx, item;
+      for (pIdx = 0; pIdx < pools.length; pIdx++) {
+        for (mIdx = 0; mIdx < pools[pIdx].length; mIdx++) {
+          item = pools[pIdx][mIdx];
+          if (!item || !item.u || triedUrls[item.u]) continue;
+          if (pIdx > 0 && d1 !== String(item.d || '')) continue;
+          return {
+            id: 'bkp-m-' + primaryCh.id + '-' + pIdx + '-' + mIdx,
+            num: primaryCh.num,
+            name: item.n || primaryCh.name,
+            url: item.u,
+            logo: primaryCh.logo,
+            group: primaryCh.group,
+            tvgId: primaryCh.tvgId,
+            isRadio: !!primaryCh.isRadio,
+            isAdult: false,
+            isBackupMirror: true
+          };
+        }
+      }
+    }
+    // Priority 3: alternate M3U mirror streams
     if (state.m3uLiveChannels && state.m3uLiveChannels.length) {
       for (i = 0; i < state.m3uLiveChannels.length; i++) {
         cand = state.m3uLiveChannels[i];
-        if (!cand || triedUrls[cand.url]) continue;
+        if (!cand || cand.isPendingSlot || triedUrls[cand.url]) continue;
         if (channelsMatchForBackup(primaryCh, cand)) return cand;
       }
     }
-    // Priority 3: another Stremio backup channel if primary was already Stremio
+    // Priority 4: another Stremio backup channel if primary was already Stremio
     if (primaryCh.isStremioTv && state.stremioTvChannels && state.stremioTvChannels.length) {
       for (i = 0; i < state.stremioTvChannels.length; i++) {
         cand = state.stremioTvChannels[i];
@@ -1809,10 +1880,17 @@
     if (!state.currentPlay || state.currentPlay.isVod || !state.liveFailover) return false;
     var fo = state.liveFailover;
     if (fo.switching) return true;
+    var now = Date.now();
+    if (reason === 'stream_ended' && fo.lastSwitchAt && (now - fo.lastSwitchAt) < 1500 && fo.attempt >= fo.maxAttempts) {
+      return false;
+    }
     if (!allowCycle && fo.attempt >= fo.maxAttempts) return false;
 
     var nextCand = findNextLiveBackup(fo.primaryCh, fo.triedUrls);
     if (!nextCand && allowCycle) {
+      if (reason === 'stream_ended' && fo.lastSwitchAt && (now - fo.lastSwitchAt) < 2500) {
+        return false;
+      }
       fo.triedUrls = {};
       if (state.currentPlay.url) fo.triedUrls[state.currentPlay.url] = true;
       fo.attempt = 0;
@@ -1821,16 +1899,21 @@
     if (!nextCand) return false;
 
     fo.switching = true;
+    fo.lastSwitchAt = now;
     fo.attempt++;
     fo.triedUrls[nextCand.url] = true;
     var srcTag = nextCand.isStremioTv
       ? ('Link ' + fo.attempt + ' (Backup Stremio)')
-      : ('Link ' + fo.attempt + ' (Alternativo)');
+      : (nextCand.isBackupMirror
+        ? ('Link ' + fo.attempt + ' (Reserva Online)')
+        : ('Link ' + fo.attempt + ' (Alternativo)'));
     fo.sourceLabel = srcTag;
 
     var msgTxt = (reason === 'manual')
       ? ('🔄 Alternando para ' + srcTag + '...')
-      : ('⚡ Sinal indisponivel — passando para ' + srcTag + '...');
+      : (reason === 'stream_ended'
+        ? ('⚡ Sinal caiu — intercalando para ' + srcTag + '...')
+        : ('⚡ Sinal indisponivel — passando para ' + srcTag + '...'));
     showToast(msgTxt);
 
     if (nextCand.isStremioTv && String(nextCand.url || '').indexOf('stremio://') === 0) {
@@ -1858,11 +1941,39 @@
       primaryCh: ch,
       triedUrls: {},
       attempt: 1,
-      maxAttempts: 4,
+      maxAttempts: 6,
+      lastSwitchAt: Date.now(),
       switching: false,
-      sourceLabel: ch.isStremioTv ? 'Link 1 (Stremio)' : 'Link 1 (Principal)'
+      sourceLabel: ch.isStremioTv ? 'Link 1 (Stremio)' : (ch.isPendingSlot ? 'Aguardando Link' : 'Link 1 (Principal)')
     };
     state.liveFailover.triedUrls[ch.url] = true;
+
+    if (ch.isPendingSlot) {
+      var hitSlot = findNextLiveBackup(ch, state.liveFailover.triedUrls);
+      if (hitSlot) {
+        var foSlot = state.liveFailover;
+        foSlot.attempt = 2;
+        foSlot.triedUrls[hitSlot.url] = true;
+        foSlot.sourceLabel = hitSlot.isStremioTv ? 'Link 2 (Backup Stremio)' : (hitSlot.isBackupMirror ? 'Link 2 (Reserva Online)' : 'Link 2 (Alternativo)');
+        if (hitSlot.isStremioTv && String(hitSlot.url || '').indexOf('stremio://') === 0) {
+          showToast('Buscando ' + ch.name + ' no ' + foSlot.sourceLabel + '...');
+          resolveStremioTvStream(hitSlot, function (resolvedUrl) {
+            if (!resolvedUrl) {
+              showToast(ch.name + ' aguardando seu link — suba pelo Painel Web ou Link 2 Backup.');
+              return;
+            }
+            foSlot.triedUrls[resolvedUrl] = true;
+            playResolvedLiveChannel(hitSlot, resolvedUrl, forceFullscreen, true);
+          });
+        } else {
+          showToast('Abrindo ' + ch.name + ' via ' + foSlot.sourceLabel + '...');
+          playResolvedLiveChannel(hitSlot, hitSlot.url, forceFullscreen, true);
+        }
+      } else {
+        showToast(ch.name + ' aguardando seu link — suba pelo Painel Web ou Link 2 Backup.');
+      }
+      return;
+    }
 
     if (ch.isStremioTv && String(ch.url || '').indexOf('stremio://') === 0) {
       if (state.stremioTvCache[ch.url]) {
@@ -4073,7 +4184,7 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.14.0 · Android TV' : '3.14.0 · Samsung Tizen') + '</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.15.0 · Android TV' : '3.15.0 · Samsung Tizen') + '</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Biblioteca Nuvio &amp; Stremio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +
@@ -6259,6 +6370,9 @@
         }
       },
       onEnded: function () {
+        if (state.currentPlay && !state.currentPlay.isVod) {
+          if (tryNextLiveBackup('stream_ended', true)) return;
+        }
         if (state.currentPlay && state.currentPlay.isVod && state.prefs.autoNextEp !== false && state.playIndex + 1 < state.playQueue.length) {
           showToast('Avancando para o proximo episodio...');
           stepPlayer(1);

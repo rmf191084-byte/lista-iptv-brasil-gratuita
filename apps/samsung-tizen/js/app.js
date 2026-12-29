@@ -13,10 +13,10 @@
   var DEFAULT_BACKUP_MIRRORS = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/docs/data/backup_mirrors.json';
   var TELECINE_LOGO = 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Telecine_logo.svg/512px-Telecine_logo.svg.png';
   var TELECINE_PENDING_SLOTS = [
-    { id: 'slot-telecine-premium', num: 501, chno: '501', name: 'Telecine Premium', group: '06 FILMES', tvgId: 'TelecinePremium.br', logo: TELECINE_LOGO, url: 'pending://telecine-premium', isRadio: false, isAdult: false, isPendingSlot: true },
-    { id: 'slot-telecine-touch', num: 503, chno: '503', name: 'Telecine Touch', group: '06 FILMES', tvgId: 'TelecineTouch.br', logo: TELECINE_LOGO, url: 'pending://telecine-touch', isRadio: false, isAdult: false, isPendingSlot: true },
-    { id: 'slot-telecine-fun', num: 504, chno: '504', name: 'Telecine Fun', group: '06 FILMES', tvgId: 'TelecineFun.br', logo: TELECINE_LOGO, url: 'pending://telecine-fun', isRadio: false, isAdult: false, isPendingSlot: true },
-    { id: 'slot-telecine-pipoca', num: 505, chno: '505', name: 'Telecine Pipoca', group: '06 FILMES', tvgId: 'TelecinePipoca.br', logo: TELECINE_LOGO, url: 'pending://telecine-pipoca', isRadio: false, isAdult: false, isPendingSlot: true }
+    { id: 'slot-telecine-premium', num: 501, numStr: '501', chno: '501', name: 'Telecine Premium', nameLower: 'telecine premium', group: '06 FILMES', tvgId: 'TelecinePremium.br', logo: TELECINE_LOGO, url: 'pending://telecine-premium', isRadio: false, isAdult: false, isPt: true, brandIds: ['TELECINE'], isPendingSlot: true },
+    { id: 'slot-telecine-touch', num: 503, numStr: '503', chno: '503', name: 'Telecine Touch', nameLower: 'telecine touch', group: '06 FILMES', tvgId: 'TelecineTouch.br', logo: TELECINE_LOGO, url: 'pending://telecine-touch', isRadio: false, isAdult: false, isPt: true, brandIds: ['TELECINE'], isPendingSlot: true },
+    { id: 'slot-telecine-fun', num: 504, numStr: '504', chno: '504', name: 'Telecine Fun', nameLower: 'telecine fun', group: '06 FILMES', tvgId: 'TelecineFun.br', logo: TELECINE_LOGO, url: 'pending://telecine-fun', isRadio: false, isAdult: false, isPt: true, brandIds: ['TELECINE'], isPendingSlot: true },
+    { id: 'slot-telecine-pipoca', num: 505, numStr: '505', chno: '505', name: 'Telecine Pipoca', nameLower: 'telecine pipoca', group: '06 FILMES', tvgId: 'TelecinePipoca.br', logo: TELECINE_LOGO, url: 'pending://telecine-pipoca', isRadio: false, isAdult: false, isPt: true, brandIds: ['TELECINE'], isPendingSlot: true }
   ];
   var FALLBACK_POSTER = 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Film_reel_icon.svg/512px-Film_reel_icon.svg.png';
   var PAGE_SIZE = 24;
@@ -1039,8 +1039,13 @@
       slot = TELECINE_PENDING_SLOTS[s];
       if (!slot || seen[slot.url]) continue;
       hasReal = false;
+      var slotNorm = normName(slot.name);
+      var slotTvg = slot.tvgId ? String(slot.tvgId).toLowerCase().split('@')[0] : '';
       for (j = 0; j < combined.length; j++) {
-        if (combined[j] && !combined[j].isPendingSlot && channelsMatchForBackup(slot, combined[j])) {
+        var existing = combined[j];
+        if (!existing || existing.isPendingSlot || existing.isAdult || existing.isRadio) continue;
+        var exTvg = existing.tvgId ? String(existing.tvgId).toLowerCase().split('@')[0] : '';
+        if ((slotTvg && exTvg && slotTvg === exTvg) || (slotNorm && normName(existing.name) === slotNorm)) {
           hasReal = true;
           break;
         }
@@ -4184,7 +4189,7 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.15.0 · Android TV' : '3.15.0 · Samsung Tizen') + '</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.15.1 · Android TV' : '3.15.1 · Samsung Tizen') + '</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Biblioteca Nuvio &amp; Stremio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +

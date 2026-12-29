@@ -1238,13 +1238,27 @@
       }
     }
 
+    const telecinePending = Array.isArray(state.pendingChannels)
+      ? state.pendingChannels.filter((p) => {
+          if (!p || !/telecine\s+(premium|touch|fun|pipoca)/i.test(p.name || '')) return false;
+          const pBase = String(p.tvg_id || '').toLowerCase().split('@')[0];
+          const pNorm = normMatchTitle(String(p.name || '').replace(/\(.*?\)/g, ''));
+          return !state.channels.some((c) => {
+            if (!c || !c.url) return false;
+            if (pBase && c.tvgId && String(c.tvgId).toLowerCase().split('@')[0] === pBase) return true;
+            return pNorm && normMatchTitle(c.name) === pNorm;
+          });
+        })
+      : [];
+
     const bBar = $('webBrandCatBar');
     if (bBar) {
       const resetChip = state.activeBrandCategory
         ? '<button type="button" class="chip" data-brand-cat="">Todas Emissoras</button>'
         : '';
       bBar.innerHTML = resetChip + TV_BRAND_CATEGORIES.map((b) => {
-        const cnt = state.channels.filter((ch) => matchesBrandCategory(ch, b)).length;
+        const baseCnt = state.channels.filter((ch) => matchesBrandCategory(ch, b)).length;
+        const cnt = b === 'TELECINE' ? baseCnt + telecinePending.length : baseCnt;
         const act = state.activeBrandCategory === b ? 'active' : '';
         return `<button type="button" class="chip ${act}" data-brand-cat="${esc(b)}">${esc(b)} (${cnt})</button>`;
       }).join('');
@@ -1263,18 +1277,7 @@
     $('nextPageBtn').disabled = state.page >= totalPages;
 
     const container = $('channelContainer');
-    const brandPending = (state.activeBrandCategory === 'TELECINE' && Array.isArray(state.pendingChannels))
-      ? state.pendingChannels.filter((p) => {
-          if (!p || !/telecine\s+(premium|touch|fun|pipoca)/i.test(p.name || '')) return false;
-          const pBase = String(p.tvg_id || '').toLowerCase().split('@')[0];
-          const pNorm = normMatchTitle(String(p.name || '').replace(/\(.*?\)/g, ''));
-          return !state.channels.some((c) => {
-            if (!c || !c.url) return false;
-            if (pBase && c.tvgId && String(c.tvgId).toLowerCase().split('@')[0] === pBase) return true;
-            return pNorm && normMatchTitle(c.name) === pNorm;
-          });
-        })
-      : [];
+    const brandPending = state.activeBrandCategory === 'TELECINE' ? telecinePending : [];
     const pendingCardsHtml = brandPending.length
       ? `<div class="ott-ch-list" style="margin-bottom:12px;">${brandPending.map((p) => `
           <article class="ott-ch-row" style="border:1px dashed rgba(96,165,250,0.55);background:rgba(30,58,138,0.12);">

@@ -1,0 +1,87 @@
+name: Publicar Release (Samsung WGT & Android APK)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag da release (vazio = ler de apps/samsung-tizen/config.xml)"
+        required: false
+        default: ""
+      title:
+        description: "Titulo da release (opcional)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar metadados e SHA-256
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_TITLE: ${{ inputs.title }}
+        run: |
+          VER=$(python3 -c "import xml.etree.ElementTree as ET; print(ET.parse('apps/samsung-tizen/config.xml').getroot().attrib['version'])")
+          TAG="${INPUT_TAG:-v${VER}}"
+          TITLE="${INPUT_TITLE:-RMF PLAY ${TAG} — Samsung TV (.wgt) & Android TV (.apk)}"
+          WGT_SHA=$(sha256sum apps/samsung-tizen/dist/RMF-PLAY-SamsungTV.wgt | awk '{print $1}')
+          APK_SHA=$(sha256sum apps/android-tv/dist/RMF-PLAY-AndroidTV.apk | awk '{print $1}')
+          WGT_SIZE=$(stat -c%s apps/samsung-tizen/dist/RMF-PLAY-SamsungTV.wgt)
+          APK_SIZE=$(stat -c%s apps/android-tv/dist/RMF-PLAY-AndroidTV.apk)
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "title=${TITLE}" >> "$GITHUB_OUTPUT"
+          cat <<EOF > release_notes.md
+          ## RMF PLAY ${TAG}
+
+          Pacotes oficiais assinados para **Samsung Smart TV (Tizen .wgt)** e **Android TV / JVC (.apk)**.
+
+          ### Downloads diretos
+          - **Samsung Smart TV (\`.wgt\`):** \`RMF-PLAY-SamsungTV.wgt\` (${WGT_SIZE} bytes · SHA-256: \`${WGT_SHA}\`)
+          - **Android TV / JVC (\`.apk\`):** \`RMF-PLAY-AndroidTV.apk\` (${APK_SIZE} bytes · SHA-256: \`${APK_SHA}\`)
+
+          ### Novidades da versão
+          - **Link 2 Backup pré-configurado** (\`https://79-182-27-188.sslip.io/manifest.json\`) com descoberta automática dos catálogos no dispositivo.
+          - **Failover automático Link 1 → Link 2:** troca automaticamente para o backup Stremio e espelhos M3U alternativos quando um canal falha (até 4 tentativas).
+          - **Botão manual \`🔄 Link 1/2\`** no HUD do player em tela cheia.
+          - **11.575 canais + 45 subcategorias por nome/emissora SKY** (\`GLOBO\`, \`RECORD\`, \`SBT\`, \`BAND\`, \`DISCOVERY\`, \`HISTORY\`, \`NATIONAL GEOGRAPHIC\`, \`TNT\`, \`HBO\`, \`TELECINE\`, \`WARNER\`, \`ESPN\`, \`SPORTV\`, etc.), mantendo otimizações anti-recarregamento.
+          - **Categoria privada \`🔒 +18 (ADULTO · PIN)\`** com senha padrão \`0000\` (alterável em **Ajustes → Alterar Código PIN**, trava automática ao sair) para isolar canais adultos de addons/listas próprias.
+
+          ### Instalação Rápida
+          - **Samsung Smart TV (Windows PowerShell):**
+            \`\`\`powershell
+            irm https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/apps/samsung-tizen/instalar_tv.ps1 | iex
+            \`\`\`
+          - **Sincronizar Stremio / Nuvio na TV (Windows PowerShell):**
+            \`\`\`powershell
+            irm https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/apps/samsung-tizen/conectar_stremio_tv.ps1 | iex
+            \`\`\`
+          - **Painel Web:** https://rmf191084-byte.github.io/lista-iptv-brasil-gratuita/
+          EOF
+
+      - name: Criar ou atualizar Release e enviar WGT + APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          TITLE: ${{ steps.meta.outputs.title }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes-file release_notes.md
+            gh release upload "$TAG" \
+              apps/samsung-tizen/dist/RMF-PLAY-SamsungTV.wgt \
+              apps/android-tv/dist/RMF-PLAY-AndroidTV.apk \
+              --clobber
+          else
+            gh release create "$TAG" \
+              apps/samsung-tizen/dist/RMF-PLAY-SamsungTV.wgt \
+              apps/android-tv/dist/RMF-PLAY-AndroidTV.apk \
+              --target main \
+              --title "$TITLE" \
+              --notes-file release_notes.md
+          fi

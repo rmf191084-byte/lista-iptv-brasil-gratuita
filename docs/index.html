@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261227j" />
+  <link rel="stylesheet" href="styles.css?v=20261228a" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js" defer></script>
 </head>
 <body class="theme-midnight">
@@ -226,6 +226,8 @@
                 <option value="">Todas as categorias</option>
               </select>
               <button class="chip" data-filter="para" id="chipPara">Pará</button>
+              <button class="chip" data-filter="tradpt" id="chipTradPt">🌐 Legenda PT-BR (Traduzidos)</button>
+              <button class="chip" data-filter="pt" id="chipPt">🇧🇷 Só Português</button>
               <button class="chip" data-filter="epg" id="chipEpg">Com EPG</button>
               <button class="chip" data-filter="fav" id="chipFav">Favoritos</button>
               <button class="chip" data-filter="nologo" id="chipNoLogo">Sem Logo</button>
@@ -238,6 +240,7 @@
               <button class="btn btn-secondary btn-sm" id="reloadDataBtn">Recarregar</button>
             </div>
             <div class="toolbar-group web-quick-cat-bar" id="webQuickCatBar"></div>
+            <div class="toolbar-group web-brand-cat-bar" id="webBrandCatBar" aria-label="Emissoras em destaque"></div>
           </div>
 
           <div id="channelContainer"></div>
@@ -713,6 +716,10 @@
                 <span>Legendas sempre ativas (Acessibilidade / Surdos)</span>
                 <button class="ios-sw" id="webTogAlwaysSubs" aria-label="Legendas sempre ativas"><span></span></button>
               </div>
+              <div class="ott-toggle-row">
+                <span>Traduzir legendas automaticamente para Português (PT-BR)</span>
+                <button class="ios-sw" id="webTogAutoTranslateSubs" aria-label="Traduzir legendas automaticamente para PT-BR"><span></span></button>
+              </div>
               <div class="web-epg-row">
                 <span>Tamanho das legendas</span>
                 <select id="webSubSizeSelect" class="select-ctrl" style="max-width:170px;">
@@ -767,7 +774,7 @@
                 <h2>Sobre &amp; Armazenamento Local</h2>
               </div>
               <div style="font-size:17px;font-weight:800;">RMF PLAY</div>
-              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Criado por Robson Miranda · Versão 3.8.0 · Todos os dispositivos</div>
+              <div style="font-size:12.5px;color:var(--text-secondary);margin:3px 0 8px 0;">Criado por Robson Miranda · Versão 3.9.0 · Todos os dispositivos</div>
               <p class="ott-muted-p" style="margin-bottom:14px;">Projeto 100% livre e gratuito, aberto a contribuições no GitHub. Paridade completa com a Smart TV Samsung: Hub inicial, Playlists M3U/XC, Biblioteca Nuvio &amp; Stremio (pareamento bidirecional), TMDB, MDBList, Categorias, EPG/Relógio, PIN Parental, Media Manager, Live Sync e 9 temas visuais.</p>
               <div class="web-sec-btn-stack">
                 <button type="button" class="btn btn-secondary btn-sm" id="webClrFavsBtn">☆ Limpar Favoritos</button>
@@ -995,6 +1002,7 @@
       <div class="modal-body">
         <div class="player-stage" id="playerStage">
           <video id="videoEl" controls playsinline webkit-playsinline x5-playsinline preload="auto"></video>
+          <div class="web-sub-overlay" id="webSubOverlay" aria-live="polite"></div>
           <div class="radio-stage" id="radioStage" style="display:none;">
             <div class="logo-box" id="radioArtwork" style="width:96px;height:96px;border-radius:14px;"></div>
             <strong id="radioTitle" style="font-size:16px;"></strong>
@@ -1018,6 +1026,7 @@
               <option value="-1">Desativadas</option>
             </select>
             <button type="button" class="btn btn-secondary btn-sm" id="playerCcToggleBtn" title="Ativar/Desativar legendas PT-BR">CC PT-BR</button>
+            <button type="button" class="btn btn-secondary btn-sm btn-cc-on" id="playerTransSubBtn" title="Traduzir legendas automaticamente para PT-BR">🌐 Trad. PT</button>
             <button type="button" class="btn btn-secondary btn-sm" id="playerSubSyncBtn" title="Ajustar sincronia da legenda" style="display:none;">⏱ 0.0s</button>
           </div>
           <div class="toolbar-group">
@@ -1087,8 +1096,8 @@
 
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script src="nuvio-library.js?v=20261227j" defer></script>
-  <script src="app.js?v=20261227k" defer></script>
+  <script src="nuvio-library.js?v=20261228a" defer></script>
+  <script src="app.js?v=20261228a" defer></script>
   <script src="media-manager.js?v=20261227c" defer></script>
 </body>
 </html>

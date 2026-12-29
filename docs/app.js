@@ -19,7 +19,7 @@
 
   const TV_BRAND_CATEGORIES = [
     'TV ABERTA', 'DISCOVERY', 'HISTORY', 'NATIONAL GEOGRAPHIC',
-    'HBO', 'TELECINE', 'ESPN', 'SPORTV', 'WARNER', 'SONY',
+    'HBO', 'CINEMAX', 'TELECINE', 'ESPN', 'SPORTV', 'WARNER', 'SONY',
     'AXN', 'UNIVERSAL', 'TNT', 'SPACE', 'CNN', 'BBC',
     'CARTOON NETWORK', 'DISCOVERY KIDS', 'FILMES', 'SÉRIES',
     'DOCUMENTÁRIOS', 'RÁDIOS'
@@ -603,12 +603,18 @@
 
   function populateSubGroupSelect() {
     const counts = new Map();
+    let tradCount = 0;
+    let ptCount = 0;
     for (const ch of state.channels) {
       counts.set(ch.group, (counts.get(ch.group) || 0) + 1);
+      if (isWebTranslatableChannel(ch)) tradCount++;
+      if (isWebPortugueseChannel(ch)) ptCount++;
     }
     const sel = $('subGroupSelect');
     const prev = sel.value;
     sel.innerHTML = '<option value="">Todas as subcategorias (group-title)</option>' +
+      `<option value="__TRADUZIVEIS_PT__">🌐 LEGENDA PT-BR (TRADUZIDOS) (${tradCount})</option>` +
+      `<option value="__PORTUGUES_BR__">🇧🇷 SÓ PORTUGUÊS (BR / PT) (${ptCount})</option>` +
       [...counts.entries()]
         .sort((a, b) => b[1] - a[1])
         .map(([g, c]) => `<option value="${esc(g)}">${esc(g)} (${c})</option>`)
@@ -964,14 +970,19 @@
     const q = state.searchQuery.trim().toLowerCase();
     const audit = state.activeFilters.has('dup') ? computeAuditMetrics() : null;
     const hidden = (typeof webUiPrefs !== 'undefined' && webUiPrefs.hiddenCats) || {};
-    return state.channels.filter((ch) => {
+    const wantTrad = state.activeSubGroup === '__TRADUZIVEIS_PT__' || state.activeFilters.has('tradpt');
+    const wantPt = state.activeSubGroup === '__PORTUGUES_BR__' || state.activeFilters.has('pt');
+    const isSpecialGroup = state.activeSubGroup === '__TRADUZIVEIS_PT__' || state.activeSubGroup === '__PORTUGUES_BR__';
+    const out = state.channels.filter((ch) => {
       if (state.activeMainCategory && ch.mainCategory !== state.activeMainCategory) return false;
       if (state.activeBrandCategory) {
         const b = state.activeBrandCategory.toLowerCase();
         if (ch.group.toLowerCase() !== b && !ch.name.toLowerCase().includes(b)) return false;
       }
-      if (state.activeSubGroup && ch.group !== state.activeSubGroup) return false;
-      if (!q && !state.activeMainCategory && state.activeSubGroup !== ch.group && hidden[ch.group]) return false;
+      if (state.activeSubGroup && !isSpecialGroup && ch.group !== state.activeSubGroup) return false;
+      if (!q && !state.activeMainCategory && !wantTrad && !wantPt && state.activeSubGroup !== ch.group && hidden[ch.group]) return false;
+      if (wantTrad && !isWebTranslatableChannel(ch)) return false;
+      if (wantPt && !isWebPortugueseChannel(ch)) return false;
       if (state.activeFilters.has('para') && !/PARA/i.test(ch.group || '')) return false;
       if (state.activeFilters.has('epg') && !(ch.tvgId && state.epgMap.has(ch.tvgId))) return false;
       if (state.activeFilters.has('fav') && !state.favorites.has(`ch:${ch.id}`)) return false;
@@ -988,6 +999,10 @@
       }
       return true;
     });
+    if (wantTrad) {
+      out.sort((a, b) => webTranslatableChannelRank(a) - webTranslatableChannelRank(b));
+    }
+    return out;
   }
 
   function renderChannels() {
@@ -1000,6 +1015,21 @@
       } else {
         qBar.innerHTML = '';
       }
+    }
+
+    const bBar = $('webBrandCatBar');
+    if (bBar) {
+      const resetChip = state.activeBrandCategory
+        ? '<button type="button" class="chip" data-brand-cat="">Todas Emissoras</button>'
+        : '';
+      bBar.innerHTML = resetChip + TV_BRAND_CATEGORIES.map((b) => {
+        const bl = b.toLowerCase();
+        const cnt = state.channels.filter((ch) =>
+          (ch.group || '').toLowerCase() === bl || (ch.name || '').toLowerCase().includes(bl)
+        ).length;
+        const act = state.activeBrandCategory === b ? 'active' : '';
+        return `<button type="button" class="chip ${act}" data-brand-cat="${esc(b)}">${esc(b)} (${cnt})</button>`;
+      }).join('');
     }
 
     const filtered = getFilteredChannels();
@@ -1016,7 +1046,21 @@
 
     const container = $('channelContainer');
     if (!slice.length) {
-      container.innerHTML = `<div class="empty-state"><strong>Nenhum canal encontrado para os filtros atuais.</strong><br/><span style="font-size:12.5px;">Limpe a busca ou troque a categoria selecionada.</span></div>`;
+      if (state.activeBrandCategory) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <strong>Emissora ${esc(state.activeBrandCategory)} em amostra</strong><br/>
+            <span style="font-size:12.5px;">Aguardando endereço direto <code>.m3u8</code> autorizado para esta emissora.</span>
+            <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="brandEmptyAddBtn">+ Adicionar Link .m3u8</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-goto-view="free-streaming">Streaming Grátis Oficial</button>
+            </div>
+          </div>`;
+        const addBtn = $('brandEmptyAddBtn');
+        if (addBtn) addBtn.addEventListener('click', () => { if ($('newContentBtn')) $('newContentBtn').click(); });
+      } else {
+        container.innerHTML = `<div class="empty-state"><strong>Nenhum canal encontrado para os filtros atuais.</strong><br/><span style="font-size:12.5px;">Limpe a busca ou troque a categoria selecionada.</span></div>`;
+      }
       return;
     }
 
@@ -2129,6 +2173,330 @@
     return out.join('\n');
   }
 
+  // === v3.9.0 WEB CC DETECTION, TRANSLATABLE GROUPS & REAL-TIME PT-BR TRANSLATOR ===
+  let webCcDetectedUrls = {};
+  try {
+    const savedCc = JSON.parse(localStorage.getItem('rmfplay_cc_urls') || '{}');
+    if (savedCc && typeof savedCc === 'object' && !Array.isArray(savedCc)) webCcDetectedUrls = savedCc;
+  } catch (_) {}
+
+  function markWebCcDetected(url) {
+    if (!url) return;
+    if (webCcDetectedUrls[url]) return;
+    webCcDetectedUrls[url] = true;
+    try { localStorage.setItem('rmfplay_cc_urls', JSON.stringify(webCcDetectedUrls)); } catch (_) {}
+  }
+
+  function isWebTranslatableChannel(ch) {
+    if (!ch || !ch.url) return false;
+    if (webCcDetectedUrls && webCcDetectedUrls[ch.url]) return true;
+    const u = String(ch.url);
+    return /jmp2\.uk\/(plu|stvp|rok)-/i.test(u) ||
+      /live-content\.xumo\.com/i.test(u) ||
+      /clusters\.pluto\.tv/i.test(u) ||
+      /production-public\.tubi\.io/i.test(u) ||
+      /[?&]subtitles=/i.test(u);
+  }
+
+  function isWebPortugueseChannel(ch) {
+    if (!ch) return false;
+    const g = String(ch.group || '').toUpperCase();
+    if (g.includes('03 ESPANHOL') || g.includes('04 INGLES')) return false;
+    const combined = `${g} ${String(ch.name || '').toUpperCase()}`;
+    return /(01\s*PARA|02\s*PORTUGUES|14\s*RADIOS\s*PARA|15\s*RADIOS\s*BRASIL|\bBRASIL\b|\bPORTUGUES\b|\bPORTUGUESE\b|\bPT[-_\s]?BR\b|\bPT\b)/.test(combined);
+  }
+
+  function webTranslatableChannelRank(ch) {
+    if (ch && ch.url && webCcDetectedUrls && webCcDetectedUrls[ch.url]) return 0;
+    const g = String((ch && ch.group) || '').toUpperCase();
+    if (/(06\s*FILMES|07\s*SERIES|08\s*INFANTIL)/.test(g)) return 1;
+    return 2;
+  }
+
+  const WEB_TRANS_MAX = 400;
+  const webTransCache = new Map();
+  const webTransPending = new Map();
+  let webLastOverlayCue = '';
+  let webTrackCueCleanups = [];
+  let webTrackAddListener = null;
+  let webTrackRetryTimer = null;
+
+  function shouldWebTranslateSub(lang) {
+    if (typeof webUiPrefs !== 'undefined' && webUiPrefs.autoTranslateSubs === false) return false;
+    const s = String(lang || '').trim();
+    if (!s) return true;
+    return webLangScorePt(s) === 0;
+  }
+
+  function parseWebGoogleTranslateJson(data) {
+    try {
+      if (!data || !Array.isArray(data[0])) return '';
+      let out = '';
+      for (let i = 0; i < data[0].length; i++) {
+        if (data[0][i] && data[0][i][0]) out += String(data[0][i][0]);
+      }
+      return out.trim();
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function guessWebMyMemoryPair(lang) {
+    const s = String(lang || '').toLowerCase();
+    if (/(\bspa\b|\bes\b|spanish|espan)/.test(s)) return 'es|pt-BR';
+    if (/(\bfra\b|\bfr\b|french|frances)/.test(s)) return 'fr|pt-BR';
+    if (/(\bita\b|\bit\b|italian|italiano)/.test(s)) return 'it|pt-BR';
+    if (/(\bdeu\b|\bger\b|\bde\b|german|alemao)/.test(s)) return 'de|pt-BR';
+    return 'en|pt-BR';
+  }
+
+  function webTransCacheSet(key, val) {
+    if (!webTransCache.has(key) && webTransCache.size >= WEB_TRANS_MAX) {
+      const oldest = webTransCache.keys().next().value;
+      if (oldest !== undefined) webTransCache.delete(oldest);
+    }
+    webTransCache.set(key, val);
+  }
+
+  async function fetchJsonWithTimeout(url, timeoutMs = 3500) {
+    const hasAbort = typeof AbortController !== 'undefined';
+    const ctrl = hasAbort ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, timeoutMs) : null;
+    try {
+      const resp = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      if (!resp.ok) return null;
+      return await resp.json();
+    } catch (_) {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function translateWebToPtBR(text, sourceLang = '') {
+    const clean = String(text || '').replace(/\r/g, '').trim();
+    if (!clean || !/[A-Za-zÀ-ÿ]{2,}/.test(clean)) return Promise.resolve(clean);
+    if (webTransCache.has(clean)) return Promise.resolve(webTransCache.get(clean));
+    if (webTransPending.has(clean)) return webTransPending.get(clean);
+
+    const p = (async () => {
+      try {
+        const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=pt&dt=t&q=${encodeURIComponent(clean)}`;
+        const gData = await fetchJsonWithTimeout(gUrl, 3500);
+        const gText = parseWebGoogleTranslateJson(gData);
+        if (gText) {
+          webTransCacheSet(clean, gText);
+          return gText;
+        }
+        const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(guessWebMyMemoryPair(sourceLang))}`;
+        const mmData = await fetchJsonWithTimeout(mmUrl, 3500);
+        const mmText = mmData && mmData.responseData && mmData.responseData.translatedText
+          ? String(mmData.responseData.translatedText).trim()
+          : '';
+        const finalText = mmText || clean;
+        webTransCacheSet(clean, finalText);
+        return finalText;
+      } catch (_) {
+        webTransCacheSet(clean, clean);
+        return clean;
+      } finally {
+        webTransPending.delete(clean);
+      }
+    })();
+
+    webTransPending.set(clean, p);
+    return p;
+  }
+
+  function renderWebSubOverlay(text) {
+    const el = $('webSubOverlay');
+    if (!el) return;
+    const val = String(text || '');
+    if (val === webLastOverlayCue) return;
+    webLastOverlayCue = val;
+    if (!val) {
+      el.innerHTML = '';
+      return;
+    }
+    el.innerHTML = `<span class="web-sub-cue">${esc(val)}</span>`;
+  }
+
+  function renderWebCaptionMaybeTranslated(rawText, lang = '') {
+    const clean = String(rawText || '').replace(/\r/g, '').trim();
+    if (state.webSubFallbackTimer) { clearTimeout(state.webSubFallbackTimer); state.webSubFallbackTimer = null; }
+    if (!clean) {
+      renderWebSubOverlay('');
+      return;
+    }
+    state.webSubTransSeq = (state.webSubTransSeq || 0) + 1;
+    const mySeq = state.webSubTransSeq;
+    const myTok = state.webSubFetchToken;
+
+    if (!shouldWebTranslateSub(lang)) {
+      renderWebSubOverlay(clean);
+      return;
+    }
+    if (webTransCache.has(clean)) {
+      renderWebSubOverlay(webTransCache.get(clean));
+      return;
+    }
+    state.webSubFallbackTimer = setTimeout(() => {
+      state.webSubFallbackTimer = null;
+      if (state.webSubTransSeq === mySeq && state.webSubFetchToken === myTok) {
+        renderWebSubOverlay(clean);
+      }
+    }, 350);
+
+    translateWebToPtBR(clean, lang).then((translated) => {
+      if (state.webSubTransSeq !== mySeq || state.webSubFetchToken !== myTok) return;
+      if (state.webSubFallbackTimer) { clearTimeout(state.webSubFallbackTimer); state.webSubFallbackTimer = null; }
+      renderWebSubOverlay(translated || clean);
+    });
+  }
+
+  function cleanWebCueText(raw) {
+    return String(raw || '')
+      .replace(/\{\\[^}]*\}/g, '')
+      .replace(/<[^>]+>/g, '')
+      .replace(/\r/g, '')
+      .trim();
+  }
+
+  function parseWebSrtVttCues(rawText) {
+    let raw = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    raw = raw.replace(/^WEBVTT[^\n]*\n+/, '');
+    const blocks = raw.split(/\n{2,}/);
+    const cues = [];
+    for (const block of blocks) {
+      const lines = block.split('\n');
+      const tIdx = lines.findIndex((ln) => ln.includes('-->'));
+      if (tIdx < 0) continue;
+      const parts = lines[tIdx].split('-->');
+      const start = parseWebCueSec(parts[0]);
+      const end = parseWebCueSec(parts[1]);
+      if (start < 0 || end <= start) continue;
+      const body = cleanWebCueText(lines.slice(tIdx + 1).join('\n'));
+      if (body) cues.push({ start, end, text: body });
+    }
+    cues.sort((a, b) => a.start - b.start);
+    return cues;
+  }
+
+  function updateWebTranslatedCueForTime(sec) {
+    const cues = state.webTranslatedCues;
+    if (!cues || !cues.length) return;
+    const t = sec + (state.webSubOffsetSec || 0);
+    let lo = 0, hi = cues.length - 1, lastIdx = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (cues[mid].start <= t) { lastIdx = mid; lo = mid + 1; }
+      else { hi = mid - 1; }
+    }
+    const active = [];
+    if (lastIdx >= 0) {
+      const minIdx = Math.max(0, lastIdx - 8);
+      for (let i = lastIdx; i >= minIdx; i--) {
+        if (cues[i].start <= t && t <= cues[i].end) active.push(cues[i].text);
+      }
+      active.reverse();
+    }
+    const joined = active.join('\n');
+    if (joined !== state.webLastRawCueKey) {
+      state.webLastRawCueKey = joined;
+      renderWebCaptionMaybeTranslated(joined, state.webActiveSubLang || '');
+      if (shouldWebTranslateSub(state.webActiveSubLang || '')) {
+        const preStart = Math.max(0, lastIdx + 1);
+        const preEnd = Math.min(cues.length, preStart + 4);
+        for (let p = preStart; p < preEnd; p++) {
+          if (cues[p] && cues[p].text && !webTransCache.has(cues[p].text)) {
+            translateWebToPtBR(cues[p].text, state.webActiveSubLang || '');
+          }
+        }
+      }
+    }
+  }
+
+  function updateWebTransBtnChrome() {
+    const btn = $('playerTransSubBtn');
+    if (!btn) return;
+    const isOn = typeof webUiPrefs === 'undefined' || webUiPrefs.autoTranslateSubs !== false;
+    btn.classList.toggle('btn-cc-on', isOn);
+    btn.textContent = isOn ? '🌐 Trad. PT' : '🌐 Trad. Off';
+  }
+
+  function detachWebTrackTranslationListener() {
+    if (webTrackRetryTimer) { clearTimeout(webTrackRetryTimer); webTrackRetryTimer = null; }
+    const v = $('videoEl');
+    if (v && v.textTracks && webTrackAddListener) {
+      try { v.textTracks.removeEventListener('addtrack', webTrackAddListener); } catch (_) {}
+    }
+    webTrackAddListener = null;
+    for (const fn of webTrackCueCleanups) {
+      try { fn(); } catch (_) {}
+    }
+    webTrackCueCleanups = [];
+  }
+
+  function attachWebTrackTranslationListener(lang = '') {
+    detachWebTrackTranslationListener();
+    const v = $('videoEl');
+    if (!v || !v.textTracks) return;
+    const effLang = String(lang || state.webActiveSubLang || '');
+    const translate = shouldWebTranslateSub(effLang);
+    if (!translate) {
+      renderWebSubOverlay('');
+      for (let i = 0; i < v.textTracks.length; i++) {
+        const tt = v.textTracks[i];
+        if (tt && (tt.kind === 'subtitles' || tt.kind === 'captions') && tt.mode === 'hidden') {
+          tt.mode = 'showing';
+        }
+      }
+      return;
+    }
+
+    const hookTrack = (tt) => {
+      if (!tt || (tt.kind !== 'subtitles' && tt.kind !== 'captions')) return;
+      if (tt.mode === 'disabled') return;
+      if (tt.mode === 'showing') tt.mode = 'hidden';
+      const onCueChange = () => {
+        if (!shouldWebTranslateSub(effLang)) return;
+        const activeList = tt.activeCues ? Array.from(tt.activeCues) : [];
+        const text = activeList.map((c) => cleanWebCueText(c.text || '')).filter(Boolean).join('\n');
+        if (text && state.currentPlaying && state.currentPlaying.kind !== 'movie' && state.currentPlaying.kind !== 'episode' && state.currentPlaying.url) {
+          markWebCcDetected(state.currentPlaying.url);
+        }
+        renderWebCaptionMaybeTranslated(text, effLang);
+      };
+      tt.addEventListener('cuechange', onCueChange);
+      webTrackCueCleanups.push(() => {
+        try { tt.removeEventListener('cuechange', onCueChange); } catch (_) {}
+      });
+      onCueChange();
+    };
+
+    const scanAll = () => {
+      const selVal = ($('subtitleTrackSelect') && $('subtitleTrackSelect').value) || '';
+      if (selVal === '-1' || selVal.startsWith('ext:')) return;
+      for (let i = 0; i < v.textTracks.length; i++) {
+        const tt = v.textTracks[i];
+        if (selVal.startsWith('native:')) {
+          const targetIdx = parseInt(selVal.slice(7), 10);
+          if (i !== targetIdx) continue;
+          if (tt && tt.mode === 'disabled') tt.mode = 'hidden';
+        }
+        hookTrack(tt);
+      }
+    };
+
+    scanAll();
+    webTrackAddListener = () => scanAll();
+    try { v.textTracks.addEventListener('addtrack', webTrackAddListener); } catch (_) {}
+    webTrackRetryTimer = setTimeout(() => {
+      webTrackRetryTimer = null;
+      scanAll();
+    }, 250);
+  }
+
   function clearWebExternalTrack() {
     if (state.webSubBlobUrl) {
       try { URL.revokeObjectURL(state.webSubBlobUrl); } catch (_) {}
@@ -2142,8 +2510,14 @@
 
   function disableAllWebSubtitles() {
     clearWebExternalTrack();
+    detachWebTrackTranslationListener();
+    if (state.webSubFallbackTimer) { clearTimeout(state.webSubFallbackTimer); state.webSubFallbackTimer = null; }
     state.webActiveExtSubIdx = -1;
     state.webActiveExtSubRaw = '';
+    state.webTranslatedCues = [];
+    state.webActiveSubLang = '';
+    state.webLastRawCueKey = '';
+    renderWebSubOverlay('');
     if (state.hlsInstance) {
       try { state.hlsInstance.subtitleTrack = -1; } catch (_) {}
     }
@@ -2193,34 +2567,53 @@
         if (state.webSubFetchToken !== myToken) return;
         rawText = decodeSubArrayBuffer(buf);
       }
-      const vtt = srtToWebVtt(rawText, state.webSubOffsetSec || 0);
+      detachWebTrackTranslationListener();
       clearWebExternalTrack();
       state.webActiveExtSubRaw = rawText;
       state.webActiveExtSubIdx = extIdx;
-      const blob = new Blob([vtt], { type: 'text/vtt;charset=utf-8' });
-      const blobUrl = URL.createObjectURL(blob);
-      state.webSubBlobUrl = blobUrl;
+      state.webActiveSubLang = sub.lang || '';
+      state.webLastRawCueKey = '';
+      renderWebSubOverlay('');
 
       if (state.hlsInstance) {
         try { state.hlsInstance.subtitleTrack = -1; } catch (_) {}
       }
       const v = $('videoEl');
-      if (v) {
-        if (v.textTracks) {
-          for (let i = 0; i < v.textTracks.length; i++) v.textTracks[i].mode = 'disabled';
+      if (v && v.textTracks) {
+        for (let i = 0; i < v.textTracks.length; i++) v.textTracks[i].mode = 'disabled';
+      }
+
+      const willTranslate = shouldWebTranslateSub(sub.lang || '');
+      if (willTranslate) {
+        const cues = parseWebSrtVttCues(rawText);
+        state.webTranslatedCues = cues;
+        if (v) updateWebTranslatedCueForTime(v.currentTime || 0);
+        const preEnd = Math.min(cues.length, 4);
+        for (let p = 0; p < preEnd; p++) {
+          if (cues[p] && cues[p].text && !webTransCache.has(cues[p].text)) {
+            translateWebToPtBR(cues[p].text, sub.lang || '');
+          }
         }
-        const tr = document.createElement('track');
-        tr.kind = 'subtitles';
-        tr.srclang = 'pt-BR';
-        tr.label = sub.shortLabel || 'PT-BR';
-        tr.src = blobUrl;
-        tr.default = true;
-        tr.dataset.rmfExt = '1';
-        v.appendChild(tr);
-        setTimeout(() => {
-          if (state.webSubFetchToken !== myToken) return;
-          if (tr.track) tr.track.mode = 'showing';
-        }, 40);
+      } else {
+        state.webTranslatedCues = [];
+        const vtt = srtToWebVtt(rawText, state.webSubOffsetSec || 0);
+        const blob = new Blob([vtt], { type: 'text/vtt;charset=utf-8' });
+        const blobUrl = URL.createObjectURL(blob);
+        state.webSubBlobUrl = blobUrl;
+        if (v) {
+          const tr = document.createElement('track');
+          tr.kind = 'subtitles';
+          tr.srclang = 'pt-BR';
+          tr.label = sub.shortLabel || 'PT-BR';
+          tr.src = blobUrl;
+          tr.default = true;
+          tr.dataset.rmfExt = '1';
+          v.appendChild(tr);
+          setTimeout(() => {
+            if (state.webSubFetchToken !== myToken) return;
+            if (tr.track) tr.track.mode = 'showing';
+          }, 40);
+        }
       }
       populateWebSubSelect(null, []);
       if ($('subtitleTrackSelect')) $('subtitleTrackSelect').value = `ext:${extIdx}`;
@@ -2230,7 +2623,7 @@
         $('playerSubSyncBtn').style.display = 'inline-flex';
         $('playerSubSyncBtn').textContent = `⏱ ${off >= 0 ? '+' : ''}${off.toFixed(1)}s`;
       }
-      if (!reuseRaw) toast(`Legenda ativada: ${sub.label}`);
+      if (!reuseRaw) toast(`Legenda ativada: ${sub.label}${willTranslate ? ' → traduzindo para PT-BR' : ''}`);
     } catch (_) {
       if (state.webSubFetchToken === myToken) {
         toast('Não foi possível baixar esta legenda externa.', 'warn');
@@ -2240,11 +2633,17 @@
 
   function stopPlayer() {
     state.webSubFetchToken = (state.webSubFetchToken || 0) + 1;
+    if (state.webSubFallbackTimer) { clearTimeout(state.webSubFallbackTimer); state.webSubFallbackTimer = null; }
     clearWebExternalTrack();
+    detachWebTrackTranslationListener();
     state.webExtSubs = [];
     state.webActiveExtSubIdx = -1;
     state.webActiveExtSubRaw = '';
+    state.webTranslatedCues = [];
+    state.webActiveSubLang = '';
+    state.webLastRawCueKey = '';
     state.webSubOffsetSec = 0;
+    renderWebSubOverlay('');
     if ($('playerSubSyncBtn')) $('playerSubSyncBtn').style.display = 'none';
     if ($('playerCcToggleBtn')) $('playerCcToggleBtn').classList.remove('btn-cc-on');
     if (state.hlsInstance) {
@@ -2294,6 +2693,7 @@
     fallbackIdx = 0,
   }) {
     stopPlayer();
+    updateWebTransBtnChrome();
     state.webStreamFallbacks = Array.isArray(fallbackStreams) ? fallbackStreams : [];
     state.webStreamFallbackIdx = fallbackIdx || 0;
 
@@ -2468,15 +2868,21 @@
             }
           }
           populateWebSubSelect([], natSubs);
+          if (natSubs.length > 0 && kind !== 'movie' && kind !== 'episode') {
+            markWebCcDetected(url);
+          }
           if ((typeof webUiPrefs === 'undefined' || webUiPrefs.alwaysSubtitles !== false) && state.webActiveExtSubIdx < 0 && natSubs.length > 0) {
             let best = 0, bestSc = 0;
             for (let i = 0; i < natSubs.length; i++) {
               const sc = webLangScorePt(natSubs[i].lang);
               if (sc > bestSc) { bestSc = sc; best = i; }
             }
-            videoEl.textTracks[natSubs[best].idx].mode = 'showing';
+            const trLang = natSubs[best].lang || '';
+            state.webActiveSubLang = trLang;
+            videoEl.textTracks[natSubs[best].idx].mode = shouldWebTranslateSub(trLang) ? 'hidden' : 'showing';
             subSel.value = `native:${natSubs[best].idx}`;
             if ($('playerCcToggleBtn')) $('playerCcToggleBtn').classList.add('btn-cc-on');
+            attachWebTrackTranslationListener(trLang);
           }
         };
         videoEl.onerror = () => {
@@ -2507,40 +2913,61 @@
           fragLoadingMaxRetry: 2,
         });
         state.hlsInstance = hls;
+
+        const syncHlsAudioTracks = (notifySwitch = false) => {
+          if (!hls.audioTracks || !hls.audioTracks.length) return;
+          audioSel.innerHTML = hls.audioTracks.map((t, i) => `<option value="${i}" ${i === hls.audioTrack ? 'selected' : ''}>${esc(webFriendlyLang(t.lang || t.name, `Faixa ${i + 1}`))}</option>`).join('');
+          if (typeof webUiPrefs === 'undefined' || webUiPrefs.preferPtAudio !== false) {
+            let best = -1, bestSc = 0;
+            for (let i = 0; i < hls.audioTracks.length; i++) {
+              const sc = webLangScorePt(`${hls.audioTracks[i].lang || ''} ${hls.audioTracks[i].name || ''}`);
+              if (sc > bestSc) { bestSc = sc; best = i; }
+            }
+            if (best >= 0 && best !== hls.audioTrack) {
+              hls.audioTrack = best;
+              audioSel.value = String(best);
+              if (notifySwitch) {
+                toast(`Áudio em Português: ${webFriendlyLang(hls.audioTracks[best].lang || hls.audioTracks[best].name, 'PT-BR')}`);
+              }
+            }
+          }
+        };
+
+        const syncHlsSubtitleTracks = () => {
+          const subs = hls.subtitleTracks || [];
+          populateWebSubSelect(subs, []);
+          if (subs.length > 0 && kind !== 'movie' && kind !== 'episode') {
+            markWebCcDetected(url);
+          }
+          if ((typeof webUiPrefs === 'undefined' || webUiPrefs.alwaysSubtitles !== false) && state.webActiveExtSubIdx < 0 && subs.length > 0) {
+            let best = 0, bestSc = 0;
+            for (let i = 0; i < subs.length; i++) {
+              const sc = webLangScorePt(`${subs[i].lang || ''} ${subs[i].name || ''}`);
+              if (sc > bestSc) { bestSc = sc; best = i; }
+            }
+            const trLang = `${subs[best].lang || ''} ${subs[best].name || ''}`;
+            hls.subtitleTrack = best;
+            state.webActiveSubLang = trLang;
+            subSel.value = `hls:${best}`;
+            if ($('playerCcToggleBtn')) $('playerCcToggleBtn').classList.add('btn-cc-on');
+            attachWebTrackTranslationListener(trLang);
+          }
+        };
+
         hls.loadSource(url);
         hls.attachMedia(videoEl);
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
           if (resumeAt) videoEl.currentTime = resumeAt;
           videoEl.play().catch(() => {});
-          // Populate Audio Tracks + auto-select Portuguese if preferred
-          if (hls.audioTracks && hls.audioTracks.length) {
-            audioSel.innerHTML = hls.audioTracks.map((t, i) => `<option value="${i}" ${i === hls.audioTrack ? 'selected' : ''}>${esc(webFriendlyLang(t.lang || t.name, `Faixa ${i + 1}`))}</option>`).join('');
-            if (typeof webUiPrefs === 'undefined' || webUiPrefs.preferPtAudio !== false) {
-              let best = -1, bestSc = 0;
-              for (let i = 0; i < hls.audioTracks.length; i++) {
-                const sc = webLangScorePt(`${hls.audioTracks[i].lang || ''} ${hls.audioTracks[i].name || ''}`);
-                if (sc > bestSc) { bestSc = sc; best = i; }
-              }
-              if (best >= 0 && best !== hls.audioTrack) {
-                hls.audioTrack = best;
-                audioSel.value = String(best);
-                toast(`Áudio em Português: ${webFriendlyLang(hls.audioTracks[best].lang || hls.audioTracks[best].name, 'PT-BR')}`);
-              }
-            }
-          }
-          // Populate Subtitle Tracks + auto-enable if alwaysSubtitles is ON
-          populateWebSubSelect(hls.subtitleTracks, []);
-          if ((typeof webUiPrefs === 'undefined' || webUiPrefs.alwaysSubtitles !== false) && state.webActiveExtSubIdx < 0 && hls.subtitleTracks && hls.subtitleTracks.length) {
-            let best = 0, bestSc = 0;
-            for (let i = 0; i < hls.subtitleTracks.length; i++) {
-              const sc = webLangScorePt(`${hls.subtitleTracks[i].lang || ''} ${hls.subtitleTracks[i].name || ''}`);
-              if (sc > bestSc) { bestSc = sc; best = i; }
-            }
-            hls.subtitleTrack = best;
-            subSel.value = `hls:${best}`;
-            if ($('playerCcToggleBtn')) $('playerCcToggleBtn').classList.add('btn-cc-on');
-          }
+          syncHlsAudioTracks(true);
+          syncHlsSubtitleTracks();
         });
+        if (Hls.Events.AUDIO_TRACKS_UPDATED) {
+          hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, () => syncHlsAudioTracks(true));
+        }
+        if (Hls.Events.SUBTITLE_TRACKS_UPDATED) {
+          hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, () => syncHlsSubtitleTracks());
+        }
         hls.on(Hls.Events.ERROR, (_, data) => {
           if (data.fatal) {
             if (hasNativeHls) {
@@ -2612,6 +3039,9 @@
   $('videoEl').addEventListener('timeupdate', () => {
     const cp = state.currentPlaying;
     const v = $('videoEl');
+    if (state.webTranslatedCues && state.webTranslatedCues.length > 0 && typeof updateWebTranslatedCueForTime === 'function') {
+      updateWebTranslatedCueForTime(v.currentTime || 0);
+    }
     if (!cp || (cp.kind !== 'movie' && cp.kind !== 'episode')) return;
     if (!v.duration || !isFinite(v.duration) || v.currentTime < 5) return;
     if (Math.abs(v.currentTime - lastSavedSec) < 5) return;
@@ -2776,7 +3206,7 @@
     { name: 'Runtime TV Brasil', abbr: 'RUN', color: '#38bdf8', category: 'Filmes & Séries', region: 'Brasil · PT-BR', url: 'https://www.runtime.tv/pt-br', desc: 'Filmes e séries dublados/legendados grátis sob demanda e canais temáticos ao vivo (Ação, Comédia, Crime, Romance, CinEspanto).' },
     { name: 'Mercado Play', abbr: 'MP', color: '#fde047', category: 'Filmes & Séries', region: 'Brasil · PT-BR', url: 'https://play.mercadolivre.com.br/', desc: 'Streaming gratuito do Mercado Livre com filmes, séries, animações e conteúdos infantis sem precisar de assinatura.' },
     { name: '+SBT', abbr: '+SBT', color: '#60a5fa', category: 'TV Brasileira', region: 'Brasil · PT-BR', url: 'https://mais.sbt.com.br/', desc: 'Plataforma oficial gratuita do SBT com programação ao vivo, canais temáticos, novelas, jornalismo e acervo completo.' },
-    { name: 'Globoplay (Plano Gratuito)', abbr: 'GP', color: '#f97316', category: 'TV Brasileira', region: 'Brasil · PT-BR', url: 'https://globoplay.globo.com/', desc: 'Sinal ao vivo da TV Globo (em áreas cobertas), jornalismo, trechos e seleções gratuitas com conta Globo gratuita.' },
+    { name: 'Globoplay (Plano Gratuito)', abbr: 'GP', color: '#f97316', category: 'TV Brasileira', region: 'Brasil · PT-BR', url: 'https://globoplay.globo.com/agora-na-tv/', desc: 'Sinal ao vivo da TV Globo (Agora na TV, em áreas cobertas), jornalismo, trechos e seleções gratuitas com conta Globo gratuita.' },
     { name: 'TV Brasil Play', abbr: 'TVB', color: '#34d399', category: 'TV Brasileira', region: 'Brasil · PT-BR', url: 'https://tvbrasilplay.ebc.com.br/', desc: 'Acervo oficial gratuito da EBC com filmes nacionais, documentários, jornalismo, cultura e programação infantil.' },
     { name: 'Bandplay', abbr: 'BND', color: '#fb923c', category: 'TV Brasileira', region: 'Brasil · PT-BR', url: 'https://bandplay.com/', desc: 'Programas da Band, esportes, MasterChef, jornalismo, rádios do Grupo Bandeirantes e filmes gratuitos.' },
     { name: 'Libreflix', abbr: 'LIB', color: '#a78bfa', category: 'Cultura & Cinema Nacional', region: 'Brasil · PT-BR', url: 'https://libreflix.org/', desc: 'Plataforma brasileira aberta e gratuita focada em filmes independentes, documentários e produções sob licença livre.' },
@@ -2870,6 +3300,7 @@
     autoNextEp: true,
     preferPtAudio: true,
     alwaysSubtitles: true,
+    autoTranslateSubs: true,
     subSize: 'grande',
     showHighlights: true,
     showHomeClock: true,
@@ -2894,6 +3325,7 @@
   if (!Array.isArray(webUiPrefs.customCats)) webUiPrefs.customCats = [];
   webUiPrefs.epgOffsetHours = parseInt(webUiPrefs.epgOffsetHours, 10) || 0;
   webUiPrefs.pinCode = String(webUiPrefs.pinCode || '');
+  if (webUiPrefs.autoTranslateSubs === undefined) webUiPrefs.autoTranslateSubs = true;
   if (!webUiPrefs.subSize) webUiPrefs.subSize = 'grande';
 
   function saveWebUiPrefs() {
@@ -3118,6 +3550,8 @@
     if ($('webTogAutoNextEp')) $('webTogAutoNextEp').classList.toggle('on', webUiPrefs.autoNextEp !== false);
     if ($('webTogPreferPtAudio')) $('webTogPreferPtAudio').classList.toggle('on', webUiPrefs.preferPtAudio !== false);
     if ($('webTogAlwaysSubs')) $('webTogAlwaysSubs').classList.toggle('on', webUiPrefs.alwaysSubtitles !== false);
+    if ($('webTogAutoTranslateSubs')) $('webTogAutoTranslateSubs').classList.toggle('on', webUiPrefs.autoTranslateSubs !== false);
+    if (typeof updateWebTransBtnChrome === 'function') updateWebTransBtnChrome();
     if ($('webSubSizeSelect')) $('webSubSizeSelect').value = webUiPrefs.subSize || 'grande';
     if ($('webTogPinEnabled')) $('webTogPinEnabled').classList.toggle('on', !!webUiPrefs.pinEnabled);
     if ($('webEpgOffsetLbl')) {
@@ -3307,6 +3741,15 @@
         toast(webUiPrefs.alwaysSubtitles ? 'Legendas sempre ativas (Acessibilidade / Surdos).' : 'Legendas automáticas desativadas.');
       });
     }
+    if ($('webTogAutoTranslateSubs')) {
+      $('webTogAutoTranslateSubs').addEventListener('click', () => {
+        webUiPrefs.autoTranslateSubs = webUiPrefs.autoTranslateSubs === false;
+        saveWebUiPrefs();
+        renderSettingsView();
+        updateWebTransBtnChrome();
+        toast(webUiPrefs.autoTranslateSubs ? 'Tradução automática de legendas para PT-BR ativada!' : 'Tradução automática de legendas desativada.');
+      });
+    }
     if ($('webSubSizeSelect')) {
       $('webSubSizeSelect').addEventListener('change', (e) => {
         webUiPrefs.subSize = e.target.value || 'grande';
@@ -3479,6 +3922,7 @@
           autoNextEp: true,
           preferPtAudio: true,
           alwaysSubtitles: true,
+          autoTranslateSubs: true,
           subSize: 'grande',
           showHighlights: true,
           showHomeClock: true,
@@ -3520,6 +3964,7 @@
           autoNextEp: true,
           preferPtAudio: true,
           alwaysSubtitles: true,
+          autoTranslateSubs: true,
           subSize: 'grande',
           showHighlights: true,
           showHomeClock: true,
@@ -3683,8 +4128,8 @@
       }
 
       // Brand organizational category click
-      if (btn.dataset.brandCat) {
-        state.activeBrandCategory = state.activeBrandCategory === btn.dataset.brandCat ? '' : btn.dataset.brandCat;
+      if (btn.dataset.brandCat !== undefined) {
+        state.activeBrandCategory = (!btn.dataset.brandCat || state.activeBrandCategory === btn.dataset.brandCat) ? '' : btn.dataset.brandCat;
         state.activeMainCategory = '';
         state.page = 1;
         populateCategoryNavs();
@@ -4184,7 +4629,7 @@
             ? Array.from(v.audioTracks).map((t, i) => ({ idx: i, lang: `${t.language || ''} ${t.label || ''}`, label: webFriendlyLang(t.language || t.label, `Faixa ${i + 1}`), kind: 'native' }))
             : []);
         if (list.length === 0) {
-          toast('Este vídeo possui apenas uma faixa de áudio (única).', 'warn');
+          toast('Este vídeo possui apenas uma faixa de áudio (única). Se tiver legenda, ela será traduzida para PT-BR automaticamente!', 'warn');
           return;
         }
         let best = -1;
@@ -4202,7 +4647,7 @@
           if ($('audioTrackSelect')) $('audioTrackSelect').value = String(target.idx);
           toast(`Áudio em Português: ${target.label}`);
         } else if (list.length === 1) {
-          toast(`Áudio único disponível: ${list[0].label} (sem dublagem PT neste stream).`, 'warn');
+          toast(`Este canal só transmite áudio em ${list[0].label} (sem faixa PT no sinal). Use o grupo 🇧🇷 Só Português ou ative 🌐 Trad. PT na legenda.`, 'warn');
         } else {
           const curVal = parseInt(($('audioTrackSelect') && $('audioTrackSelect').value) || '0', 10);
           const next = (curVal + 1) % list.length;
@@ -4225,21 +4670,39 @@
         applyWebExternalSub(parseInt(val.slice(4), 10));
       } else if (val.startsWith('hls:')) {
         clearWebExternalTrack();
+        detachWebTrackTranslationListener();
         state.webActiveExtSubIdx = -1;
         state.webActiveExtSubRaw = '';
+        state.webTranslatedCues = [];
+        state.webLastRawCueKey = '';
+        renderWebSubOverlay('');
         if ($('playerSubSyncBtn')) $('playerSubSyncBtn').style.display = 'none';
         const idx = parseInt(val.slice(4), 10);
-        if (state.hlsInstance) state.hlsInstance.subtitleTrack = idx;
+        if (state.hlsInstance) {
+          state.hlsInstance.subtitleTrack = idx;
+          const trObj = (state.hlsInstance.subtitleTracks || [])[idx];
+          const trLang = trObj ? `${trObj.lang || ''} ${trObj.name || ''}` : '';
+          state.webActiveSubLang = trLang;
+          attachWebTrackTranslationListener(trLang);
+        }
         if ($('playerCcToggleBtn')) $('playerCcToggleBtn').classList.add('btn-cc-on');
       } else if (val.startsWith('native:')) {
         clearWebExternalTrack();
+        detachWebTrackTranslationListener();
         state.webActiveExtSubIdx = -1;
         state.webActiveExtSubRaw = '';
+        state.webTranslatedCues = [];
+        state.webLastRawCueKey = '';
+        renderWebSubOverlay('');
         if ($('playerSubSyncBtn')) $('playerSubSyncBtn').style.display = 'none';
         const idx = parseInt(val.slice(7), 10);
         const v = $('videoEl');
         if (v && v.textTracks) {
           for (let i = 0; i < v.textTracks.length; i++) v.textTracks[i].mode = (i === idx) ? 'showing' : 'disabled';
+          const tt = v.textTracks[idx];
+          const trLang = tt ? `${tt.language || ''} ${tt.label || ''}` : '';
+          state.webActiveSubLang = trLang;
+          attachWebTrackTranslationListener(trLang);
         }
         if ($('playerCcToggleBtn')) $('playerCcToggleBtn').classList.add('btn-cc-on');
       }
@@ -4264,22 +4727,45 @@
             const sc = webLangScorePt(`${subs[i].lang || ''} ${subs[i].name || ''}`);
             if (sc > bestSc) { bestSc = sc; best = i; }
           }
+          const trLang = `${subs[best].lang || ''} ${subs[best].name || ''}`;
           state.hlsInstance.subtitleTrack = best;
+          state.webActiveSubLang = trLang;
+          attachWebTrackTranslationListener(trLang);
           if ($('subtitleTrackSelect')) $('subtitleTrackSelect').value = `hls:${best}`;
           $('playerCcToggleBtn').classList.add('btn-cc-on');
-          toast(`Legenda ativada: ${webFriendlyLang(subs[best].lang || subs[best].name, `CC ${best + 1}`)}`);
+          const tradSuffix = shouldWebTranslateSub(trLang) ? ' → traduzindo para PT-BR' : '';
+          toast(`Legenda ativada: ${webFriendlyLang(trLang, `CC ${best + 1}`)}${tradSuffix}`);
           return;
         }
         const v = $('videoEl');
         const natTracks = v && v.textTracks ? Array.from(v.textTracks) : [];
         if (natTracks.length > 0) {
+          const trLang = `${natTracks[0].language || ''} ${natTracks[0].label || ''}`;
           natTracks[0].mode = 'showing';
+          state.webActiveSubLang = trLang;
+          attachWebTrackTranslationListener(trLang);
           if ($('subtitleTrackSelect')) $('subtitleTrackSelect').value = 'native:0';
           $('playerCcToggleBtn').classList.add('btn-cc-on');
-          toast('Legenda embutida ativada.');
+          const tradSuffix = shouldWebTranslateSub(trLang) ? ' → traduzindo para PT-BR' : '';
+          toast(`Legenda embutida ativada${tradSuffix}.`);
           return;
         }
         toast('Nenhuma legenda disponível neste stream ainda.', 'warn');
+      });
+    }
+    if ($('playerTransSubBtn')) {
+      $('playerTransSubBtn').addEventListener('click', () => {
+        webUiPrefs.autoTranslateSubs = webUiPrefs.autoTranslateSubs === false;
+        saveWebUiPrefs();
+        updateWebTransBtnChrome();
+        state.webLastRawCueKey = '';
+        renderWebSubOverlay('');
+        if (state.webActiveExtSubIdx >= 0 && state.webActiveExtSubRaw) {
+          applyWebExternalSub(state.webActiveExtSubIdx, true);
+        } else if (state.webActiveSubLang) {
+          attachWebTrackTranslationListener(state.webActiveSubLang);
+        }
+        toast(`Tradução automática PT-BR: ${webUiPrefs.autoTranslateSubs ? 'Ativada' : 'Desativada'}`);
       });
     }
     if ($('playerSubSyncBtn')) {
@@ -4288,6 +4774,7 @@
         const offsets = [0, 0.5, 1.0, 1.5, -0.5, -1.0, -1.5];
         const curIdx = offsets.indexOf(state.webSubOffsetSec || 0);
         state.webSubOffsetSec = offsets[(curIdx + 1) % offsets.length];
+        state.webLastRawCueKey = '';
         applyWebExternalSub(state.webActiveExtSubIdx, true);
         toast(`Sincronia da legenda: ${state.webSubOffsetSec >= 0 ? '+' : ''}${state.webSubOffsetSec.toFixed(1)}s`);
       });

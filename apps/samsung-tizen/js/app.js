@@ -311,7 +311,7 @@
   var defaultPlaylists = [
     {
       id: 'rmf-default',
-      name: 'RMF PLAY (Completa · 11.575 canais)',
+      name: 'RMF PLAY (Lista Oficial Verificada)',
       m3u: DEFAULT_M3U_FULL,
       cat: '',
       epg: DEFAULT_EPG,
@@ -324,7 +324,7 @@
     },
     {
       id: 'rmf-lite',
-      name: 'RMF PLAY TV Leve (3.898 canais)',
+      name: 'RMF PLAY TV Leve (SKY + Brasil)',
       m3u: DEFAULT_M3U_LITE,
       cat: '',
       epg: DEFAULT_EPG,
@@ -607,6 +607,22 @@
       lsSet('rmfplay_prefs', JSON.stringify(state.prefs));
     }
     lsSet('rmfplay_migrated_313', '1');
+  }
+  if (lsGet('rmfplay_migrated_314', '') !== '1') {
+    var mig314 = false;
+    for (var mi4 = 0; mi4 < state.playlists.length; mi4++) {
+      var p4 = state.playlists[mi4];
+      if (!p4) continue;
+      if (p4.id === 'rmf-default' && p4.name !== 'RMF PLAY (Lista Oficial Verificada)') {
+        p4.name = 'RMF PLAY (Lista Oficial Verificada)';
+        mig314 = true;
+      } else if (p4.id === 'rmf-lite' && p4.name !== 'RMF PLAY TV Leve (SKY + Brasil)') {
+        p4.name = 'RMF PLAY TV Leve (SKY + Brasil)';
+        mig314 = true;
+      }
+    }
+    if (mig314) lsSet('rmfplay_playlists', JSON.stringify(state.playlists));
+    lsSet('rmfplay_migrated_314', '1');
   }
   if (state.prefs.useNuvio === undefined) state.prefs.useNuvio = true;
   if (state.prefs.preferPtAudio === undefined) state.prefs.preferPtAudio = true;
@@ -4057,7 +4073,7 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.13.0 · Android TV' : '3.13.0 · Samsung Tizen') + '</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.14.0 · Android TV' : '3.14.0 · Samsung Tizen') + '</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Biblioteca Nuvio &amp; Stremio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +

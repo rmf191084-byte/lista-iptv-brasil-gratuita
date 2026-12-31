@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T05:17:06.063536+00:00",
+  "generated_at": "2026-12-31T13:58:30.417333+00:00",
   "file": "lista.m3u",
   "file_size_bytes": 2722405,
   "valid_syntax": true,
@@ -16,7 +16,7 @@
     "http_streams": 1402,
     "epg_matched_entries": 376,
     "epg_channels": 851,
-    "epg_programmes": 22643,
+    "epg_programmes": 24745,
     "categories_main": 9,
     "categories_sub": 20
   },
@@ -277,11 +277,11 @@
     }
   ],
   "link_checks": {
-    "checked_at": "2026-12-31T05:17:24.014725+00:00",
+    "checked_at": "2026-12-31T13:58:48.057475+00:00",
     "scope": "priority_sky_brazil_para",
     "total_checked": 229,
-    "online_count": 168,
-    "offline_count": 61,
+    "online_count": 169,
+    "offline_count": 60,
     "offline_items": [
       {
         "group": "01 PARA TV",
@@ -320,13 +320,6 @@
       },
       {
         "group": "02 TV ABERTA BRASIL",
-        "name": "TV Brasil Oeste",
-        "url": "https://5ad482a77183d.streamlock.net/operacaotbomt.com/operacaotbomt.com/playlist.m3u8",
-        "status": "offline",
-        "code": 403
-      },
-      {
-        "group": "02 TV ABERTA BRASIL",
         "name": "ISTV",
         "url": "https://video08.logicahost.com.br/istvnacional/srt.stream/istvnacional.m3u8",
         "status": "offline",
@@ -338,6 +331,13 @@
         "url": "https://stmv1.srvstm.com/piaui8071/piaui8071/playlist.m3u8",
         "status": "offline",
         "code": 403
+      },
+      {
+        "group": "02 PORTUGUES",
+        "name": "Adesso TV",
+        "url": "https://cdn.jmvstream.com/w/LVW-9715/LVW9715_12B26T62tm/playlist.m3u8",
+        "status": "offline",
+        "code": 404
       },
       {
         "group": "02 PORTUGUES",
@@ -383,13 +383,6 @@
       },
       {
         "group": "02 PORTUGUES",
-        "name": "Canal Sete",
-        "url": "http://play.canalsete.com.br:1935/canalsete/xpl-c7_source/playlist.m3u8",
-        "status": "offline",
-        "code": "URLError"
-      },
-      {
-        "group": "02 PORTUGUES",
         "name": "Cinturao Verde",
         "url": "https://play.redecinturaoverde.com.br/playlist.m3u8",
         "status": "offline",
@@ -408,13 +401,6 @@
         "url": "https://5d82644094cc0.streamlock.net/8116/8116/playlist.m3u8",
         "status": "offline",
         "code": "URLError"
-      },
-      {
-        "group": "02 PORTUGUES",
-        "name": "Fonte TV",
-        "url": "https://59fb88a1b1108.streamlock.net/fonte/_definst_/fontetv/chunklist_w1224511652.m3u8",
-        "status": "offline",
-        "code": 404
       },
       {
         "group": "02 PORTUGUES",
@@ -621,10 +607,10 @@
       },
       {
         "group": "06 FILMES",
-        "name": "Telecine Action",
-        "url": "http://46.151.196.223:14326/",
+        "name": "Space",
+        "url": "https://jmp2.uk/rok-4d62b7d4fc91fbc2b528eb10857d7ab8.m3u8",
         "status": "offline",
-        "code": "URLError"
+        "code": 429
       },
       {
         "group": "06 FILMES",
@@ -634,11 +620,11 @@
         "code": "URLError"
       },
       {
-        "group": "06 FILMES",
-        "name": "Warner Channel",
-        "url": "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/68.m3u8",
+        "group": "08 INFANTIL",
+        "name": "Discovery Kids",
+        "url": "https://cdn-1.netplaygo.com.br/DISCOVERY_KIDS/playlist.m3u8",
         "status": "offline",
-        "code": 404
+        "code": 200
       },
       {
         "group": "08 INFANTIL",
@@ -651,6 +637,13 @@
         "group": "08 INFANTIL",
         "name": "Cartoon Network",
         "url": "https://cdn-1.netplaygo.com.br/CARTOON_NETWORK/playlist.m3u8",
+        "status": "offline",
+        "code": 200
+      },
+      {
+        "group": "08 INFANTIL",
+        "name": "Cartoonito",
+        "url": "https://cdn-1.netplaygo.com.br/CARTOONITO/playlist.m3u8",
         "status": "offline",
         "code": 200
       },
@@ -704,11 +697,11 @@
         "code": "URLError"
       },
       {
-        "group": "10 DOCUMENTARIOS",
-        "name": "Discovery Home & Health",
-        "url": "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/39.m3u8",
+        "group": "11 NOTICIAS",
+        "name": "Jovem Pan News",
+        "url": "https://jmp2.uk/plu-6317ba014d4d040007227f72.m3u8",
         "status": "offline",
-        "code": 404
+        "code": 429
       }
     ],
     "status_by_url": {
@@ -747,7 +740,7 @@
       "https://jmp2.uk/plu-6102e04e9ab1db0007a980a1.m3u8": "online",
       "https://stream3.camara.gov.br/tv1/manifest.m3u8": "online",
       "https://tvbrasil-stream.ebc.com.br/index.m3u8": "online",
-      "https://5ad482a77183d.streamlock.net/operacaotbomt.com/operacaotbomt.com/playlist.m3u8": "offline",
+      "https://5ad482a77183d.streamlock.net/operacaotbomt.com/operacaotbomt.com/playlist.m3u8": "online",
       "http://170.83.16.50/TV_JUSTICA/index.m3u8": "online",
       "https://canalgov-stream.ebc.com.br/index.m3u8": "online",
       "http://170.83.16.50/TV_SENADO/index.m3u8": "online",
@@ -769,7 +762,7 @@
       "https://cpbr.appflux.com.br:2000/hls/1001noites/1001noites.m3u8": "online",
       "http://79.127.238.228:14551": "online",
       "https://live-tv.waytv.pt/adbtv/adbtv/playlist.m3u8": "online",
-      "https://cdn.jmvstream.com/w/LVW-9715/LVW9715_12B26T62tm/playlist.m3u8": "online",
+      "https://cdn.jmvstream.com/w/LVW-9715/LVW9715_12B26T62tm/playlist.m3u8": "offline",
       "https://playout172.livextend.cloud/liveiframe/_definst_/ngrp:liveartvabr_abr/playlist.m3u8": "offline",
       "https://5b01a3d32b65c.streamlock.net:1936/tvalpha/tvalpha/playlist.m3u8": "offline",
       "https://video05.logicahost.com.br/ararunatv/ararunatv/playlist.m3u8": "online",
@@ -780,7 +773,7 @@
       "https://v-us-01.wisestream.io/memfs/e4ade538-7924-4359-81ef-b9d4dd229e91.m3u8": "online",
       "https://canallibras-stream.ebc.com.br/mux_video_ts/index-1.m3u8": "offline",
       "https://5d82644094cc0.streamlock.net/ricostv/ricostv/playlist.m3u8": "offline",
-      "http://play.canalsete.com.br:1935/canalsete/xpl-c7_source/playlist.m3u8": "offline",
+      "http://play.canalsete.com.br:1935/canalsete/xpl-c7_source/playlist.m3u8": "online",
       "https://5b33b873179a2.streamlock.net:1443/radiocamera/livestream/playlist.m3u8": "online",
       "https://5b33b873179a2.streamlock.net:1443/mastertv/livestream/playlist.m3u8": "online",
       "https://5b33b873179a2.streamlock.net:1443/catve2/catve2/playlist.m3u8": "online",
@@ -798,7 +791,7 @@
       "https://stmv1.srvsite.com/ely/ely/playlist.m3u8": "online",
       "https://cdn.jmvstream.com/w/LVW-8719/LVW8719_AcLVAxWy5J/playlist.m3u8": "online",
       "https://5c483b9d1019c.streamlock.net/falalitoraltv/falalitoraltv/playlist.m3u8": "online",
-      "https://59fb88a1b1108.streamlock.net/fonte/_definst_/fontetv/chunklist_w1224511652.m3u8": "offline",
+      "https://59fb88a1b1108.streamlock.net/fonte/_definst_/fontetv/chunklist_w1224511652.m3u8": "online",
       "https://cdn-6.nxplay.com.br/FOOD_NETWORK/index.m3u8": "online",
       "https://dfr80qz435crc.cloudfront.net/EFGH/Amagi/Globo/GE_Fast_BR/GE_Fast.m3u8": "online",
       "https://stmv1.srvif.com/loadingtv/loadingtv/playlist.m3u8": "online",
@@ -879,28 +872,28 @@
       "https://sistemavrt.vrtchannel.tv.br:3473/stream/play.m3u8": "offline",
       "https://wayonecloud.b-cdn.net/waytv/waytv1/playlist.m3u8": "online",
       "http://170.83.16.50/WOOHOO/index.m3u8": "online",
-      "http://46.151.196.223:14326/": "offline",
+      "http://46.151.196.223:14326/": "online",
       "http://45.171.64.30:6060/play/a03i/index.m3u8": "online",
       "https://streaming.onnethn.com/CINEMAX/playlist.m3u8": "online",
-      "https://jmp2.uk/rok-4d62b7d4fc91fbc2b528eb10857d7ab8.m3u8": "online",
+      "https://jmp2.uk/rok-4d62b7d4fc91fbc2b528eb10857d7ab8.m3u8": "offline",
       "http://138.121.15.230:9002/AMC/index.m3u8": "online",
       "https://streaming.onnethn.com/HBO2/playlist.m3u8": "online",
       "http://45.171.64.30:6060/play/a00i/index.m3u8": "online",
       "http://181.78.61.202:8000/play/a02a": "offline",
       "http://170.83.16.50/SONY_CHANNEL/index.m3u8": "online",
       "http://170.83.16.50/AXN/index.m3u8": "online",
-      "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/68.m3u8": "offline",
+      "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/68.m3u8": "online",
       "http://187.102.210.46/universo/index.m3u8": "online",
       "http://15.204.246.24:8080/STARCHANNELHD/index.m3u8": "online",
       "https://streaming.onnethn.com/AMC/playlist.m3u8": "online",
       "https://streaming.onnethn.com/TNT_SERIES/index.m3u8": "online",
       "http://79.127.238.228:14455": "online",
-      "https://cdn-1.netplaygo.com.br/DISCOVERY_KIDS/playlist.m3u8": "online",
+      "https://cdn-1.netplaygo.com.br/DISCOVERY_KIDS/playlist.m3u8": "offline",
       "http://45.235.0.78/Gloob/playlist.m3u8": "offline",
       "https://stmv2.srvif.com/nicktoons/nicktoons/playlist.m3u8": "online",
       "https://streaming.onnethn.com/NICK_JR/playlist.m3u8": "online",
       "https://cdn-1.netplaygo.com.br/CARTOON_NETWORK/playlist.m3u8": "offline",
-      "https://cdn-1.netplaygo.com.br/CARTOONITO/playlist.m3u8": "online",
+      "https://cdn-1.netplaygo.com.br/CARTOONITO/playlist.m3u8": "offline",
       "http://195.178.110.110/sportv3/index.m3u8": "offline",
       "http://195.178.110.110/sportv2/index.m3u8": "offline",
       "http://143.14.134.107/167/index.m3u8": "offline",
@@ -911,14 +904,14 @@
       "http://38.250.174.39:8199/play/a01a/index.m3u8": "online",
       "http://170.83.16.50/BAND_SPORTS/index.m3u8": "online",
       "http://170.82.202.31/GNT/index.m3u8": "offline",
-      "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/39.m3u8": "offline",
+      "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/39.m3u8": "online",
       "http://45.171.64.30:6060/play/a032/index.m3u8": "online",
       "https://streaming.onnethn.com/ANIMAL_PLANET_HD/playlist.m3u8": "online",
       "https://cdn-6.nxplay.com.br/HISTORY/index.m3u8": "online",
       "https://cdn-6.nxplay.com.br/HISTORY_2/index.m3u8": "online",
       "http://79.127.238.228:14093": "online",
       "http://170.83.16.50/BAND_NEWS/index.m3u8": "online",
-      "https://jmp2.uk/plu-6317ba014d4d040007227f72.m3u8": "online",
+      "https://jmp2.uk/plu-6317ba014d4d040007227f72.m3u8": "offline",
       "https://cdn-6.nxplay.com.br/CNN_BRASIL/index.m3u8": "online",
       "http://170.83.16.50/AGRO_MAIS/index.m3u8": "online",
       "http://170.83.16.50/ARTE_1/index.m3u8": "online",

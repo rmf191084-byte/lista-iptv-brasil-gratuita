@@ -441,9 +441,10 @@
       hlsInstance = new global.Hls({
         enableWorker: (typeof location === 'undefined' || location.protocol !== 'file:'),
         lowLatencyMode: false,
-        maxBufferLength: Math.min(18, Math.max(8, bufferSec * 2)),
-        maxMaxBufferLength: 24,
-        backBufferLength: 8
+        maxBufferLength: Math.min(12, Math.max(6, bufferSec * 2)),
+        maxMaxBufferLength: 18,
+        backBufferLength: 4,
+        maxBufferSize: 20 * 1000 * 1000
       });
       hlsInstance.loadSource(url);
       hlsInstance.attachMedia(vid);

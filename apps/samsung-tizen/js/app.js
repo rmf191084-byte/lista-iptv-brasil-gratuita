@@ -13,13 +13,13 @@
   var DEFAULT_BACKUP_MIRRORS = 'https://raw.githubusercontent.com/rmf191084-byte/lista-iptv-brasil-gratuita/main/docs/data/backup_mirrors.json';
   var TELECINE_LOGO = 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Telecine_logo.svg/512px-Telecine_logo.svg.png';
   var TELECINE_PENDING_SLOTS = [
-    { id: 'slot-telecine-premium', num: 501, numStr: '501', chno: '501', name: 'Telecine Premium', nameLower: 'telecine premium', group: '06 FILMES', tvgId: 'TelecinePremium.br', logo: TELECINE_LOGO, url: 'pending://telecine-premium', isRadio: false, isAdult: false, isPt: true, brandIds: ['TELECINE'], isPendingSlot: true },
-    { id: 'slot-telecine-touch', num: 503, numStr: '503', chno: '503', name: 'Telecine Touch', nameLower: 'telecine touch', group: '06 FILMES', tvgId: 'TelecineTouch.br', logo: TELECINE_LOGO, url: 'pending://telecine-touch', isRadio: false, isAdult: false, isPt: true, brandIds: ['TELECINE'], isPendingSlot: true },
-    { id: 'slot-telecine-fun', num: 504, numStr: '504', chno: '504', name: 'Telecine Fun', nameLower: 'telecine fun', group: '06 FILMES', tvgId: 'TelecineFun.br', logo: TELECINE_LOGO, url: 'pending://telecine-fun', isRadio: false, isAdult: false, isPt: true, brandIds: ['TELECINE'], isPendingSlot: true },
-    { id: 'slot-telecine-pipoca', num: 505, numStr: '505', chno: '505', name: 'Telecine Pipoca', nameLower: 'telecine pipoca', group: '06 FILMES', tvgId: 'TelecinePipoca.br', logo: TELECINE_LOGO, url: 'pending://telecine-pipoca', isRadio: false, isAdult: false, isPt: true, brandIds: ['TELECINE'], isPendingSlot: true }
+    { id: 'slot-telecine-premium', num: 501, numStr: '501', chno: '501', name: 'Telecine Premium', nameLower: 'telecine premium', group: '06 FILMES', tvgId: 'TelecinePremium.br', logo: TELECINE_LOGO, url: 'pending://telecine-premium', isRadio: false, isAdult: false, isPt: true, brandIds: ['REDE TELECINE', 'FILMES E SERIES'], isPendingSlot: true },
+    { id: 'slot-telecine-touch', num: 503, numStr: '503', chno: '503', name: 'Telecine Touch', nameLower: 'telecine touch', group: '06 FILMES', tvgId: 'TelecineTouch.br', logo: TELECINE_LOGO, url: 'pending://telecine-touch', isRadio: false, isAdult: false, isPt: true, brandIds: ['REDE TELECINE', 'FILMES E SERIES'], isPendingSlot: true },
+    { id: 'slot-telecine-fun', num: 504, numStr: '504', chno: '504', name: 'Telecine Fun', nameLower: 'telecine fun', group: '06 FILMES', tvgId: 'TelecineFun.br', logo: TELECINE_LOGO, url: 'pending://telecine-fun', isRadio: false, isAdult: false, isPt: true, brandIds: ['REDE TELECINE', 'FILMES E SERIES'], isPendingSlot: true },
+    { id: 'slot-telecine-pipoca', num: 505, numStr: '505', chno: '505', name: 'Telecine Pipoca', nameLower: 'telecine pipoca', group: '06 FILMES', tvgId: 'TelecinePipoca.br', logo: TELECINE_LOGO, url: 'pending://telecine-pipoca', isRadio: false, isAdult: false, isPt: true, brandIds: ['REDE TELECINE', 'FILMES E SERIES'], isPendingSlot: true }
   ];
   var FALLBACK_POSTER = 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Film_reel_icon.svg/512px-Film_reel_icon.svg.png';
-  var PAGE_SIZE = 24;
+  var PAGE_SIZE = 18;
 
   function normName(s) {
     var str = String(s || '').toLowerCase();
@@ -155,51 +155,27 @@
   };
 
   var SKY_BRAND_SUBCATS = [
-    { id: 'GLOBO', name: 'GLOBO', re: /\bglobo\b|tv bahia|rbstv|inter tv|rpc tv|eptv|tv vanguarda/i, notRe: /globo\s*news/i },
-    { id: 'RECORD', name: 'RECORD', re: /\brecord\b|recordtv|sic tv|tv vila real/i, notRe: /record\s*news/i },
-    { id: 'SBT', name: 'SBT', re: /\bsbt\b|aratu/i },
-    { id: 'BAND', name: 'BAND', re: /\bband\b|rbatv|bandeirantes/i, notRe: /band\s*(news|sports)/i },
-    { id: 'REDETV!', name: 'REDETV!', re: /rede\s*tv/i },
-    { id: 'TV CULTURA', name: 'TV CULTURA', re: /\bcultura\b/i },
-    { id: 'REDE VIDA', name: 'REDE VIDA', re: /rede vida/i },
-    { id: 'CANCAO NOVA', name: 'CANCAO NOVA', re: /can[cç][aã]o nova/i },
-    { id: 'TV APARECIDA', name: 'TV APARECIDA', re: /aparecida/i },
-    { id: 'CNT', name: 'CNT', re: /\bcnt\b/i },
-    { id: 'TV BRASIL / PUBLICOS', name: 'TV BRASIL / PUBLICOS', re: /tv brasil|tv c[aâ]mara|tv senado|tv justi[cç]a|canal gov|\bfutura\b/i },
-    { id: 'AGRO / RURAL', name: 'AGRO / RURAL', re: /canal rural|canal do boi|agro\s*canal|agro\s*mais|agrobrasil/i },
-    { id: 'TELECINE', name: 'TELECINE', re: /telecine/i },
-    { id: 'HBO', name: 'HBO', re: /\bhbo\b/i },
-    { id: 'CINEMAX', name: 'CINEMAX', re: /cinemax/i },
-    { id: 'AMC', name: 'AMC', re: /\bamc\b/i },
-    { id: 'WARNER', name: 'WARNER', re: /warner/i },
-    { id: 'SONY', name: 'SONY', re: /\bsony\b/i },
-    { id: 'AXN', name: 'AXN', re: /\baxn\b/i },
-    { id: 'UNIVERSAL', name: 'UNIVERSAL', re: /universal/i },
-    { id: 'STAR CHANNEL', name: 'STAR CHANNEL', re: /star channel/i },
-    { id: 'TNT', name: 'TNT', re: /\btnt\b/i },
-    { id: 'SPACE', name: 'SPACE', re: /\bspace\b/i },
-    { id: 'SPORTV', name: 'SPORTV', re: /sportv/i },
-    { id: 'ESPN', name: 'ESPN', re: /\bespn\b/i },
-    { id: 'BANDSPORTS', name: 'BANDSPORTS', re: /band\s*sports/i },
-    { id: 'COMBATE', name: 'COMBATE', re: /\bcombate\b/i },
-    { id: 'DISCOVERY', name: 'DISCOVERY', re: /discovery/i },
-    { id: 'ANIMAL PLANET', name: 'ANIMAL PLANET', re: /animal planet/i },
-    { id: 'HISTORY', name: 'HISTORY', re: /\bhistory\b/i },
-    { id: 'NATIONAL GEOGRAPHIC', name: 'NATIONAL GEOGRAPHIC', re: /national geographic|\bnat geo\b/i },
-    { id: 'GNT', name: 'GNT', re: /\bgnt\b/i },
-    { id: 'DISCOVERY KIDS', name: 'DISCOVERY KIDS', re: /discovery kids/i },
-    { id: 'GLOOB', name: 'GLOOB', re: /\bgloob\b/i },
-    { id: 'CARTOON NETWORK', name: 'CARTOON NETWORK', re: /cartoon network/i },
-    { id: 'CARTOONITO', name: 'CARTOONITO', re: /cartoonito/i },
-    { id: 'NICKELODEON', name: 'NICKELODEON', re: /nickelodeon/i },
-    { id: 'NICK JR.', name: 'NICK JR.', re: /nick\s*jr/i },
-    { id: 'GLOBONEWS', name: 'GLOBONEWS', re: /globo\s*news/i },
-    { id: 'BANDNEWS', name: 'BANDNEWS', re: /band\s*news/i },
-    { id: 'CNN', name: 'CNN', re: /\bcnn\b/i },
-    { id: 'JOVEM PAN', name: 'JOVEM PAN', re: /jovem pan/i },
-    { id: 'RECORD NEWS', name: 'RECORD NEWS', re: /record\s*news/i },
-    { id: 'BBC', name: 'BBC', re: /\bbbc\b/i },
-    { id: 'PLUTO TV', name: 'PLUTO TV', re: /pluto\s*tv/i }
+    { id: 'GLOBOS', name: 'GLOBOS', re: /\bglobo\b|tv\s*globo|globoplay|tv bahia|rbstv|rbs\s*tv|inter\s*tv|rpc\s*tv|eptv|tv\s*vanguarda|tv\s*liberal|verdes\s*mares|anhanguera|mirante|rede\s*amazonica|tv\s*sergipe/i, notRe: /globo\s*news/i },
+    { id: 'REALITY', name: 'REALITY', re: /\b(bbb|big\s*brother|fazenda|reality)\b/i },
+    { id: 'RECORD', name: 'RECORD', re: /\brecord\b|recordtv|record\s*tv|sic\s*tv|tv\s*vila\s*real/i, notRe: /record\s*news/i },
+    { id: 'SBT', name: 'SBT', re: /\bsbt\b|tv\s*aratu|jangadeiro|alterosa/i },
+    { id: 'ABERTOS', name: 'ABERTOS', re: /\bband\b|rbatv|bandeirantes|rede\s*tv|\bcultura\b|rede\s*vida|can[cç][aã]o\s*nova|aparecida|\bcnt\b|tv\s*brasil|tv\s*c[aâ]mara|tv\s*senado|tv\s*justi[cç]a|canal\s*gov|\bfutura\b|rede\s*brasil|pai\s*eterno|\brbi\b|canal\s*rural|canal\s*do\s*boi|agro\s*canal|agro\s*mais|agrobrasil|terra\s*viva/i, notRe: /band\s*(news|sports)/i },
+    { id: 'NOTICIAS', name: 'NOTICIAS', re: /globo\s*news|band\s*news|record\s*news|\bcnn\b|jovem\s*pan|bloomberg|\bbbc\b|\bdw\b|france\s*24|euronews|al\s*jazeera|cnbc|not[ií]cia|\bnews\b/i },
+    { id: 'INFANTIL', name: 'INFANTIL', re: /cartoon\s*network|cartoonito|discovery\s*kids|\bgloob|nickelodeon|nick\s*jr|disney|tooncast|ra[\s-]*tim[\s-]*bum|zoomoo|\bkids\b|infantil|junior/i },
+    { id: 'DOCUMENTARIOS', name: 'DOCUMENTARIOS', re: /\bhistory\b|\bh2\b|national\s*geographic|\bnat\s*geo\b|animal\s*planet|\btlc\b|travel\s*box|curiosity|document[aá]rio/i },
+    { id: 'DISCOVERY', name: 'DISCOVERY', re: /discovery|investiga[cç][aã]o\s*discovery/i },
+    { id: 'ESPORTES', name: 'ESPORTES', re: /sportv|\bespn\b|band\s*sports|\bcombate\b|fox\s*sport|sport\s*tv|bein\s*sport|eurosport|\bufc\b|\bwwe\b|esporte|sport/i },
+    { id: 'PREMIERES', name: 'PREMIERES', re: /\bpremiere\b/i },
+    { id: 'EVENTOS / STREAMING', name: 'EVENTOS / STREAMING', re: /amazon\s*prime|prime\s*video|paramount|libertadores|disney\+|hbo\s*max|eventos/i },
+    { id: 'FUTEBOL PPV', name: 'FUTEBOL PPV', re: /\bdazn\b|nosso\s*futebol|caz[eé]\s*tv|eleven\s*sport|futebol\s*ppv|s[eé]rie\s*d\s*0|carioca\s*\d|paranaense\s*\d|pernambucano\s*\d|catarinense\s*\d/i },
+    { id: 'NBA PASS LEAGUE', name: 'NBA PASS LEAGUE', re: /\bnba\b|league\s*pass/i },
+    { id: 'FILMES E SERIES', name: 'FILMES E SERIES', re: /\ba&e\b|\bamc\b|\baxn\b|canal\s*brasil|cinemax|film\s*&\s*arts|megapix|\bsony\b|\bspace\b|star\s*channel|studio\s*universal|\bsyfy\b|\btcm\b|\btnt\b|universal|warner|pluto\s*tv.*(cine|filme|s[eé]rie)|cinema|filme/i },
+    { id: 'REDE TELECINE', name: 'REDE TELECINE', re: /telecine/i },
+    { id: 'REDE HBO', name: 'REDE HBO', re: /\bhbo\b/i, notRe: /hbo\s*max/i },
+    { id: 'CINE SKY', name: 'CINE SKY', re: /cine\s*sky/i },
+    { id: 'VARIEDADES', name: 'VARIEDADES', re: /arte\s*1|boa\s*vontade|\bcurta\b|dog\s*tv|\be!\b|eurochannel|fashion\s*tv|fish\s*tv|food\s*network|\bgnt\b|lifetime|modo\s*viagem|\bnhk\b|\boff\b|prime\s*box|trace\s*brazuca|\bviva\b|woohoo/i },
+    { id: 'MUSICAS', name: 'MUSICAS', re: /\bbis\b|multishow|music\s*box|\bmtv\b|stingray|m[uú]sica|music|clipe|hits|concert/i },
+    { id: 'DESENHOS 24H', name: 'DESENHOS 24H', re: /desenho|anime|cartoon\s*classics|24h|24\/7/i }
   ];
 
   var SETTINGS_ITEMS = [
@@ -437,6 +413,7 @@
     liveCatCacheRev: -1,
     liveFilterKey: '',
     epgMatchedCount: 0,
+    epgLoaded: false,
     movieSource: 'all',
     seriesSource: 'all',
     seriesGenre: '',
@@ -906,6 +883,7 @@
         }
       }
       state.epgMap = map;
+      state.epgLoaded = true;
       recomputeEpgMatchedCount();
       if (state.activeView === 'live') {
         renderLiveEpg(state.liveFocusedCh || (state.currentPlay && !state.currentPlay.isVod ? state.currentPlay : null));
@@ -940,6 +918,7 @@
         }
         state.epgMap = map;
         state.epgByName = nMap;
+        state.epgLoaded = true;
         recomputeEpgMatchedCount();
         if (state.activeView === 'live') {
           renderLiveEpg(state.liveFocusedCh || (state.currentPlay && !state.currentPlay.isVod ? state.currentPlay : null));
@@ -1033,6 +1012,10 @@
   }
 
   function recomputeEpgMatchedCount() {
+    if (!state.epgLoaded) {
+      state.epgMatchedCount = 0;
+      return 0;
+    }
     var cnt = 0;
     for (var i = 0; i < state.liveChannels.length; i++) {
       if (getChannelAllPrograms(state.liveChannels[i]).length > 0) cnt++;
@@ -1042,15 +1025,12 @@
   }
 
   var BR_PRIORITY_BRANDS = {
-    'TELECINE': 1, 'HBO': 1, 'GLOBO': 1, 'RECORD': 1, 'SBT': 1, 'BAND': 1,
-    'REDETV': 1, 'TV CULTURA': 1, 'GLOBONEWS': 1, 'BANDNEWS': 1, 'CNN BRASIL': 1,
-    'JOVEM PAN': 1, 'SPORTV': 1, 'ESPN': 1, 'BANDSPORTS': 1, 'PREMIERE': 1,
-    'COMBATE': 1, 'GNT': 1, 'MULTISHOW': 1, 'MODO VIAGEM': 1, 'DISCOVERY': 1,
-    'ANIMAL PLANET': 1, 'HISTORY': 1, 'DISCOVERY KIDS': 1, 'GLOOB': 1,
-    'CARTOON': 1, 'NICKELODEON': 1, 'TNT': 1, 'SPACE': 1, 'CINEMAX': 1,
-    'WARNER': 1, 'SONY': 1, 'AXN': 1, 'UNIVERSAL': 1, 'STAR CHANNEL': 1,
-    'AMC': 1, 'MEGAPIX': 1, 'CANAL BRASIL': 1, 'TV BRASIL / PUBLICOS': 1,
-    'REDE VIDA': 1, 'CANCAO NOVA': 1, 'TV APARECIDA': 1, 'CNT': 1, 'AGRO / RURAL': 1
+    'GLOBOS': 1, 'REALITY': 1, 'RECORD': 1, 'SBT': 1, 'ABERTOS': 1,
+    'NOTICIAS': 1, 'INFANTIL': 1, 'DOCUMENTARIOS': 1, 'DISCOVERY': 1,
+    'ESPORTES': 1, 'PREMIERES': 1, 'EVENTOS / STREAMING': 1,
+    'FUTEBOL PPV': 1, 'NBA PASS LEAGUE': 1, 'FILMES E SERIES': 1,
+    'REDE TELECINE': 1, 'REDE HBO': 1, 'CINE SKY': 1, 'VARIEDADES': 1,
+    'MUSICAS': 1, 'DESENHOS 24H': 1
   };
 
   var TELECINE_SLOT_META = {
@@ -1095,118 +1075,139 @@
   function rebuildCombinedLiveChannels() {
     var combined = [];
     var seen = {};
-    var usedStremio = {};
-    var stremioMap = {};
     var i, ch, stCh, key;
+    var hasStremioTv = state.stremioTvChannels && state.stremioTvChannels.length > 0;
 
-    // Index non-adult Stremio TV channels (prioritizing BACKUP_STREMIO_MANIFEST)
-    for (i = 0; i < state.stremioTvChannels.length; i++) {
-      stCh = state.stremioTvChannels[i];
-      if (!stCh || !stCh.url || stCh.isAdult) continue;
-      key = stremioMatchKey(stCh.name);
-      if (!key) continue;
-      if (!stremioMap[key] || (stCh.stremioAddonUrl === BACKUP_STREMIO_MANIFEST && stremioMap[key].stremioAddonUrl !== BACKUP_STREMIO_MANIFEST)) {
-        stremioMap[key] = stCh;
-      }
-    }
-
-    // Stage A: replace PT/BR live channels from lista.m3u with matching Stremio streams (keeping M3U as fallback)
-    for (i = 0; i < state.m3uLiveChannels.length; i++) {
-      ch = state.m3uLiveChannels[i];
-      if (!ch || !ch.url) continue;
-      var matchedSt = null;
-      if (!ch.isAdult && !ch.isRadio && isBrazilianOrPtLiveChannel(ch)) {
-        key = stremioMatchKey(ch.name);
-        if (key && stremioMap[key] && !usedStremio[stremioMap[key].url]) {
-          matchedSt = stremioMap[key];
-        }
-      }
-      if (matchedSt) {
-        usedStremio[matchedSt.url] = 1;
-        var mergedCh = {
-          num: ch.num,
-          numStr: ch.numStr || String(ch.num),
-          chno: ch.chno || String(ch.num),
-          id: ch.id,
-          name: ch.name,
-          nameLower: ch.nameLower || String(ch.name || '').toLowerCase(),
-          url: matchedSt.url,
-          fallbackM3uUrl: ch.url,
-          logo: ch.logo || matchedSt.logo || '',
-          group: ch.group,
-          groupLower: ch.groupLower || String(ch.group || '').toLowerCase(),
-          tvgId: ch.tvgId || '',
-          isRadio: false,
-          isSky: !!ch.isSky,
-          isAdult: false,
-          isPt: true,
-          isTrans: !!ch.isTrans,
-          brandIds: mergeBrandIdLists(ch.brandIds, matchedSt.brandIds),
-          isStremioTv: true,
-          stremioType: matchedSt.stremioType,
-          stremioId: matchedSt.stremioId,
-          stremioAddonUrl: matchedSt.stremioAddonUrl,
-          stremioAddonName: matchedSt.stremioAddonName,
-          directStreamUrl: matchedSt.directStreamUrl || ''
-        };
-        if (!seen[mergedCh.url]) {
-          seen[mergedCh.url] = 1;
-          combined.push(mergedCh);
-        }
-      } else {
-        if (seen[ch.url]) continue;
+    if (!hasStremioTv) {
+      // Fast-path at boot: zero regexes when Stremio TV channels haven't loaded yet
+      for (i = 0; i < state.m3uLiveChannels.length; i++) {
+        ch = state.m3uLiveChannels[i];
+        if (!ch || !ch.url || seen[ch.url]) continue;
         seen[ch.url] = 1;
         combined.push(ch);
       }
-    }
+    } else {
+      var usedStremio = {};
+      var stremioMap = {};
 
-    // Stage B: insert ALL remaining Stremio TV channels (including Telecine & missing PT channels; +18 stays isolated)
-    for (i = 0; i < state.stremioTvChannels.length; i++) {
-      stCh = state.stremioTvChannels[i];
-      if (!stCh || !stCh.url || usedStremio[stCh.url] || seen[stCh.url]) continue;
-      seen[stCh.url] = 1;
-      var tcMeta = !stCh.isAdult ? TELECINE_SLOT_META[normName(stCh.name)] : null;
-      if (tcMeta) {
-        stCh = {
-          num: tcMeta.num,
-          numStr: tcMeta.chno,
-          chno: tcMeta.chno,
-          id: stCh.id,
-          name: stCh.name,
-          nameLower: stCh.nameLower || String(stCh.name || '').toLowerCase(),
-          url: stCh.url,
-          logo: stCh.logo || TELECINE_LOGO,
-          group: '06 FILMES',
-          groupLower: '06 filmes',
-          tvgId: tcMeta.tvgId,
-          isRadio: false,
-          isSky: true,
-          isAdult: false,
-          isPt: true,
-          isTrans: false,
-          brandIds: mergeBrandIdLists(stCh.brandIds, ['TELECINE']),
-          isStremioTv: true,
-          stremioType: stCh.stremioType,
-          stremioId: stCh.stremioId,
-          stremioAddonUrl: stCh.stremioAddonUrl,
-          stremioAddonName: stCh.stremioAddonName,
-          directStreamUrl: stCh.directStreamUrl || ''
-        };
+      // Index non-adult Stremio TV channels (prioritizing BACKUP_STREMIO_MANIFEST)
+      for (i = 0; i < state.stremioTvChannels.length; i++) {
+        stCh = state.stremioTvChannels[i];
+        if (!stCh || !stCh.url || stCh.isAdult) continue;
+        if (stCh._mKey === undefined) stCh._mKey = stremioMatchKey(stCh.name);
+        key = stCh._mKey;
+        if (!key) continue;
+        if (!stremioMap[key] || (stCh.stremioAddonUrl === BACKUP_STREMIO_MANIFEST && stremioMap[key].stremioAddonUrl !== BACKUP_STREMIO_MANIFEST)) {
+          stremioMap[key] = stCh;
+        }
       }
-      combined.push(stCh);
+
+      // Stage A: replace PT/BR live channels from lista.m3u with matching Stremio streams (keeping M3U as fallback)
+      for (i = 0; i < state.m3uLiveChannels.length; i++) {
+        ch = state.m3uLiveChannels[i];
+        if (!ch || !ch.url) continue;
+        var matchedSt = null;
+        if (!ch.isAdult && !ch.isRadio && isBrazilianOrPtLiveChannel(ch)) {
+          if (ch._mKey === undefined) ch._mKey = stremioMatchKey(ch.name);
+          key = ch._mKey;
+          if (key && stremioMap[key] && !usedStremio[stremioMap[key].url]) {
+            matchedSt = stremioMap[key];
+          }
+        }
+        if (matchedSt) {
+          usedStremio[matchedSt.url] = 1;
+          var mergedCh = {
+            num: ch.num,
+            numStr: ch.numStr || String(ch.num),
+            chno: ch.chno || String(ch.num),
+            id: ch.id,
+            name: ch.name,
+            nameLower: ch.nameLower || String(ch.name || '').toLowerCase(),
+            url: matchedSt.url,
+            fallbackM3uUrl: ch.url,
+            logo: ch.logo || matchedSt.logo || '',
+            group: ch.group,
+            groupLower: ch.groupLower || String(ch.group || '').toLowerCase(),
+            tvgId: ch.tvgId || '',
+            isRadio: false,
+            isSky: !!ch.isSky,
+            isAdult: false,
+            isPt: true,
+            isTrans: !!ch.isTrans,
+            brandIds: mergeBrandIdLists(ch.brandIds, matchedSt.brandIds),
+            isStremioTv: true,
+            stremioType: matchedSt.stremioType,
+            stremioId: matchedSt.stremioId,
+            stremioAddonUrl: matchedSt.stremioAddonUrl,
+            stremioAddonName: matchedSt.stremioAddonName,
+            directStreamUrl: matchedSt.directStreamUrl || ''
+          };
+          if (!seen[mergedCh.url]) {
+            seen[mergedCh.url] = 1;
+            combined.push(mergedCh);
+          }
+        } else {
+          if (seen[ch.url]) continue;
+          seen[ch.url] = 1;
+          combined.push(ch);
+        }
+      }
+
+      // Stage B: insert ALL remaining Stremio TV channels (including Telecine & missing PT channels; +18 stays isolated)
+      for (i = 0; i < state.stremioTvChannels.length; i++) {
+        stCh = state.stremioTvChannels[i];
+        if (!stCh || !stCh.url || usedStremio[stCh.url] || seen[stCh.url]) continue;
+        seen[stCh.url] = 1;
+        var tcMeta = !stCh.isAdult ? TELECINE_SLOT_META[normName(stCh.name)] : null;
+        if (tcMeta) {
+          stCh = {
+            num: tcMeta.num,
+            numStr: tcMeta.chno,
+            chno: tcMeta.chno,
+            id: stCh.id,
+            name: stCh.name,
+            nameLower: stCh.nameLower || String(stCh.name || '').toLowerCase(),
+            url: stCh.url,
+            logo: stCh.logo || TELECINE_LOGO,
+            group: '06 FILMES',
+            groupLower: '06 filmes',
+            tvgId: tcMeta.tvgId,
+            isRadio: false,
+            isSky: true,
+            isAdult: false,
+            isPt: true,
+            isTrans: false,
+            brandIds: mergeBrandIdLists(stCh.brandIds, ['REDE TELECINE', 'FILMES E SERIES']),
+            isStremioTv: true,
+            stremioType: stCh.stremioType,
+            stremioId: stCh.stremioId,
+            stremioAddonUrl: stCh.stremioAddonUrl,
+            stremioAddonName: stCh.stremioAddonName,
+            directStreamUrl: stCh.directStreamUrl || ''
+          };
+        }
+        combined.push(stCh);
+      }
     }
 
     // Stage C: keep TELECINE_PENDING_SLOTS only for Telecine channels not yet provided by M3U or Stremio
     var s, j, slot, hasReal;
+    var telecineCandidates = [];
+    for (j = 0; j < combined.length; j++) {
+      var ec = combined[j];
+      if (!ec || ec.isPendingSlot || ec.isAdult || ec.isRadio) continue;
+      if ((ec.nameLower && ec.nameLower.indexOf('telecine') >= 0) || (ec.tvgId && String(ec.tvgId).toLowerCase().indexOf('telecine') >= 0)) {
+        telecineCandidates.push(ec);
+      }
+    }
     for (s = 0; s < TELECINE_PENDING_SLOTS.length; s++) {
       slot = TELECINE_PENDING_SLOTS[s];
       if (!slot || seen[slot.url]) continue;
       hasReal = false;
       var slotNorm = normName(slot.name);
       var slotTvg = slot.tvgId ? String(slot.tvgId).toLowerCase().split('@')[0] : '';
-      for (j = 0; j < combined.length; j++) {
-        var existing = combined[j];
-        if (!existing || existing.isPendingSlot || existing.isAdult || existing.isRadio) continue;
+      for (j = 0; j < telecineCandidates.length; j++) {
+        var existing = telecineCandidates[j];
         var exTvg = existing.tvgId ? String(existing.tvgId).toLowerCase().split('@')[0] : '';
         if ((slotTvg && exTvg && slotTvg === exTvg) || (slotNorm && normName(existing.name) === slotNorm)) {
           hasReal = true;
@@ -1300,8 +1301,8 @@
 
     var jobs = [];
     var seenJobUrls = {};
-    var MAX_INITIAL_JOBS = 48;
-    var MAX_TOTAL_JOBS = 80;
+    var MAX_INITIAL_JOBS = 20;
+    var MAX_TOTAL_JOBS = 28;
     var tvTypeMap = { tv: 1, channel: 1, channels: 1, live: 1, iptv: 1, adult: 1, xxx: 1 };
     var tvMetaRe = /(tv|live|iptv|canal|canais|channel|brasil|brazil|portug|\bpt\b|\bbr\b|telecine|filmes|esport|infantil|\+18|adult|xxx)/i;
     var priorityGenreRe = /(brasil|brazil|portug|\bpt\b|\bbr\b|telecine|filme|hbo|esport|sport|infantil|kids|notic|news|doc|variedad|abert|adult|\+18|xxx|all|todos)/i;
@@ -1399,18 +1400,19 @@
 
     var collected = [];
     var seenIds = {};
-    var done = 0, nextIdx = 0, active = 0, MAX_CONC = 3;
+    var done = 0, nextIdx = 0, active = 0, MAX_CONC = 1;
     var seqNum = 90001;
 
     function finishJob() {
       done++;
       active--;
       if (done >= jobs.length && active === 0) {
+        if (collected.length === 0 && state.stremioTvChannels.length === 0) return;
         state.stremioTvChannels = collected;
         rebuildCombinedLiveChannels();
         return;
       }
-      runNext();
+      setTimeout(runNext, 50);
     }
 
     function runNext() {
@@ -1588,9 +1590,9 @@
 
       setTimeout(function () {
         loadEPGOptional(pl.epg);
-      }, 900);
-      setTimeout(syncStremioTvChannels, 1200);
-      setTimeout(loadBackupMirrorsOptional, 1500);
+      }, 1200);
+      setTimeout(syncStremioTvChannels, 2500);
+      setTimeout(loadBackupMirrorsOptional, 3500);
     }
 
     httpGetText(pl.m3u, function (txt) {
@@ -1722,10 +1724,10 @@
     }
 
     var list = [
-      { id: 'ALL', name: 'TODOS OS CANAIS', count: publicTotal, isSpecial: true },
+      { id: 'ALL', name: 'TUDO', count: publicTotal, isSpecial: true },
       { id: 'FAV', name: 'FAVORITOS', count: favCount, isSpecial: true },
       { id: 'PORTUGUES_BR', name: 'SO PORTUGUES (BR / PT)', count: ptCount, isSpecial: true },
-      { id: 'TRADUZIVEIS_PT', name: 'LEGENDA PT-BR (TRADUZIDOS)', count: tradCount, isSpecial: true }
+      { id: 'TRADUZIVEIS_PT', name: 'CANAIS LEGENDADOS', count: tradCount, isSpecial: true }
     ];
 
     if (stremioTvCount > 0) {
@@ -1778,6 +1780,7 @@
   function isTranslatableChannel(ch) {
     if (!ch || !ch.url) return false;
     if (state.ccDetectedUrls && state.ccDetectedUrls[ch.url]) return true;
+    if (/legendad|\bleg\b|\bsub\b/i.test(String(ch.name || ''))) return true;
     if (ch.isTrans !== undefined) return !!ch.isTrans;
     var u = String(ch.url);
     return /jmp2\.uk\/(plu|stvp|rok)-/i.test(u) ||
@@ -1976,9 +1979,9 @@
       : (state.liveGroup === 'ADULT_18' ? '🔒 +18 (ADULTO)'
         : (state.liveGroup === 'STREMIO_TV' ? 'MEUS STREAMINGS (STREMIO)'
           : (state.liveGroup === 'RADIOS_ALL' ? 'RADIOS & PODCASTS'
-            : (state.liveGroup === 'ALL' ? 'TODOS OS CANAIS'
+            : (state.liveGroup === 'ALL' ? 'TUDO'
               : (state.liveGroup === 'FAV' ? 'FAVORITOS'
-                : (state.liveGroup === 'TRADUZIVEIS_PT' ? 'LEGENDA PT-BR (TRADUZIDOS)'
+                : (state.liveGroup === 'TRADUZIVEIS_PT' ? 'CANAIS LEGENDADOS'
                   : (state.liveGroup === 'PORTUGUES_BR' ? 'SO PORTUGUES (BR / PT)'
                     : state.liveGroup.replace(/^(CUSTOM|BRAND):/, ''))))))));
     var headerCount = isCatsMode ? cats.length : chs.length;
@@ -4507,7 +4510,7 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.16.0 · Android TV' : '3.16.0 · Samsung Tizen') + '</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.17.0 · Android TV' : '3.17.0 · Samsung Tizen') + '</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Biblioteca Nuvio &amp; Stremio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +

@@ -18,55 +18,36 @@
   ];
 
   const TV_BRAND_CATEGORIES = [
-    'GLOBO', 'RECORD', 'SBT', 'BAND', 'REDETV!', 'TV CULTURA',
-    'TELECINE', 'HBO', 'CINEMAX', 'AMC', 'WARNER', 'SONY',
-    'AXN', 'UNIVERSAL', 'STAR CHANNEL', 'TNT', 'SPACE',
-    'SPORTV', 'ESPN', 'BANDSPORTS', 'COMBATE',
-    'DISCOVERY', 'ANIMAL PLANET', 'HISTORY', 'NATIONAL GEOGRAPHIC', 'GNT',
-    'DISCOVERY KIDS', 'GLOOB', 'CARTOON NETWORK', 'CARTOONITO', 'NICKELODEON', 'NICK JR.',
-    'GLOBONEWS', 'BANDNEWS', 'CNN', 'JOVEM PAN', 'RECORD NEWS', 'BBC', 'PLUTO TV'
+    'GLOBOS', 'REALITY', 'RECORD', 'SBT', 'ABERTOS', 'NOTICIAS',
+    'INFANTIL', 'DOCUMENTARIOS', 'DISCOVERY', 'ESPORTES', 'PREMIERES',
+    'EVENTOS / STREAMING', 'FUTEBOL PPV', 'NBA PASS LEAGUE',
+    'FILMES E SERIES', 'CANAIS LEGENDADOS', 'REDE TELECINE', 'REDE HBO',
+    'CINE SKY', 'VARIEDADES', 'MUSICAS', 'DESENHOS 24H'
   ];
 
   const SKY_BRAND_RULES = {
-    'GLOBO': { re: /\bglobo\b|tv bahia|rbstv|inter tv|rpc tv|eptv|tv vanguarda/i, notRe: /globo\s*news/i },
-    'RECORD': { re: /\brecord\b|recordtv|sic tv|tv vila real/i, notRe: /record\s*news/i },
-    'SBT': { re: /\bsbt\b|aratu/i },
-    'BAND': { re: /\bband\b|rbatv|bandeirantes/i, notRe: /band\s*(news|sports)/i },
-    'REDETV!': { re: /rede\s*tv/i },
-    'TV CULTURA': { re: /\bcultura\b/i },
-    'TELECINE': { re: /telecine/i },
-    'HBO': { re: /\bhbo\b/i },
-    'CINEMAX': { re: /cinemax/i },
-    'AMC': { re: /\bamc\b/i },
-    'WARNER': { re: /warner/i },
-    'SONY': { re: /\bsony\b/i },
-    'AXN': { re: /\baxn\b/i },
-    'UNIVERSAL': { re: /universal/i },
-    'STAR CHANNEL': { re: /star channel/i },
-    'TNT': { re: /\btnt\b/i },
-    'SPACE': { re: /\bspace\b/i },
-    'SPORTV': { re: /sportv/i },
-    'ESPN': { re: /\bespn\b/i },
-    'BANDSPORTS': { re: /band\s*sports/i },
-    'COMBATE': { re: /\bcombate\b/i },
-    'DISCOVERY': { re: /discovery/i },
-    'ANIMAL PLANET': { re: /animal planet/i },
-    'HISTORY': { re: /\bhistory\b/i },
-    'NATIONAL GEOGRAPHIC': { re: /national geographic|\bnat geo\b/i },
-    'GNT': { re: /\bgnt\b/i },
-    'DISCOVERY KIDS': { re: /discovery kids/i },
-    'GLOOB': { re: /\bgloob\b/i },
-    'CARTOON NETWORK': { re: /cartoon network/i },
-    'CARTOONITO': { re: /cartoonito/i },
-    'NICKELODEON': { re: /nickelodeon/i },
-    'NICK JR.': { re: /nick\s*jr/i },
-    'GLOBONEWS': { re: /globo\s*news/i },
-    'BANDNEWS': { re: /band\s*news/i },
-    'CNN': { re: /\bcnn\b/i },
-    'JOVEM PAN': { re: /jovem pan/i },
-    'RECORD NEWS': { re: /record\s*news/i },
-    'BBC': { re: /\bbbc\b/i },
-    'PLUTO TV': { re: /pluto\s*tv/i }
+    'GLOBOS': { re: /\bglobo\b|tv\s*globo|globoplay|tv bahia|rbstv|rbs\s*tv|inter\s*tv|rpc\s*tv|eptv|tv\s*vanguarda|tv\s*liberal|verdes\s*mares|anhanguera|mirante|rede\s*amazonica|tv\s*sergipe/i, notRe: /globo\s*news/i },
+    'REALITY': { re: /\b(bbb|big\s*brother|fazenda|reality)\b/i },
+    'RECORD': { re: /\brecord\b|recordtv|record\s*tv|sic\s*tv|tv\s*vila\s*real/i, notRe: /record\s*news/i },
+    'SBT': { re: /\bsbt\b|tv\s*aratu|jangadeiro|alterosa/i },
+    'ABERTOS': { re: /\bband\b|rbatv|bandeirantes|rede\s*tv|\bcultura\b|rede\s*vida|can[cç][aã]o\s*nova|aparecida|\bcnt\b|tv\s*brasil|tv\s*c[aâ]mara|tv\s*senado|tv\s*justi[cç]a|canal\s*gov|\bfutura\b|rede\s*brasil|pai\s*eterno|\brbi\b|canal\s*rural|canal\s*do\s*boi|agro\s*canal|agro\s*mais|agrobrasil|terra\s*viva/i, notRe: /band\s*(news|sports)/i },
+    'NOTICIAS': { re: /globo\s*news|band\s*news|record\s*news|\bcnn\b|jovem\s*pan|bloomberg|\bbbc\b|\bdw\b|france\s*24|euronews|al\s*jazeera|cnbc|not[ií]cia|\bnews\b/i },
+    'INFANTIL': { re: /cartoon\s*network|cartoonito|discovery\s*kids|\bgloob|nickelodeon|nick\s*jr|disney|tooncast|ra[\s-]*tim[\s-]*bum|zoomoo|\bkids\b|infantil|junior/i },
+    'DOCUMENTARIOS': { re: /\bhistory\b|\bh2\b|national\s*geographic|\bnat\s*geo\b|animal\s*planet|\btlc\b|travel\s*box|curiosity|document[aá]rio/i },
+    'DISCOVERY': { re: /discovery|investiga[cç][aã]o\s*discovery/i },
+    'ESPORTES': { re: /sportv|\bespn\b|band\s*sports|\bcombate\b|fox\s*sport|sport\s*tv|bein\s*sport|eurosport|\bufc\b|\bwwe\b|esporte|sport/i },
+    'PREMIERES': { re: /\bpremiere\b/i },
+    'EVENTOS / STREAMING': { re: /amazon\s*prime|prime\s*video|paramount|libertadores|disney\+|hbo\s*max|eventos/i },
+    'FUTEBOL PPV': { re: /\bdazn\b|nosso\s*futebol|caz[eé]\s*tv|eleven\s*sport|futebol\s*ppv|s[eé]rie\s*d\s*0|carioca\s*\d|paranaense\s*\d|pernambucano\s*\d|catarinense\s*\d/i },
+    'NBA PASS LEAGUE': { re: /\bnba\b|league\s*pass/i },
+    'FILMES E SERIES': { re: /\ba&e\b|\bamc\b|\baxn\b|canal\s*brasil|cinemax|film\s*&\s*arts|megapix|\bsony\b|\bspace\b|star\s*channel|studio\s*universal|\bsyfy\b|\btcm\b|\btnt\b|universal|warner|pluto\s*tv.*(cine|filme|s[eé]rie)|cinema|filme/i },
+    'CANAIS LEGENDADOS': { re: /legendad|\bleg\b|\bsub\b/i },
+    'REDE TELECINE': { re: /telecine/i },
+    'REDE HBO': { re: /\bhbo\b/i, notRe: /hbo\s*max/i },
+    'CINE SKY': { re: /cine\s*sky/i },
+    'VARIEDADES': { re: /arte\s*1|boa\s*vontade|\bcurta\b|dog\s*tv|\be!\b|eurochannel|fashion\s*tv|fish\s*tv|food\s*network|\bgnt\b|lifetime|modo\s*viagem|\bnhk\b|\boff\b|prime\s*box|trace\s*brazuca|\bviva\b|woohoo/i },
+    'MUSICAS': { re: /\bbis\b|multishow|music\s*box|\bmtv\b|stingray|m[uú]sica|music|clipe|hits|concert/i },
+    'DESENHOS 24H': { re: /desenho|anime|cartoon\s*classics|24h|24\/7/i }
   };
 
   function matchesBrandCategory(ch, brand) {
@@ -899,8 +880,21 @@
       </button>
     `).join('');
 
+    const tcPendCount = Array.isArray(state.pendingChannels)
+      ? state.pendingChannels.filter((p) => {
+          if (!p || !/telecine\s+(premium|touch|fun|pipoca)/i.test(p.name || '')) return false;
+          const pBase = String(p.tvg_id || '').toLowerCase().split('@')[0];
+          const pNorm = normMatchTitle(String(p.name || '').replace(/\(.*?\)/g, ''));
+          return !state.channels.some((c) => {
+            if (!c || !c.url) return false;
+            if (pBase && c.tvgId && String(c.tvgId).toLowerCase().split('@')[0] === pBase) return true;
+            return pNorm && normMatchTitle(c.name) === pNorm;
+          });
+        }).length
+      : 0;
     $('brandCategoryNav').innerHTML = TV_BRAND_CATEGORIES.map((b) => {
-      const cnt = state.channels.filter((ch) => matchesBrandCategory(ch, b)).length;
+      const baseCnt = state.channels.filter((ch) => matchesBrandCategory(ch, b)).length;
+      const cnt = b === 'REDE TELECINE' ? baseCnt + tcPendCount : baseCnt;
       return `
         <button class="nav-btn ${state.activeBrandCategory === b ? 'active' : ''}" data-brand-cat="${esc(b)}">
           <span class="nav-btn-left"><span>${esc(b)}</span></span>
@@ -1364,7 +1358,7 @@
         : '';
       bBar.innerHTML = resetChip + TV_BRAND_CATEGORIES.map((b) => {
         const baseCnt = state.channels.filter((ch) => matchesBrandCategory(ch, b)).length;
-        const cnt = b === 'TELECINE' ? baseCnt + telecinePending.length : baseCnt;
+        const cnt = b === 'REDE TELECINE' ? baseCnt + telecinePending.length : baseCnt;
         const act = state.activeBrandCategory === b ? 'active' : '';
         return `<button type="button" class="chip ${act}" data-brand-cat="${esc(b)}">${esc(b)} (${cnt})</button>`;
       }).join('');
@@ -1383,7 +1377,7 @@
     $('nextPageBtn').disabled = state.page >= totalPages;
 
     const container = $('channelContainer');
-    const brandPending = state.activeBrandCategory === 'TELECINE' ? telecinePending : [];
+    const brandPending = state.activeBrandCategory === 'REDE TELECINE' ? telecinePending : [];
     const pendingCardsHtml = brandPending.length
       ? `<div class="ott-ch-list" style="margin-bottom:12px;">${brandPending.map((p) => `
           <article class="ott-ch-row" style="border:1px dashed rgba(96,165,250,0.55);background:rgba(30,58,138,0.12);">

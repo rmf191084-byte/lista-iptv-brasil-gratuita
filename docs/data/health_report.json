@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-12-30T23:19:38.081902+00:00",
+  "generated_at": "2026-12-31T00:36:34.142991+00:00",
   "file": "lista.m3u",
-  "file_size_bytes": 2640698,
+  "file_size_bytes": 2722405,
   "valid_syntax": true,
   "syntax_errors": [],
   "summary": {
-    "total_entries": 11575,
-    "live_tv": 7374,
+    "total_entries": 11748,
+    "live_tv": 7547,
     "radios_podcasts": 4200,
     "vod_movies_series": 1,
     "duplicate_urls": 0,
-    "duplicate_names": 24,
-    "missing_logos": 573,
+    "duplicate_names": 55,
+    "missing_logos": 590,
     "http_logos": 137,
-    "http_streams": 1360,
+    "http_streams": 1402,
     "epg_matched_entries": 376,
     "epg_channels": 850,
     "epg_programmes": 24592,
@@ -22,32 +22,32 @@
   },
   "main_categories": {
     "RÁDIOS": 4200,
-    "TV ABERTA": 3865,
-    "FILMES": 796,
+    "TV ABERTA": 3993,
+    "FILMES": 808,
     "NOTÍCIAS": 773,
-    "DOCUMENTÁRIOS": 507,
-    "MÚSICA": 485,
-    "INFANTIS": 362,
+    "DOCUMENTÁRIOS": 514,
+    "MÚSICA": 506,
+    "INFANTIS": 367,
     "SÉRIES": 299,
     "ESPORTES": 288
   },
   "sub_categories": {
-    "05 OUTROS": 1694,
+    "05 OUTROS": 1800,
     "16 RADIOS MUSICA": 1611,
     "19 RADIOS MUNDO": 1326,
     "15 RADIOS BRASIL": 1012,
     "03 ESPANHOL": 950,
     "04 INGLES": 891,
-    "06 FILMES": 796,
+    "06 FILMES": 808,
     "11 NOTICIAS": 773,
-    "10 DOCUMENTARIOS": 507,
-    "12 MUSICA": 485,
-    "08 INFANTIL": 362,
+    "10 DOCUMENTARIOS": 514,
+    "12 MUSICA": 506,
+    "08 INFANTIL": 367,
     "07 SERIES": 299,
     "09 ESPORTES": 288,
-    "13 RELIGIOSOS": 163,
+    "13 RELIGIOSOS": 164,
+    "02 PORTUGUES": 135,
     "18 PODCASTS": 130,
-    "02 PORTUGUES": 114,
     "17 RADIOS NOTICIAS": 63,
     "14 RADIOS PARA": 58,
     "02 TV ABERTA BRASIL": 49,
@@ -56,11 +56,75 @@
   "duplicate_urls": [],
   "duplicate_names": [
     {
+      "name": "tv cultura",
+      "count": 2
+    },
+    {
+      "name": "rede vida",
+      "count": 2
+    },
+    {
+      "name": "tv cancao nova",
+      "count": 2
+    },
+    {
+      "name": "sbt nacional",
+      "count": 2
+    },
+    {
+      "name": "tv aparecida",
+      "count": 2
+    },
+    {
+      "name": "rede tv!",
+      "count": 2
+    },
+    {
+      "name": "tv pai eterno",
+      "count": 2
+    },
+    {
+      "name": "record news",
+      "count": 2
+    },
+    {
+      "name": "tv brasil",
+      "count": 2
+    },
+    {
+      "name": "tv justica",
+      "count": 2
+    },
+    {
+      "name": "tv senado",
+      "count": 2
+    },
+    {
+      "name": "canal do boi",
+      "count": 2
+    },
+    {
+      "name": "tv gazeta",
+      "count": 2
+    },
+    {
+      "name": "bet pluto tv",
+      "count": 2
+    },
+    {
       "name": "sony channel",
       "count": 2
     },
     {
+      "name": "woohoo",
+      "count": 2
+    },
+    {
       "name": "space",
+      "count": 2
+    },
+    {
+      "name": "pluto tv comedy",
       "count": 2
     },
     {
@@ -73,6 +137,54 @@
     },
     {
       "name": "star channel",
+      "count": 2
+    },
+    {
+      "name": "pluto tv action",
+      "count": 2
+    },
+    {
+      "name": "pluto tv crime movies",
+      "count": 2
+    },
+    {
+      "name": "pluto tv drama",
+      "count": 2
+    },
+    {
+      "name": "pluto tv fantastic",
+      "count": 2
+    },
+    {
+      "name": "pluto tv horror",
+      "count": 2
+    },
+    {
+      "name": "pluto tv romance",
+      "count": 2
+    },
+    {
+      "name": "pluto tv spotlight",
+      "count": 2
+    },
+    {
+      "name": "pluto tv staff picks",
+      "count": 2
+    },
+    {
+      "name": "pluto tv terror",
+      "count": 2
+    },
+    {
+      "name": "pluto tv thrillers",
+      "count": 2
+    },
+    {
+      "name": "pluto tv westerns",
+      "count": 2
+    },
+    {
+      "name": "globoplay novelas",
       "count": 2
     },
     {
@@ -100,7 +212,19 @@
       "count": 2
     },
     {
+      "name": "arte 1",
+      "count": 2
+    },
+    {
+      "name": "terra viva",
+      "count": 2
+    },
+    {
       "name": "jovem pan news",
+      "count": 2
+    },
+    {
+      "name": "agromais",
       "count": 2
     },
     {

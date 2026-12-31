@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T00:36:34.142991+00:00",
+  "generated_at": "2026-12-31T05:17:06.063536+00:00",
   "file": "lista.m3u",
   "file_size_bytes": 2722405,
   "valid_syntax": true,
@@ -15,8 +15,8 @@
     "http_logos": 137,
     "http_streams": 1402,
     "epg_matched_entries": 376,
-    "epg_channels": 850,
-    "epg_programmes": 24592,
+    "epg_channels": 851,
+    "epg_programmes": 22643,
     "categories_main": 9,
     "categories_sub": 20
   },
@@ -277,16 +277,23 @@
     }
   ],
   "link_checks": {
-    "checked_at": "2026-12-30T23:19:54.638798+00:00",
+    "checked_at": "2026-12-31T05:17:24.014725+00:00",
     "scope": "priority_sky_brazil_para",
-    "total_checked": 208,
-    "online_count": 151,
-    "offline_count": 57,
+    "total_checked": 229,
+    "online_count": 168,
+    "offline_count": 61,
     "offline_items": [
       {
         "group": "01 PARA TV",
         "name": "Cultura Para",
         "url": "http://www.portalcultura.com.br/playerhtml/funtelpa/tv_funtelpa/playlist.m3u8",
+        "status": "offline",
+        "code": "URLError"
+      },
+      {
+        "group": "02 TV ABERTA BRASIL",
+        "name": "TV Bahia",
+        "url": "http://hls1.sua.tv/live/globotvbahiafhdbr2/s.m3u8",
         "status": "offline",
         "code": "URLError"
       },
@@ -348,13 +355,6 @@
       },
       {
         "group": "02 PORTUGUES",
-        "name": "AXN White Portugal",
-        "url": "https://vuvuu-geil-m3u8.yaskar661.workers.dev/?url=https%3A%2F%2Fvavoo.to%2Fvavoo-iptv%2Fplay%2F328698532772b83e8ca83a",
-        "status": "offline",
-        "code": 429
-      },
-      {
-        "group": "02 PORTUGUES",
         "name": "Blitstv",
         "url": "https://stmv1.transmissaodigital.com/blitstv/blitstv/playlist.m3u8",
         "status": "offline",
@@ -378,6 +378,13 @@
         "group": "02 PORTUGUES",
         "name": "Canal Ricos",
         "url": "https://5d82644094cc0.streamlock.net/ricostv/ricostv/playlist.m3u8",
+        "status": "offline",
+        "code": "URLError"
+      },
+      {
+        "group": "02 PORTUGUES",
+        "name": "Canal Sete",
+        "url": "http://play.canalsete.com.br:1935/canalsete/xpl-c7_source/playlist.m3u8",
         "status": "offline",
         "code": "URLError"
       },
@@ -516,6 +523,13 @@
       },
       {
         "group": "02 PORTUGUES",
+        "name": "TV BRICS Portuguese",
+        "url": "https://porbrics.mediacdn.ru/cdn/brics/portuguese/playlist.m3u8",
+        "status": "offline",
+        "code": "URLError"
+      },
+      {
+        "group": "02 PORTUGUES",
         "name": "TV Destak",
         "url": "https://59f2354c05961.streamlock.net:1443/pascoal/_definst_/pascoal/playlist.m3u8",
         "status": "offline",
@@ -620,6 +634,13 @@
         "code": "URLError"
       },
       {
+        "group": "06 FILMES",
+        "name": "Warner Channel",
+        "url": "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/68.m3u8",
+        "status": "offline",
+        "code": 404
+      },
+      {
         "group": "08 INFANTIL",
         "name": "Gloob",
         "url": "http://45.235.0.78/Gloob/playlist.m3u8",
@@ -628,8 +649,8 @@
       },
       {
         "group": "08 INFANTIL",
-        "name": "Cartoonito",
-        "url": "https://cdn-1.netplaygo.com.br/CARTOONITO/playlist.m3u8",
+        "name": "Cartoon Network",
+        "url": "https://cdn-1.netplaygo.com.br/CARTOON_NETWORK/playlist.m3u8",
         "status": "offline",
         "code": 200
       },
@@ -681,6 +702,13 @@
         "url": "http://170.82.202.31/GNT/index.m3u8",
         "status": "offline",
         "code": "URLError"
+      },
+      {
+        "group": "10 DOCUMENTARIOS",
+        "name": "Discovery Home & Health",
+        "url": "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/39.m3u8",
+        "status": "offline",
+        "code": 404
       }
     ],
     "status_by_url": {
@@ -692,7 +720,7 @@
       "https://nrvideo1.newradio.it:1936/awrgaebshj/awrgaebshj/playlist.m3u8": "online",
       "https://cdn-6.nxplay.com.br/GLOBO_SP_TK/index.m3u8": "online",
       "http://79.127.238.228:14173": "online",
-      "http://hls1.sua.tv/live/globotvbahiafhdbr2/s.m3u8": "online",
+      "http://hls1.sua.tv/live/globotvbahiafhdbr2/s.m3u8": "offline",
       "http://186.219.52.187/rede_vida/index.m3u8": "online",
       "https://cdn.jmvstream.com/w/LVW-10842/LVW10842_513N26MDBL/chunklist.m3u8": "online",
       "https://cdn-6.nxplay.com.br/RECORD_SP/index.m3u8": "online",
@@ -745,14 +773,14 @@
       "https://playout172.livextend.cloud/liveiframe/_definst_/ngrp:liveartvabr_abr/playlist.m3u8": "offline",
       "https://5b01a3d32b65c.streamlock.net:1936/tvalpha/tvalpha/playlist.m3u8": "offline",
       "https://video05.logicahost.com.br/ararunatv/ararunatv/playlist.m3u8": "online",
-      "https://vuvuu-geil-m3u8.yaskar661.workers.dev/?url=https%3A%2F%2Fvavoo.to%2Fvavoo-iptv%2Fplay%2F328698532772b83e8ca83a": "offline",
+      "https://vuvuu-geil-m3u8.yaskar661.workers.dev/?url=https%3A%2F%2Fvavoo.to%2Fvavoo-iptv%2Fplay%2F328698532772b83e8ca83a": "online",
       "https://jmp2.uk/plu-5ff768b6a4c8b80008498610.m3u8": "online",
       "https://stmv1.transmissaodigital.com/blitstv/blitstv/playlist.m3u8": "offline",
       "https://59f2354c05961.streamlock.net:1443/ararutv/_definst_/ararutv/playlist.m3u8": "offline",
       "https://v-us-01.wisestream.io/memfs/e4ade538-7924-4359-81ef-b9d4dd229e91.m3u8": "online",
       "https://canallibras-stream.ebc.com.br/mux_video_ts/index-1.m3u8": "offline",
       "https://5d82644094cc0.streamlock.net/ricostv/ricostv/playlist.m3u8": "offline",
-      "http://play.canalsete.com.br:1935/canalsete/xpl-c7_source/playlist.m3u8": "online",
+      "http://play.canalsete.com.br:1935/canalsete/xpl-c7_source/playlist.m3u8": "offline",
       "https://5b33b873179a2.streamlock.net:1443/radiocamera/livestream/playlist.m3u8": "online",
       "https://5b33b873179a2.streamlock.net:1443/mastertv/livestream/playlist.m3u8": "online",
       "https://5b33b873179a2.streamlock.net:1443/catve2/catve2/playlist.m3u8": "online",
@@ -809,7 +837,7 @@
       "https://stmv5.samcast.com.br/wagner7919/wagner7919/playlist.m3u8": "online",
       "https://5b7f3c45ab7c2.streamlock.net/arapuan/ngrp:arapuan_all/playlist.m3u8": "online",
       "https://59f2354c05961.streamlock.net:1443/tvdigitalbirigui/_definst_/tvdigitalbirigui/playlist.m3u8": "offline",
-      "https://porbrics.mediacdn.ru/cdn/brics/portuguese/playlist.m3u8": "online",
+      "https://porbrics.mediacdn.ru/cdn/brics/portuguese/playlist.m3u8": "offline",
       "https://stmv2.srvif.com/tvcajui/tvcajui/playlist.m3u8": "online",
       "https://video09.logicahost.com.br/tvcaravelas/tvcaravelas/playlist.m3u8": "online",
       "https://5c483b9d1019c.streamlock.net/8186/8186/playlist.m3u8": "online",
@@ -861,7 +889,7 @@
       "http://181.78.61.202:8000/play/a02a": "offline",
       "http://170.83.16.50/SONY_CHANNEL/index.m3u8": "online",
       "http://170.83.16.50/AXN/index.m3u8": "online",
-      "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/68.m3u8": "online",
+      "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/68.m3u8": "offline",
       "http://187.102.210.46/universo/index.m3u8": "online",
       "http://15.204.246.24:8080/STARCHANNELHD/index.m3u8": "online",
       "https://streaming.onnethn.com/AMC/playlist.m3u8": "online",
@@ -871,8 +899,8 @@
       "http://45.235.0.78/Gloob/playlist.m3u8": "offline",
       "https://stmv2.srvif.com/nicktoons/nicktoons/playlist.m3u8": "online",
       "https://streaming.onnethn.com/NICK_JR/playlist.m3u8": "online",
-      "https://cdn-1.netplaygo.com.br/CARTOON_NETWORK/playlist.m3u8": "online",
-      "https://cdn-1.netplaygo.com.br/CARTOONITO/playlist.m3u8": "offline",
+      "https://cdn-1.netplaygo.com.br/CARTOON_NETWORK/playlist.m3u8": "offline",
+      "https://cdn-1.netplaygo.com.br/CARTOONITO/playlist.m3u8": "online",
       "http://195.178.110.110/sportv3/index.m3u8": "offline",
       "http://195.178.110.110/sportv2/index.m3u8": "offline",
       "http://143.14.134.107/167/index.m3u8": "offline",
@@ -883,7 +911,7 @@
       "http://38.250.174.39:8199/play/a01a/index.m3u8": "online",
       "http://170.83.16.50/BAND_SPORTS/index.m3u8": "online",
       "http://170.82.202.31/GNT/index.m3u8": "offline",
-      "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/39.m3u8": "online",
+      "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/39.m3u8": "offline",
       "http://45.171.64.30:6060/play/a032/index.m3u8": "online",
       "https://streaming.onnethn.com/ANIMAL_PLANET_HD/playlist.m3u8": "online",
       "https://cdn-6.nxplay.com.br/HISTORY/index.m3u8": "online",
@@ -891,7 +919,28 @@
       "http://79.127.238.228:14093": "online",
       "http://170.83.16.50/BAND_NEWS/index.m3u8": "online",
       "https://jmp2.uk/plu-6317ba014d4d040007227f72.m3u8": "online",
-      "https://cdn-6.nxplay.com.br/CNN_BRASIL/index.m3u8": "online"
+      "https://cdn-6.nxplay.com.br/CNN_BRASIL/index.m3u8": "online",
+      "http://170.83.16.50/AGRO_MAIS/index.m3u8": "online",
+      "http://170.83.16.50/ARTE_1/index.m3u8": "online",
+      "http://186.219.52.187/canal_do_boi/index.m3u8": "online",
+      "http://186.219.52.187/futura/index.m3u8": "online",
+      "http://79.127.238.228:14455/VIVA.ts": "online",
+      "http://170.83.16.50/RECORD_NEWS/index.m3u8": "online",
+      "http://186.219.52.187/rede_tv/index.m3u8": "online",
+      "http://46.151.196.223:14244": "online",
+      "https://6836041ea1117.streamlock.net/cverde/cverde/playlist.m3u8": "online",
+      "http://170.83.16.50/TERRA_VIVA/index.m3u8": "online",
+      "https://cdn.jmvstream.com/w/LVW-9716/LVW9716_HbtQtezcaw/playlist.m3u8": "online",
+      "http://186.219.52.187/tv_brasil/index.m3u8": "online",
+      "http://186.219.52.187/tv_camara/index.m3u8": "online",
+      "http://186.219.52.187/cancao_nova/index.m3u8": "online",
+      "http://170.83.16.50/CULTURA/index.m3u8": "online",
+      "http://186.219.52.187/gazeta/index.m3u8": "online",
+      "http://186.219.52.187/tv_justica/index.m3u8": "online",
+      "http://186.219.52.187/pai_eterno/index.m3u8": "online",
+      "http://186.219.52.187/tv_senado/index.m3u8": "online",
+      "https://video01.logicahost.com.br/tvideonews/tvideonews/playlist.m3u8": "online",
+      "http://186.219.52.187/woohoo/index.m3u8": "online"
     }
   }
 }

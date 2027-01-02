@@ -98,43 +98,49 @@
   ];
 
   var STREMIO_GENRE_LIST = [
-    { eng: 'Action', pt: 'Acao' },
-    { eng: 'Adventure', pt: 'Aventura' },
     { eng: 'Animation', pt: 'Animacao' },
+    { eng: 'TV Movie', pt: 'Cinema TV' },
+    { eng: 'History', pt: 'Historia' },
+    { eng: 'Western', pt: 'Faroeste' },
+    { eng: 'Music', pt: 'Musica' },
+    { eng: 'Thriller', pt: 'Thriller' },
+    { eng: 'Adventure', pt: 'Aventura' },
+    { eng: 'Action', pt: 'Acao' },
     { eng: 'Comedy', pt: 'Comedia' },
+    { eng: 'Crime', pt: 'Crime' },
+    { eng: 'Documentary', pt: 'Documentario' },
     { eng: 'Drama', pt: 'Drama' },
-    { eng: 'Sci-Fi', pt: 'Ficcao Cientifica' },
-    { eng: 'Thriller', pt: 'Suspense' },
-    { eng: 'Horror', pt: 'Terror' },
-    { eng: 'Romance', pt: 'Romance' },
-    { eng: 'Fantasy', pt: 'Fantasia' },
-    { eng: 'Documentary', pt: 'Documentarios' },
     { eng: 'Family', pt: 'Familia' },
-    { eng: 'Crime', pt: 'Suspense' },
-    { eng: 'Mystery', pt: 'Suspense' },
-    { eng: 'Western', pt: 'Classicos' }
+    { eng: 'Fantasy', pt: 'Fantasia' },
+    { eng: 'Sci-Fi', pt: 'Ficcao Cientifica' },
+    { eng: 'War', pt: 'Guerra' },
+    { eng: 'Romance', pt: 'Romance' },
+    { eng: 'Mystery', pt: 'Misterio' },
+    { eng: 'Horror', pt: 'Terror' }
   ];
 
   var NUVIO_GENRE_PT = {
     'Action': 'Acao',
     'Adventure': 'Aventura',
     'Animation': 'Animacao',
-    'Biography': 'Documentarios',
+    'Biography': 'Historia',
     'Comedy': 'Comedia',
-    'Crime': 'Suspense',
-    'Documentary': 'Documentarios',
+    'Crime': 'Crime',
+    'Documentary': 'Documentario',
     'Drama': 'Drama',
     'Family': 'Familia',
     'Fantasy': 'Fantasia',
-    'History': 'Documentarios',
+    'History': 'Historia',
     'Horror': 'Terror',
-    'Mystery': 'Suspense',
+    'Music': 'Musica',
+    'Mystery': 'Misterio',
     'Romance': 'Romance',
     'Sci-Fi': 'Ficcao Cientifica',
     'Sport': 'Esportes',
-    'Thriller': 'Suspense',
-    'War': 'Acao',
-    'Western': 'Classicos'
+    'TV Movie': 'Cinema TV',
+    'Thriller': 'Thriller',
+    'War': 'Guerra',
+    'Western': 'Faroeste'
   };
 
   var TV_BRAND_SHOWCASE = [
@@ -471,12 +477,22 @@
     numZapBuf: '',
     numZapTimer: null,
     movieGenre: '',
+    movieCat: 'ALL',
+    movieSort: 'year',
+    moviePage: 1,
+    movieAdultUnlocked: false,
     movieQuery: '',
+    seriesCat: 'ALL',
+    seriesSort: 'year',
+    seriesPage: 1,
     seriesQuery: '',
+    vodGenreFetched: {},
     detailCtx: null,
     settingsSection: 'info',
     playerMode: 'hidden', // 'hidden' | 'preview' | 'fullscreen'
     hudVisible: false,
+    hudDockOpen: false,
+    hudResText: '',
     hudTimer: null,
     currentPlay: null,
     playQueue: [],
@@ -2332,6 +2348,7 @@
 
     var displayCh = (isFailover && state.liveFailover && state.liveFailover.primaryCh) ? state.liveFailover.primaryCh : ch;
     resetMediaSubState();
+    state.hudResText = '';
     state.currentPlay = {
       num: displayCh.num,
       id: displayCh.id,
@@ -2356,13 +2373,14 @@
 
     if (forceFullscreen) {
       state.playerMode = 'fullscreen';
+      state.hudDockOpen = false;
       applyThemeAndPrefs();
       $('playerOverlay').className = 'player-overlay open';
       $('radioStage').className = ch.isRadio ? 'radio-stage open' : 'radio-stage';
       updateHudChrome();
       window.TVPlayer.play(playUrl, { isVod: false, mode: 'fullscreen' });
-      showHud(true);
-      setFocus($('pPlayPauseBtn'));
+      showHud(true, false);
+      setFocus($('pExpandDockBtn'));
     } else {
       state.playerMode = 'preview';
       applyThemeAndPrefs();
@@ -2381,13 +2399,14 @@
   function promoteToFullscreen() {
     if (!state.currentPlay || !window.TVPlayer.isPlaying()) return;
     state.playerMode = 'fullscreen';
+    state.hudDockOpen = false;
     applyThemeAndPrefs();
     window.TVPlayer.setDisplayMode('fullscreen');
     $('playerOverlay').className = 'player-overlay open';
     $('radioStage').className = state.currentPlay.isRadio ? 'radio-stage open' : 'radio-stage';
     updateHudChrome();
-    showHud(true);
-    setFocus($('pPlayPauseBtn'));
+    showHud(true, false);
+    setFocus($('pExpandDockBtn'));
   }
 
   function shrinkToPreview() {
@@ -2396,6 +2415,7 @@
       return;
     }
     state.playerMode = 'preview';
+    state.hudDockOpen = false;
     $('playerOverlay').className = 'player-overlay';
     $('radioStage').className = 'radio-stage';
     if (state.activeView !== 'live') {
@@ -2414,6 +2434,8 @@
   function openVodPlayer(item, queue, queueIdx, startSec) {
     state.liveFailover = null;
     resetMediaSubState();
+    state.hudResText = '';
+    state.hudDockOpen = true;
     state.currentPlay = {
       title: item.title || item.name || 'Video',
       name: item.title || item.name || 'Video',
@@ -2437,13 +2459,15 @@
     if (item.nuvioKind && item.nuvioStreamId) {
       loadSubtitlesForVod(item.nuvioKind, item.nuvioStreamId, item.embeddedSubs || []);
     }
-    showHud(true);
+    showHud(true, true);
     setFocus($('pPlayPauseBtn'));
   }
 
   function closePlayer() {
     if (state.hudTimer) clearTimeout(state.hudTimer);
     state.liveFailover = null;
+    state.hudResText = '';
+    state.hudDockOpen = false;
     resetMediaSubState();
     window.TVPlayer.stop();
     state.playerMode = 'hidden';
@@ -2452,6 +2476,8 @@
     $('playerOverlay').className = 'player-overlay';
     $('radioStage').className = 'radio-stage';
     $('playerStatus').className = 'player-status';
+    if ($('osdActionDock')) $('osdActionDock').className = 'osd-dock';
+    if ($('osdVodExtras')) $('osdVodExtras').className = 'osd-vod-extras';
     if ($('tvSubOverlay')) $('tvSubOverlay').className = 'tv-sub-overlay';
     if ($('livePreviewStatus')) $('livePreviewStatus').style.display = 'none';
     applyThemeAndPrefs();
@@ -2462,35 +2488,52 @@
     var cp = state.currentPlay;
     if (!cp) return;
     $('hudTitle').textContent = cp.title || cp.name || 'Canal';
-    var subLbl = cp.group || (cp.isVod ? 'VOD' : 'TV ao vivo');
+    var resTxt = state.hudResText || (window.TVPlayer.getVideoResolution ? window.TVPlayer.getVideoResolution() : '');
+    if ($('hudResolution')) $('hudResolution').textContent = resTxt;
+    var subLbl = cp.group || (cp.isVod ? 'VOD' : '');
     if (!cp.isVod && state.liveFailover && state.liveFailover.sourceLabel) {
-      subLbl = subLbl + ' · ' + state.liveFailover.sourceLabel;
+      subLbl = subLbl ? (subLbl + ' · ' + state.liveFailover.sourceLabel) : state.liveFailover.sourceLabel;
     }
-    $('hudSub').textContent = subLbl;
+    if ($('hudSub')) $('hudSub').textContent = subLbl;
     $('hudLogoWrap').innerHTML = logoHtml(cp.logo || cp.poster, cp.title || cp.name);
-    $('hudLiveBadge').textContent = cp.isVod ? 'VOD' : (cp.isRadio ? 'RADIO' : 'AO VIVO');
-    $('hudEngineLbl').textContent = window.TVPlayer.getEngineLabel(!!cp.isVod);
-    $('hudClock').textContent = fmtClock(!!state.prefs.clock12h);
-    $('hudProgressWrap').style.display = cp.isVod ? 'flex' : 'none';
-    $('pShrinkBtn').style.display = cp.isVod ? 'none' : 'inline-block';
-    if ($('pSwitchLinkBtn')) {
-      $('pSwitchLinkBtn').style.display = cp.isVod ? 'none' : 'inline-block';
-      $('pSwitchLinkBtn').textContent = '🔄 Link ' + (state.liveFailover ? state.liveFailover.attempt : 1);
+    if ($('hudLiveBadge')) {
+      $('hudLiveBadge').textContent = cp.isVod ? 'VOD' : (cp.isRadio ? 'RADIO' : 'AO VIVO');
     }
-    if ($('hudVolLbl')) $('hudVolLbl').textContent = window.TVPlayer.isMuted() ? 'Mudo' : (window.TVPlayer.getVolume() + '%');
+    if ($('hudClock')) $('hudClock').textContent = fmtClock(!!state.prefs.clock12h);
     if ($('hudSyncBadge')) {
-      $('hudSyncBadge').textContent = state.syncConnected && state.syncRoom ? ('Sync: ' + state.syncRoom) : 'Sync Off';
-      $('hudSyncBadge').className = state.syncConnected && state.syncRoom ? 'hud-sync-pill' : 'hud-sync-pill off';
+      var hasSync = !!(state.syncConnected && state.syncRoom);
+      $('hudSyncBadge').style.display = hasSync ? 'inline-block' : 'none';
+      $('hudSyncBadge').textContent = hasSync ? ('Sync: ' + state.syncRoom) : 'Sync Off';
+      $('hudSyncBadge').className = hasSync ? 'hud-sync-pill' : 'hud-sync-pill off';
     }
-    if ($('pAudioBtn')) {
-      $('pAudioBtn').textContent = state.audioLabel ? ('🔊 ' + state.audioLabel) : '🔊 Áudio';
+
+    if ($('pPrevLbl')) $('pPrevLbl').textContent = cp.isVod ? 'Voltar 15s' : 'Canal anterior';
+    if ($('pNextLbl')) $('pNextLbl').textContent = cp.isVod ? 'Avançar 15s' : 'Próximo canal';
+
+    var isFav = !!(state.favorites[(cp.isVod ? 'vod:' : 'ch:') + cp.url]);
+    if ($('pFavBtn')) {
+      $('pFavBtn').className = 'osd-dock-btn focusable' + (isFav ? ' is-active' : '') + (state.focusedEl === $('pFavBtn') ? ' focused' : '');
+    }
+    if ($('pFavLbl')) $('pFavLbl').textContent = isFav ? 'Favorito ★' : 'Favoritos';
+
+    if ($('pAspectLbl')) {
+      var aLbl = window.TVPlayer.getAspectLabel ? window.TVPlayer.getAspectLabel() : 'Ajustar';
+      $('pAspectLbl').textContent = (aLbl && aLbl !== 'Original') ? aLbl : 'Ajustar';
+    }
+
+    if ($('pAudioLbl')) {
+      $('pAudioLbl').textContent = state.audioLabel ? state.audioLabel : 'Áudio';
+    }
+    if ($('pSubLbl')) {
+      var isTranslating = state.activeSubMode !== 'none' && shouldTranslateSub(state.activeSubLang);
+      $('pSubLbl').textContent = state.activeSubMode !== 'none' && state.activeSubLabel
+        ? (isTranslating ? 'Leg. PT-BR' : state.activeSubLabel)
+        : 'Legenda';
     }
     if ($('pSubBtn')) {
-      var isTranslating = state.activeSubMode !== 'none' && shouldTranslateSub(state.activeSubLang);
-      $('pSubBtn').textContent = state.activeSubMode !== 'none' && state.activeSubLabel
-        ? (isTranslating ? 'CC PT-BR (Trad.)' : ('CC ' + state.activeSubLabel))
-        : (state.syncSubIdx >= 0 ? ('CC #' + (state.syncSubIdx + 1)) : 'CC Legendas');
+      $('pSubBtn').className = 'osd-dock-btn focusable' + (state.activeSubMode !== 'none' ? ' is-active' : '') + (state.focusedEl === $('pSubBtn') ? ' focused' : '');
     }
+
     if ($('pTransBtn')) {
       $('pTransBtn').textContent = state.prefs.autoTranslateSubs !== false ? '🌐 Trad. PT ✓' : '🌐 Trad. Off';
     }
@@ -2499,18 +2542,37 @@
       $('pSubSyncBtn').style.display = state.activeSubMode === 'external' ? 'inline-block' : 'none';
       $('pSubSyncBtn').textContent = '⏱ ' + (off >= 0 ? '+' : '') + off.toFixed(1) + 's';
     }
-    if ($('pQualBtn')) {
-      var qList = window.TVPlayer.getQualities ? window.TVPlayer.getQualities() : [];
-      var qLbl = 'HD Auto';
-      for (var qi = 0; qi < qList.length; qi++) if (qList[qi].index === state.syncQualIdx) { qLbl = 'HD ' + qList[qi].label; break; }
-      $('pQualBtn').textContent = qLbl;
+    if ($('pPlayPauseBtn')) {
+      $('pPlayPauseBtn').textContent = window.TVPlayer.isPaused() ? '▶ Continuar' : '⏸ Pausar';
     }
 
-    var isFav = !!(state.favorites[(cp.isVod ? 'vod:' : 'ch:') + cp.url]);
-    $('pFavBtn').textContent = isFav ? '★ Favoritado' : '☆ Favoritar';
-
-    var progs = !cp.isVod ? getChannelPrograms(cp, 1) : [];
-    $('hudEpg').textContent = progs[0] ? ('Agora: ' + progs[0].title) : '';
+    var epgNowEl = $('hudEpgNow');
+    var epgNextEl = $('hudEpgNext');
+    var fillEl = $('hudProgressFill');
+    if (cp.isVod) {
+      if (epgNowEl) epgNowEl.textContent = cp.title || '';
+      if (epgNextEl) epgNextEl.textContent = fmtSeconds(window.TVPlayer.getCurrentTimeSec());
+      if (fillEl) fillEl.style.width = fillEl.style.width || '0%';
+    } else {
+      var progs = getChannelPrograms(cp, 2);
+      var p0 = progs[0] || null;
+      var p1 = progs[1] || null;
+      if (epgNowEl) {
+        epgNowEl.textContent = p0 ? (fmtTimeMs(p0.start) + '  ' + p0.title) : 'Transmissão ao vivo';
+      }
+      if (epgNextEl) {
+        epgNextEl.textContent = p1 ? (fmtTimeMs(p1.start) + '  ' + p1.title) : '';
+      }
+      if (fillEl) {
+        if (p0 && p0.stop > p0.start) {
+          var nowMs = Date.now();
+          var livePct = Math.max(0, Math.min(100, Math.round(((nowMs - p0.start) / (p0.stop - p0.start)) * 100)));
+          fillEl.style.width = livePct + '%';
+        } else {
+          fillEl.style.width = '100%';
+        }
+      }
+    }
 
     if (cp.isRadio) {
       $('radioStageLogoWrap').innerHTML = logoHtml(cp.logo, cp.name);
@@ -2519,17 +2581,33 @@
     }
   }
 
-  function showHud(autoHide) {
+  function showHud(autoHide, expandDock) {
+    if (typeof expandDock === 'boolean') {
+      state.hudDockOpen = expandDock;
+    }
     state.hudVisible = true;
     $('playerHud').className = 'player-hud visible';
-    if ($('tvSubOverlay')) $('tvSubOverlay').className = 'tv-sub-overlay hud-up';
+    var dockEl = $('osdActionDock');
+    var extraEl = $('osdVodExtras');
+    var icoEl = $('pExpandIco');
+    if (dockEl) dockEl.className = state.hudDockOpen ? 'osd-dock open' : 'osd-dock';
+    var showExtras = state.hudDockOpen && !!(state.currentPlay && (state.currentPlay.isVod || state.activeSubMode === 'external'));
+    if (extraEl) extraEl.className = showExtras ? 'osd-vod-extras open' : 'osd-vod-extras';
+    if (icoEl) icoEl.textContent = state.hudDockOpen ? '↑' : '↓';
+    if ($('tvSubOverlay')) {
+      $('tvSubOverlay').className = state.hudDockOpen ? 'tv-sub-overlay hud-up-dock' : 'tv-sub-overlay hud-up';
+    }
     if (state.hudTimer) clearTimeout(state.hudTimer);
     if (autoHide !== false) {
       state.hudTimer = setTimeout(function () {
         state.hudVisible = false;
+        state.hudDockOpen = false;
         $('playerHud').className = 'player-hud';
+        if (dockEl) dockEl.className = 'osd-dock';
+        if (extraEl) extraEl.className = 'osd-vod-extras';
+        if (icoEl) icoEl.textContent = '↓';
         if ($('tvSubOverlay')) $('tvSubOverlay').className = 'tv-sub-overlay';
-      }, 4500);
+      }, state.hudDockOpen ? 7500 : 5200);
     }
   }
 
@@ -2748,28 +2826,28 @@
     if (state.activeView !== viewName) return;
     var fEl = state.focusedEl;
     var fId = fEl ? fEl.getAttribute('data-detail-id') : '';
-    var fRail = fEl ? fEl.getAttribute('data-rail-idx') : null;
-    var fCard = fEl ? fEl.getAttribute('data-card-idx') : null;
-    var fChip = (fEl && fEl.classList && fEl.classList.contains('chip-btn')) ? (fEl.getAttribute(kind === 'series' ? 'data-sgenre' : 'data-mgenre')) : null;
+    var fGrid = fEl ? fEl.getAttribute('data-grid-idx') : null;
+    var catAttr = kind === 'series' ? 'data-scat' : 'data-mcat';
+    var fCat = (fEl && fEl.hasAttribute(catAttr)) ? fEl.getAttribute(catAttr) : null;
     if (kind === 'series') renderSeriesView();
     else renderMoviesView();
-    var container = $(kind === 'series' ? 'seriesRails' : 'moviesRails');
+    var container = $(kind === 'series' ? 'seriesGrid' : 'moviesGrid');
     if (fId && container) {
       var cards = container.querySelectorAll('[data-detail-id]');
       for (var i = 0; i < cards.length; i++) {
         if (cards[i].getAttribute('data-detail-id') === fId) { setFocus(cards[i]); return; }
       }
     }
-    if (fRail !== null && fCard !== null && container) {
-      var same = container.querySelector('[data-rail-idx="' + fRail + '"][data-card-idx="' + fCard + '"]');
+    if (fGrid !== null && container) {
+      var same = container.querySelector('[data-grid-idx="' + fGrid + '"]');
       if (same) { setFocus(same); return; }
     }
-    if (fChip !== null) {
-      var bar = $(kind === 'series' ? 'seriesGenreBar' : 'movieGenreBar');
-      if (bar) {
-        var chips = bar.querySelectorAll('.chip-btn');
-        for (var c = 0; c < chips.length; c++) {
-          if (chips[c].getAttribute(kind === 'series' ? 'data-sgenre' : 'data-mgenre') === fChip) { setFocus(chips[c]); return; }
+    if (fCat !== null) {
+      var side = $(kind === 'series' ? 'seriesCatList' : 'movieCatList');
+      if (side) {
+        var rows = side.querySelectorAll('.vod-cat-row');
+        for (var c = 0; c < rows.length; c++) {
+          if (rows[c].getAttribute(catAttr) === fCat) { setFocus(rows[c]); return; }
         }
       }
     }
@@ -4222,50 +4300,356 @@
     return html;
   }
 
-  function renderMoviesView() {
-    var baseList = getCombinedMovies();
-    var order = collectGenreChipOrder(baseList);
-    var gHtml = '<button class="chip-btn focusable' + (!state.movieGenre ? ' active' : '') + '" data-zone="movies" data-mgenre="">Todos (Carrosseis)</button>';
-    for (var k = 0; k < order.length; k++) {
-      gHtml += '<button class="chip-btn focusable' + (state.movieGenre === order[k] ? ' active' : '') + '" data-zone="movies" data-mgenre="' + esc(order[k]) + '">' + esc(order[k]) + '</button>';
+  var VOD_PAGE_SIZE = 25;
+
+  var MOVIE_SIDEBAR_CATS = [
+    { id: 'RESUME', label: 'Retomar para Assistir' },
+    { id: 'ALL', label: 'Tudo' },
+    { id: 'FAV', label: 'Favoritos' },
+    { id: 'ANIMACAO', label: 'Filmes - Animação', genrePt: 'Animacao', engGenre: 'Animation' },
+    { id: 'CINEMA_TV', label: 'Filmes - Cinema TV', genrePt: 'Cinema TV', engGenre: 'TV Movie' },
+    { id: 'HISTORIA', label: 'Filmes - História', genrePt: 'Historia', engGenre: 'History' },
+    { id: 'FAROESTE', label: 'Filmes - Faroeste', genrePt: 'Faroeste', engGenre: 'Western' },
+    { id: 'MUSICA', label: 'Filmes - Música', genrePt: 'Musica', engGenre: 'Music' },
+    { id: 'THRILLER', label: 'Filmes - Thriller', genrePt: 'Thriller', engGenre: 'Thriller' },
+    { id: 'LANCAMENTO', label: 'Filmes - Lançamento' },
+    { id: 'AVENTURA', label: 'Filmes - Aventura', genrePt: 'Aventura', engGenre: 'Adventure' },
+    { id: 'ACAO', label: 'Filmes - Ação', genrePt: 'Acao', engGenre: 'Action' },
+    { id: 'COMEDIA', label: 'Filmes - Comédia', genrePt: 'Comedia', engGenre: 'Comedy' },
+    { id: 'CRIME', label: 'Filmes - Crime', genrePt: 'Crime', engGenre: 'Crime' },
+    { id: 'DOCUMENTARIO', label: 'Filmes - Documentário', genrePt: 'Documentario', engGenre: 'Documentary' },
+    { id: 'DRAMA', label: 'Filmes - Drama', genrePt: 'Drama', engGenre: 'Drama' },
+    { id: 'VARIADOS', label: 'Filmes - Variados' },
+    { id: 'FAMILIA', label: 'Filmes - Família', genrePt: 'Familia', engGenre: 'Family' },
+    { id: 'FANTASIA', label: 'Filmes - Fantasia', genrePt: 'Fantasia', engGenre: 'Fantasy' },
+    { id: 'FICCAO', label: 'Filmes - Ficção científica', genrePt: 'Ficcao Cientifica', engGenre: 'Sci-Fi' },
+    { id: 'GUERRA', label: 'Filmes - Guerra', genrePt: 'Guerra', engGenre: 'War' },
+    { id: 'LEGENDADO', label: 'Filmes - Legendado' },
+    { id: 'ROMANCE', label: 'Filmes - Romance', genrePt: 'Romance', engGenre: 'Romance' },
+    { id: 'MISTERIO', label: 'Filmes - Mistério', genrePt: 'Misterio', engGenre: 'Mystery' },
+    { id: 'TERROR', label: 'Filmes - Terror', genrePt: 'Terror', engGenre: 'Horror' },
+    { id: 'ADULTOS', label: 'Filmes - Adultos 🔒' }
+  ];
+
+  var SERIES_SIDEBAR_CATS = [
+    { id: 'RESUME', label: 'Retomar para Assistir' },
+    { id: 'ALL', label: 'Tudo' },
+    { id: 'FAV', label: 'Favoritos' },
+    { id: 'AMC', label: 'Series - AMC+', re: /\bamc\+?\b/i },
+    { id: 'APPLE', label: 'Series - Apple TV+', re: /apple\s*tv/i },
+    { id: 'BRASIL_PARALELO', label: 'Series - Brasil Paralelo', re: /brasil\s*paralelo/i },
+    { id: 'DISNEY', label: 'Series - Disney+', re: /disney/i },
+    { id: 'DORAMAS', label: 'Series - Doramas', re: /dorama|k-?drama|korean|corean/i },
+    { id: 'GLOBOPLAY', label: 'Series - Globoplay', re: /globoplay|\bglobo\b/i },
+    { id: 'HBO', label: 'Series - HBO Max', re: /\bhbo\b|\bmax\b/i },
+    { id: 'LEGENDADO', label: 'Series - Legendado' },
+    { id: 'NETFLIX', label: 'Series - Netflix', re: /netflix/i },
+    { id: 'NOVELAS', label: 'Series - Novelas', re: /\bnovela/i },
+    { id: 'NOVELAS_BR', label: 'Series - Novelas Brasileiras', re: /novela.*bras|globoplay.*novela/i },
+    { id: 'NOVELAS_TURCAS', label: 'Series - Novelas Turcas', re: /turc|turkish|türkiye/i },
+    { id: 'PARAMOUNT', label: 'Series - Paramount+', re: /paramount/i },
+    { id: 'PRIME', label: 'Series - Prime Video', re: /prime\s*video|amazon/i },
+    { id: 'VARIADOS', label: 'Series - Variados' },
+    { id: 'NOVELAS_MEX', label: 'Series - Novelas Mexicanas', re: /mexic|televisa/i },
+    { id: 'ANIMACAO', label: 'Series - Animação', genrePt: 'Animacao', engGenre: 'Animation' },
+    { id: 'ANIMES', label: 'Series - Animes', re: /\banime\b|crunchyroll|naruto|one\s*piece|dragon\s*ball|jujutsu|attack\s*on\s*titan|bleach|demon\s*slayer/i },
+    { id: 'NOVELAS_IND', label: 'Series - Novelas Indianas', re: /indian|bollywood/i },
+    { id: 'LANCAMENTO', label: 'Series - Lançamento' }
+  ];
+
+  function isAdultVodItem(it) {
+    if (!it) return false;
+    var hay = String((it.title || it.name || '') + ' ' + (it.genre || '') + ' ' + (it.sourceAddonName || ''));
+    return ADULT_CHANNEL_RE.test(hay);
+  }
+
+  function itemHasGenrePt(it, ptName) {
+    if (!it || !ptName) return false;
+    if (Array.isArray(it.genresPt) && it.genresPt.indexOf(ptName) >= 0) return true;
+    return it.genre === ptName;
+  }
+
+  function findVodCatDef(kind, catId) {
+    var list = kind === 'series' ? SERIES_SIDEBAR_CATS : MOVIE_SIDEBAR_CATS;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === catId) return list[i];
     }
-    $('movieGenreBar').innerHTML = gHtml;
+    return list[1];
+  }
 
-    var q = (state.movieQuery || '').trim();
-    var rails = buildCatalogRails('movie', baseList, state.movieGenre, q);
-    $('moviesTotalTop').textContent = fmtNum(baseList.length) + ' filmes';
-    var html = renderCatalogRailsHtml('movie', rails);
-    $('moviesRails').innerHTML = html || '<div class="set-pane-sub">' + (state.nuvioLoading ? 'Carregando biblioteca Nuvio & Stremio...' : 'Nenhum filme encontrado.') + '</div>';
+  function getResumeItemsForKind(kind, baseList) {
+    var out = [], seen = {};
+    var progKeys = Object.keys(state.progress || {});
+    for (var p = 0; p < progKeys.length; p++) {
+      var pr = state.progress[progKeys[p]];
+      if (!pr || !pr.url) continue;
+      var matched = null;
+      for (var i = 0; i < baseList.length; i++) {
+        if (baseList[i].url && baseList[i].url === pr.url) { matched = baseList[i]; break; }
+      }
+      if (matched && !seen[matched.id]) {
+        seen[matched.id] = 1;
+        out.push(matched);
+      } else if (!matched && kind === 'movie' && !seen[pr.url]) {
+        seen[pr.url] = 1;
+        out.push({
+          id: 'resume:' + pr.url,
+          title: pr.title || 'Continuar',
+          name: pr.title || 'Continuar',
+          url: pr.url,
+          poster: pr.poster || FALLBACK_POSTER,
+          genre: 'Retomar',
+          year: '',
+          isResumeDirect: true
+        });
+      }
+    }
+    return out;
+  }
 
-    if ($('moviesLoadMoreWrap')) {
-      $('moviesLoadMoreWrap').innerHTML = (!rails.length && state.prefs.useNuvio && !q)
-        ? '<button class="pill-action-btn secondary focusable" data-zone="movies" id="btnLoadMoreNuvioMovies">+ Carregar filmes (Nuvio & Stremio)</button>'
-        : '';
+  function itemMatchesVodCat(kind, it, catDef) {
+    if (!it || !catDef) return false;
+    var cid = catDef.id;
+    var adult = isAdultVodItem(it);
+    if (cid === 'ADULTOS') return adult;
+    if (adult) return false;
+    if (cid === 'ALL') return true;
+    if (cid === 'FAV') {
+      var fk = it.isNuvio ? ('nuvio:' + it.id) : ('vod:' + (it.url || ''));
+      return !!state.favorites[fk];
+    }
+    if (cid === 'LANCAMENTO') {
+      var yr = parseInt(String(it.year || '').slice(0, 4), 10);
+      var inYearBucket = Array.isArray(it.catalogBuckets) && it.catalogBuckets.indexOf('year') >= 0;
+      return (yr >= 2024) || inYearBucket;
+    }
+    if (cid === 'LEGENDADO') {
+      var txt = String((it.title || it.name || '') + ' ' + (it.sourceAddonName || '') + ' ' + (it.synopsis || '')).toLowerCase();
+      return /legend|\bleg\b|\bsub\b/.test(txt) || !!it.isNuvio;
+    }
+    if (cid === 'VARIADOS') {
+      return !Array.isArray(it.genresPt) || it.genresPt.length === 0 || (it.genre === 'Filme' || it.genre === 'Serie' || it.genre === 'Variados');
+    }
+    if (catDef.genrePt && itemHasGenrePt(it, catDef.genrePt)) return true;
+    if (catDef.re) {
+      var hay = String((it.title || it.name || '') + ' ' + (it.sourceAddonName || '') + ' ' + (it.synopsis || '') + ' ' + (Array.isArray(it.catalogBuckets) ? it.catalogBuckets.join(' ') : ''));
+      if (catDef.re.test(hay)) return true;
+    }
+    return false;
+  }
+
+  function filterVodByCategory(kind, items, catId) {
+    var catDef = findVodCatDef(kind, catId);
+    if (catDef.id === 'RESUME') return getResumeItemsForKind(kind, items);
+    var out = [];
+    for (var i = 0; i < items.length; i++) {
+      if (itemMatchesVodCat(kind, items[i], catDef)) out.push(items[i]);
+    }
+    return out;
+  }
+
+  function sortVodItems(items, sortMode, kind) {
+    var copy = items.slice();
+    copy.sort(function (a, b) {
+      if (sortMode === 'az') {
+        var na = String(kind === 'movie' ? (a.title || a.name) : (a.name || a.title) || '').toLowerCase();
+        var nb = String(kind === 'movie' ? (b.title || b.name) : (b.name || b.title) || '').toLowerCase();
+        if (na < nb) return -1;
+        if (na > nb) return 1;
+        return 0;
+      }
+      if (sortMode === 'rating') {
+        var ra = parseFloat(a.imdbRating || a.rating || 0) || 0;
+        var rb = parseFloat(b.imdbRating || b.rating || 0) || 0;
+        if (rb !== ra) return rb - ra;
+      }
+      var ya = parseInt(String(a.year || '').slice(0, 4), 10) || 0;
+      var yb = parseInt(String(b.year || '').slice(0, 4), 10) || 0;
+      if (yb !== ya) return yb - ya;
+      var r2a = parseFloat(a.imdbRating || a.rating || 0) || 0;
+      var r2b = parseFloat(b.imdbRating || b.rating || 0) || 0;
+      return r2b - r2a;
+    });
+    return copy;
+  }
+
+  function vodSortLabel(sortMode) {
+    if (sortMode === 'az') return 'Ordem alfabética (A-Z) ▾';
+    if (sortMode === 'rating') return 'Melhor avaliados ▾';
+    return 'Ordem por lançamento ▾';
+  }
+
+  function vodPosterCardHtml(item, kind, gridIdx) {
+    var title = kind === 'movie' ? (item.title || item.name) : (item.name || item.title);
+    var zone = kind === 'movie' ? 'movies' : 'series';
+    var badges = '';
+    if (item.isNuvio) {
+      var bLabel = item.sourceBadge || 'NUVIO';
+      var bCls = (bLabel === 'STREMIO') ? 'poster-src-pill stremio' : 'poster-src-pill nuvio';
+      badges = '<div class="vod-card-badges">' +
+        '<span class="' + bCls + '">' + esc(bLabel) + '</span>' +
+        (item.imdbRating ? '<span class="poster-rate-pill">★ ' + esc(item.imdbRating) + '</span>' : '') +
+      '</div>';
+    }
+    var actionAttr = item.isResumeDirect
+      ? ('data-resume-url="' + esc(item.url) + '"')
+      : ('data-detail-kind="' + kind + '" data-detail-id="' + esc(item.id) + '"');
+    return (
+      '<button class="vod-card focusable" data-zone="' + zone + '" data-grid-idx="' + gridIdx + '" ' + actionAttr + '>' +
+        '<img class="vod-card-img" src="' + esc(item.poster || FALLBACK_POSTER) + '" alt="" onerror="this.src=\'' + FALLBACK_POSTER + '\'" />' +
+        badges +
+        '<div class="vod-card-title">' + esc(title) + '</div>' +
+      '</button>'
+    );
+  }
+
+  function maybeFetchStremioGenreForCat(kind, catDef) {
+    if (!state.prefs.useNuvio || !catDef || !catDef.engGenre) return;
+    var key = kind + ':' + catDef.id;
+    if (state.vodGenreFetched[key]) return;
+    state.vodGenreFetched[key] = true;
+    var addons = state.prefs.nuvioAddons || [];
+    var cinAddon = null;
+    for (var i = 0; i < addons.length; i++) {
+      if (addons[i] && addons[i].id === 'com.linvo.cinemeta' && addons[i].enabled !== false) { cinAddon = addons[i]; break; }
+    }
+    if (!cinAddon) return;
+    var url = addonBaseUrl(cinAddon.url) + '/catalog/' + kind + '/top/genre=' + encodeURIComponent(catDef.engGenre) + '.json';
+    httpGetText(url, function (txt) {
+      try {
+        var data = JSON.parse(txt);
+        var metas = (data && Array.isArray(data.metas)) ? data.metas : [];
+        var mapped = [];
+        for (var m = 0; m < metas.length; m++) {
+          if (!metas[m] || !metas[m].id) continue;
+          var item = mapNuvioMetaToItem(metas[m], kind, cinAddon, 'genre:' + (catDef.genrePt || catDef.engGenre));
+          if (catDef.genrePt && item.genresPt.indexOf(catDef.genrePt) < 0) item.genresPt.push(catDef.genrePt);
+          mapped.push(item);
+        }
+        var added = (kind === 'movie') ? mergeUniqueNuvio(state.nuvioMovies, mapped) : mergeUniqueNuvio(state.nuvioSeries, mapped);
+        if (added > 0) {
+          updateHomeCounters();
+          rerenderCatalogPreservingFocus(kind);
+        }
+      } catch (e) {}
+    }, function () {});
+  }
+
+  function renderVodSection(kind) {
+    var isMovie = kind === 'movie';
+    var baseList = isMovie ? getCombinedMovies() : getCombinedSeries();
+    var cats = isMovie ? MOVIE_SIDEBAR_CATS : SERIES_SIDEBAR_CATS;
+    var activeCat = isMovie ? (state.movieCat || 'ALL') : (state.seriesCat || 'ALL');
+    var sortMode = isMovie ? (state.movieSort || 'year') : (state.seriesSort || 'year');
+    var query = String(isMovie ? (state.movieQuery || '') : (state.seriesQuery || '')).trim().toLowerCase();
+    var zone = isMovie ? 'movies' : 'series';
+    var catAttr = isMovie ? 'data-mcat' : 'data-scat';
+    var sideEl = $(isMovie ? 'movieCatList' : 'seriesCatList');
+    var gridEl = $(isMovie ? 'moviesGrid' : 'seriesGrid');
+    var moreEl = $(isMovie ? 'moviesLoadMoreWrap' : 'seriesLoadMoreWrap');
+    var topCountEl = $(isMovie ? 'moviesTotalTop' : 'seriesTotalTop');
+    var sortBtnEl = $(isMovie ? 'btnMovieSort' : 'btnSeriesSort');
+    var metaEl = $(isMovie ? 'moviesGridMeta' : 'seriesGridMeta');
+
+    var counts = {};
+    var resumeCount = getResumeItemsForKind(kind, baseList).length;
+    var ci;
+    for (ci = 0; ci < cats.length; ci++) counts[cats[ci].id] = 0;
+    counts.RESUME = resumeCount;
+    for (var bi = 0; bi < baseList.length; bi++) {
+      var bit = baseList[bi];
+      for (ci = 0; ci < cats.length; ci++) {
+        if (cats[ci].id === 'RESUME') continue;
+        if (itemMatchesVodCat(kind, bit, cats[ci])) counts[cats[ci].id]++;
+      }
+    }
+
+    var sideHtml = '';
+    for (ci = 0; ci < cats.length; ci++) {
+      var cd = cats[ci];
+      var isAct = cd.id === activeCat;
+      sideHtml +=
+        '<button class="vod-cat-row focusable' + (isAct ? ' active' : '') + '" data-zone="' + zone + '" ' + catAttr + '="' + cd.id + '">' +
+          '<span class="vod-cat-name">' + esc(cd.label) + '</span>' +
+          '<span class="vod-cat-count">' + fmtNum(counts[cd.id] || 0) + '</span>' +
+        '</button>';
+    }
+    if (sideEl) sideEl.innerHTML = sideHtml;
+    if (sortBtnEl) sortBtnEl.textContent = vodSortLabel(sortMode);
+    if (topCountEl) topCountEl.textContent = fmtNum(counts.ALL || 0) + (isMovie ? ' filmes' : ' séries');
+
+    if (isMovie && activeCat === 'ADULTOS' && !state.movieAdultUnlocked) {
+      if (metaEl) metaEl.textContent = 'Bloqueado · PIN';
+      if (gridEl) {
+        gridEl.innerHTML =
+          '<div class="vod-adult-box">' +
+            '<h3>🔒 Filmes - Adultos (+18)</h3>' +
+            '<p>Esta pasta é protegida por senha (PIN padrão: 0000). Conteúdos +18 são carregados exclusivamente dos seus próprios addons conectados.</p>' +
+            '<button class="pill-action-btn primary focusable" data-zone="movies" id="btnUnlockMovieAdult">Desbloquear com PIN</button>' +
+          '</div>';
+      }
+      if (moreEl) moreEl.innerHTML = '';
+      return;
+    }
+
+    var filtered = filterVodByCategory(kind, baseList, activeCat);
+    if (query.length >= 2) {
+      var qOut = [];
+      for (var qi = 0; qi < filtered.length; qi++) {
+        var qit = filtered[qi];
+        var qnm = String((qit.title || qit.name || '') + ' ' + (qit.genre || '')).toLowerCase();
+        var inSearch = Array.isArray(qit.catalogBuckets) && qit.catalogBuckets.indexOf('search') >= 0;
+        if (qnm.indexOf(query) >= 0 || inSearch) qOut.push(qit);
+      }
+      filtered = qOut;
+    }
+
+    var catDef = findVodCatDef(kind, activeCat);
+    if (filtered.length < 10 && catDef && catDef.engGenre && !query) {
+      maybeFetchStremioGenreForCat(kind, catDef);
+    }
+
+    var sorted = sortVodItems(filtered, sortMode, kind);
+    var totalPages = Math.max(1, Math.ceil(sorted.length / VOD_PAGE_SIZE));
+    var curPage = isMovie ? (state.moviePage || 1) : (state.seriesPage || 1);
+    if (curPage > totalPages) curPage = totalPages;
+    if (curPage < 1) curPage = 1;
+    if (isMovie) state.moviePage = curPage;
+    else state.seriesPage = curPage;
+
+    var start = (curPage - 1) * VOD_PAGE_SIZE;
+    var slice = sorted.slice(start, start + VOD_PAGE_SIZE);
+    if (metaEl) metaEl.textContent = fmtNum(sorted.length) + ' itens · Pág. ' + curPage + '/' + totalPages;
+
+    var cardsHtml = '';
+    for (var s = 0; s < slice.length; s++) {
+      cardsHtml += vodPosterCardHtml(slice[s], kind, s);
+    }
+    if (gridEl) {
+      gridEl.innerHTML = cardsHtml || ('<div class="vod-empty-msg">' + (state.nuvioLoading ? 'Carregando biblioteca Nuvio & Stremio...' : (activeCat === 'RESUME' ? 'Nenhum título em andamento ainda.' : (activeCat === 'FAV' ? 'Nenhum favorito salvo nesta aba.' : 'Nenhum título encontrado nesta pasta.'))) + '</div>');
+    }
+
+    if (moreEl) {
+      var pHtml = '<div class="vod-pager-row">';
+      if (totalPages > 1) {
+        if (curPage > 1) pHtml += '<button class="pill-btn-sm focusable" data-zone="' + zone + '" id="' + (isMovie ? 'btnMoviePrevPage' : 'btnSeriesPrevPage') + '">← Anterior</button>';
+        pHtml += '<span class="vod-grid-meta">Página ' + curPage + ' / ' + totalPages + '</span>';
+        if (curPage < totalPages) pHtml += '<button class="pill-btn-sm focusable" data-zone="' + zone + '" id="' + (isMovie ? 'btnMovieNextPage' : 'btnSeriesNextPage') + '">Próxima →</button>';
+      }
+      if (state.prefs.useNuvio && !query && activeCat !== 'RESUME' && activeCat !== 'FAV' && activeCat !== 'ADULTOS') {
+        pHtml += '<button class="pill-action-btn secondary focusable" data-zone="' + zone + '" id="' + (isMovie ? 'btnLoadMoreNuvioMovies' : 'btnLoadMoreNuvioSeries') + '">+ Carregar mais do Stremio/Nuvio</button>';
+      }
+      pHtml += '</div>';
+      moreEl.innerHTML = pHtml;
     }
   }
 
+  function renderMoviesView() {
+    renderVodSection('movie');
+  }
+
   function renderSeriesView() {
-    var baseList = getCombinedSeries();
-    if ($('seriesGenreBar')) {
-      var order = collectGenreChipOrder(baseList);
-      var sgHtml = '<button class="chip-btn focusable' + (!state.seriesGenre ? ' active' : '') + '" data-zone="series" data-sgenre="">Todos (Carrosseis)</button>';
-      for (var gk = 0; gk < order.length; gk++) {
-        sgHtml += '<button class="chip-btn focusable' + (state.seriesGenre === order[gk] ? ' active' : '') + '" data-zone="series" data-sgenre="' + esc(order[gk]) + '">' + esc(order[gk]) + '</button>';
-      }
-      $('seriesGenreBar').innerHTML = sgHtml;
-    }
-
-    var q = (state.seriesQuery || '').trim();
-    var rails = buildCatalogRails('series', baseList, state.seriesGenre, q);
-    $('seriesTotalTop').textContent = fmtNum(baseList.length) + ' series';
-    var html = renderCatalogRailsHtml('series', rails);
-    $('seriesRails').innerHTML = html || '<div class="set-pane-sub">' + (state.nuvioLoading ? 'Carregando biblioteca Nuvio & Stremio...' : 'Nenhuma serie encontrada.') + '</div>';
-
-    if ($('seriesLoadMoreWrap')) {
-      $('seriesLoadMoreWrap').innerHTML = (!rails.length && state.prefs.useNuvio && !q)
-        ? '<button class="pill-action-btn secondary focusable" data-zone="series" id="btnLoadMoreNuvioSeries">+ Carregar series (Nuvio & Stremio)</button>'
-        : '';
-    }
+    renderVodSection('series');
   }
 
   function renderDetailView() {
@@ -4510,7 +4894,7 @@
             '<div class="info-kv-row"><span>Criado por</span><span>Robson Miranda</span></div>' +
             '<div class="info-kv-row"><span>Licenca</span><span>100% Livre e Gratuito</span></div>' +
             '<div class="info-kv-row"><span>Dispositivos</span><span>Todos os dispositivos</span></div>' +
-            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.17.0 · Android TV' : '3.17.0 · Samsung Tizen') + '</span></div>' +
+            '<div class="info-kv-row"><span>Versao do aplicativo</span><span>' + (window.RMFAndroidBridge ? '3.18.0 · Android TV' : '3.18.0 · Samsung Tizen') + '</span></div>' +
             '<div class="info-kv-row"><span>Playlist ativa</span><span>' + esc(pl ? pl.name : DEFAULT_NAME) + '</span></div>' +
             '<div class="info-kv-row"><span>Canais e Radios</span><span>' + fmtNum(state.liveChannels.length) + '</span></div>' +
             '<div class="info-kv-row"><span>Biblioteca Nuvio &amp; Stremio</span><span>' + fmtNum(state.nuvioMovies.length) + ' filmes · ' + fmtNum(state.nuvioSeries.length) + ' series</span></div>' +
@@ -5034,8 +5418,14 @@
   function showOnlyActiveView() {
     var views = ['home', 'live', 'guide', 'movies', 'series', 'detail', 'playlists', 'add-playlist', 'videos', 'add-video', 'settings'];
     for (var i = 0; i < views.length; i++) {
-      var el = $('view-' + views[i]);
-      if (el) el.className = (views[i] === state.activeView ? 'view active' : 'view') + (views[i] === 'live' ? ' view-live' : '') + (views[i] === 'guide' ? ' view-guide' : '');
+      var v = views[i];
+      var el = $('view-' + v);
+      if (el) {
+        el.className = (v === state.activeView ? 'view active' : 'view') +
+          (v === 'live' ? ' view-live' : '') +
+          (v === 'guide' ? ' view-guide' : '') +
+          ((v === 'movies' || v === 'series') ? ' view-vod' : '');
+      }
     }
   }
 
@@ -5044,7 +5434,7 @@
     state.pinModalOpen = true;
     var tEl = $('pinModalTitle');
     var dEl = $('pinModalDesc');
-    if (state.pinPurpose === 'adult') {
+    if (state.pinPurpose === 'adult' || state.pinPurpose === 'movie_adult') {
       if (tEl) tEl.textContent = 'Conteudo +18 Protegido';
       if (dEl) dEl.textContent = 'Digite o PIN de 4 digitos para acessar +18 (padrao: 0000).';
     } else {
@@ -5065,6 +5455,9 @@
     if (viewName !== 'live' && state.adultUnlocked) {
       state.adultUnlocked = false;
       invalidateLiveCaches();
+    }
+    if (viewName !== 'movies' && state.movieAdultUnlocked) {
+      state.movieAdultUnlocked = false;
     }
 
     if (viewName !== 'detail' && state.activeView !== viewName) {
@@ -5106,8 +5499,8 @@
         var first = document.querySelector('#liveLeftList .focusable') || $('liveCatHeaderBtn');
         setFocus(first);
       } else if (viewName === 'guide') setFocus(document.querySelector('#guideBoard .tv-epg-row.focusable') || $('guideBackBtn'));
-      else if (viewName === 'movies') setFocus(document.querySelector('#moviesRails .focusable') || $('moviesBackBtn'));
-      else if (viewName === 'series') setFocus(document.querySelector('#seriesRails .focusable') || $('seriesBackBtn'));
+      else if (viewName === 'movies') setFocus(document.querySelector('#movieCatList .vod-cat-row.active') || document.querySelector('#moviesGrid .vod-card.focusable') || $('moviesBackBtn'));
+      else if (viewName === 'series') setFocus(document.querySelector('#seriesCatList .vod-cat-row.active') || document.querySelector('#seriesGrid .vod-card.focusable') || $('seriesBackBtn'));
       else if (viewName === 'detail') setFocus(document.querySelector('#detailBody .focusable') || $('detailBackBtn'));
       else if (viewName === 'playlists') setFocus(document.querySelector('#playlistsList .focusable') || $('btnOpenAddPlaylistView'));
       else if (viewName === 'add-playlist') setFocus($('tabAddM3u'));
@@ -5128,43 +5521,25 @@
 
   function scrollRailIntoView(el) {
     if (!el) return;
-    if (el.hasAttribute && el.hasAttribute('data-rail-idx')) {
-      var track = findAncestorByClass(el, 'cat-rail-track');
-      if (track) {
-        var hMargin = 36;
-        var elLeft = el.offsetLeft;
-        var elRight = elLeft + el.offsetWidth;
-        if (elLeft - hMargin < track.scrollLeft) {
-          track.scrollLeft = Math.max(0, elLeft - hMargin);
-        } else if (elRight + hMargin > track.scrollLeft + track.clientWidth) {
-          track.scrollLeft = elRight + hMargin - track.clientWidth;
-        }
-      }
-      var rail = findAncestorByClass(el, 'cat-rail');
-      var scroller = $(state.activeView === 'series' ? 'seriesScroll' : 'moviesScroll');
-      if (rail && scroller) {
-        var vMargin = 14;
-        var rTop = rail.offsetTop;
-        var rBottom = rTop + rail.offsetHeight;
-        if (rTop - vMargin < scroller.scrollTop) {
-          scroller.scrollTop = Math.max(0, rTop - vMargin);
-        } else if (rBottom + vMargin > scroller.scrollTop + scroller.clientHeight) {
-          scroller.scrollTop = rBottom + vMargin - scroller.clientHeight;
-        }
+    if (el.classList && el.classList.contains('vod-cat-row')) {
+      var side = findAncestorByClass(el, 'vod-sidebar');
+      if (side) {
+        var sMargin = 16;
+        var sTop = el.offsetTop;
+        var sBot = sTop + el.offsetHeight;
+        if (sTop - sMargin < side.scrollTop) side.scrollTop = Math.max(0, sTop - sMargin);
+        else if (sBot + sMargin > side.scrollTop + side.clientHeight) side.scrollTop = sBot + sMargin - side.clientHeight;
       }
       return;
     }
-    if (el.classList && el.classList.contains('chip-btn')) {
-      var strip = findAncestorByClass(el, 'chip-strip');
-      if (strip) {
-        var cMargin = 24;
-        var cLeft = el.offsetLeft;
-        var cRight = cLeft + el.offsetWidth;
-        if (cLeft - cMargin < strip.scrollLeft) {
-          strip.scrollLeft = Math.max(0, cLeft - cMargin);
-        } else if (cRight + cMargin > strip.scrollLeft + strip.clientWidth) {
-          strip.scrollLeft = cRight + cMargin - strip.clientWidth;
-        }
+    if (el.classList && el.classList.contains('vod-card')) {
+      var gScroll = findAncestorByClass(el, 'vod-grid-scroll');
+      if (gScroll) {
+        var gMargin = 18;
+        var gTop = el.offsetTop;
+        var gBot = gTop + el.offsetHeight;
+        if (gTop - gMargin < gScroll.scrollTop) gScroll.scrollTop = Math.max(0, gTop - gMargin);
+        else if (gBot + gMargin > gScroll.scrollTop + gScroll.clientHeight) gScroll.scrollTop = gBot + gMargin - gScroll.clientHeight;
       }
       return;
     }
@@ -5236,69 +5611,153 @@
   }
 
   function moveFocus(dir) {
-    // Smart horizontal rail & vertical row-to-row navigation in Filmes / Series
+    // Fullscreen player OSD dock & extras navigation
+    if (state.playerMode === 'fullscreen' && state.hudVisible && state.hudDockOpen && state.focusedEl) {
+      var fZone = state.focusedEl.getAttribute('data-zone');
+      if (fZone === 'player-dock') {
+        var dockBtns = $('osdActionDock') ? $('osdActionDock').querySelectorAll('.osd-dock-btn') : [];
+        var dPos = -1;
+        for (var di = 0; di < dockBtns.length; di++) if (dockBtns[di] === state.focusedEl) { dPos = di; break; }
+        if (dir === 'left' && dPos > 0) { setFocus(dockBtns[dPos - 1]); return; }
+        if (dir === 'right' && dPos >= 0 && dPos < dockBtns.length - 1) { setFocus(dockBtns[dPos + 1]); return; }
+        if (dir === 'up') { showHud(true, false); setFocus($('pExpandDockBtn')); return; }
+        if (dir === 'down') {
+          var extBox = $('osdVodExtras');
+          if (extBox && extBox.classList && extBox.classList.contains('open')) {
+            var extList = extBox.querySelectorAll('.focusable');
+            for (var ei = 0; ei < extList.length; ei++) {
+              if (extList[ei].offsetParent !== null) { setFocus(extList[ei]); return; }
+            }
+          }
+          return;
+        }
+        return;
+      }
+      if (fZone === 'player-extra') {
+        var extraBtnsRaw = $('osdVodExtras') ? $('osdVodExtras').querySelectorAll('.focusable') : [];
+        var extraBtns = [];
+        for (var ex = 0; ex < extraBtnsRaw.length; ex++) {
+          if (extraBtnsRaw[ex].offsetParent !== null) extraBtns.push(extraBtnsRaw[ex]);
+        }
+        var ePos = -1;
+        for (var ep = 0; ep < extraBtns.length; ep++) if (extraBtns[ep] === state.focusedEl) { ePos = ep; break; }
+        if (dir === 'left' && ePos > 0) { setFocus(extraBtns[ePos - 1]); return; }
+        if (dir === 'right' && ePos >= 0 && ePos < extraBtns.length - 1) { setFocus(extraBtns[ePos + 1]); return; }
+        if (dir === 'up') { setFocus($('pRefreshBtn')); return; }
+        return;
+      }
+    }
+
+    // Smart 2-column VOD sidebar + 5-column poster grid navigation in Filmes / Series
     if ((state.activeView === 'movies' || state.activeView === 'series') && state.playerMode !== 'fullscreen' && state.focusedEl) {
       var isSeriesView = state.activeView === 'series';
-      var railsRoot = $(isSeriesView ? 'seriesRails' : 'moviesRails');
-      var chipBar = $(isSeriesView ? 'seriesGenreBar' : 'movieGenreBar');
+      var sideRoot = $(isSeriesView ? 'seriesCatList' : 'movieCatList');
+      var gridRoot = $(isSeriesView ? 'seriesGrid' : 'moviesGrid');
+      var sortBtn = $(isSeriesView ? 'btnSeriesSort' : 'btnMovieSort');
       var backBtn = $(isSeriesView ? 'seriesBackBtn' : 'moviesBackBtn');
+      var searchInp = $(isSeriesView ? 'seriesSearchInput' : 'movieSearchInput');
+      var moreWrap = $(isSeriesView ? 'seriesLoadMoreWrap' : 'moviesLoadMoreWrap');
+      var viewEl = $('view-' + state.activeView);
+      var activeCatRow = sideRoot ? (sideRoot.querySelector('.vod-cat-row.active') || sideRoot.querySelector('.vod-cat-row')) : null;
+      var COLS = 5;
 
-      if (state.focusedEl.hasAttribute('data-rail-idx') && railsRoot) {
-        var rIdx = parseInt(state.focusedEl.getAttribute('data-rail-idx'), 10);
-        var cIdx = parseInt(state.focusedEl.getAttribute('data-card-idx'), 10);
-        if (dir === 'left') {
-          if (cIdx > 0) {
-            var prevCard = railsRoot.querySelector('[data-rail-idx="' + rIdx + '"][data-card-idx="' + (cIdx - 1) + '"]');
-            if (prevCard) setFocus(prevCard);
-          }
+      // Topbar tabs & search
+      if (state.focusedEl.classList && (state.focusedEl.classList.contains('vod-tab-btn') || state.focusedEl === searchInp)) {
+        var topItems = viewEl ? viewEl.querySelectorAll('.vod-topbar .focusable') : [];
+        var tPos = -1;
+        for (var ti = 0; ti < topItems.length; ti++) if (topItems[ti] === state.focusedEl) { tPos = ti; break; }
+        if (dir === 'left' && tPos > 0) { setFocus(topItems[tPos - 1]); return; }
+        if (dir === 'right' && tPos >= 0 && tPos < topItems.length - 1) { setFocus(topItems[tPos + 1]); return; }
+        if (dir === 'down') {
+          if (state.focusedEl === searchInp && sortBtn) setFocus(sortBtn);
+          else if (activeCatRow) setFocus(activeCatRow);
+          else if (sortBtn) setFocus(sortBtn);
+          return;
+        }
+        return;
+      }
+
+      // Left category sidebar
+      if (sideRoot && state.focusedEl.classList && state.focusedEl.classList.contains('vod-cat-row')) {
+        var sRows = sideRoot.querySelectorAll('.vod-cat-row');
+        var sPos = -1;
+        for (var sr = 0; sr < sRows.length; sr++) if (sRows[sr] === state.focusedEl) { sPos = sr; break; }
+        if (dir === 'down') { if (sPos >= 0 && sPos < sRows.length - 1) setFocus(sRows[sPos + 1]); return; }
+        if (dir === 'up') {
+          if (sPos > 0) setFocus(sRows[sPos - 1]);
+          else if (backBtn) setFocus(backBtn);
           return;
         }
         if (dir === 'right') {
-          var nextCard = railsRoot.querySelector('[data-rail-idx="' + rIdx + '"][data-card-idx="' + (cIdx + 1) + '"]');
-          if (nextCard) setFocus(nextCard);
+          var firstCard = gridRoot ? (gridRoot.querySelector('.vod-card') || gridRoot.querySelector('.focusable')) : null;
+          setFocus(firstCard || sortBtn || (moreWrap ? moreWrap.querySelector('.focusable') : null));
           return;
         }
+        return;
+      }
+
+      // Sort button
+      if (state.focusedEl === sortBtn) {
+        if (dir === 'up') { setFocus(searchInp || backBtn); return; }
+        if (dir === 'left') { if (activeCatRow) setFocus(activeCatRow); return; }
         if (dir === 'down') {
-          var nextTrack = railsRoot.querySelector('.cat-rail-track[data-rail-track="' + (rIdx + 1) + '"]');
-          if (nextTrack) {
-            var curR = state.focusedEl.getBoundingClientRect();
-            var tX = curR.left + curR.width / 2;
-            var candDown = pickClosestByX(nextTrack.querySelectorAll('.focusable'), tX);
-            if (candDown) setFocus(candDown);
-          }
+          var gFirst = gridRoot ? (gridRoot.querySelector('[data-grid-idx="0"]') || gridRoot.querySelector('.focusable')) : null;
+          if (!gFirst && moreWrap) gFirst = moreWrap.querySelector('.focusable');
+          if (gFirst) setFocus(gFirst);
+          return;
+        }
+        return;
+      }
+
+      // 5-column poster grid
+      if (gridRoot && state.focusedEl.hasAttribute('data-grid-idx')) {
+        var gIdx = parseInt(state.focusedEl.getAttribute('data-grid-idx'), 10);
+        var gCards = gridRoot.querySelectorAll('.vod-card');
+        if (dir === 'left') {
+          if (gIdx % COLS === 0) { if (activeCatRow) setFocus(activeCatRow); }
+          else if (gCards[gIdx - 1]) setFocus(gCards[gIdx - 1]);
+          return;
+        }
+        if (dir === 'right') {
+          if (gIdx + 1 < gCards.length) setFocus(gCards[gIdx + 1]);
           return;
         }
         if (dir === 'up') {
-          if (rIdx > 0) {
-            var prevTrack = railsRoot.querySelector('.cat-rail-track[data-rail-track="' + (rIdx - 1) + '"]');
-            if (prevTrack) {
-              var curRU = state.focusedEl.getBoundingClientRect();
-              var tXU = curRU.left + curRU.width / 2;
-              var candUp = pickClosestByX(prevTrack.querySelectorAll('.focusable'), tXU);
-              if (candUp) setFocus(candUp);
-            }
-            return;
-          }
-          var actChip = chipBar ? (chipBar.querySelector('.chip-btn.active') || chipBar.querySelector('.chip-btn')) : null;
-          setFocus(actChip || backBtn);
+          if (gIdx >= COLS && gCards[gIdx - COLS]) setFocus(gCards[gIdx - COLS]);
+          else if (sortBtn) setFocus(sortBtn);
           return;
         }
+        if (dir === 'down') {
+          if (gIdx + COLS < gCards.length) setFocus(gCards[gIdx + COLS]);
+          else if (moreWrap) {
+            var mBtn = moreWrap.querySelector('.focusable');
+            if (mBtn) setFocus(mBtn);
+          }
+          return;
+        }
+        return;
       }
 
-      if (chipBar && state.focusedEl.classList && state.focusedEl.classList.contains('chip-btn') && state.focusedEl.parentNode === chipBar) {
-        var chips = chipBar.querySelectorAll('.chip-btn');
-        var chPos = -1;
-        for (var cp = 0; cp < chips.length; cp++) if (chips[cp] === state.focusedEl) { chPos = cp; break; }
-        if (dir === 'left') { if (chPos > 0) setFocus(chips[chPos - 1]); return; }
-        if (dir === 'right') { if (chPos >= 0 && chPos < chips.length - 1) setFocus(chips[chPos + 1]); return; }
-        if (dir === 'down') {
-          var loadMoreWrap = $(isSeriesView ? 'seriesLoadMoreWrap' : 'moviesLoadMoreWrap');
-          var firstRailCard = railsRoot ? (railsRoot.querySelector('[data-rail-idx="0"][data-card-idx="0"]') || railsRoot.querySelector('.focusable')) : null;
-          if (!firstRailCard && loadMoreWrap) firstRailCard = loadMoreWrap.querySelector('.focusable');
-          if (firstRailCard) setFocus(firstRailCard);
+      // Pager / Load more row below grid
+      if (moreWrap && moreWrap.contains(state.focusedEl)) {
+        var mBtns = moreWrap.querySelectorAll('.focusable');
+        var mp = -1;
+        for (var mi = 0; mi < mBtns.length; mi++) if (mBtns[mi] === state.focusedEl) { mp = mi; break; }
+        if (dir === 'left' && mp > 0) { setFocus(mBtns[mp - 1]); return; }
+        if (dir === 'right' && mp >= 0 && mp < mBtns.length - 1) { setFocus(mBtns[mp + 1]); return; }
+        if (dir === 'up') {
+          var cardsUp = gridRoot ? gridRoot.querySelectorAll('.vod-card') : [];
+          if (cardsUp.length) setFocus(cardsUp[cardsUp.length - 1]);
+          else if (sortBtn) setFocus(sortBtn);
           return;
         }
-        if (dir === 'up') { setFocus(backBtn); return; }
+        return;
+      }
+
+      // Unlock adult movie button
+      if (state.focusedEl.id === 'btnUnlockMovieAdult' && dir === 'left' && activeCatRow) {
+        setFocus(activeCatRow);
+        return;
       }
     }
 
@@ -5491,19 +5950,31 @@
       return;
     }
 
-    var sGenre = el.getAttribute('data-sgenre');
-    if (sGenre !== null && sGenre !== undefined) {
-      state.seriesGenre = sGenre;
+    var sCat = el.getAttribute('data-scat');
+    if (sCat !== null && sCat !== undefined && sCat !== '') {
+      state.seriesCat = sCat;
+      state.seriesPage = 1;
       renderSeriesView();
-      setFocus(document.querySelector('#seriesGenreBar .chip-btn.active') || $('seriesBackBtn'));
+      setFocus(document.querySelector('#seriesCatList .vod-cat-row.active') || $('seriesBackBtn'));
       return;
     }
 
-    var mGenre = el.getAttribute('data-mgenre');
-    if (mGenre !== null && mGenre !== undefined) {
-      state.movieGenre = mGenre;
+    var mCat = el.getAttribute('data-mcat');
+    if (mCat !== null && mCat !== undefined && mCat !== '') {
+      if (mCat === 'ADULTOS' && !state.movieAdultUnlocked) {
+        state.movieCat = 'ADULTOS';
+        state.moviePage = 1;
+        renderMoviesView();
+        openPinModal('movie_adult');
+        return;
+      }
+      if (mCat !== 'ADULTOS' && state.movieAdultUnlocked) {
+        state.movieAdultUnlocked = false;
+      }
+      state.movieCat = mCat;
+      state.moviePage = 1;
       renderMoviesView();
-      setFocus(document.querySelector('#movieGenreBar .chip-btn.active') || $('moviesBackBtn'));
+      setFocus(document.querySelector('#movieCatList .vod-cat-row.active') || $('moviesBackBtn'));
       return;
     }
 
@@ -5887,8 +6358,37 @@
       }
       return;
     }
-    if (id === 'btnLoadMoreNuvioMovies') { loadMoreNuvio('movie', state.movieGenre ? ('genre:' + state.movieGenre) : ''); return; }
-    if (id === 'btnLoadMoreNuvioSeries') { loadMoreNuvio('series', state.seriesGenre ? ('genre:' + state.seriesGenre) : ''); return; }
+    if (id === 'btnUnlockMovieAdult') { openPinModal('movie_adult'); return; }
+    if (id === 'btnMovieSort') {
+      var mOrders = ['year', 'az', 'rating'];
+      state.movieSort = mOrders[(mOrders.indexOf(state.movieSort || 'year') + 1) % mOrders.length];
+      state.moviePage = 1;
+      renderMoviesView();
+      setFocus($('btnMovieSort'));
+      return;
+    }
+    if (id === 'btnSeriesSort') {
+      var sOrders = ['year', 'az', 'rating'];
+      state.seriesSort = sOrders[(sOrders.indexOf(state.seriesSort || 'year') + 1) % sOrders.length];
+      state.seriesPage = 1;
+      renderSeriesView();
+      setFocus($('btnSeriesSort'));
+      return;
+    }
+    if (id === 'btnMoviePrevPage') { state.moviePage = Math.max(1, (state.moviePage || 1) - 1); renderMoviesView(); setFocus(document.querySelector('#moviesGrid .vod-card') || $('btnMovieSort')); return; }
+    if (id === 'btnMovieNextPage') { state.moviePage = (state.moviePage || 1) + 1; renderMoviesView(); setFocus(document.querySelector('#moviesGrid .vod-card') || $('btnMovieSort')); return; }
+    if (id === 'btnSeriesPrevPage') { state.seriesPage = Math.max(1, (state.seriesPage || 1) - 1); renderSeriesView(); setFocus(document.querySelector('#seriesGrid .vod-card') || $('btnSeriesSort')); return; }
+    if (id === 'btnSeriesNextPage') { state.seriesPage = (state.seriesPage || 1) + 1; renderSeriesView(); setFocus(document.querySelector('#seriesGrid .vod-card') || $('btnSeriesSort')); return; }
+    if (id === 'btnLoadMoreNuvioMovies') {
+      var mDef = findVodCatDef('movie', state.movieCat || 'ALL');
+      loadMoreNuvio('movie', (mDef && mDef.genrePt) ? ('genre:' + mDef.genrePt) : '');
+      return;
+    }
+    if (id === 'btnLoadMoreNuvioSeries') {
+      var sDef = findVodCatDef('series', state.seriesCat || 'ALL');
+      loadMoreNuvio('series', (sDef && sDef.genrePt) ? ('genre:' + sDef.genrePt) : '');
+      return;
+    }
 
     // Add Playlist
     if (id === 'btnOpenAddPlaylistView') { switchView('add-playlist'); return; }
@@ -6158,9 +6658,61 @@
       return;
     }
 
-    // Player HUD buttons (Streama/Netflix style)
-    if (id === 'pPrevBtn') { stepPlayer(-1); return; }
-    if (id === 'pNextBtn') { stepPlayer(1); return; }
+    // Player OSD buttons (clean bottom bar + expandable 8-icon dock)
+    if (id === 'pExpandDockBtn') {
+      var opening = !state.hudDockOpen;
+      showHud(true, opening);
+      setFocus(opening ? $('pRefreshBtn') : $('pExpandDockBtn'));
+      return;
+    }
+    if (id === 'pPrevBtn') {
+      if (state.currentPlay && state.currentPlay.isVod) {
+        window.TVPlayer.seekBy(-15);
+        emitTvSync('seek');
+        showHud(true, false);
+      } else {
+        stepPlayer(-1);
+      }
+      return;
+    }
+    if (id === 'pNextBtn') {
+      if (state.currentPlay && state.currentPlay.isVod) {
+        window.TVPlayer.seekBy(15);
+        emitTvSync('seek');
+        showHud(true, false);
+      } else {
+        stepPlayer(1);
+      }
+      return;
+    }
+    if (id === 'pEpgBtn') {
+      closePlayer();
+      switchView('guide');
+      return;
+    }
+    if (id === 'pMoviesBtn') {
+      closePlayer();
+      switchView('movies');
+      return;
+    }
+    if (id === 'pSeriesBtn') {
+      closePlayer();
+      switchView('series');
+      return;
+    }
+    if (id === 'pRefreshBtn') {
+      if (state.currentPlay && state.currentPlay.isVod) {
+        var curT = window.TVPlayer.getCurrentTimeSec();
+        showToast('Atualizando vídeo...');
+        openVodPlayer(state.currentPlay, state.playQueue, state.playIndex, curT);
+      } else if (state.currentPlay) {
+        if (!tryNextLiveBackup('manual', true)) {
+          showToast('Atualizando sinal...');
+          startLivePreview(state.currentPlay, true);
+        }
+      }
+      return;
+    }
     if (id === 'pRewBtn') {
       window.TVPlayer.seekBy(-10);
       emitTvSync('seek');
@@ -6171,16 +6723,6 @@
       emitTvSync('seek');
       showHud(true); return;
     }
-    if (id === 'pVolDownBtn') {
-      var vDown = window.TVPlayer.setVolume(window.TVPlayer.getVolume() - 10);
-      if ($('hudVolLbl')) $('hudVolLbl').textContent = vDown + '%';
-      showHud(true); return;
-    }
-    if (id === 'pVolUpBtn') {
-      var vUp = window.TVPlayer.setVolume(window.TVPlayer.getVolume() + 10);
-      if ($('hudVolLbl')) $('hudVolLbl').textContent = vUp + '%';
-      showHud(true); return;
-    }
     if (id === 'pAudioBtn') {
       var aTracks = window.TVPlayer.getAudioTracks ? window.TVPlayer.getAudioTracks() : [];
       if (aTracks.length === 0) {
@@ -6188,7 +6730,7 @@
       } else if (aTracks.length === 1) {
         var singlePrio = subLangPriority((aTracks[0].lang || '') + ' ' + (aTracks[0].label || ''));
         if (singlePrio > 1) {
-          showToast('Este canal so transmite audio em ' + aTracks[0].label + ' (sem faixa PT no sinal). ' + (state.activeSubMode !== 'none' ? 'Legenda em PT-BR ativa!' : 'Ative CC Legendas para traduzir.'));
+          showToast('Este canal so transmite audio em ' + aTracks[0].label + ' (sem faixa PT no sinal). ' + (state.activeSubMode !== 'none' ? 'Legenda em PT-BR ativa!' : 'Ative Legenda para traduzir.'));
         } else {
           showToast('Audio unico disponivel: ' + aTracks[0].label);
         }
@@ -6259,32 +6801,11 @@
       updateHudChrome();
       showHud(true); return;
     }
-    if (id === 'pQualBtn') {
-      var qs = window.TVPlayer.getQualities ? window.TVPlayer.getQualities() : [];
-      if (qs.length <= 1) {
-        showToast('Qualidade automatica ativa.');
-      } else {
-        var curQ = -1;
-        for (var qi = 0; qi < qs.length; qi++) if (qs[qi].index === state.syncQualIdx) { curQ = qi; break; }
-        var nextQ = qs[(curQ + 1) % qs.length];
-        state.syncQualIdx = nextQ.index;
-        window.TVPlayer.setQuality(nextQ.index);
-        showToast('Qualidade: ' + nextQ.label);
-      }
-      updateHudChrome();
-      showHud(true); return;
-    }
-    if (id === 'pSwitchLinkBtn') {
-      if (!tryNextLiveBackup('manual', true)) {
-        showToast('Este canal possui apenas 1 link disponivel.');
-      }
-      showHud(false); return;
-    }
     if (id === 'pPlayPauseBtn') {
       var paused = window.TVPlayer.togglePause();
       $('pPlayPauseBtn').textContent = paused ? '▶ Continuar' : '⏸ Pausar';
       emitTvSync(paused ? 'pause' : 'play');
-      showHud(false); return;
+      showHud(true); return;
     }
     if (id === 'pFavBtn' && state.currentPlay) {
       if (state.currentPlay.isVod) {
@@ -6293,10 +6814,15 @@
         else state.favorites[vk] = { title: state.currentPlay.title, url: state.currentPlay.url, logo: state.currentPlay.poster, isVod: true };
         saveFavs(); updateHudChrome();
       } else { toggleFavForChannel(state.currentPlay); }
-      showHud(false); return;
+      showHud(true); return;
     }
-    if (id === 'pAspectBtn') { var zm = window.TVPlayer.toggleAspect(); showToast(zm ? 'Tela: Preencher' : 'Tela: Original'); showHud(false); return; }
-    if (id === 'pShrinkBtn') { shrinkToPreview(); return; }
+    if (id === 'pAspectBtn') {
+      window.TVPlayer.toggleAspect();
+      var aLabel = window.TVPlayer.getAspectLabel ? window.TVPlayer.getAspectLabel() : 'Original';
+      showToast('Ajuste de tela: ' + aLabel);
+      updateHudChrome();
+      showHud(true); return;
+    }
     if (id === 'pCloseBtn') { closePlayer(); return; }
 
     // PIN modal
@@ -6305,6 +6831,8 @@
       $('pinModal').className = 'modal-backdrop';
       if (state.pinPurpose === 'adult') {
         setFocus(document.querySelector('#liveLeftList .focusable') || $('liveCatHeaderBtn'));
+      } else if (state.pinPurpose === 'movie_adult') {
+        setFocus(document.querySelector('#movieCatList .vod-cat-row.active') || $('btnUnlockMovieAdult') || $('moviesBackBtn'));
       } else {
         setFocus($('btnHomeSettings'));
       }
@@ -6323,6 +6851,13 @@
           state.livePaneMode = 'channels';
           renderLiveView(0);
           showToast('Categoria +18 desbloqueada.');
+        } else if (state.pinPurpose === 'movie_adult') {
+          state.movieAdultUnlocked = true;
+          state.movieCat = 'ADULTOS';
+          state.moviePage = 1;
+          renderMoviesView();
+          setFocus(document.querySelector('#movieCatList .vod-cat-row.active') || $('moviesBackBtn'));
+          showToast('Pasta Filmes - Adultos desbloqueada.');
         } else {
           state.pinUnlocked = true;
           switchView('settings');
@@ -6352,6 +6887,8 @@
       $('pinModal').className = 'modal-backdrop';
       if (state.pinPurpose === 'adult') {
         setFocus(document.querySelector('#liveLeftList .focusable') || $('liveCatHeaderBtn'));
+      } else if (state.pinPurpose === 'movie_adult') {
+        setFocus(document.querySelector('#movieCatList .vod-cat-row.active') || $('btnUnlockMovieAdult') || $('moviesBackBtn'));
       } else {
         setFocus($('btnHomeSettings'));
       }
@@ -6360,6 +6897,11 @@
     if (state.exitModalOpen) { state.exitModalOpen = false; $('exitModal').className = 'modal-backdrop'; setFocus($('tileLive')); return; }
 
     if (state.playerMode === 'fullscreen') {
+      if (state.hudDockOpen) {
+        showHud(true, false);
+        setFocus($('pExpandDockBtn'));
+        return;
+      }
       if (state.currentPlay && !state.currentPlay.isVod && state.activeView === 'live') shrinkToPreview();
       else closePlayer();
       return;
@@ -6509,18 +7051,38 @@
         if (code === KEYS.PLAY || code === KEYS.PAUSE || code === KEYS.PLAY_PAUSE) {
           ev.preventDefault();
           var p = window.TVPlayer.togglePause();
-          $('pPlayPauseBtn').textContent = p ? '▶ Continuar' : '⏸ Pausar';
-          showHud(false); return;
+          if ($('pPlayPauseBtn')) $('pPlayPauseBtn').textContent = p ? '▶ Continuar' : '⏸ Pausar';
+          showHud(true); return;
         }
         if (code === KEYS.STOP) { ev.preventDefault(); closePlayer(); return; }
-        if (code === KEYS.FF) { ev.preventDefault(); window.TVPlayer.seekBy(15); showHud(false); return; }
-        if (code === KEYS.REWIND) { ev.preventDefault(); window.TVPlayer.seekBy(-15); showHud(false); return; }
-        if (code === KEYS.RED || code === KEYS.YELLOW) { ev.preventDefault(); activateElement($('pFavBtn')); return; }
-        if (code === KEYS.BLUE) { ev.preventDefault(); activateElement($('pAspectBtn')); return; }
-        if (!state.hudVisible && (code === KEYS.ENTER || code === KEYS.UP || code === KEYS.DOWN || code === KEYS.LEFT || code === KEYS.RIGHT)) {
-          ev.preventDefault(); showHud(true); return;
+        if (code === KEYS.FF) { ev.preventDefault(); window.TVPlayer.seekBy(15); showHud(true, false); return; }
+        if (code === KEYS.REWIND) { ev.preventDefault(); window.TVPlayer.seekBy(-15); showHud(true, false); return; }
+        if (code === KEYS.BLUE) { ev.preventDefault(); activateElement($('pEpgBtn')); return; }
+        if (code === KEYS.RED) { ev.preventDefault(); activateElement($('pMoviesBtn')); return; }
+        if (code === KEYS.GREEN) { ev.preventDefault(); activateElement($('pSeriesBtn')); return; }
+        if (code === KEYS.YELLOW) { ev.preventDefault(); activateElement($('pFavBtn')); return; }
+
+        if (!state.hudVisible) {
+          if (code === KEYS.LEFT) { ev.preventDefault(); activateElement($('pPrevBtn')); showHud(true, false); setFocus($('pExpandDockBtn')); return; }
+          if (code === KEYS.RIGHT) { ev.preventDefault(); activateElement($('pNextBtn')); showHud(true, false); setFocus($('pExpandDockBtn')); return; }
+          if (code === KEYS.DOWN) { ev.preventDefault(); showHud(true, true); setFocus($('pRefreshBtn')); return; }
+          if (code === KEYS.UP || code === KEYS.ENTER) { ev.preventDefault(); showHud(true, false); setFocus($('pExpandDockBtn')); return; }
+        } else if (!state.hudDockOpen) {
+          if (code === KEYS.DOWN) { ev.preventDefault(); showHud(true, true); setFocus($('pRefreshBtn')); return; }
+          if (code === KEYS.LEFT) { ev.preventDefault(); activateElement($('pPrevBtn')); showHud(true, false); return; }
+          if (code === KEYS.RIGHT) { ev.preventDefault(); activateElement($('pNextBtn')); showHud(true, false); return; }
+          if (code === KEYS.UP) {
+            ev.preventDefault();
+            if (state.hudTimer) clearTimeout(state.hudTimer);
+            state.hudVisible = false;
+            $('playerHud').className = 'player-hud';
+            if ($('tvSubOverlay')) $('tvSubOverlay').className = 'tv-sub-overlay';
+            return;
+          }
+          if (code === KEYS.ENTER) { ev.preventDefault(); activateElement($('pExpandDockBtn')); return; }
+        } else {
+          showHud(true);
         }
-        showHud(true);
       } else if (state.activeView === 'live' && !state.liveMenuOpen) {
         if (code === KEYS.CH_UP) { ev.preventDefault(); stepPlayer(1); return; }
         if (code === KEYS.CH_DOWN) { ev.preventDefault(); stepPlayer(-1); return; }
@@ -6558,6 +7120,7 @@
     $('movieSearchInput').addEventListener('input', function () {
       var val = this.value || '';
       state.movieQuery = val;
+      state.moviePage = 1;
       if (state.nuvioMovieSearchTimer) clearTimeout(state.nuvioMovieSearchTimer);
       if (val.trim().length < 3) {
         state.nuvioSearchMovies = null;
@@ -6570,6 +7133,7 @@
     $('seriesSearchInput').addEventListener('input', function () {
       var val = this.value || '';
       state.seriesQuery = val;
+      state.seriesPage = 1;
       if (state.nuvioSeriesSearchTimer) clearTimeout(state.nuvioSeriesSearchTimer);
       if (val.trim().length < 3) {
         state.nuvioSearchSeries = null;
@@ -6672,12 +7236,19 @@
           $('playerStatus').className = 'player-status';
         }
       },
+      onResolution: function (res) {
+        if (res && res !== state.hudResText) {
+          state.hudResText = res;
+          if (state.playerMode === 'fullscreen') updateHudChrome();
+        }
+      },
       onTime: function (cur, dur) {
         if (!state.currentPlay || !state.currentPlay.isVod) return;
-        $('hudTimeCur').textContent = fmtSeconds(cur);
-        $('hudTimeDur').textContent = fmtSeconds(dur);
+        if ($('hudEpgNext')) {
+          $('hudEpgNext').textContent = fmtSeconds(cur) + (dur > 0 ? (' / ' + fmtSeconds(dur)) : '');
+        }
         var pct = dur > 0 ? Math.min(100, Math.round((cur / dur) * 100)) : 0;
-        $('hudProgressFill').style.width = pct + '%';
+        if ($('hudProgressFill')) $('hudProgressFill').style.width = pct + '%';
         if (cur > 10 && cur % 5 === 0) {
           state.progress[state.currentPlay.url] = {
             title: state.currentPlay.title,

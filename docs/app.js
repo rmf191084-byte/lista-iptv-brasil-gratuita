@@ -125,9 +125,14 @@
     activeBrandCategory: '',
     activeSubGroup: '',
     activeMovieGenre: '',
+    activeMovieCat: 'ALL',
+    activeMovieSort: 'year',
     activeMovieSource: 'all',
     activeSeriesSource: 'all',
     activeSeriesGenre: '',
+    activeSeriesCat: 'ALL',
+    activeSeriesSort: 'year',
+    webAspectMode: 0,
     activeFilters: new Set(),
     searchQuery: '',
     viewMode: 'grid',
@@ -1607,94 +1612,157 @@
     `).join('');
   }
 
-  function renderMoviesView() {
-    const q = state.searchQuery.trim().toLowerCase();
-    const baseList = getAllMovies('', q);
-    const allGenreTags = baseList.flatMap((m) => (Array.isArray(m.genresPt) && m.genresPt.length ? m.genresPt : (m.genre ? [m.genre] : [])));
-    const dynamicGenres = [...new Set(['Ação', 'Aventura', 'Animação', 'Comédia', 'Drama', 'Ficção científica', 'Suspense', 'Terror', 'Romance', 'Fantasia', 'Documentários', 'Família', 'Clássicos', ...MOVIE_GENRES, ...allGenreTags].filter(Boolean))];
-    const chips = ['Todos', ...dynamicGenres].map((g) => {
-      const val = g === 'Todos' ? '' : g;
-      return `<button class="chip ${state.activeMovieGenre === val ? 'active' : ''}" data-mgenre="${esc(val)}">${esc(g === 'Todos' ? 'Todos (Carrosséis)' : g)}</button>`;
-    });
-    $('movieGenreChips').innerHTML = chips.join('');
+  const WEB_MOVIE_CATS = [
+    { id: 'RESUME', label: 'Retomar para Assistir' },
+    { id: 'ALL', label: 'Tudo' },
+    { id: 'FAV', label: 'Favoritos' },
+    { id: 'ANIMACAO', label: 'Filmes - Animação', genre: 'Animação' },
+    { id: 'CINEMA_TV', label: 'Filmes - Cinema TV', genre: 'Cinema TV' },
+    { id: 'HISTORIA', label: 'Filmes - História', genre: 'História' },
+    { id: 'FAROESTE', label: 'Filmes - Faroeste', genre: 'Faroeste' },
+    { id: 'MUSICA', label: 'Filmes - Música', genre: 'Música' },
+    { id: 'THRILLER', label: 'Filmes - Thriller', genre: 'Thriller' },
+    { id: 'LANCAMENTO', label: 'Filmes - Lançamento' },
+    { id: 'AVENTURA', label: 'Filmes - Aventura', genre: 'Aventura' },
+    { id: 'ACAO', label: 'Filmes - Ação', genre: 'Ação' },
+    { id: 'COMEDIA', label: 'Filmes - Comédia', genre: 'Comédia' },
+    { id: 'CRIME', label: 'Filmes - Crime', genre: 'Crime' },
+    { id: 'DOCUMENTARIO', label: 'Filmes - Documentário', genre: 'Documentários' },
+    { id: 'DRAMA', label: 'Filmes - Drama', genre: 'Drama' },
+    { id: 'VARIADOS', label: 'Filmes - Variados' },
+    { id: 'FAMILIA', label: 'Filmes - Família', genre: 'Família' },
+    { id: 'FANTASIA', label: 'Filmes - Fantasia', genre: 'Fantasia' },
+    { id: 'FICCAO', label: 'Filmes - Ficção científica', genre: 'Ficção científica' },
+    { id: 'GUERRA', label: 'Filmes - Guerra', genre: 'Guerra' },
+    { id: 'LEGENDADO', label: 'Filmes - Legendado' },
+    { id: 'ROMANCE', label: 'Filmes - Romance', genre: 'Romance' },
+    { id: 'MISTERIO', label: 'Filmes - Mistério', genre: 'Mistério' },
+    { id: 'TERROR', label: 'Filmes - Terror', genre: 'Terror' },
+  ];
 
-    const isLoading = window.RMFNuvio && window.RMFNuvio.isLoading();
-    if (!state.activeMovieGenre && !q) {
-      const rails = buildWebCatalogRails('movie', baseList);
-      $('moviesGrid').innerHTML = rails.length
-        ? renderWebRailsHtml('movie', rails)
-        : `<div class="empty-state">${isLoading ? 'Carregando filmes da Biblioteca Nuvio & Stremio...' : 'Nenhum filme encontrado.'}</div>`;
-      if ($('moviesLoadMoreWrap')) {
-        $('moviesLoadMoreWrap').innerHTML = (!rails.length && window.RMFNuvio && window.RMFNuvio.isEnabled())
-          ? '<button class="btn btn-secondary" data-nuvio-more="movie">+ Carregar mais filmes</button>'
-          : '';
+  const WEB_SERIES_CATS = [
+    { id: 'RESUME', label: 'Retomar para Assistir' },
+    { id: 'ALL', label: 'Tudo' },
+    { id: 'FAV', label: 'Favoritos' },
+    { id: 'AMC', label: 'Series - AMC+', re: /\bamc\+?\b/i },
+    { id: 'APPLE', label: 'Series - Apple TV+', re: /apple\s*tv/i },
+    { id: 'BRASIL_PARALELO', label: 'Series - Brasil Paralelo', re: /brasil\s*paralelo/i },
+    { id: 'DISNEY', label: 'Series - Disney+', re: /disney/i },
+    { id: 'DORAMAS', label: 'Series - Doramas', re: /dorama|k-?drama|korean|corean/i },
+    { id: 'GLOBOPLAY', label: 'Series - Globoplay', re: /globoplay|\bglobo\b/i },
+    { id: 'HBO', label: 'Series - HBO Max', re: /\bhbo\b|\bmax\b/i },
+    { id: 'LEGENDADO', label: 'Series - Legendado' },
+    { id: 'NETFLIX', label: 'Series - Netflix', re: /netflix/i },
+    { id: 'NOVELAS', label: 'Series - Novelas', re: /\bnovela/i },
+    { id: 'NOVELAS_BR', label: 'Series - Novelas Brasileiras', re: /novela.*bras|globoplay.*novela/i },
+    { id: 'NOVELAS_TURCAS', label: 'Series - Novelas Turcas', re: /turc|turkish/i },
+    { id: 'PARAMOUNT', label: 'Series - Paramount+', re: /paramount/i },
+    { id: 'PRIME', label: 'Series - Prime Video', re: /prime\s*video|amazon/i },
+    { id: 'VARIADOS', label: 'Series - Variados' },
+    { id: 'NOVELAS_MEX', label: 'Series - Novelas Mexicanas', re: /mexic|televisa/i },
+    { id: 'ANIMACAO', label: 'Series - Animação', genre: 'Animação' },
+    { id: 'ANIMES', label: 'Series - Animes', re: /\banime\b|crunchyroll|naruto|one\s*piece|dragon\s*ball|jujutsu|attack\s*on\s*titan|bleach|demon\s*slayer/i },
+    { id: 'NOVELAS_IND', label: 'Series - Novelas Indianas', re: /indian|bollywood/i },
+    { id: 'LANCAMENTO', label: 'Series - Lançamento' },
+  ];
+
+  function webItemMatchesCat(kind, item, cat) {
+    if (!item || !cat) return false;
+    if (cat.id === 'ALL') return true;
+    if (cat.id === 'RESUME') {
+      return !!(item.url && state.progress && state.progress[item.url]);
+    }
+    if (cat.id === 'FAV') {
+      return state.favorites.has(`${kind === 'movie' ? 'movie' : 'series'}:${item.id}`) || state.favorites.has(`nuvio:${item.id}`);
+    }
+    if (cat.id === 'LANCAMENTO') {
+      const yr = parseInt(String(item.year || '').slice(0, 4), 10) || 0;
+      return yr >= 2024 || (Array.isArray(item.catalogBuckets) && item.catalogBuckets.includes('year'));
+    }
+    if (cat.id === 'LEGENDADO') {
+      const txt = `${item.title || item.name || ''} ${item.sourceAddonName || ''} ${item.synopsis || item.description || ''}`.toLowerCase();
+      return /legend|\bleg\b|\bsub\b/.test(txt) || !!item.isNuvio;
+    }
+    if (cat.id === 'VARIADOS') {
+      return !Array.isArray(item.genresPt) || item.genresPt.length === 0;
+    }
+    if (cat.genre && webItemHasGenre(item, cat.genre)) return true;
+    if (cat.re) {
+      const hay = `${item.title || item.name || ''} ${item.sourceAddonName || ''} ${item.synopsis || item.description || ''} ${(item.catalogBuckets || []).join(' ')}`;
+      return cat.re.test(hay);
+    }
+    return false;
+  }
+
+  function sortWebVodItems(list, sortMode, kind) {
+    return list.slice().sort((a, b) => {
+      if (sortMode === 'az') {
+        const na = String(kind === 'movie' ? (a.title || a.name) : (a.name || a.title) || '').toLowerCase();
+        const nb = String(kind === 'movie' ? (b.title || b.name) : (b.name || b.title) || '').toLowerCase();
+        return na.localeCompare(nb, 'pt-BR');
       }
-      return;
+      if (sortMode === 'rating') {
+        const ra = parseFloat(a.imdbRating || a.rating || 0) || 0;
+        const rb = parseFloat(b.imdbRating || b.rating || 0) || 0;
+        if (rb !== ra) return rb - ra;
+      }
+      const ya = parseInt(String(a.year || '').slice(0, 4), 10) || 0;
+      const yb = parseInt(String(b.year || '').slice(0, 4), 10) || 0;
+      if (yb !== ya) return yb - ya;
+      return (parseFloat(b.imdbRating || b.rating || 0) || 0) - (parseFloat(a.imdbRating || a.rating || 0) || 0);
+    });
+  }
+
+  function renderWebVodSection(kind) {
+    const isMovie = kind === 'movie';
+    const q = state.searchQuery.trim().toLowerCase();
+    const baseList = isMovie ? getAllMovies('', q) : getAllSeries('', q);
+    const cats = isMovie ? WEB_MOVIE_CATS : WEB_SERIES_CATS;
+    const activeCat = isMovie ? (state.activeMovieCat || 'ALL') : (state.activeSeriesCat || 'ALL');
+    const sortMode = isMovie ? (state.activeMovieSort || 'year') : (state.activeSeriesSort || 'year');
+    const sideEl = $(isMovie ? 'movieCatSidebar' : 'seriesCatSidebar');
+    const gridEl = $(isMovie ? 'moviesGrid' : 'seriesGrid');
+    const moreEl = $(isMovie ? 'moviesLoadMoreWrap' : 'seriesLoadMoreWrap');
+    const sortSel = $(isMovie ? 'webMovieSort' : 'webSeriesSort');
+    const attr = isMovie ? 'data-wmcat' : 'data-wscat';
+
+    if (sortSel) sortSel.value = sortMode;
+    if (sideEl) {
+      sideEl.innerHTML = cats.map((c) => {
+        const cnt = baseList.filter((it) => webItemMatchesCat(kind, it, c)).length;
+        return `<button type="button" class="web-vod-cat-btn ${c.id === activeCat ? 'active' : ''}" ${attr}="${c.id}"><span>${esc(c.label)}</span><span class="cnt">${cnt}</span></button>`;
+      }).join('');
     }
 
-    const list = baseList.filter((m) => {
-      if (state.activeMovieGenre && !webItemHasGenre(m, state.activeMovieGenre)) return false;
-      if (q && !`${m.title} ${m.genre} ${m.synopsis || ''} ${m.year || ''}`.toLowerCase().includes(q)) return false;
+    const catObj = cats.find((c) => c.id === activeCat) || cats[1];
+    const filtered = baseList.filter((it) => {
+      if (!webItemMatchesCat(kind, it, catObj)) return false;
+      if (q && !`${it.title || it.name || ''} ${it.genre || ''} ${it.synopsis || it.description || ''} ${it.year || ''}`.toLowerCase().includes(q)) return false;
       return true;
     });
-
-    $('moviesGrid').innerHTML = list.length
-      ? `<div class="poster-grid">${list.map((m) => renderPosterCard(m, 'movie')).join('')}</div>`
-      : `<div class="empty-state">${isLoading ? 'Carregando filmes da Biblioteca Nuvio & Stremio...' : 'Nenhum filme nesta categoria.'}</div>`;
-
-    if ($('moviesLoadMoreWrap')) {
-      const moreKey = state.activeMovieGenre ? `genre:${state.activeMovieGenre}` : '';
-      $('moviesLoadMoreWrap').innerHTML = (window.RMFNuvio && window.RMFNuvio.isEnabled() && !q)
+    const sorted = sortWebVodItems(filtered, sortMode, kind);
+    const isLoading = window.RMFNuvio && window.RMFNuvio.isLoading();
+    if (gridEl) {
+      gridEl.innerHTML = sorted.length
+        ? `<div class="poster-grid">${sorted.map((it) => renderPosterCard(it, kind)).join('')}</div>`
+        : `<div class="empty-state">${isLoading ? 'Carregando biblioteca Nuvio & Stremio...' : (isMovie ? 'Nenhum filme nesta pasta.' : 'Nenhuma série nesta pasta.')}</div>`;
+    }
+    if (moreEl) {
+      const moreKey = catObj && catObj.genre ? `genre:${catObj.genre}` : '';
+      moreEl.innerHTML = (window.RMFNuvio && window.RMFNuvio.isEnabled() && !q && activeCat !== 'RESUME' && activeCat !== 'FAV')
         ? (moreKey
-          ? `<button class="btn btn-secondary" data-nuvio-more-rail="movie|${esc(moreKey)}">+ Carregar mais em ${esc(state.activeMovieGenre)}</button>`
-          : '<button class="btn btn-secondary" data-nuvio-more="movie">+ Carregar mais filmes</button>')
+          ? `<button class="btn btn-secondary" data-nuvio-more-rail="${kind}|${esc(moreKey)}">+ Carregar mais em ${esc(catObj.label)}</button>`
+          : `<button class="btn btn-secondary" data-nuvio-more="${kind}">+ Carregar mais ${isMovie ? 'filmes' : 'séries'}</button>`)
         : '';
     }
   }
 
+  function renderMoviesView() {
+    renderWebVodSection('movie');
+  }
+
   function renderSeriesView() {
-    const q = state.searchQuery.trim().toLowerCase();
-    const baseList = getAllSeries('', q);
-    if ($('seriesGenreChips')) {
-      const allGenreTags = baseList.flatMap((s) => (Array.isArray(s.genresPt) && s.genresPt.length ? s.genresPt : (s.genre ? [s.genre] : [])));
-      const sGenres = ['Todos', ...new Set(['Ação', 'Aventura', 'Animação', 'Comédia', 'Drama', 'Ficção científica', 'Suspense', 'Terror', 'Romance', 'Fantasia', 'Documentários', 'Família', 'Clássicos', ...allGenreTags].filter(Boolean))];
-      $('seriesGenreChips').innerHTML = sGenres.map((g) => {
-        const val = g === 'Todos' ? '' : g;
-        return `<button class="chip ${state.activeSeriesGenre === val ? 'active' : ''}" data-sgenre="${esc(val)}">${esc(g === 'Todos' ? 'Todos (Carrosséis)' : g)}</button>`;
-      }).join('');
-    }
-
-    const isLoading = window.RMFNuvio && window.RMFNuvio.isLoading();
-    if (!state.activeSeriesGenre && !q) {
-      const rails = buildWebCatalogRails('series', baseList);
-      $('seriesGrid').innerHTML = rails.length
-        ? renderWebRailsHtml('series', rails)
-        : `<div class="empty-state">${isLoading ? 'Carregando séries da Biblioteca Nuvio & Stremio...' : 'Nenhuma série encontrada.'}</div>`;
-      if ($('seriesLoadMoreWrap')) {
-        $('seriesLoadMoreWrap').innerHTML = (!rails.length && window.RMFNuvio && window.RMFNuvio.isEnabled())
-          ? '<button class="btn btn-secondary" data-nuvio-more="series">+ Carregar mais séries</button>'
-          : '';
-      }
-      return;
-    }
-
-    const list = baseList.filter((s) => {
-      if (state.activeSeriesGenre && !webItemHasGenre(s, state.activeSeriesGenre)) return false;
-      if (q && !`${s.name} ${s.description || ''} ${s.genre || ''} ${s.year || ''}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-    $('seriesGrid').innerHTML = list.length
-      ? `<div class="poster-grid">${list.map((s) => renderPosterCard(s, 'series')).join('')}</div>`
-      : `<div class="empty-state">${isLoading ? 'Carregando séries da Biblioteca Nuvio & Stremio...' : 'Nenhuma série encontrada.'}</div>`;
-
-    if ($('seriesLoadMoreWrap')) {
-      const moreKey = state.activeSeriesGenre ? `genre:${state.activeSeriesGenre}` : '';
-      $('seriesLoadMoreWrap').innerHTML = (window.RMFNuvio && window.RMFNuvio.isEnabled() && !q)
-        ? (moreKey
-          ? `<button class="btn btn-secondary" data-nuvio-more-rail="series|${esc(moreKey)}">+ Carregar mais em ${esc(state.activeSeriesGenre)}</button>`
-          : '<button class="btn btn-secondary" data-nuvio-more="series">+ Carregar mais séries</button>')
-        : '';
-    }
+    renderWebVodSection('series');
   }
 
   // =========================================================
@@ -3745,9 +3813,31 @@
       zapGroup.style.display = (kind === 'channel' || kind === 'ch' || kind === 'movie' || kind === 'episode') ? '' : 'none';
     }
 
-    // EPG snippet inside player modal
+    // EPG snippet + sleek bottom progress bar inside player modal
+    if ($('playerResBadge')) $('playerResBadge').textContent = '';
     const epgBox = $('playerEpgBox');
+    const epgBar = $('playerEpgBar');
     const epg = getNowAndNext(tvgId);
+    if (epgBar) {
+      if (epg && epg.upcoming && epg.upcoming.length) {
+        const p0 = epg.upcoming[0];
+        const p1 = epg.upcoming[1] || null;
+        if ($('playerEpgNow')) $('playerEpgNow').textContent = `${formatTimeBR(p0.start)}  ${p0.title}`;
+        if ($('playerEpgNext')) $('playerEpgNext').textContent = p1 ? `${formatTimeBR(p1.start)}  ${p1.title}` : '';
+        if ($('playerProgressFill')) {
+          const pct = (p0.stop > p0.start) ? Math.max(0, Math.min(100, Math.round(((Date.now() - p0.start) / (p0.stop - p0.start)) * 100))) : 100;
+          $('playerProgressFill').style.width = `${pct}%`;
+        }
+        epgBar.style.display = 'block';
+      } else if (kind === 'ch' || kind === 'channel') {
+        if ($('playerEpgNow')) $('playerEpgNow').textContent = 'Transmissão ao vivo';
+        if ($('playerEpgNext')) $('playerEpgNext').textContent = '';
+        if ($('playerProgressFill')) $('playerProgressFill').style.width = '100%';
+        epgBar.style.display = 'block';
+      } else {
+        epgBar.style.display = 'none';
+      }
+    }
     if (epg && epg.upcoming && epg.upcoming.length) {
       epgBox.style.display = 'block';
       epgBox.innerHTML = `
@@ -5672,6 +5762,88 @@
     $('fullscreenBtn').addEventListener('click', toggleFullscreen);
     if ($('playerPrevChBtn')) $('playerPrevChBtn').addEventListener('click', () => stepMedia(-1));
     if ($('playerNextChBtn')) $('playerNextChBtn').addEventListener('click', () => stepMedia(1));
+
+    // v3.18.0: Web VOD sidebar & sort controls
+    if ($('webMovieSort')) {
+      $('webMovieSort').addEventListener('change', (e) => {
+        state.activeMovieSort = e.target.value || 'year';
+        renderMoviesView();
+      });
+    }
+    if ($('webSeriesSort')) {
+      $('webSeriesSort').addEventListener('change', (e) => {
+        state.activeSeriesSort = e.target.value || 'year';
+        renderSeriesView();
+      });
+    }
+    document.addEventListener('click', (e) => {
+      const mBtn = e.target.closest('[data-wmcat]');
+      if (mBtn) {
+        state.activeMovieCat = mBtn.getAttribute('data-wmcat') || 'ALL';
+        renderMoviesView();
+        return;
+      }
+      const sBtn = e.target.closest('[data-wscat]');
+      if (sBtn) {
+        state.activeSeriesCat = sBtn.getAttribute('data-wscat') || 'ALL';
+        renderSeriesView();
+      }
+    });
+
+    // v3.18.0: Web player quick action buttons + live resolution badge
+    const updateWebVideoRes = () => {
+      const v = $('videoEl');
+      const b = $('playerResBadge');
+      if (v && b && v.videoWidth > 0 && v.videoHeight > 0) {
+        b.textContent = `${v.videoWidth}x${v.videoHeight}`;
+      }
+    };
+    const webVid = $('videoEl');
+    if (webVid) {
+      webVid.addEventListener('loadedmetadata', updateWebVideoRes);
+      webVid.addEventListener('resize', updateWebVideoRes);
+      webVid.addEventListener('playing', updateWebVideoRes);
+    }
+    if ($('playerGoEpgBtn')) {
+      $('playerGoEpgBtn').addEventListener('click', () => {
+        stopPlayer();
+        $('playerModal').classList.remove('open');
+        switchView('epg');
+      });
+    }
+    if ($('playerGoMoviesBtn')) {
+      $('playerGoMoviesBtn').addEventListener('click', () => {
+        stopPlayer();
+        $('playerModal').classList.remove('open');
+        switchView('movies');
+      });
+    }
+    if ($('playerGoSeriesBtn')) {
+      $('playerGoSeriesBtn').addEventListener('click', () => {
+        stopPlayer();
+        $('playerModal').classList.remove('open');
+        switchView('series');
+      });
+    }
+    if ($('playerRefreshBtn')) {
+      $('playerRefreshBtn').addEventListener('click', () => {
+        if (!state.currentPlaying) return;
+        const cp = { ...state.currentPlaying };
+        toast('Atualizando sinal...', 'ok');
+        openPlayer(cp);
+      });
+    }
+    if ($('playerAspectBtn')) {
+      $('playerAspectBtn').addEventListener('click', () => {
+        state.webAspectMode = ((state.webAspectMode || 0) + 1) % 3;
+        const modes = ['contain', 'cover', 'fill'];
+        const labels = ['Original', 'Preencher', 'Esticar'];
+        const v = $('videoEl');
+        if (v) v.style.objectFit = modes[state.webAspectMode];
+        $('playerAspectBtn').textContent = `⛶ ${labels[state.webAspectMode]}`;
+        toast(`Ajuste de tela: ${labels[state.webAspectMode]}`, 'ok');
+      });
+    }
     $('copyPlayerUrlBtn').addEventListener('click', () => {
       copyTextSafe($('playerUrlCode').textContent, 'URL copiada!');
     });

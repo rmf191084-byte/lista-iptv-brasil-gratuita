@@ -202,7 +202,7 @@
         <footer class="home-footer" id="homeFooter">
           <div class="hf-left" id="homeFooterLeft">Criado por Robson Miranda · Livre e Gratuito</div>
           <div class="hf-center">Painel Web: rmf191084-byte.github.io/lista-iptv-brasil-gratuita</div>
-          <div class="hf-right" id="homeFooterRight">Versão 3.17.0 · Todos os dispositivos</div>
+          <div class="hf-right" id="homeFooterRight">Versão 3.18.0 · Todos os dispositivos</div>
         </footer>
       </div>
     </section>
@@ -332,47 +332,87 @@
     </section>
 
     <!-- ======================================================
-         VIEW: FILMES
+         VIEW: FILMES (SIDEBAR DE PASTAS + GRADE 5 COLUNAS)
          ====================================================== -->
-    <section class="view" id="view-movies">
-      <div class="subpage-shell">
-        <header class="subpage-topbar">
-          <div class="subpage-left">
-            <button class="back-pill-btn focusable" data-zone="movies" id="moviesBackBtn">← Início</button>
-            <h1 class="subpage-title">Filmes</h1>
+    <section class="view view-vod" id="view-movies">
+      <div class="vod-shell">
+        <header class="vod-topbar">
+          <div class="vod-tabs">
+            <button class="vod-tab-btn focusable" data-zone="movies" data-go="home" id="moviesBackBtn">Voltar</button>
+            <span class="vod-tab-sep">|</span>
+            <button class="vod-tab-btn focusable" data-zone="movies" data-go="live">Canais</button>
+            <span class="vod-tab-sep">|</span>
+            <button class="vod-tab-btn focusable active" data-zone="movies" data-go="movies">Filmes</button>
+            <span class="vod-tab-sep">|</span>
+            <button class="vod-tab-btn focusable" data-zone="movies" data-go="series">Séries</button>
+            <span class="vod-tab-sep">|</span>
           </div>
-          <div class="subpage-right">
-            <input type="text" id="movieSearchInput" class="ott-input top-search focusable" data-zone="movies" placeholder="Pesquisar filmes..." />
-            <span class="subpage-count" id="moviesTotalTop">0 filmes</span>
+          <div class="vod-search-pill">
+            <span class="vod-search-ico">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/>
+                <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+              </svg>
+            </span>
+            <input type="text" id="movieSearchInput" class="vod-search-input focusable" data-zone="movies" placeholder="Pesquisar filmes..." />
           </div>
+          <span class="vod-top-count" id="moviesTotalTop">0 filmes</span>
         </header>
-        <div class="chip-strip" id="movieGenreBar"></div>
-        <div class="subpage-scroll" id="moviesScroll">
-          <div class="rails-stack" id="moviesRails"></div>
-          <div class="nuvio-loadmore-wrap" id="moviesLoadMoreWrap"></div>
+        <div class="vod-split-body">
+          <aside class="vod-sidebar" id="movieCatList"></aside>
+          <div class="vod-main">
+            <div class="vod-toolbar">
+              <button class="vod-sort-btn focusable" data-zone="movies" id="btnMovieSort">Ordem por lançamento ▾</button>
+              <span class="vod-grid-meta" id="moviesGridMeta"></span>
+            </div>
+            <div class="vod-grid-scroll" id="moviesScroll">
+              <div class="vod-poster-grid" id="moviesGrid"></div>
+              <div class="nuvio-loadmore-wrap" id="moviesLoadMoreWrap"></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ======================================================
-         VIEW: SÉRIES
+         VIEW: SÉRIES (SIDEBAR DE PASTAS + GRADE 5 COLUNAS)
          ====================================================== -->
-    <section class="view" id="view-series">
-      <div class="subpage-shell">
-        <header class="subpage-topbar">
-          <div class="subpage-left">
-            <button class="back-pill-btn focusable" data-zone="series" id="seriesBackBtn">← Início</button>
-            <h1 class="subpage-title">Séries</h1>
+    <section class="view view-vod" id="view-series">
+      <div class="vod-shell">
+        <header class="vod-topbar">
+          <div class="vod-tabs">
+            <button class="vod-tab-btn focusable" data-zone="series" data-go="home" id="seriesBackBtn">Voltar</button>
+            <span class="vod-tab-sep">|</span>
+            <button class="vod-tab-btn focusable" data-zone="series" data-go="live">Canais</button>
+            <span class="vod-tab-sep">|</span>
+            <button class="vod-tab-btn focusable" data-zone="series" data-go="movies">Filmes</button>
+            <span class="vod-tab-sep">|</span>
+            <button class="vod-tab-btn focusable active" data-zone="series" data-go="series">Séries</button>
+            <span class="vod-tab-sep">|</span>
           </div>
-          <div class="subpage-right">
-            <input type="text" id="seriesSearchInput" class="ott-input top-search focusable" data-zone="series" placeholder="Pesquisar séries..." />
-            <span class="subpage-count" id="seriesTotalTop">0 séries</span>
+          <div class="vod-search-pill">
+            <span class="vod-search-ico">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/>
+                <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+              </svg>
+            </span>
+            <input type="text" id="seriesSearchInput" class="vod-search-input focusable" data-zone="series" placeholder="Pesquisar séries..." />
           </div>
+          <span class="vod-top-count" id="seriesTotalTop">0 séries</span>
         </header>
-        <div class="chip-strip" id="seriesGenreBar"></div>
-        <div class="subpage-scroll" id="seriesScroll">
-          <div class="rails-stack" id="seriesRails"></div>
-          <div class="nuvio-loadmore-wrap" id="seriesLoadMoreWrap"></div>
+        <div class="vod-split-body">
+          <aside class="vod-sidebar" id="seriesCatList"></aside>
+          <div class="vod-main">
+            <div class="vod-toolbar">
+              <button class="vod-sort-btn focusable" data-zone="series" id="btnSeriesSort">Ordem por lançamento ▾</button>
+              <span class="vod-grid-meta" id="seriesGridMeta"></span>
+            </div>
+            <div class="vod-grid-scroll" id="seriesScroll">
+              <div class="vod-poster-grid" id="seriesGrid"></div>
+              <div class="nuvio-loadmore-wrap" id="seriesLoadMoreWrap"></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -536,49 +576,149 @@
     <div class="tv-sub-overlay" id="tvSubOverlay" aria-live="polite"></div>
 
     <div class="player-hud" id="playerHud">
-      <div class="hud-top">
-        <div class="hud-channel-info">
-          <div class="hud-logo-wrap" id="hudLogoWrap"></div>
-          <div>
-            <div class="hud-title" id="hudTitle">Canal</div>
-            <div class="hud-sub" id="hudSub">Categoria</div>
+      <div class="osd-top-meta">
+        <div class="osd-identity">
+          <div class="osd-logo-wrap" id="hudLogoWrap"></div>
+          <div class="osd-title-wrap">
+            <div class="osd-title" id="hudTitle">Canal</div>
+            <div class="osd-sub-line">
+              <span class="osd-res" id="hudResolution"></span>
+              <span class="osd-sub" id="hudSub"></span>
+            </div>
           </div>
         </div>
-        <div class="hud-right">
-          <span class="hud-sync-pill off" id="hudSyncBadge">Sync Off</span>
-          <span class="hud-engine" id="hudEngineLbl">Player nativo</span>
+        <div class="osd-badges">
+          <span class="hud-sync-pill off" id="hudSyncBadge" style="display:none;">Sync Off</span>
           <span class="hud-badge" id="hudLiveBadge">AO VIVO</span>
           <span class="hud-clock" id="hudClock">--:--</span>
         </div>
       </div>
 
-      <div class="hud-bottom">
-        <div class="hud-epg" id="hudEpg"></div>
-        <div class="hud-progress-wrap" id="hudProgressWrap">
-          <span id="hudTimeCur">00:00</span>
-          <div class="hud-progress-bar"><div class="hud-progress-fill" id="hudProgressFill"></div></div>
-          <span id="hudTimeDur">00:00</span>
-        </div>
-        <div class="hud-controls">
-          <button class="pill-btn-sm focusable" data-zone="player" id="pPrevBtn">⏮ Anterior</button>
-          <button class="pill-btn-sm focusable" data-zone="player" id="pRewBtn">↺ -10s</button>
-          <button class="pill-btn-sm primary focusable" data-zone="player" id="pPlayPauseBtn">⏸ Pausar</button>
-          <button class="pill-btn-sm focusable" data-zone="player" id="pFfBtn">+10s ↻</button>
-          <button class="pill-btn-sm focusable" data-zone="player" id="pNextBtn">Próximo ⏭</button>
-          <button class="pill-btn-sm focusable" data-zone="player" id="pVolDownBtn">🔉 -</button>
-          <span class="hud-vol-group" id="hudVolLbl">100%</span>
-          <button class="pill-btn-sm focusable" data-zone="player" id="pVolUpBtn">🔊 +</button>
-          <button class="pill-btn-sm focusable" data-zone="player" id="pAudioBtn">🔊 Áudio</button>
-          <button class="pill-btn-sm focusable" data-zone="player" id="pSubBtn">CC Legendas</button>
-          <button class="pill-btn-sm focusable" data-zone="player" id="pTransBtn">🌐 Trad. PT</button>
-          <button class="pill-btn-sm focusable" data-zone="player" id="pSubSyncBtn" style="display:none;">⏱ 0.0s</button>
-          <button class="pill-btn-sm focusable" data-zone="player" id="pQualBtn">HD Auto</button>
-          <button class="pill-btn-sm focusable" data-zone="player" id="pSwitchLinkBtn" style="display:none;">🔄 Link 1</button>
-          <button class="pill-btn-sm focusable" data-zone="player" id="pFavBtn">★ Favoritar</button>
-          <button class="pill-btn-sm focusable" data-zone="player" id="pAspectBtn">⛶ Tela</button>
-          <button class="pill-btn-sm focusable" data-zone="player" id="pShrinkBtn">⤡ Prévia</button>
-          <button class="pill-btn-sm danger focusable" data-zone="player" id="pCloseBtn">✕ Fechar</button>
-        </div>
+      <div class="osd-epg-row">
+        <div class="osd-epg-now" id="hudEpgNow"></div>
+        <div class="osd-epg-next" id="hudEpgNext"></div>
+      </div>
+
+      <div class="osd-progress-track" id="hudProgressWrap">
+        <div class="osd-progress-fill" id="hudProgressFill"></div>
+      </div>
+
+      <div class="osd-nav-row">
+        <button class="osd-nav-btn focusable" data-zone="player-nav" id="pPrevBtn">
+          <span class="osd-circle-ico">←</span>
+          <span id="pPrevLbl">Canal anterior</span>
+        </button>
+        <button class="osd-expand-btn focusable" data-zone="player-nav" id="pExpandDockBtn" aria-label="Ações">
+          <span class="osd-circle-ico" id="pExpandIco">↓</span>
+        </button>
+        <button class="osd-nav-btn focusable" data-zone="player-nav" id="pNextBtn">
+          <span id="pNextLbl">Próximo canal</span>
+          <span class="osd-circle-ico">→</span>
+        </button>
+      </div>
+
+      <div class="osd-dock" id="osdActionDock">
+        <button class="osd-dock-btn focusable" data-zone="player-dock" id="pEpgBtn">
+          <span class="osd-dock-ico">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <line x1="7" y1="9" x2="17" y2="9"/>
+              <line x1="7" y1="13" x2="17" y2="13"/>
+              <line x1="7" y1="17" x2="13" y2="17"/>
+            </svg>
+          </span>
+          <span class="osd-dock-lbl">epg</span>
+          <span class="osd-dock-bar bar-blue"></span>
+        </button>
+        <button class="osd-dock-btn focusable" data-zone="player-dock" id="pMoviesBtn">
+          <span class="osd-dock-ico">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="3"/>
+              <polygon points="10,8.5 16,12 10,15.5" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="osd-dock-lbl">Filmes</span>
+          <span class="osd-dock-bar bar-red"></span>
+        </button>
+        <button class="osd-dock-btn focusable" data-zone="player-dock" id="pSeriesBtn">
+          <span class="osd-dock-ico">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <line x1="8" y1="4" x2="8" y2="20"/>
+              <line x1="16" y1="4" x2="16" y2="20"/>
+              <line x1="3" y1="9" x2="8" y2="9"/>
+              <line x1="3" y1="15" x2="8" y2="15"/>
+              <line x1="16" y1="9" x2="21" y2="9"/>
+              <line x1="16" y1="15" x2="21" y2="15"/>
+            </svg>
+          </span>
+          <span class="osd-dock-lbl">Séries</span>
+          <span class="osd-dock-bar bar-green"></span>
+        </button>
+        <button class="osd-dock-btn focusable" data-zone="player-dock" id="pRefreshBtn">
+          <span class="osd-dock-ico">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"/>
+              <polyline points="1 20 1 14 7 14"/>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+          </span>
+          <span class="osd-dock-lbl">Atualizar</span>
+          <span class="osd-dock-bar bar-white"></span>
+        </button>
+        <button class="osd-dock-btn focusable" data-zone="player-dock" id="pFavBtn">
+          <span class="osd-dock-ico">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+          </span>
+          <span class="osd-dock-lbl" id="pFavLbl">Favoritos</span>
+          <span class="osd-dock-bar bar-yellow"></span>
+        </button>
+        <button class="osd-dock-btn focusable" data-zone="player-dock" id="pAspectBtn">
+          <span class="osd-dock-ico">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <polyline points="7 12 7 9 10 9"/>
+              <polyline points="17 12 17 15 14 15"/>
+            </svg>
+          </span>
+          <span class="osd-dock-lbl" id="pAspectLbl">Ajustar</span>
+          <span class="osd-dock-bar bar-cyan"></span>
+        </button>
+        <button class="osd-dock-btn focusable" data-zone="player-dock" id="pSubBtn">
+          <span class="osd-dock-ico">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2.5"/>
+              <line x1="6" y1="12" x2="10" y2="12"/>
+              <line x1="12" y1="12" x2="18" y2="12"/>
+              <line x1="6" y1="15.5" x2="13" y2="15.5"/>
+              <line x1="15" y1="15.5" x2="18" y2="15.5"/>
+            </svg>
+          </span>
+          <span class="osd-dock-lbl" id="pSubLbl">Legenda</span>
+          <span class="osd-dock-bar bar-teal"></span>
+        </button>
+        <button class="osd-dock-btn focusable" data-zone="player-dock" id="pAudioBtn">
+          <span class="osd-dock-ico">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+          </span>
+          <span class="osd-dock-lbl" id="pAudioLbl">Áudio</span>
+          <span class="osd-dock-bar bar-purple"></span>
+        </button>
+      </div>
+
+      <div class="osd-vod-extras" id="osdVodExtras">
+        <button class="pill-btn-sm primary focusable" data-zone="player-extra" id="pPlayPauseBtn">⏸ Pausar</button>
+        <button class="pill-btn-sm focusable" data-zone="player-extra" id="pRewBtn">↺ -10s</button>
+        <button class="pill-btn-sm focusable" data-zone="player-extra" id="pFfBtn">+10s ↻</button>
+        <button class="pill-btn-sm focusable" data-zone="player-extra" id="pTransBtn">🌐 Trad. PT</button>
+        <button class="pill-btn-sm focusable" data-zone="player-extra" id="pSubSyncBtn" style="display:none;">⏱ 0.0s</button>
+        <button class="pill-btn-sm danger focusable" data-zone="player-extra" id="pCloseBtn">✕ Fechar</button>
       </div>
     </div>
   </div>

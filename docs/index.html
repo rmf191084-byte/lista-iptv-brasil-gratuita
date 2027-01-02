@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261228a" />
+  <link rel="stylesheet" href="styles.css?v=20270102a" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js" defer></script>
 </head>
 <body class="theme-midnight">
@@ -259,24 +259,40 @@
         <section class="view-panel" id="view-movies">
           <div class="ott-view-head">
             <h1 class="ott-page-h1" style="margin-bottom:0;">Filmes</h1>
+            <select id="webMovieSort" class="select-ctrl web-vod-sort" aria-label="Ordenar filmes">
+              <option value="year">Ordem por lançamento</option>
+              <option value="az">Ordem alfabética (A-Z)</option>
+              <option value="rating">Melhor avaliados</option>
+            </select>
           </div>
-          <div class="toolbar ott-toolbar" style="flex-direction:column;align-items:stretch;gap:8px;">
-            <div class="toolbar-group" id="movieGenreChips"></div>
+          <div class="web-vod-layout">
+            <aside class="web-vod-sidebar" id="movieCatSidebar"></aside>
+            <div class="web-vod-main">
+              <div class="toolbar ott-toolbar" style="display:none;"><div class="toolbar-group" id="movieGenreChips"></div></div>
+              <div id="moviesGrid"></div>
+              <div id="moviesLoadMoreWrap" style="margin-top:18px;text-align:center;"></div>
+            </div>
           </div>
-          <div id="moviesGrid"></div>
-          <div id="moviesLoadMoreWrap" style="margin-top:18px;text-align:center;"></div>
         </section>
 
         <!-- VIEW 3: SERIES CATALOG -->
         <section class="view-panel" id="view-series">
           <div class="ott-view-head">
             <h1 class="ott-page-h1" style="margin-bottom:0;">Séries</h1>
+            <select id="webSeriesSort" class="select-ctrl web-vod-sort" aria-label="Ordenar séries">
+              <option value="year">Ordem por lançamento</option>
+              <option value="az">Ordem alfabética (A-Z)</option>
+              <option value="rating">Melhor avaliados</option>
+            </select>
           </div>
-          <div class="toolbar ott-toolbar" style="flex-direction:column;align-items:stretch;gap:8px;">
-            <div class="toolbar-group" id="seriesGenreChips"></div>
+          <div class="web-vod-layout">
+            <aside class="web-vod-sidebar" id="seriesCatSidebar"></aside>
+            <div class="web-vod-main">
+              <div class="toolbar ott-toolbar" style="display:none;"><div class="toolbar-group" id="seriesGenreChips"></div></div>
+              <div id="seriesGrid"></div>
+              <div id="seriesLoadMoreWrap" style="margin-top:18px;text-align:center;"></div>
+            </div>
           </div>
-          <div id="seriesGrid"></div>
-          <div id="seriesLoadMoreWrap" style="margin-top:18px;text-align:center;"></div>
         </section>
 
         <!-- VIEW: LISTAS / PLAYLISTS (M3U / CONTA XC — PARIDADE SMART TV) -->
@@ -1006,7 +1022,7 @@
     <div class="modal modal-lg modal-player">
       <div class="modal-header">
         <div style="min-width:0;">
-          <h3 id="playerTitle">RMF PLAY</h3>
+          <h3 id="playerTitle" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">RMF PLAY <span class="web-res-badge" id="playerResBadge"></span></h3>
           <div id="playerSubtitle" style="font-size:12px;color:var(--text-secondary);"></div>
         </div>
         <div class="toolbar-group">
@@ -1025,10 +1041,24 @@
           </div>
           <div id="ytTrailerWrap" style="display:none;width:100%;aspect-ratio:16/9;"></div>
         </div>
+        <div class="web-player-epg-strip" id="playerEpgBar" style="display:none;">
+          <div class="web-epg-meta">
+            <span id="playerEpgNow"></span>
+            <span id="playerEpgNext"></span>
+          </div>
+          <div class="web-epg-track"><div class="web-epg-fill" id="playerProgressFill"></div></div>
+        </div>
         <div class="player-controls-bar" id="playerControlsBar">
           <div class="toolbar-group player-zap-group" id="playerZapGroup">
             <button class="btn btn-secondary btn-sm" id="playerPrevChBtn" title="Canal Anterior">◀ Anterior</button>
             <button class="btn btn-secondary btn-sm" id="playerNextChBtn" title="Próximo Canal">Próximo ▶</button>
+          </div>
+          <div class="toolbar-group web-osd-actions">
+            <button type="button" class="btn btn-secondary btn-sm web-act-bar blue" id="playerGoEpgBtn">EPG</button>
+            <button type="button" class="btn btn-secondary btn-sm web-act-bar red" id="playerGoMoviesBtn">Filmes</button>
+            <button type="button" class="btn btn-secondary btn-sm web-act-bar green" id="playerGoSeriesBtn">Séries</button>
+            <button type="button" class="btn btn-secondary btn-sm web-act-bar white" id="playerRefreshBtn">↻ Atualizar</button>
+            <button type="button" class="btn btn-secondary btn-sm web-act-bar cyan" id="playerAspectBtn">⛶ Ajustar</button>
           </div>
           <div class="toolbar-group">
             <label style="font-size:12px;color:var(--text-secondary);">Áudio:</label>
@@ -1111,8 +1141,8 @@
 
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script src="nuvio-library.js?v=20261228a" defer></script>
-  <script src="app.js?v=20261228a" defer></script>
-  <script src="media-manager.js?v=20261227c" defer></script>
+  <script src="nuvio-library.js?v=20270102a" defer></script>
+  <script src="app.js?v=20270102a" defer></script>
+  <script src="media-manager.js?v=20270102a" defer></script>
 </body>
 </html>

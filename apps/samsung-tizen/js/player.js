@@ -11,7 +11,7 @@
 
   var hlsInstance = null;
   var isPaused = false;
-  var aspectZoom = false;
+  var aspectMode = 0; // 0 = Original, 1 = Preencher (cover), 2 = Esticar (fill)
   var bufferSec = 6;
   var hwDecode = true;
   var liveEngine = 'native';
@@ -113,12 +113,55 @@
     };
   }
 
+  function getAspectClass() {
+    if (aspectMode === 1) return 'player-surface zoom-fill';
+    if (aspectMode === 2) return 'player-surface zoom-stretch';
+    return 'player-surface';
+  }
+
+  function getAspectLabel() {
+    if (aspectMode === 1) return 'Preencher';
+    if (aspectMode === 2) return 'Esticar';
+    return 'Original';
+  }
+
+  function readVideoResolution() {
+    if (activeEngine === 'native' && hasAVPlay) {
+      try {
+        var info = global.webapis.avplay.getCurrentStreamInfo() || [];
+        for (var i = 0; i < info.length; i++) {
+          if (info[i] && info[i].type === 'VIDEO') {
+            var extra = {};
+            try { extra = JSON.parse(info[i].extra_info || '{}'); } catch (e) {}
+            var aw = parseInt(extra.Width || extra.width || 0, 10);
+            var ah = parseInt(extra.Height || extra.height || 0, 10);
+            if (aw > 0 && ah > 0) return aw + 'x' + ah;
+          }
+        }
+      } catch (e) {}
+      return '';
+    }
+    var vid = getVideoEl();
+    if (vid && vid.videoWidth > 0 && vid.videoHeight > 0) {
+      return vid.videoWidth + 'x' + vid.videoHeight;
+    }
+    if (hlsInstance && hlsInstance.levels && hlsInstance.levels.length > 0) {
+      var lvIdx = hlsInstance.currentLevel;
+      if (lvIdx < 0 && hlsInstance.loadLevel >= 0) lvIdx = hlsInstance.loadLevel;
+      var lv = lvIdx >= 0 ? hlsInstance.levels[lvIdx] : null;
+      if (lv && lv.width > 0 && lv.height > 0) {
+        return lv.width + 'x' + lv.height;
+      }
+    }
+    return '';
+  }
+
   function setAvDisplayMethod(av) {
     try {
-      av.setDisplayMethod(aspectZoom ? 'PLAYER_DISPLAY_MODE_FULL_SCREEN' : 'PLAYER_DISPLAY_MODE_AUTO_ASPECT_RATIO');
+      av.setDisplayMethod(aspectMode === 0 ? 'PLAYER_DISPLAY_MODE_AUTO_ASPECT_RATIO' : 'PLAYER_DISPLAY_MODE_FULL_SCREEN');
     } catch (e) {
       try {
-        av.setDisplayMethod(aspectZoom ? 'PLAYER_DISPLAY_MODE_FULL_SCREEN' : 'PLAYER_DISPLAY_MODE_LETTER_BOX');
+        av.setDisplayMethod(aspectMode === 0 ? 'PLAYER_DISPLAY_MODE_LETTER_BOX' : 'PLAYER_DISPLAY_MODE_FULL_SCREEN');
       } catch (e2) {}
     }
   }
@@ -350,6 +393,7 @@
             currentDurationMs = av.getDuration() || 0;
             av.setDisplayRect(currentRect.x, currentRect.y, currentRect.w, currentRect.h);
           } catch (e) {}
+          notify('onResolution', readVideoResolution());
         },
         oncurrentplaytime: function (ms) {
           hasStartedPlaying = true;
@@ -381,11 +425,18 @@
           av.play();
           notify('onStatus', '', false);
           notify('onReady');
+          notify('onResolution', readVideoResolution());
           setTimeout(function () {
-            if (currentUrl === url) notify('onTracksReady');
+            if (currentUrl === url) {
+              notify('onTracksReady');
+              notify('onResolution', readVideoResolution());
+            }
           }, 900);
           setTimeout(function () {
-            if (currentUrl === url) notify('onTracksReady');
+            if (currentUrl === url) {
+              notify('onTracksReady');
+              notify('onResolution', readVideoResolution());
+            }
           }, 2600);
         } catch (e) {
           if (!hasStartedPlaying && tryCrossEngineFallback('play_error')) return;
@@ -407,7 +458,7 @@
     var avObj = getAvObj();
     var vid = getVideoEl();
     if (avObj) avObj.className = 'player-surface hidden';
-    if (vid) vid.className = aspectZoom ? 'player-surface zoom-fill' : 'player-surface';
+    if (vid) vid.className = getAspectClass();
 
     safeAvClose();
     safeHtml5Stop();
@@ -419,7 +470,15 @@
     vid.muted = isMuted;
 
     vid.onwaiting = function () { notify('onStatus', 'Carregando...', true); };
-    vid.onplaying = function () { hasStartedPlaying = true; notify('onStatus', '', false); notify('onReady'); };
+    vid.onplaying = function () {
+      hasStartedPlaying = true;
+      notify('onStatus', '', false);
+      notify('onReady');
+      notify('onResolution', readVideoResolution());
+    };
+    vid.onresize = function () {
+      if (currentUrl === url) notify('onResolution', readVideoResolution());
+    };
     vid.ontimeupdate = function () {
       var curMs = Math.floor((vid.currentTime || 0) * 1000);
       var cur = Math.floor(curMs / 1000);
@@ -455,7 +514,13 @@
         if (p && p.catch) p.catch(function () {});
         notify('onReady');
         notify('onTracksReady');
+        notify('onResolution', readVideoResolution());
       });
+      if (global.Hls.Events.LEVEL_SWITCHED) {
+        hlsInstance.on(global.Hls.Events.LEVEL_SWITCHED, function () {
+          if (currentUrl === url) notify('onResolution', readVideoResolution());
+        });
+      }
       if (global.Hls.Events.AUDIO_TRACKS_UPDATED) {
         hlsInstance.on(global.Hls.Events.AUDIO_TRACKS_UPDATED, function () {
           if (currentUrl === url) notify('onTracksReady');
@@ -477,6 +542,7 @@
               if (currentUrl !== url) return;
               if (startSec && startSec > 5 && isFinite(vid.duration)) { try { vid.currentTime = startSec; } catch (e) {} }
               notify('onTracksReady');
+              notify('onResolution', readVideoResolution());
             };
             var pn = vid.play();
             if (pn && pn.catch) pn.catch(function () {});
@@ -492,6 +558,7 @@
         if (currentUrl !== url) return;
         if (startSec && startSec > 5 && isFinite(vid.duration)) { try { vid.currentTime = startSec; } catch (e) {} }
         notify('onTracksReady');
+        notify('onResolution', readVideoResolution());
       };
       var p2 = vid.play();
       if (p2 && p2.catch) p2.catch(function () {});
@@ -803,15 +870,21 @@
         try { hlsInstance.currentLevel = idx; } catch (e) {}
       }
     },
+    getVideoResolution: function () {
+      return readVideoResolution();
+    },
+    getAspectLabel: function () {
+      return getAspectLabel();
+    },
     toggleAspect: function () {
-      aspectZoom = !aspectZoom;
+      aspectMode = (aspectMode + 1) % 3;
       if (activeEngine === 'native' && hasAVPlay) {
         setAvDisplayMethod(global.webapis.avplay);
       } else {
         var vid = getVideoEl();
-        if (vid) vid.className = aspectZoom ? 'player-surface zoom-fill' : 'player-surface';
+        if (vid) vid.className = getAspectClass();
       }
-      return aspectZoom;
+      return aspectMode;
     }
   };
 
